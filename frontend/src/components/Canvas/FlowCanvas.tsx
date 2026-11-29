@@ -3,6 +3,7 @@ import {
   Background,
   BackgroundVariant,
   Controls,
+  MarkerType,
   MiniMap,
   ReactFlow,
   type Connection,
@@ -20,6 +21,7 @@ import { FiscowNode, type FiscowFlowNodeData } from './FiscowNode';
 interface FlowCanvasProps {
   graph: GraphDefinition;
   summaries: Record<string, NodeExecutionSummary>;
+  isRunning: boolean;
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string | null) => void;
   onDoubleClickNode: (nodeId: string) => void;
@@ -37,6 +39,7 @@ const nodeTypes: NodeTypes = {
 export const FlowCanvas: React.FC<FlowCanvasProps> = ({
   graph,
   summaries,
+  isRunning,
   selectedNodeId,
   onSelectNode,
   onDoubleClickNode,
@@ -71,9 +74,15 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
         source: edge.source,
         target: edge.target,
         type: 'smoothstep',
-        animated: Object.keys(summaries).length > 0,
+        animated: isRunning,
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 16,
+          height: 16,
+          color: 'var(--brand-accent)',
+        },
       })),
-    [graph.edges, summaries],
+    [graph.edges, isRunning],
   );
 
   const handleNodesChange = useCallback(

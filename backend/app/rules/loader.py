@@ -53,5 +53,7 @@ def list_rule_packs(base_dir: Path | None = None) -> list[LegalRulePack]:
     for path in sorted(list(root.glob("*.yaml")) + list(root.glob("*.yml")), key=lambda p: p.name):
         with path.open("r", encoding="utf-8") as fh:
             raw_data = yaml.safe_load(fh)
+        if not isinstance(raw_data, dict) or "regras" not in raw_data:
+            continue
         packs.append(LegalRulePack.model_validate(raw_data))
     return packs

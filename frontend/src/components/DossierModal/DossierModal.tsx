@@ -35,8 +35,8 @@ export const DossierModal: React.FC<DossierModalProps> = ({ open, dossier, onClo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-background/75 p-4 backdrop-blur-xs">
-      <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-background/80 p-2.5 backdrop-blur-xs">
+      <div className="flex h-[94vh] w-[96vw] max-w-[1640px] flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border px-4 py-3">
           <div>
             <h2 className="text-sm font-bold text-brand-secondary">{dossier.title}</h2>

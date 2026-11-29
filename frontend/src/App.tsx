@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Building2,
+  Database,
   Download,
   FilePlus2,
   FileText,
@@ -11,12 +13,16 @@ import {
 } from 'lucide-react';
 import { FlowCanvas } from './components/Canvas/FlowCanvas';
 import { NodePalette } from './components/Canvas/NodePalette';
+import { CompanyProfileModal } from './components/CompanyProfile/CompanyProfileModal';
+import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { fiscowApi } from './services/api';
 import { useTheme } from './theme/ThemeProvider';
 import type {
+  CompanyProfile,
+  CompanySector,
   DossierResult,
   GraphDefinition,
   LegalRulePack,
@@ -24,6 +30,26 @@ import type {
   NodeExecutionSummary,
   NodeType,
 } from './types/fiscow';
+
+const LAKE_DIR_STORAGE_KEY = 'fiscow.lake_dir.v1';
+
+const DEFAULT_COMPANY_PROFILE: CompanyProfile = {
+  razao_social: '',
+  cnpj: '',
+  uf_sede: 'SP',
+  ramo_atividade: 'industria',
+  regime_tributario: 'lucro_real',
+  caracteristicas: ['usa_materiais_intermediarios', 'opera_interestadual', 'possui_frete_insumos'],
+};
+
+const SECTOR_SHORT_LABEL: Record<CompanySector, string> = {
+  industria: 'Indústria',
+  comercio_atacadista: 'Atacado',
+  comercio_varejista: 'Varejo',
+  transporte_logistica: 'Logística',
+  agronegocio: 'Agro',
+  servicos: 'Serviços',
+};
 
 function createNodeTemplate(type: NodeType, index: number, x: number, y: number): NodeDefinition {
   const id = `${type}_${Date.now().toString(36)}_${index}`;
@@ -102,6 +128,16 @@ export const App: React.FC = () => {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
+  const [companyModalOpen, setCompanyModalOpen] = useState(false);
+  const [lakeModalOpen, setLakeModalOpen] = useState(false);
+
+  const [lakeDir, setLakeDir] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(LAKE_DIR_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
 
   const [loadingFlow, setLoadingFlow] = useState(true);
   const [running, setRunning] = useState(false);
@@ -109,6 +145,15 @@ export const App: React.FC = () => {
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const flowFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleChangeLakeDir = useCallback((nextDir: string) => {
+    setLakeDir(nextDir);
+    try {
+      window.localStorage.setItem(LAKE_DIR_STORAGE_KEY, nextDir);
+    } catch {
+      // ignora erro de armazenamento
+    }
+  }, []);
 
   const loadExampleFlow = useCallback(async () => {
     setLoadingFlow(true);
@@ -118,7 +163,10 @@ export const App: React.FC = () => {
         fiscowApi.getDefaultFlow(),
         fiscowApi.getRulePacks(),
       ]);
-      setGraph(defaultGraph);
+      setGraph({
+        ...defaultGraph,
+        company_profile: defaultGraph.company_profile ?? DEFAULT_COMPANY_PROFILE,
+      });
       setRulePacks(packs);
       setRunId(null);
       setSummaries({});
@@ -153,7 +201,7 @@ export const App: React.FC = () => {
       if (!selectedNodeId && response.execution_order.length > 0) {
         setSelectedNodeId(response.execution_order[0]);
       }
-      setStatusNotice(`Fluxo executado (${response.run_id})`);
+      setStatusNotice(`Fluxo concluído (${response.run_id})`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao executar o fluxo.');
     } finally {
@@ -161,29 +209,54 @@ export const App: React.FC = () => {
     }
   }, [graph, theme, selectedNodeId]);
 
-  const handleAddNode = useCallback(
-    (type: NodeType, x?: number, y?: number) => {
-      setGraph((prev) => {
-        if (!prev) return prev;
-        const count = prev.nodes.length + 1;
-        const posX = x ?? 80 + ((count - 1) % 4) * 230;
-        const posY = y ?? 110 + Math.floor((count - 1) / 4) * 130;
-        const newNode = createNodeTemplate(type, count, posX, posY);
-        setSelectedNodeId(newNode.id);
-        return {
-          ...prev,
-          nodes: [...prev.nodes, newNode],
-        };
-      });
+  const handlePublishToLake = useCallback(
+    async (nodeId: string, kind: 'approved' | 'excluded') => {
+      if (!runId || !graph) return;
+      const node = graph.nodes.find((n) => n.id === nodeId);
+      const tableName = `${nodeId}_${kind}`;
+      setError(null);
+      try {
+        const info = await fiscowApi.publishTableToLake({
+          run_id: runId,
+          node_id: nodeId,
+          kind,
+          table_name: tableName,
+          empresa_ref: graph.company_profile?.razao_social ?? '',
+          descricao: `Publicado da caixa "${node?.label ?? nodeId}" (${kind})`,
+          lake_dir: lakeDir || undefined,
+        });
+        setStatusNotice(
+          `Tabela "${info.table_name}" (${info.row_count} linhas) publicada no Data Lake!`,
+        );
+        setLakeModalOpen(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Erro ao publicar tabela no Data Lake.');
+      }
     },
-    [],
+    [runId, graph, lakeDir],
   );
+
+  const handleAddNode = useCallback((type: NodeType, x?: number, y?: number) => {
+    setGraph((prev) => {
+      if (!prev) return prev;
+      const count = prev.nodes.length + 1;
+      const posX = x ?? 80 + ((count - 1) % 4) * 230;
+      const posY = y ?? 110 + Math.floor((count - 1) / 4) * 130;
+      const newNode = createNodeTemplate(type, count, posX, posY);
+      setSelectedNodeId(newNode.id);
+      return {
+        ...prev,
+        nodes: [...prev.nodes, newNode],
+      };
+    });
+  }, []);
 
   const handleNewEmptyFlow = useCallback(() => {
     const fresh: GraphDefinition = {
       graph_id: `fluxo_${Date.now().toString(36)}`,
       name: 'Novo Fluxo Fiscal',
       description: 'Fluxo criado do zero no Fiscow.',
+      company_profile: { ...DEFAULT_COMPANY_PROFILE },
       nodes: [createNodeTemplate('ingest_nfe_xml', 1, 80, 130)],
       edges: [],
     };
@@ -219,7 +292,11 @@ export const App: React.FC = () => {
         ...prev,
         edges: [
           ...prev.edges,
-          { id: `e_${sourceId}_${targetId}_${Date.now().toString(36)}`, source: sourceId, target: targetId },
+          {
+            id: `e_${sourceId}_${targetId}_${Date.now().toString(36)}`,
+            source: sourceId,
+            target: targetId,
+          },
         ],
       };
     });
@@ -282,7 +359,10 @@ export const App: React.FC = () => {
       if (!parsed.nodes || !parsed.edges) {
         throw new Error('Arquivo JSON inválido para fluxo Fiscow.');
       }
-      setGraph(parsed);
+      setGraph({
+        ...parsed,
+        company_profile: parsed.company_profile ?? DEFAULT_COMPANY_PROFILE,
+      });
       setRunId(null);
       setSummaries({});
       setDossier(null);
@@ -307,11 +387,12 @@ export const App: React.FC = () => {
   };
 
   const selectedNode = graph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const activeProfile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
 
   return (
     <div className="flex h-screen flex-col bg-brand-background text-brand-text">
-      {/* Barra Superior Compacta estilo Taxcel Studio / FlowBix */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-brand-border bg-brand-surface px-3">
+      {/* Barra Superior Compacta */}
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-2">
             <img
@@ -334,12 +415,12 @@ export const App: React.FC = () => {
                 setGraph((prev) => (prev ? { ...prev, name: e.target.value } : prev))
               }
               aria-label="Nome do fluxo atual"
-              className="min-w-[160px] max-w-[300px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
+              className="min-w-[140px] max-w-[260px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
             />
           )}
 
           {statusNotice && (
-            <span className="hidden truncate rounded-full bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted border border-brand-border xl:inline-block">
+            <span className="hidden truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted 2xl:inline-block">
               {statusNotice}
             </span>
           )}
@@ -357,22 +438,44 @@ export const App: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleNewEmptyFlow}
-            title="Criar novo fluxo em branco"
+            onClick={() => setCompanyModalOpen(true)}
+            title="Configurar ramo, regime e características da empresa auditada"
             className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
           >
+            <Building2 className="h-3.5 w-3.5 text-brand-primary" />
+            <span className="hidden lg:inline">
+              {SECTOR_SHORT_LABEL[activeProfile.ramo_atividade]}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLakeModalOpen(true)}
+            title="Abrir Data Lake Parquet e biblioteca de consultas SQL compartilháveis"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
+          >
+            <Database className="h-3.5 w-3.5 text-brand-primary" />
+            <span className="hidden md:inline">Data Lake</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNewEmptyFlow}
+            title="Criar novo fluxo em branco"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
+          >
             <FilePlus2 className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden md:inline">Novo</span>
+            <span className="hidden xl:inline">Novo</span>
           </button>
 
           <button
             type="button"
             onClick={() => void loadExampleFlow()}
             title="Carregar fluxo didático de exemplo (5 XMLs)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
           >
             <Sparkles className="h-3.5 w-3.5 text-brand-primary" />
-            <span className="hidden md:inline">Exemplo</span>
+            <span className="hidden xl:inline">Exemplo</span>
           </button>
 
           <button
@@ -390,20 +493,20 @@ export const App: React.FC = () => {
             onClick={() => void handleSaveFlow()}
             disabled={!graph}
             title="Salvar fluxo (.fiscow.json)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden sm:inline">Salvar</span>
+            <span className="hidden xl:inline">Salvar</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleLoadFlow()}
             title="Carregar fluxo (.fiscow.json)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
+            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
           >
             <FolderOpen className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden sm:inline">Carregar</span>
+            <span className="hidden xl:inline">Carregar</span>
           </button>
           <input
             ref={flowFileInputRef}
@@ -457,6 +560,7 @@ export const App: React.FC = () => {
               <FlowCanvas
                 graph={graph}
                 summaries={summaries}
+                isRunning={running}
                 selectedNodeId={selectedNodeId}
                 onSelectNode={setSelectedNodeId}
                 onDoubleClickNode={(nodeId) => {
@@ -481,6 +585,7 @@ export const App: React.FC = () => {
               selectedNodeId={selectedNodeId}
               summaries={summaries}
               onSelectNode={setSelectedNodeId}
+              onPublishToLake={(nid, kind) => void handlePublishToLake(nid, kind)}
             />
           )}
         </main>
@@ -501,6 +606,23 @@ export const App: React.FC = () => {
           />
         )}
       </div>
+
+      <CompanyProfileModal
+        open={companyModalOpen}
+        profile={activeProfile}
+        onChange={(nextProfile) =>
+          setGraph((prev) => (prev ? { ...prev, company_profile: nextProfile } : prev))
+        }
+        onClose={() => setCompanyModalOpen(false)}
+      />
+
+      <DataLakeModal
+        open={lakeModalOpen}
+        lakeDir={lakeDir}
+        companyName={activeProfile.razao_social}
+        onChangeLakeDir={handleChangeLakeDir}
+        onClose={() => setLakeModalOpen(false)}
+      />
 
       <DossierModal
         open={dossierModalOpen}

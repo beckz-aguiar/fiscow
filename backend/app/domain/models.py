@@ -31,6 +31,21 @@ NodeType = Literal[
     "note",
 ]
 
+CompanySector = Literal[
+    "industria",
+    "comercio_atacadista",
+    "comercio_varejista",
+    "transporte_logistica",
+    "agronegocio",
+    "servicos",
+]
+
+TaxRegime = Literal[
+    "lucro_real",
+    "lucro_presumido",
+    "simples_nacional",
+]
+
 
 def _validate_hex_color(value: str) -> str:
     cleaned = value.strip()
@@ -213,12 +228,70 @@ class EdgeDefinition(BaseModel):
     target: str
 
 
+class CompanyProfile(BaseModel):
+    """Perfil tributário e operacional da empresa auditada para diagnósticos determinísticos."""
+
+    razao_social: str = ""
+    cnpj: str = ""
+    uf_sede: str = "SP"
+    ramo_atividade: CompanySector = "industria"
+    regime_tributario: TaxRegime = "lucro_real"
+    caracteristicas: list[str] = Field(
+        default_factory=lambda: [
+            "usa_materiais_intermediarios",
+            "opera_interestadual",
+            "possui_frete_insumos",
+        ]
+    )
+
+
+class FiscalOpportunityRule(BaseModel):
+    """Regra declarativa de oportunidade fiscal carregada de rules_packs/."""
+
+    opportunity_id: str
+    titulo: str
+    tributo: str
+    impacto: Literal["ALTO", "MEDIO", "BAIXO"] = "MEDIO"
+    ramos: list[CompanySector] = Field(default_factory=list)
+    regimes: list[TaxRegime] = Field(default_factory=list)
+    caracteristicas_qualquer: list[str] = Field(default_factory=list)
+    exige_divergencia_maior: bool = False
+    exige_icms_destacado: bool = False
+    resumo: str
+    guia_pratico: str
+    dispositivo_legal: str
+
+
+class FiscalOpportunityPack(BaseModel):
+    """Catálogo declarativo público de oportunidades fiscais setoriais."""
+
+    pack_id: str
+    nome: str
+    versao: str
+    descricao: str
+    oportunidades: list[FiscalOpportunityRule]
+
+
+class FiscalOpportunityFinding(BaseModel):
+    """Oportunidade fiscal avaliada para o perfil da empresa e os dados do lote."""
+
+    opportunity_id: str
+    titulo: str
+    tributo: str
+    impacto: Literal["ALTO", "MEDIO", "BAIXO"]
+    resumo: str
+    evidencia_lote: str
+    guia_pratico: str
+    dispositivo_legal: str
+
+
 class GraphDefinition(BaseModel):
     """Representação serializável e Git-friendly de um fluxo analítico fiscal."""
 
     graph_id: str
     name: str
     description: str = ""
+    company_profile: CompanyProfile = Field(default_factory=CompanyProfile)
     nodes: list[NodeDefinition]
     edges: list[EdgeDefinition]
 
@@ -330,3 +403,84 @@ class DirectoryInspectResponse(BaseModel):
     exists: bool
     xml_count: int
     files: list[str]
+
+
+class LakeTableInfo(BaseModel):
+    """Metadados de uma tabela Parquet publicada no Data Lake da empresa."""
+
+    table_name: str
+    file_path: str
+    empresa_ref: str = ""
+    descricao: str = ""
+    source_run_id: str = ""
+    source_node_id: str = ""
+    source_kind: str = "approved"
+    row_count: int
+    columns: list[str]
+    published_at: str
+
+
+class SavedQuery(BaseModel):
+    """Consulta SQL DuckDB salva e compartilhável entre usuários do mesmo Data Lake."""
+
+    query_id: str = Field(min_length=1, pattern=r"^[a-zA-Z0-9_-]+$")
+    titulo: str = Field(min_length=1, max_length=120)
+    descricao: str = ""
+    autor: str = "Equipe Fiscal"
+    empresa_ref: str = ""
+    sql: str = Field(min_length=1)
+    tags: list[str] = Field(default_factory=list)
+    created_at: str = ""
+    updated_at: str = ""
+
+
+class LakeCatalogResponse(BaseModel):
+    """Catálogo completo do Data Lake (tabelas Parquet + queries compartilhadas)."""
+
+    lake_dir: str
+    tables: list[LakeTableInfo]
+    queries: list[SavedQuery]
+
+
+class PublishLakeTableRequest(BaseModel):
+    """Requisição para publicar a saída de um nó executado como tabela Parquet no Data Lake."""
+
+    run_id: str
+    node_id: str
+    kind: Literal["approved", "excluded"] = "approved"
+    table_name: str = Field(min_length=1, max_length=80)
+    empresa_ref: str = ""
+    descricao: str = ""
+    lake_dir: str | None = None
+
+
+class SaveQueryRequest(BaseModel):
+    """Requisição para salvar ou atualizar uma consulta compartilhável no Data Lake."""
+
+    query_id: str | None = None
+    titulo: str = Field(min_length=1, max_length=120)
+    descricao: str = ""
+    autor: str = "Equipe Fiscal"
+    empresa_ref: str = ""
+    sql: str = Field(min_length=1)
+    tags: list[str] = Field(default_factory=list)
+    lake_dir: str | None = None
+
+
+class RunLakeQueryRequest(BaseModel):
+    """Requisição para executar SQL somente-leitura diretamente sobre o Data Lake Parquet."""
+
+    sql: str = Field(min_length=1)
+    lake_dir: str | None = None
+    limit: int = Field(default=200, ge=1, le=2000)
+
+
+class RunLakeQueryResponse(BaseModel):
+    """Resultado de uma consulta SQL executada no Data Lake."""
+
+    lake_dir: str
+    columns: list[str]
+    rows: list[dict[str, Any]]
+    row_count: int
+    truncated: bool
+    duration_ms: float

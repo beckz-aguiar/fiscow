@@ -65,6 +65,7 @@ FRONTEND_DIST_DIR = _first_existing(
 USER_DATA_ROOT = user_data_dir()
 RUNS_DIR = USER_DATA_ROOT / "runs"
 UPLOADS_DIR = USER_DATA_ROOT / "uploads"
+DEFAULT_LAKE_DIR = USER_DATA_ROOT / "datalake"
 
 
 def ensure_runs_dir(base_dir: Path | None = None) -> Path:
@@ -78,6 +79,18 @@ def ensure_uploads_dir(base_dir: Path | None = None) -> Path:
     """Garante que o diretório local de uploads de XMLs exista."""
     target = base_dir or UPLOADS_DIR
     target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def resolve_lake_dir(lake_dir: str | None = None) -> Path:
+    """Resolve a pasta do Data Lake (local ou pasta compartilhada em rede/OneDrive)."""
+    if not lake_dir or not lake_dir.strip():
+        target = DEFAULT_LAKE_DIR
+    else:
+        candidate = Path(lake_dir.strip())
+        target = candidate if candidate.is_absolute() else (USER_DATA_ROOT / candidate).resolve()
+    (target / "tables").mkdir(parents=True, exist_ok=True)
+    (target / "queries").mkdir(parents=True, exist_ok=True)
     return target
 
 

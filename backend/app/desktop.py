@@ -172,6 +172,7 @@ class DesktopApi:
             "html": ("Dossiê HTML (*.html)",),
             "md": ("Dossiê Markdown (*.md)",),
             "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
+            "query": ("Consulta Data Lake (*.query.json;*.json)",),
         }
         result = self._window.create_file_dialog(
             webview.FileDialog.SAVE,

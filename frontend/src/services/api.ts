@@ -5,8 +5,12 @@ import type {
   DirectoryInspectResponse,
   DossierResult,
   GraphDefinition,
+  LakeCatalogResponse,
+  LakeTableInfo,
   LegalRulePack,
   RunFlowResponse,
+  RunLakeQueryResponse,
+  SavedQuery,
   UploadBatchResponse,
 } from '../types/fiscow';
 
@@ -88,5 +92,63 @@ export const fiscowApi = {
     requestJson<DossierResult>(`/api/runs/${encodeURIComponent(runId)}/dossier`, {
       method: 'POST',
       body: JSON.stringify({ brand_theme: brandTheme, title }),
+    }),
+
+  getLakeCatalog: (lakeDir?: string) =>
+    requestJson<LakeCatalogResponse>(
+      lakeDir && lakeDir.trim()
+        ? `/api/lake/catalog?lake_dir=${encodeURIComponent(lakeDir.trim())}`
+        : '/api/lake/catalog',
+    ),
+
+  publishTableToLake: (payload: {
+    run_id: string;
+    node_id: string;
+    kind: 'approved' | 'excluded';
+    table_name: string;
+    empresa_ref?: string;
+    descricao?: string;
+    lake_dir?: string;
+  }) =>
+    requestJson<LakeTableInfo>('/api/lake/tables/publish', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteLakeTable: (tableName: string, lakeDir?: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/lake/tables/${encodeURIComponent(tableName)}${
+        lakeDir && lakeDir.trim() ? `?lake_dir=${encodeURIComponent(lakeDir.trim())}` : ''
+      }`,
+      { method: 'DELETE' },
+    ),
+
+  saveLakeQuery: (payload: {
+    query_id?: string;
+    titulo: string;
+    descricao?: string;
+    autor?: string;
+    empresa_ref?: string;
+    sql: string;
+    tags?: string[];
+    lake_dir?: string;
+  }) =>
+    requestJson<SavedQuery>('/api/lake/queries', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteLakeQuery: (queryId: string, lakeDir?: string) =>
+    requestJson<{ deleted: boolean }>(
+      `/api/lake/queries/${encodeURIComponent(queryId)}${
+        lakeDir && lakeDir.trim() ? `?lake_dir=${encodeURIComponent(lakeDir.trim())}` : ''
+      }`,
+      { method: 'DELETE' },
+    ),
+
+  runLakeQuery: (sql: string, lakeDir?: string, limit = 200) =>
+    requestJson<RunLakeQueryResponse>('/api/lake/queries/run', {
+      method: 'POST',
+      body: JSON.stringify({ sql, lake_dir: lakeDir?.trim() || null, limit }),
     }),
 };

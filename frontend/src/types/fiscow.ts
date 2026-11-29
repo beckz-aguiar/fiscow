@@ -5,6 +5,25 @@ export type NodeType =
   | 'dossier_export'
   | 'note';
 
+export type CompanySector =
+  | 'industria'
+  | 'comercio_atacadista'
+  | 'comercio_varejista'
+  | 'transporte_logistica'
+  | 'agronegocio'
+  | 'servicos';
+
+export type TaxRegime = 'lucro_real' | 'lucro_presumido' | 'simples_nacional';
+
+export interface CompanyProfile {
+  razao_social: string;
+  cnpj: string;
+  uf_sede: string;
+  ramo_atividade: CompanySector;
+  regime_tributario: TaxRegime;
+  caracteristicas: string[];
+}
+
 export type FilterOperator =
   | 'eq'
   | 'neq'
@@ -126,6 +145,7 @@ export interface GraphDefinition {
   graph_id: string;
   name: string;
   description: string;
+  company_profile?: CompanyProfile;
   nodes: NodeDefinition[];
   edges: EdgeDefinition[];
 }
@@ -209,6 +229,46 @@ export interface DirectoryInspectResponse {
   files: string[];
 }
 
+export interface LakeTableInfo {
+  table_name: string;
+  file_path: string;
+  empresa_ref: string;
+  descricao: string;
+  source_run_id: string;
+  source_node_id: string;
+  source_kind: string;
+  row_count: number;
+  columns: string[];
+  published_at: string;
+}
+
+export interface SavedQuery {
+  query_id: string;
+  titulo: string;
+  descricao: string;
+  autor: string;
+  empresa_ref: string;
+  sql: string;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LakeCatalogResponse {
+  lake_dir: string;
+  tables: LakeTableInfo[];
+  queries: SavedQuery[];
+}
+
+export interface RunLakeQueryResponse {
+  lake_dir: string;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  row_count: number;
+  truncated: boolean;
+  duration_ms: number;
+}
+
 export interface PyWebViewDesktopApi {
   get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
   select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
@@ -223,7 +283,7 @@ export interface PyWebViewDesktopApi {
   save_text_file: (
     defaultFilename: string,
     content: string,
-    kind: 'html' | 'md' | 'json',
+    kind: 'html' | 'md' | 'json' | 'query',
   ) => Promise<{ saved: boolean; path?: string }>;
   open_flow_file: () => Promise<{ cancelled: boolean; path?: string; content?: string }>;
 }

@@ -12,6 +12,7 @@ import polars as pl
 from app.config import ensure_runs_dir, resolve_data_directory
 from app.domain.models import (
     BrandTheme,
+    CompanyProfile,
     DossierResult,
     EdgeDefinition,
     FilterCondition,
@@ -510,6 +511,19 @@ def build_default_example_graph() -> GraphDefinition:
             "Fluxo de exemplo pronto para demonstrar Data Quality Fiscal na entrada, "
             "Trilha de Exclusões auditável, aplicação de pacote YAML com base legal e "
             "compilação do Dossiê Didático."
+        ),
+        company_profile=CompanyProfile(
+            razao_social="Indústria & Distribuição Paulista Exemplo Ltda",
+            cnpj="12.345.678/0001-95",
+            uf_sede="SP",
+            ramo_atividade="industria",
+            regime_tributario="lucro_real",
+            caracteristicas=[
+                "usa_materiais_intermediarios",
+                "opera_interestadual",
+                "possui_frete_insumos",
+                "consome_energia_eletrica_producao",
+            ],
         ),
         nodes=[
             NodeDefinition(

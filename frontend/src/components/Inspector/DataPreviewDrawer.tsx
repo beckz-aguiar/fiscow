@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Database,
   Table2,
   XCircle,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ interface DataPreviewDrawerProps {
   selectedNodeId: string | null;
   summaries: Record<string, NodeExecutionSummary>;
   onSelectNode: (nodeId: string) => void;
+  onPublishToLake: (nodeId: string, kind: 'approved' | 'excluded') => void;
 }
 
 type DataTab = 'approved' | 'excluded' | 'quality';
@@ -87,6 +89,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   selectedNodeId,
   summaries,
   onSelectNode,
+  onPublishToLake,
 }) => {
   const dataNodes = nodes.filter((n) => n.type !== 'note');
   const activeNodeId =
@@ -219,14 +222,27 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggle}
-          className="inline-flex items-center gap-1 rounded-md border border-brand-border bg-brand-background px-2.5 py-1 text-xs font-semibold text-brand-muted hover:text-brand-secondary"
-        >
-          <ChevronDown className="h-3.5 w-3.5" />
-          Recolher
-        </button>
+        <div className="flex items-center gap-1.5">
+          {runId && activeNodeId && tab !== 'quality' && (
+            <button
+              type="button"
+              onClick={() => onPublishToLake(activeNodeId, tab)}
+              title="Salvar esta tabela como Parquet no Data Lake compartilhável"
+              className="inline-flex items-center gap-1 rounded-md border border-brand-primary/50 bg-brand-background px-2.5 py-1 text-xs font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
+            >
+              <Database className="h-3.5 w-3.5" />
+              Publicar no Lake
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex items-center gap-1 rounded-md border border-brand-border bg-brand-background px-2.5 py-1 text-xs font-semibold text-brand-muted hover:text-brand-secondary"
+          >
+            <ChevronDown className="h-3.5 w-3.5" />
+            Recolher
+          </button>
+        </div>
       </div>
 
       {/* KPI Strip compacto (inspiração FlowBix) quando nó de Regra Fiscal */}

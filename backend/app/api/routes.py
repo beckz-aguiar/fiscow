@@ -24,12 +24,27 @@ from app.domain.models import (
     DossierExportRequest,
     DossierResult,
     GraphDefinition,
+    LakeCatalogResponse,
+    LakeTableInfo,
     LegalRulePack,
+    PublishLakeTableRequest,
     RunFlowRequest,
     RunFlowResponse,
+    RunLakeQueryRequest,
+    RunLakeQueryResponse,
+    SavedQuery,
+    SaveQueryRequest,
     UploadBatchResponse,
 )
 from app.engine.dag import CycleDetectedError, GraphValidationError
+from app.engine.datalake import (
+    delete_lake_table,
+    delete_shared_query,
+    execute_lake_sql,
+    list_lake_catalog,
+    publish_node_table_to_lake,
+    save_shared_query,
+)
 from app.engine.executor import build_default_example_graph, execute_graph
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
@@ -222,3 +237,88 @@ def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierRes
             )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+# === ROTAS DO DATA LAKE PARQUET + QUERIES COMPARTILHÁVEIS ===
+
+
+@router.get("/lake/catalog", response_model=LakeCatalogResponse)
+def get_lake_catalog(lake_dir: str | None = Query(default=None)) -> LakeCatalogResponse:
+    """Lista tabelas Parquet e consultas SQL compartilhadas no Data Lake."""
+    return list_lake_catalog(lake_dir=lake_dir)
+
+
+@router.post("/lake/tables/publish", response_model=LakeTableInfo)
+def publish_table_to_lake(payload: PublishLakeTableRequest) -> LakeTableInfo:
+    """Publica o resultado (aprovados ou excluídos) de um nó como Parquet no Data Lake."""
+    db_path = _get_run_db_path(payload.run_id)
+    try:
+        return publish_node_table_to_lake(
+            run_db_path=db_path,
+            run_id=payload.run_id,
+            node_id=payload.node_id,
+            kind=payload.kind,
+            table_name=payload.table_name,
+            empresa_ref=payload.empresa_ref,
+            descricao=payload.descricao,
+            lake_dir=payload.lake_dir,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lake/tables/{table_name}")
+def remove_lake_table(
+    table_name: str,
+    lake_dir: str | None = Query(default=None),
+) -> dict[str, bool]:
+    """Remove uma tabela Parquet publicada do Data Lake."""
+    removed = delete_lake_table(table_name=table_name, lake_dir=lake_dir)
+    if not removed:
+        raise HTTPException(
+            status_code=404, detail=f"Tabela '{table_name}' não encontrada no lake."
+        )
+    return {"deleted": True}
+
+
+@router.post("/lake/queries", response_model=SavedQuery)
+def save_lake_query(payload: SaveQueryRequest) -> SavedQuery:
+    """Salva uma consulta SQL compartilhável (.query.json) no Data Lake da empresa."""
+    try:
+        return save_shared_query(
+            titulo=payload.titulo,
+            sql=payload.sql,
+            query_id=payload.query_id,
+            descricao=payload.descricao,
+            autor=payload.autor,
+            empresa_ref=payload.empresa_ref,
+            tags=payload.tags,
+            lake_dir=payload.lake_dir,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lake/queries/{query_id}")
+def remove_lake_query(
+    query_id: str,
+    lake_dir: str | None = Query(default=None),
+) -> dict[str, bool]:
+    """Exclui uma consulta salva do Data Lake."""
+    removed = delete_shared_query(query_id=query_id, lake_dir=lake_dir)
+    if not removed:
+        raise HTTPException(status_code=404, detail=f"Consulta '{query_id}' não encontrada.")
+    return {"deleted": True}
+
+
+@router.post("/lake/queries/run", response_model=RunLakeQueryResponse)
+def run_lake_query(payload: RunLakeQueryRequest) -> RunLakeQueryResponse:
+    """Executa uma consulta SQL DuckDB somente-leitura diretamente sobre os Parquets do Lake."""
+    try:
+        return execute_lake_sql(
+            sql=payload.sql,
+            lake_dir=payload.lake_dir,
+            limit=payload.limit,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

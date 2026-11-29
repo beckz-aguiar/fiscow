@@ -1,0 +1,182 @@
+pack_id: oportunidades_fiscais_setoriais
+nome: "Guia Público de Oportunidades Fiscais por Perfil Empresarial"
+versao: "0.1.0"
+descricao: >-
+  Catálogo declarativo, público e 100% determinístico de oportunidades e pontos de revisão
+  tributária cruzados com o perfil da empresa (ramo, regime e características operacionais)
+  e com os números apurados no lote de NF-e. Não utiliza IA; cada recomendação cita base legal
+  e checklist documental objetivo.
+oportunidades:
+  - opportunity_id: "OPP_MATERIAIS_INTERMEDIARIOS_ICMS"
+    titulo: "Crédito de ICMS sobre Materiais Intermediários no Processo Produtivo"
+    tributo: "ICMS"
+    impacto: "ALTO"
+    ramos: ["industria", "agronegocio"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: ["usa_materiais_intermediarios"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      Empresas industriais frequentemente escrituram materiais intermediários (como ferramentas
+      de desgaste direto, produtos químicos auxiliares, abrasivos, moldes consumidos no processo
+      e embalagens industriais) como "uso e consumo" (CFOP 1556/2556) sem aproveitar crédito de ICMS,
+      perdendo retorno tributário legítimo.
+    guia_pratico: >-
+      1) Levante as NF-es de entrada escrituradas como uso e consumo (CFOP 1556/2556);
+      2) Classifique itens que sofrem contato físico, desgaste ou consumo imediato e integral na
+      industrialização com apoio de laudo técnico de engenharia;
+      3) Verifique a legislação estadual (ex.: DN CAT/SP 01/2001) e apure o crédito extemporâneo
+      dos últimos 5 anos com memória de cálculo por chave NF-e.
+    dispositivo_legal: "LC nº 87/1996 (Lei Kandir), art. 20; Decisão Normativa CAT/SP nº 01/2001"
+
+  - opportunity_id: "OPP_INSUMOS_PIS_COFINS_TEMA779"
+    titulo: "Créditos de PIS/COFINS Não Cumulativo sobre Insumos Essenciais e Relevantes"
+    tributo: "PIS/COFINS"
+    impacto: "ALTO"
+    ramos: ["industria", "agronegocio", "transporte_logistica", "servicos"]
+    regimes: ["lucro_real"]
+    caracteristicas_qualquer: ["usa_materiais_intermediarios", "possui_frete_insumos", "consome_energia_eletrica_producao"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      No Lucro Real (regime não cumulativo), o conceito de insumo abrange bens e serviços
+      essenciais ou relevantes ao processo produtivo ou à prestação de serviços — incluindo
+      materiais intermediários, manutenção de máquinas produtivas, EPIs obrigatórios e embalagens
+      de transporte — com crédito combinado de 9,25% (1,65% PIS + 7,60% COFINS).
+    guia_pratico: >-
+      1) Cruze o plano de contas de custos produtivos com os registros C100/C170 da EFD-Contribuições;
+      2) Identifique itens sem CST de crédito (50–56) que atendam ao teste de subtração do STJ;
+      3) Formalize parecer técnico operacional por centro de custo antes de retificar ou compensar via PER/DCOMP.
+    dispositivo_legal: "Leis nº 10.637/2002 e 10.833/2003, art. 3º, II; STJ REsp 1.221.170 (Tema 779); PN COSIT/RFB nº 5/2018"
+
+  - opportunity_id: "OPP_RESTITUICAO_ICMS_A_MAIOR_LOTE"
+    titulo: "Recuperação de ICMS Destacado a Maior Identificado no Lote Auditado"
+    tributo: "ICMS"
+    impacto: "ALTO"
+    ramos: ["industria", "comercio_atacadista", "comercio_varejista", "agronegocio", "transporte_logistica", "servicos"]
+    regimes: ["lucro_real", "lucro_presumido", "simples_nacional"]
+    caracteristicas_qualquer: []
+    exige_divergencia_maior: true
+    exige_icms_destacado: false
+    resumo: >-
+      A conferência determinística das notas fiscais deste fluxo detectou itens com ICMS destacado
+      acima da alíquota legal esperada para o CFOP e par de UFs, indicando recolhimento a maior
+      passível de revisão e recuperação administrativa.
+    guia_pratico: >-
+      1) Inspecione na Memória de Cálculo os itens marcados como DIVERGENTE_A_MAIOR;
+      2) Confirme se não há adicional de FECOP/FCP ou regime específico para o NCM;
+      3) Colete declaração de não aproveitamento do crédito pelo destinatário (CTN art. 166) ou
+      utilize o rito estadual de crédito/restituição aplicável.
+    dispositivo_legal: "CTN (Lei nº 5.172/1966), art. 165 e art. 166; RICMS/SP, art. 63, inciso VII"
+
+  - opportunity_id: "OPP_EXCLUSAO_ICMS_BASE_PIS_COFINS"
+    titulo: "Conferência da Exclusão do ICMS Destacado da Base do PIS/COFINS (Tema 69 STF)"
+    tributo: "PIS/COFINS"
+    impacto: "MEDIO"
+    ramos: ["industria", "comercio_atacadista", "comercio_varejista", "agronegocio"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: []
+    exige_divergencia_maior: false
+    exige_icms_destacado: true
+    resumo: >-
+      O ICMS destacado nas notas fiscais de saída não compõe a base de cálculo do PIS e da COFINS.
+      Conferir se o ERP exclui corretamente o ICMS destacado (e não apenas o saldo recolhido em guia)
+      evita recolhimento indevido mensal sobre o faturamento.
+    guia_pratico: >-
+      1) Compare o total de ICMS destacado nos XMLs de saída autorizados com a dedução lançada no
+      registro M210/M610 ou C170 da EFD-Contribuições;
+      2) Verifique também devoluções de venda e notas complementares para manter simetria na apuração.
+    dispositivo_legal: "STF RE 574.706 (Tema 69); IN RFB nº 2.121/2022, art. 26, XII"
+
+  - opportunity_id: "OPP_ENERGIA_ELETRICA_PRODUCAO"
+    titulo: "Crédito de ICMS e PIS/COFINS sobre Energia Elétrica Consumida na Operação"
+    tributo: "ICMS / PIS / COFINS"
+    impacto: "MEDIO"
+    ramos: ["industria", "agronegocio", "comercio_varejista", "comercio_atacadista"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: ["consome_energia_eletrica_producao"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      A parcela de energia elétrica consumida no processo de industrialização gera crédito integral
+      de ICMS mediante laudo técnico de rateio, e no Lucro Real gera crédito de PIS/COFINS sobre
+      toda a energia consumida nos estabelecimentos da pessoa jurídica.
+    guia_pratico: >-
+      1) Obtenha laudo técnico elétrico separando setor produtivo (industrialização) de área administrativa;
+      2) Aplique o percentual técnico sobre as faturas de energia (modelo 06/66) para aproveitamento de ICMS;
+      3) No Lucro Real, valide o aproveitamento integral de 9,25% de PIS/COFINS no registro C500.
+    dispositivo_legal: "LC nº 87/1996, art. 33, II, 'b'; Leis nº 10.637/2002 e 10.833/2003, art. 3º, III"
+
+  - opportunity_id: "OPP_FRETE_SOBRE_INSUMOS"
+    titulo: "Aproveitamento de Créditos de Frete na Aquisição de Insumos e Mercadorias"
+    tributo: "ICMS / PIS / COFINS"
+    impacto: "MEDIO"
+    ramos: ["industria", "comercio_atacadista", "comercio_varejista", "agronegocio"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: ["possui_frete_insumos"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      Quando o frete na compra de insumos ou mercadorias para revenda é suportado pelo adquirente
+      (FOB), o valor integra o custo de aquisição e gera crédito tanto de ICMS (CT-e vinculado) quanto
+      de PIS/COFINS no Lucro Real.
+    guia_pratico: >-
+      1) Cruze CT-es de entrada (modelo 57) com as chaves de NF-e de aquisição de insumos/revenda;
+      2) Verifique CT-es sem crédito destacado na EFD ICMS/IPI (D100/D190) e EFD-Contribuições (D100/D101/D105).
+    dispositivo_legal: "LC nº 87/1996, art. 20; IN RFB nº 2.121/2022, art. 176; Solução de Consulta COSIT nº 99/2018"
+
+  - opportunity_id: "OPP_ST_E_MONOFASICOS"
+    titulo: "Segregação de Receitas Monofásicas e Ressarcimento de ICMS-ST"
+    tributo: "ICMS-ST / PIS / COFINS"
+    impacto: "ALTO"
+    ramos: ["comercio_varejista", "comercio_atacadista", "industria"]
+    regimes: ["simples_nacional", "lucro_presumido", "lucro_real"]
+    caracteristicas_qualquer: ["vende_produtos_st_monofasico"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      Empresas que revendem itens sujeitos a PIS/COFINS monofásico (autopeças, bebidas frias,
+      farmacêuticos, cosméticos, combustíveis) ou ICMS-ST frequentemente pagam imposto em duplicidade
+      por falha de cadastro de NCM/CEST no PDV ou no PGDAS-D.
+    guia_pratico: >-
+      1) Audite a tabela de NCMs e CSTs das saídas separando produtos monofásicos (CST 04) e com ICMS-ST;
+      2) No Simples Nacional, confira se as receitas monofásicas e com ST foram segregadas no PGDAS-D;
+      3) Em saídas interestaduais ou vendas abaixo da base presumida de ST, avalie ressarcimento estadual (ex.: e-Ressarcimento / Portaria CAT 42/2018 em SP).
+    dispositivo_legal: "LC nº 123/2006, art. 18, § 4º-A; STF RE 593.849 (Tema 201); Portaria CAT/SP nº 42/2018"
+
+  - opportunity_id: "OPP_OPERACOES_INTERESTADUAIS_DIFAL"
+    titulo: "Revisão de Alíquotas Interestaduais, Benefícios Fiscais e DIFAL"
+    tributo: "ICMS"
+    impacto: "MEDIO"
+    ramos: ["industria", "comercio_atacadista", "comercio_varejista", "agronegocio"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: ["opera_interestadual"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      Operações interestaduais exigem controle rigoroso entre alíquotas de 4% (importados — Resolução SF 13/2012),
+      7% e 12% (Resolução SF 22/1989), bem como a condição de contribuinte vs. não contribuinte (DIFAL — LC 190/2022).
+    guia_pratico: >-
+      1) Valide o campo origem da mercadoria (orig 1, 2, 3 ou 8 exige 4% em operações interestaduais);
+      2) Verifique a inscrição estadual do destinatário para evitar destaque indevido de DIFAL em vendas a contribuintes;
+      3) Revise convênios CONFAZ de redução de base de cálculo aplicáveis aos NCMs principais.
+    dispositivo_legal: "Resoluções do Senado Federal nº 22/1989 e nº 13/2012; LC nº 190/2022"
+
+  - opportunity_id: "OPP_EXPORTACAO_CREDITO_ACUMULADO"
+    titulo: "Manutenção e Monetização de Créditos Acumulados na Exportação"
+    tributo: "ICMS / PIS / COFINS / IPI"
+    impacto: "ALTO"
+    ramos: ["industria", "agronegocio", "comercio_atacadista"]
+    regimes: ["lucro_real", "lucro_presumido"]
+    caracteristicas_qualquer: ["exporta_mercadorias"]
+    exige_divergencia_maior: false
+    exige_icms_destacado: false
+    resumo: >-
+      Exportações possuem imunidade de ICMS e isenção de PIS/COFINS/IPI com garantia constitucional
+      de manutenção integral dos créditos das entradas, que podem ser compensados com outros tributos
+      federais ou transferidos/monetizados no âmbito estadual.
+    guia_pratico: >-
+      1) Segregue CFOPs de exportação (7101/7102/5501/6501) vinculando DU-E e comprovantes de embarque;
+      2) Apure saldos credores de PIS/COFINS para ressarcimento/compensação via PER/DCOMP;
+      3) Estruture o controle de crédito acumulado de ICMS conforme o sistema estadual (ex.: e-CredAc em SP).
+    dispositivo_legal: "CF/88, art. 155, § 2º, X, 'a'; LC nº 87/1996, art. 25; Lei nº 10.833/2003, art. 5º"

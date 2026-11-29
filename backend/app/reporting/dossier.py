@@ -1,4 +1,4 @@
-"""Compilador determinístico do Dossiê Didático (Markdown + HTML com CSS Variables white-label)."""
+"""Compilador determinístico do Dossiê Didático (Markdown + HTML largo com perfil empresarial e CSS Variables)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,12 @@ from app.domain.models import (
     NodeExecutionSummary,
 )
 from app.engine.store import DuckDBAuditStore
+from app.rules.opportunities import (
+    FEATURE_LABELS,
+    REGIME_LABELS,
+    SECTOR_LABELS,
+    evaluate_fiscal_opportunities,
+)
 
 SAFE_DATA_IMAGE_RE = re.compile(
     r"^data:image/(?:png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$"
@@ -84,10 +90,15 @@ def compile_dossier(
     brand_theme: BrandTheme | None = None,
     title: str | None = None,
 ) -> DossierResult:
-    """Compila Dossiê determinístico (Markdown e HTML estilizado com BrandTheme)."""
+    """Compila Dossiê determinístico (Markdown e HTML largo estilizado com BrandTheme)."""
     theme = brand_theme or resolve_default_brand_theme()
     generated_at = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     report_title = title or f"Dossiê Fiscal — {graph.name}"
+
+    profile = graph.company_profile
+    sector_label = SECTOR_LABELS.get(profile.ramo_atividade, profile.ramo_atividade)
+    regime_label = REGIME_LABELS.get(profile.regime_tributario, profile.regime_tributario)
+    feature_labels = [FEATURE_LABELS.get(f, f) for f in profile.caracteristicas]
 
     # Coleta de métricas consolidadas e amostras determinísticas do DuckDB
     dq_report = None
@@ -97,6 +108,8 @@ def compile_dossier(
 
     for node_id in execution_order:
         summary = summaries[node_id]
+        if summary.node_type == "note":
+            continue
         if summary.data_quality is not None:
             dq_report = summary.data_quality
         if summary.node_type == "legal_rule_apply":
@@ -121,6 +134,12 @@ def compile_dossier(
         calc_page = store.inspect_node(run_id, rule_node_id, kind="approved", limit=100, offset=0)
         calculation_rows = calc_page.rows
 
+    opportunities = evaluate_fiscal_opportunities(
+        profile=profile,
+        calculation_rows=calculation_rows,
+        rule_metrics=rule_metrics,
+    )
+
     # 1. Montagem do Markdown determinístico
     md_lines: list[str] = [
         f"# {report_title}",
@@ -130,6 +149,8 @@ def compile_dossier(
         f"- **Execução (Run ID):** `{run_id}`",
         f"- **Data de emissão:** `{generated_at}`",
         f"- **Fluxo:** `{graph.graph_id}` — {graph.name}",
+        f"- **Empresa Auditada:** {profile.razao_social or 'Não informada'} ({profile.cnpj or 'CNPJ não informado'})",
+        f"- **Perfil Fiscal:** {sector_label} · {regime_label} · UF {profile.uf_sede}",
         "- **Motor:** Polars + DuckDB (álgebra relacional pura, sem IA embarcada)",
         "",
         "## 1. Resumo das Etapas do Fluxo (Trilha de Auditoria)",
@@ -140,16 +161,47 @@ def compile_dossier(
 
     for node_id in execution_order:
         s = summaries[node_id]
+        if s.node_type == "note":
+            continue
         legal_ref = s.base_legal.dispositivo_legal or "—"
         md_lines.append(
             f"| {s.label} | `{s.node_type}` | {s.input_count} | {s.approved_count} | "
             f"{s.excluded_count} | {legal_ref} |"
         )
 
-    md_lines.extend(["", "## 2. Raciocínio Tributário Passo a Passo", ""])
-    for idx, node_id in enumerate(execution_order, start=1):
+    if opportunities:
+        md_lines.extend(
+            [
+                "",
+                "## 2. Perfil Empresarial & Oportunidades Fiscais Mapeadas (Regras Públicas e Guias)",
+                "",
+                f"- **Ramo de atividade:** {sector_label}",
+                f"- **Regime tributário:** {regime_label}",
+                f"- **UF sede:** {profile.uf_sede}",
+                f"- **Características operacionais:** {'; '.join(feature_labels) if feature_labels else 'Nenhuma marcada'}",
+                "",
+            ]
+        )
+        for opp in opportunities:
+            md_lines.extend(
+                [
+                    f"### [{opp.impacto}] {opp.titulo} (`{opp.tributo}`)",
+                    f"- **Contexto:** {opp.resumo}",
+                    f"- **Evidência / Vínculo com o lote:** {opp.evidencia_lote}",
+                    f"- **Guia prático de validação:** {opp.guia_pratico}",
+                    f"- **Base Legal Pública:** {opp.dispositivo_legal}",
+                    "",
+                ]
+            )
+
+    md_lines.extend(["## 3. Raciocínio Tributário Passo a Passo", ""])
+    step_num = 0
+    for node_id in execution_order:
         s = summaries[node_id]
-        md_lines.append(f"### 2.{idx}. {s.label}")
+        if s.node_type == "note":
+            continue
+        step_num += 1
+        md_lines.append(f"### 3.{step_num}. {s.label}")
         if s.descricao_simples:
             md_lines.append(f"{s.descricao_simples}")
         if s.base_legal.dispositivo_legal:
@@ -174,7 +226,7 @@ def compile_dossier(
     if dq_report is not None:
         md_lines.extend(
             [
-                "## 3. Data Quality Fiscal na Entrada",
+                "## 4. Data Quality Fiscal na Entrada",
                 "",
                 f"- Arquivos XML lidos: **{dq_report.arquivos_lidos}**",
                 f"- Notas fiscais únicas: **{dq_report.notas_unicas}**",
@@ -200,7 +252,7 @@ def compile_dossier(
     if excluded_samples:
         md_lines.extend(
             [
-                "## 4. Trilha de Exclusões (Registros Descartados e Motivos)",
+                "## 5. Trilha de Exclusões (Registros Descartados e Motivos)",
                 "",
                 "| Etapa | NF / Item | CFOP | Chave NF-e | Motivo da Exclusão |",
                 "| :--- | :--- | :--- | :--- | :--- |",
@@ -216,7 +268,7 @@ def compile_dossier(
     if calculation_rows:
         md_lines.extend(
             [
-                "## 5. Memória de Cálculo por Item (Chave NF-e)",
+                "## 6. Memória de Cálculo por Item (Chave NF-e)",
                 "",
                 f"- **Base de Cálculo ICMS analisada:** {_fmt_brl(rule_metrics.get('total_bc_icms', 0))}",
                 f"- **ICMS Destacado nas notas:** {_fmt_brl(rule_metrics.get('total_icms_destacado', 0))}",
@@ -240,7 +292,7 @@ def compile_dossier(
 
     markdown_text = "\n".join(md_lines)
 
-    # 2. Montagem do HTML autocontido usando exclusivamente CSS Variables do BrandTheme
+    # 2. Montagem do HTML autocontido LARGO usando exclusivamente CSS Variables do BrandTheme
     logo_data_uri = _resolve_logo_data_uri(theme)
     logo_html = (
         f'<img class="brand-logo" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
@@ -251,6 +303,8 @@ def compile_dossier(
     step_rows_html = []
     for node_id in execution_order:
         s = summaries[node_id]
+        if s.node_type == "note":
+            continue
         legal_txt = html.escape(s.base_legal.dispositivo_legal or "—")
         step_rows_html.append(
             "<tr>"
@@ -263,6 +317,55 @@ def compile_dossier(
             "</tr>"
         )
 
+    # Seção Perfil da Empresa + Oportunidades Fiscais Determinísticas
+    feature_pills = "".join(
+        f"<span class='chip'>{html.escape(lbl)}</span>" for lbl in feature_labels
+    )
+    opp_cards_html = []
+    for opp in opportunities:
+        impact_cls = (
+            "badge-approved"
+            if opp.impacto == "ALTO"
+            else ("badge-warning" if opp.impacto == "MEDIO" else "badge-neutral")
+        )
+        opp_cards_html.append(
+            "<article class='opp-card'>"
+            "<div class='opp-head'>"
+            f"<strong>{html.escape(opp.titulo)}</strong>"
+            "<div class='opp-tags'>"
+            f"<span class='badge {impact_cls}'>Impacto {html.escape(opp.impacto)}</span>"
+            f"<code>{html.escape(opp.tributo)}</code>"
+            "</div>"
+            "</div>"
+            f"<p class='opp-summary'>{html.escape(opp.resumo)}</p>"
+            f"<div class='opp-evidence'><strong>Evidência no lote:</strong> {html.escape(opp.evidencia_lote)}</div>"
+            f"<div class='opp-guide'><strong>Guia prático de validação:</strong> {html.escape(opp.guia_pratico)}</div>"
+            f"<div class='muted'><strong>Base legal pública:</strong> {html.escape(opp.dispositivo_legal)}</div>"
+            "</article>"
+        )
+
+    company_display = profile.razao_social or "Empresa em Auditoria"
+    cnpj_display = f" · CNPJ {profile.cnpj}" if profile.cnpj else ""
+    opportunities_html = (
+        "<section class='card'>"
+        "<h2>Perfil da Empresa Auditada &amp; Oportunidades Fiscais (Regras Públicas e Guias)</h2>"
+        "<div class='profile-bar'>"
+        f"<div><strong>{html.escape(company_display)}</strong><span class='muted'>{html.escape(cnpj_display)}</span></div>"
+        "<div class='profile-pills'>"
+        f"<span class='chip chip-primary'>{html.escape(sector_label)}</span>"
+        f"<span class='chip chip-primary'>{html.escape(regime_label)}</span>"
+        f"<span class='chip'>UF {html.escape(profile.uf_sede)}</span>"
+        "</div>"
+        "</div>"
+        + (f"<div class='feature-list'>{feature_pills}</div>" if feature_pills else "")
+        + (
+            f"<div class='opp-grid'>{''.join(opp_cards_html)}</div>"
+            if opp_cards_html
+            else "<p class='muted'>Nenhuma oportunidade setorial mapeada para o perfil selecionado.</p>"
+        )
+        + "</section>"
+    )
+
     dq_html = ""
     if dq_report is not None:
         dq_items_html = []
@@ -274,7 +377,7 @@ def compile_dossier(
                 f"<td><span class='badge {badge_cls}'>{html.escape(issue.severidade.upper())}</span></td>"
                 f"<td><code>{html.escape(issue.codigo)}</code></td>"
                 f"<td><strong>{html.escape(issue.titulo)}</strong><div class='muted'>{html.escape(issue.descricao)}</div></td>"
-                f"<td><code>{html.escape(str(ref))}</code></td>"
+                f"<td><code class='wrap-code'>{html.escape(str(ref))}</code></td>"
                 "</tr>"
             )
         dq_html = (
@@ -300,7 +403,7 @@ def compile_dossier(
         excl_rows_html = [
             "<tr>"
             f"<td>{html.escape(str(item['etapa']))}</td>"
-            f"<td>NF {html.escape(str(item['numero_nf']))} / #{html.escape(str(item['n_item']))}</td>"
+            f"<td class='nowrap'>NF {html.escape(str(item['numero_nf']))} / #{html.escape(str(item['n_item']))}</td>"
             f"<td><code>{html.escape(str(item['cfop']))}</code></td>"
             f"<td><code class='chave'>{html.escape(str(item['chave_nfe']))}</code></td>"
             f"<td><span class='txt-excluded'>{html.escape(str(item['motivo_exclusao']))}</span></td>"
@@ -324,8 +427,8 @@ def compile_dossier(
             badge_cls = "badge-approved" if situacao == "CONFORME" else "badge-warning"
             calc_rows_html.append(
                 "<tr>"
-                f"<td>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"
-                f"<td>{html.escape(str(row.get('uf_emit')))} → {html.escape(str(row.get('uf_dest')))}</td>"
+                f"<td class='nowrap'>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"
+                f"<td class='nowrap'>{html.escape(str(row.get('uf_emit')))} → {html.escape(str(row.get('uf_dest')))}</td>"
                 f"<td><code>{html.escape(str(row.get('cfop')))}</code></td>"
                 f"<td class='num'>{html.escape(_fmt_brl(row.get('v_bc_icms')))}</td>"
                 f"<td class='num'>{html.escape(_fmt_pct(row.get('p_icms')))}</td>"
@@ -334,7 +437,7 @@ def compile_dossier(
                 f"<td class='num'>{html.escape(_fmt_brl(row.get('icms_esperado')))}</td>"
                 f"<td class='num'><strong>{html.escape(_fmt_brl(row.get('diferenca_icms')))}</strong></td>"
                 f"<td><span class='badge {badge_cls}'>{html.escape(situacao)}</span></td>"
-                f"<td><code>{html.escape(str(row.get('regra_id')))}</code></td>"
+                f"<td><code class='wrap-code'>{html.escape(str(row.get('regra_id')))}</code></td>"
                 "</tr>"
             )
         calc_html = (
@@ -346,10 +449,10 @@ def compile_dossier(
             f"<div class='kpi'><span class='kpi-label'>ICMS Esperado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_icms_esperado', 0)))}</strong></div>"
             f"<div class='kpi'><span class='kpi-label'>Diferença Líquida</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca_icms', 0)))}</strong></div>"
             "</div>"
-            "<table><thead><tr>"
+            "<table class='calc-table'><thead><tr>"
             "<th>NF / Item</th><th>UF</th><th>CFOP</th><th class='num'>Base ICMS</th>"
-            "<th class='num'>Alíq. Nota</th><th class='num'>Alíq. Regra</th>"
-            "<th class='num'>ICMS Nota</th><th class='num'>ICMS Esperado</th>"
+            "<th class='num'>Alíq. NF</th><th class='num'>Alíq. Regra</th>"
+            "<th class='num'>ICMS NF</th><th class='num'>ICMS Regra</th>"
             "<th class='num'>Diferença</th><th>Situação</th><th>Regra</th>"
             "</tr></thead>"
             f"<tbody>{''.join(calc_rows_html)}</tbody></table>"
@@ -405,100 +508,169 @@ def compile_dossier(
   <style>
     {css_tokens}
     * {{ box-sizing: border-box; }}
-    body {{
+    html, body {{
       margin: 0;
-      padding: 32px 24px;
+      padding: 0;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--brand-background);
       color: var(--brand-text-primary);
-      line-height: 1.5;
+      line-height: 1.48;
     }}
-    .container {{ max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }}
+    body {{ padding: 20px 24px; }}
+    .container {{ width: 100%; max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }}
     header.dossier-header {{
       background-color: var(--brand-surface);
       border: 1px solid var(--brand-border);
-      border-top: 5px solid var(--brand-primary);
-      border-radius: 14px;
-      padding: 24px;
+      border-top: 4px solid var(--brand-primary);
+      border-radius: 12px;
+      padding: 20px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 20px;
       flex-wrap: wrap;
     }}
-    .brand-logo {{ max-height: 64px; width: auto; object-fit: contain; }}
-    .brand-fallback {{ font-size: 28px; font-weight: 800; color: var(--brand-secondary); }}
-    .header-meta {{ text-align: right; font-size: 13px; color: var(--brand-text-muted); }}
-    h1 {{ margin: 0 0 6px 0; font-size: 24px; color: var(--brand-secondary); }}
-    h2 {{ margin: 0 0 14px 0; font-size: 18px; color: var(--brand-secondary); border-bottom: 1px solid var(--brand-border); padding-bottom: 8px; }}
+    .brand-logo {{ max-height: 54px; width: auto; object-fit: contain; }}
+    .brand-fallback {{ font-size: 26px; font-weight: 800; color: var(--brand-secondary); }}
+    .header-meta {{ text-align: right; font-size: 12px; color: var(--brand-text-muted); }}
+    h1 {{ margin: 4px 0 4px 0; font-size: 22px; color: var(--brand-secondary); }}
+    h2 {{ margin: 0 0 12px 0; font-size: 16px; color: var(--brand-secondary); border-bottom: 1px solid var(--brand-border); padding-bottom: 6px; }}
     .card {{
       background-color: var(--brand-surface);
       border: 1px solid var(--brand-border);
-      border-radius: 14px;
-      padding: 22px;
+      border-radius: 12px;
+      padding: 18px 20px;
     }}
-    .muted {{ color: var(--brand-text-muted); font-size: 13px; }}
+    .muted {{ color: var(--brand-text-muted); font-size: 12px; }}
     .kpi-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }}
     .kpi {{
       background-color: var(--brand-background);
       border: 1px solid var(--brand-border);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }}
-    .kpi-label {{ font-size: 12px; color: var(--brand-text-muted); }}
-    .kpi strong {{ font-size: 18px; color: var(--brand-secondary); }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+    .kpi-label {{ font-size: 11px; color: var(--brand-text-muted); }}
+    .kpi strong {{ font-size: 17px; color: var(--brand-secondary); }}
+    .profile-bar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }}
+    .profile-pills, .feature-list {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }}
+    .chip {{
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background-color: var(--brand-background);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-text-muted);
+    }}
+    .chip-primary {{
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      font-weight: 700;
+    }}
+    .opp-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 12px;
+    }}
+    .opp-card {{
+      background-color: var(--brand-background);
+      border: 1px solid var(--brand-border);
+      border-left: 4px solid var(--brand-primary);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }}
+    .opp-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }}
+    .opp-tags {{ display: flex; gap: 6px; align-items: center; flex-shrink: 0; }}
+    .opp-summary {{ margin: 0; color: var(--brand-text-primary); }}
+    .opp-evidence {{
+      padding: 7px 10px;
+      border-radius: 7px;
+      background-color: var(--brand-surface);
+      border: 1px solid var(--brand-border);
+    }}
+    .opp-guide {{ color: var(--brand-text-primary); }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }}
+    .calc-table {{ font-size: 11.5px; }}
     th, td {{
       text-align: left;
-      padding: 10px 8px;
+      padding: 8px 6px;
       border-bottom: 1px solid var(--brand-border);
       vertical-align: top;
+      overflow-wrap: anywhere;
     }}
     th {{
       color: var(--brand-text-muted);
       font-weight: 600;
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
     }}
     .num {{ text-align: right; white-space: nowrap; }}
+    .nowrap {{ white-space: nowrap; }}
     code {{
       background-color: var(--brand-background);
       border: 1px solid var(--brand-border);
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-size: 12px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
     }}
-    .chave {{ font-size: 11px; word-break: break-all; }}
+    .wrap-code {{ word-break: break-word; display: inline-block; }}
+    .chave {{ font-size: 10.5px; word-break: break-all; }}
     .badge {{
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
+      white-space: nowrap;
     }}
     .badge-approved {{ background-color: var(--status-approved-bg); color: var(--status-approved); }}
     .badge-excluded {{ background-color: var(--status-excluded-bg); color: var(--status-excluded); }}
     .badge-warning {{ background-color: var(--status-warning-bg); color: var(--status-warning); }}
+    .badge-neutral {{ background-color: var(--brand-background); color: var(--brand-text-muted); border: 1px solid var(--brand-border); }}
     .txt-excluded {{ color: var(--status-excluded); }}
     .txt-warning {{ color: var(--status-warning); }}
     .legal-item {{
       border-left: 4px solid var(--brand-accent);
       background-color: var(--brand-background);
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 8px;
       margin-bottom: 10px;
+      font-size: 12.5px;
     }}
     .legal-head {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }}
-    footer {{ text-align: center; font-size: 12px; color: var(--brand-text-muted); padding-top: 8px; }}
+    footer {{ text-align: center; font-size: 12px; color: var(--brand-text-muted); padding-top: 6px; }}
   </style>
 </head>
 <body>
@@ -535,6 +707,7 @@ def compile_dossier(
       </table>
     </section>
 
+    {opportunities_html}
     {dq_html}
     {excl_html}
     {calc_html}
