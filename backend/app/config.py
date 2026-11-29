@@ -1,17 +1,57 @@
-"""Configurações e resolução determinística de caminhos do monorepo Fiscow."""
+"""Configurações e resolução determinística de caminhos do Fiscow (dev e executável)."""
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
-BACKEND_ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = BACKEND_ROOT.parent
-BRAND_CONFIG_PATH = REPO_ROOT / "brand.config.json"
-RULES_PACKS_DIR = REPO_ROOT / "rules_packs"
-DEFAULT_FIXTURES_DIR = BACKEND_ROOT / "tests" / "fixtures" / "nfe"
-RUNS_DIR = BACKEND_ROOT / "runs"
+
+def is_frozen_executable() -> bool:
+    """Indica se o Fiscow está rodando empacotado via PyInstaller."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def _resolve_roots() -> tuple[Path, Path]:
+    if is_frozen_executable():
+        exe_dir = Path(sys.executable).resolve().parent
+        meipass_dir = Path(getattr(sys, "_MEIPASS", exe_dir)).resolve()
+        return (exe_dir, meipass_dir)
+    backend_root = Path(__file__).resolve().parent.parent
+    repo_root = backend_root.parent
+    return (repo_root, backend_root)
+
+
+REPO_ROOT, BACKEND_ROOT = _resolve_roots()
+
+
+def _first_existing(*candidates: Path) -> Path:
+    for path in candidates:
+        if path.exists():
+            return path
+    return candidates[0]
+
+
+BRAND_CONFIG_PATH = _first_existing(
+    REPO_ROOT / "brand.config.json",
+    BACKEND_ROOT / "brand.config.json",
+)
+RULES_PACKS_DIR = _first_existing(
+    REPO_ROOT / "rules_packs",
+    BACKEND_ROOT / "rules_packs",
+)
+DEFAULT_FIXTURES_DIR = _first_existing(
+    REPO_ROOT / "fixtures" / "nfe",
+    BACKEND_ROOT / "fixtures" / "nfe",
+    BACKEND_ROOT / "tests" / "fixtures" / "nfe",
+)
+FRONTEND_DIST_DIR = _first_existing(
+    REPO_ROOT / "frontend_dist",
+    BACKEND_ROOT / "frontend_dist",
+    REPO_ROOT / "frontend" / "dist",
+)
+RUNS_DIR = (REPO_ROOT / "runs") if is_frozen_executable() else (BACKEND_ROOT / "runs")
 
 
 def ensure_runs_dir(base_dir: Path | None = None) -> Path:
@@ -22,7 +62,7 @@ def ensure_runs_dir(base_dir: Path | None = None) -> Path:
 
 
 def load_raw_brand_config(config_path: Path | None = None) -> dict[str, Any]:
-    """Lê o arquivo central brand.config.json da raiz do repositório."""
+    """Lê o arquivo central brand.config.json."""
     path = config_path or BRAND_CONFIG_PATH
     with path.open("r", encoding="utf-8") as fh:
         data: dict[str, Any] = json.load(fh)
@@ -30,14 +70,15 @@ def load_raw_brand_config(config_path: Path | None = None) -> dict[str, Any]:
 
 
 def resolve_brand_asset_path(relative_path: str) -> Path | None:
-    """Resolve com segurança um caminho de ativo de marca dentro da raiz do projeto."""
-    candidate = (REPO_ROOT / relative_path).resolve()
-    try:
-        candidate.relative_to(REPO_ROOT.resolve())
-    except ValueError:
-        return None
-    if candidate.is_file():
-        return candidate
+    """Resolve com segurança um caminho de ativo de marca dentro da pasta do aplicativo."""
+    for base in (REPO_ROOT, BACKEND_ROOT):
+        candidate = (base / relative_path).resolve()
+        try:
+            candidate.relative_to(base.resolve())
+        except ValueError:
+            continue
+        if candidate.is_file():
+            return candidate
     return None
 
 

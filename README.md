@@ -144,6 +144,20 @@ Abra **`http://localhost:5173`** no navegador. O Fiscow já carrega um **fluxo d
 3. A **Aplicação da Regra Fiscal (ICMS)** apontando divergências item a item com dispositivo legal vinculado;
 4. O **Dossiê Didático** pronto para visualização e download em HTML autocontido ou Markdown.
 
+### 3. Gerar o Executável Windows (`Fiscow.exe`)
+
+Para empacotar o Fiscow em um executável local que já inclui a interface visual compilada, o ícone da marca, `brand.config.json` e `rules_packs/` editáveis:
+
+```powershell
+cd frontend
+npm run build
+cd ..
+.\backend\.venv\Scripts\python.exe -m pip install pyinstaller pillow
+.\backend\.venv\Scripts\python.exe scripts\build_exe.py
+```
+
+O executável será gerado em `dist/Fiscow/Fiscow.exe`. Basta dar duplo clique: ele inicia o servidor local automaticamente em uma porta livre e abre o navegador com o Fiscow pronto para uso.
+
 ---
 
 ## Customização White-Label (Marca e Paleta Modulares)
