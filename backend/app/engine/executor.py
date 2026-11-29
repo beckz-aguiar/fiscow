@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import polars as pl
@@ -26,6 +27,7 @@ from app.domain.models import (
 )
 from app.engine.dag import GraphValidationError, topological_sort_graph
 from app.engine.datalake import validate_readonly_sql
+from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.reporting.dossier import compile_dossier
@@ -241,8 +243,8 @@ def _execute_legal_rule_apply(
         "regra_titulo": pl.String(),
         "dispositivo_legal": pl.String(),
         "aliquota_esperada": pl.Float64(),
-        "icms_esperado": pl.Float64(),
-        "diferenca_icms": pl.Float64(),
+        "icms_esperado": pl.Decimal(precision=18, scale=2),
+        "diferenca_icms": pl.Decimal(precision=18, scale=2),
         "situacao_fiscal": pl.String(),
     }
     excluded_schema: dict[str, pl.DataType] = {
@@ -296,7 +298,16 @@ def _execute_legal_rule_apply(
                 pl.lit(rule.titulo).alias("regra_titulo"),
                 pl.lit(rule.dispositivo_legal).alias("dispositivo_legal"),
                 pl.lit(float(rule.aliquota_esperada)).alias("aliquota_esperada"),
-                pl.lit(float(rule.tolerancia_valor)).alias("_tolerancia_valor"),
+                # Fração da alíquota e tolerância em Decimal: o ICMS esperado é calculado
+                # com aritmética decimal exata (Constituição Art. I §5)
+                pl.lit(
+                    Decimal(str(rule.aliquota_esperada)) / Decimal(100),
+                    dtype=pl.Decimal(precision=12, scale=8),
+                ).alias("_aliquota_fracao"),
+                pl.lit(
+                    Decimal(str(rule.tolerancia_valor)),
+                    dtype=pl.Decimal(precision=18, scale=2),
+                ).alias("_tolerancia_valor"),
             )
             matched_frames.append(matched_enriched)
             remaining_df = remaining_df.filter(~rule_expr)
@@ -309,22 +320,25 @@ def _execute_legal_rule_apply(
         try:
             approved_df = store.query_sql_to_polars(
                 f"""
+                WITH calc AS (
+                    SELECT
+                        *,
+                        CAST(
+                            ROUND(v_bc_icms * _aliquota_fracao, 2) AS DECIMAL(18, 2)
+                        ) AS icms_esperado
+                    FROM "{tmp_view}"
+                )
                 SELECT
-                    * EXCLUDE (_tolerancia_valor),
-                    ROUND(v_bc_icms * aliquota_esperada / 100.0, 2) AS icms_esperado,
-                    ROUND(
-                        v_icms - ROUND(v_bc_icms * aliquota_esperada / 100.0, 2), 2
-                    ) AS diferenca_icms,
+                    * EXCLUDE (_tolerancia_valor, _aliquota_fracao),
+                    CAST(v_icms - icms_esperado AS DECIMAL(18, 2)) AS diferenca_icms,
                     CASE
-                        WHEN ABS(
-                            v_icms - ROUND(v_bc_icms * aliquota_esperada / 100.0, 2)
-                        ) <= _tolerancia_valor
+                        WHEN ABS(v_icms - icms_esperado) <= _tolerancia_valor
                             THEN 'CONFORME'
-                        WHEN v_icms > ROUND(v_bc_icms * aliquota_esperada / 100.0, 2)
+                        WHEN v_icms > icms_esperado
                             THEN 'DIVERGENTE_A_MAIOR'
                         ELSE 'DIVERGENTE_A_MENOR'
                     END AS situacao_fiscal
-                FROM "{tmp_view}"
+                FROM calc
                 ORDER BY chave_nfe, n_item
                 """
             )
@@ -459,11 +473,8 @@ def _execute_sql_transform(
         pl.lit("").cast(pl.Utf8).alias("regra_id"),
     )
 
-    store.conn.register("input", input_df.to_arrow())
-    try:
-        result_df = store.query_sql_to_polars(validated_sql)
-    finally:
-        store.conn.unregister("input")
+    # SQL do usuário roda em conexão isolada e travada, nunca na conexão da sessão (Spec 0001)
+    result_df = query_to_polars(validated_sql, {"input": input_df.to_arrow()})
 
     store.save_node_tables(node.id, result_df, empty_excluded)
     duration_ms = round((time.perf_counter() - start) * 1000, 2)

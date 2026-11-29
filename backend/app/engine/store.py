@@ -15,6 +15,7 @@ from app.domain.models import (
     GraphDefinition,
     NodeExecutionSummary,
 )
+from app.engine.privacy import to_display_row
 
 SAFE_IDENT_RE = re.compile(r"[^a-zA-Z0-9_]")
 
@@ -147,6 +148,7 @@ class DuckDBAuditStore:
         kind: Literal["approved", "excluded"] = "approved",
         limit: int = 100,
         offset: int = 0,
+        reveal_personal: bool = False,
     ) -> AuditInspectionPage:
         """Consulta paginada direta no DuckDB para o painel Inspector do frontend."""
         table_name = _sanitize_table_name(node_id, kind)
@@ -167,7 +169,7 @@ class DuckDBAuditStore:
         columns = [desc[0] for desc in cursor.description] if cursor.description else []
         raw_rows = cursor.fetchall()
         rows: list[dict[str, Any]] = [
-            dict(zip(columns, row, strict=False)) for row in raw_rows
+            to_display_row(columns, row, reveal_personal=reveal_personal) for row in raw_rows
         ]
 
         return AuditInspectionPage(

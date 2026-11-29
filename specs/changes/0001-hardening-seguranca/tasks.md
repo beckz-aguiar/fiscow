@@ -1,40 +1,42 @@
 # Tarefas 0001: Hardening de segurança e privacidade
 
+Alvo: **v0.1.1**
+
 ## Fase 1: Fundação de qualidade (bloqueia o resto)
-- [ ] T001 Criar `.github/workflows/ci.yml` com `ruff`, `mypy --strict`, `pytest --cov`, `tsc`, `eslint`, `pip-audit` e `npm audit`
-- [ ] T002 [P] Gerar lockfile Python (`uv lock` ou `pip-compile`) e fixar faixas no `pyproject.toml`
-- [ ] T003 [P] Ativar o Dependabot (`.github/dependabot.yml`) para pip, npm e github-actions
-- [ ] T004 [P] Criar `SECURITY.md` com a política de divulgação responsável
+- [x] T001 Criar `.github/workflows/ci.yml` com `ruff`, `mypy --strict`, `pytest --cov`, `tsc`, `eslint`, `vitest`, `pip-audit` e `npm audit`
+- [x] T002 [P] Fixar faixas no `pyproject.toml` e gerar `backend/requirements-lock.txt` (usado como `-c` no CI)
+- [x] T003 [P] Ativar o Dependabot (`.github/dependabot.yml`) para pip, npm e github-actions
+- [x] T004 [P] Criar `SECURITY.md` com a política de divulgação responsável
 
 ## Fase 2: H1, sandbox SQL (P0)
-- [ ] T010 [H1] Teste: `tests/security/test_sql_sandbox.py` com no mínimo 15 vetores (deve falhar hoje)
-- [ ] T011 [H1] Criar `engine/sql_sandbox.py` com uma fábrica `open_sandboxed_connection(allowed_dirs, views)` que registra as views, aplica `allowed_directories`, desliga o acesso externo, desliga o autoload e o autoinstall de extensões e chama `lock_configuration`
-- [ ] T012 [H1] Usar a fábrica em `_execute_sql_transform` e `execute_lake_sql`; manter `validate_readonly_sql` como camada de UX
-- [ ] T013 [H1] Timeout e limite de memória (`memory_limit`, `threads`) e cancelamento via `conn.interrupt()`
+- [x] T010 [H1] Teste: `tests/security/test_sql_sandbox.py` com 30+ vetores
+- [x] T011 [H1] `engine/sql_sandbox.py`: conexão em memória, acesso externo e extensões desligados, configuração travada
+- [x] T012 [H1] Caixa SQL e Data Lake usam o sandbox; o Lake registra datasets PyArrow (o DuckDB não recebe caminhos)
+- [x] T013 [H1] Timeout (30 s, via `conn.interrupt()`), `memory_limit` e `threads`
 
 ## Fase 3: H2, API local (P0)
-- [ ] T020 [H2] Teste: requisições sem token ou com Host inválido são rejeitadas
-- [ ] T021 [H2] Gerar o token com `secrets.token_urlsafe(32)` no `desktop.py` e injetá-lo na janela via `evaluate_js`/`DesktopApi`
-- [ ] T022 [H2] Criar middleware de token e `TrustedHostMiddleware` em `main.py`; CORS só com `FISCOW_DEV=1`
-- [ ] T023 [H2] Fazer `services/api.ts` enviar `X-Fiscow-Token` em todas as chamadas
-- [ ] T024 [H2] Criar a lista de permissões de pastas da sessão (RF-005) em `config.resolve_data_directory`
+- [x] T020 [H2] Teste: sem token, token errado, Host estranho e Origin estranha são rejeitados
+- [x] T021 [H2] Token aleatório por inicialização, entregue em `GET /api/session` (lido só pela própria origem)
+- [x] T022 [H2] `LocalApiGuardMiddleware` (Host + Origin + token); CORS só com `FISCOW_DEV=1`
+- [x] T023 [H2] `services/api.ts` envia `X-Fiscow-Token` em todas as chamadas e renova o token após reinício
+- [x] T024 [H2] RF-005 revisto (ver spec): caminhos só de chamadas autenticadas
 
 ## Fase 4: H3, entrada não confiável (P1)
-- [ ] T030 [H3] Teste: fixtures maliciosas (`billion_laughs.xml`, `xxe.xml`, arquivo grande)
-- [ ] T031 [H3] Adicionar `defusedxml` e trocar o import em `parsers/nfe_xml.py`
-- [ ] T032 [H3] Limitar o upload com leitura em streaming (`upload.read(CHUNK)`), um limite por arquivo e um por lote
+- [x] T030 [H3] Teste: billion laughs, XXE e upload acima do limite
+- [x] T031 [H3] `defusedxml` com `forbid_dtd=True` em `parsers/nfe_xml.py`
+- [x] T032 [H3] Upload em streaming com limites por arquivo (25 MB), por lote (2 GB) e de quantidade (20 mil)
 
 ## Fase 5: H4 e H5, LGPD (P1)
-- [ ] T040 [H4] Teste: NF-e com destinatário CPF gera `tipo_documento_dest='CPF'` com máscara na saída
-- [ ] T041 [H4] Migrar o schema `cnpj_*` para `documento_*` + `tipo_documento_*` (com aliases de compatibilidade no YAML)
-- [ ] T042 [H4] Criar a função de mascaramento em `domain/privacy.py`, aplicada em `reporting/` e no export de CSV
-- [ ] T043 [H5] Criar a limpeza de retenção na inicialização e o endpoint `DELETE /api/runs/{run_id}`
-- [ ] T044 [H5] UI: botão "Apagar dados desta análise" e selo de privacidade na barra superior
+- [x] T040 [H4] Teste: NF-e com destinatário CPF gera `cpf_dest` e máscara na saída
+- [x] T041 [H4] Colunas `cpf_emit`/`cpf_dest` separadas de `cnpj_*`
+- [x] T042 [H4] `domain/privacy.py` + `engine/privacy.py`, aplicados na tabela, no CSV e na publicação no Lake
+- [x] T043 [H5] Limpeza por retenção na inicialização (`FISCOW_RETENTION_DAYS`, padrão 30) e `DELETE /api/runs/{run_id}`
+- [ ] T044 [H5] UI: botão "Apagar dados desta análise", selo de privacidade e opção "Exibir documentos completos"
 
 ## Fase 6: Correção numérica
-- [ ] T050 Teste golden: totais de ICMS com 10 mil itens batem centavo a centavo com o cálculo em `Decimal`
-- [ ] T051 Migrar as colunas monetárias para `pl.Decimal(18, 4)` e arredondar na apresentação
+- [x] T050 Teste: totais e ICMS esperado batem centavo a centavo (golden do fluxo de exemplo)
+- [x] T051 Colunas monetárias em `pl.Decimal(18, 2)` e cálculo do ICMS esperado em DECIMAL no DuckDB
 
 ## Acabamento
 - [ ] T090 Documentar em `capabilities/seguranca.md`
-- [ ] T091 Arquivar a mudança
+- [ ] T091 Arquivar a mudança após o merge da v0.1.1
