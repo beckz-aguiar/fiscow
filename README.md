@@ -30,6 +30,9 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
 - **Perfil Fiscal da Empresa Auditada (Híbrido: Auto-detecção + Revisão):**
   - Pré-preenche automaticamente dados objetivos a partir dos XMLs (Razão Social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST e sugestão de ramo) e permite ao auditor complementar regime tributário e características internas (como consumo de **materiais intermediários**, energia elétrica industrial e frete sobre insumos).
   - Cruza o perfil com o catálogo público declarativo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para incluir oportunidades e guias práticos no Dossiê.
+- **Interface Limpa e Ajustável:**
+  - Barra superior enxuta com **Menu agrupado**, alternância **Claro / Escuro**, **Executar fluxo** e **Dossiê**.
+  - **Painel lateral direito redimensionável** (arraste pela borda esquerda) e **MiniMap interativo** para navegar em fluxos maiores.
 - **Tabela Interativa de Auditoria:**
   - Filtro por coluna ao passar o mouse (com busca e seleção múltipla estilo planilha), colunas redimensionáveis arrastando a borda, ordenação por clique, busca global em tempo real, seleção de linhas, altura ajustável e cópia de célula com duplo clique.
 - **Vaquinha Guia Interativa (habilitável/desabilitável):**
@@ -105,12 +108,13 @@ fiscow/
 └── frontend/
     ├── package.json
     └── src/
-        ├── theme/                              # ThemeProvider (CSS Variables + Modo Escuro Café / Claro)
+        ├── theme/                              # ThemeProvider (CSS Variables + Modo Escuro Grafite / Claro)
         ├── components/
-        │   ├── Canvas/                         # React Flow, nós compactos e paleta de 8 caixas
-        │   ├── Inspector/                      # Configurador de caixas + Tabela Interativa
+        │   ├── Canvas/                         # React Flow, nós compactos, MiniMap e paleta de 8 caixas
+        │   ├── Inspector/                      # Configurador redimensionável + Tabela Interativa (filtros por coluna)
         │   ├── DataLake/                       # Estúdio Data Lake Parquet + Queries compartilháveis
         │   ├── CompanyProfile/                 # Perfil fiscal da empresa (ícones por ramo + auto-detecção)
+        │   ├── CowGuide/                       # Vaquinha Guia navegável (habilitável/desabilitável)
         │   └── DossierModal/                   # Prévia larga e salvamento nativo do Dossiê HTML/MD
         ├── services/                           # Cliente tipado da API FastAPI
         └── types/                              # Contratos espelhados do backend
@@ -173,7 +177,7 @@ Artefatos gerados em `dist/`:
 ## Personalização de Marca (White-Label para Desenvolvedores)
 
 A identidade visual é configurada exclusivamente no código-fonte pelo desenvolvedor (sem painel de edição de marca na interface do usuário):
-- Edite [`brand.config.json`](brand.config.json) (nome, subtítulo e tokens semânticos de marca e auditoria para os modos escuro café e claro);
+- Edite [`brand.config.json`](brand.config.json) (nome, subtítulo e tokens semânticos de marca e auditoria para os modos escuro grafite e claro);
 - Substitua `logo_grande.png` e `logo_pequeno.png` e execute `packaging/make_icon.py` (ou `packaging/build.py`) para regerar os ativos transparentes, o `.ico` e as imagens do instalador;
 - Todos os componentes React e o Dossiê HTML consomem exclusivamente **CSS Variables** (`--brand-*` e `--status-*`), sem cores hexadecimais hardcoded.
 

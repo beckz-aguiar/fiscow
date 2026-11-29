@@ -78,7 +78,41 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const [legalOpen, setLegalOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [panelWidth, setPanelWidth] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('fiscow.inspector_width.v1'));
+      if (Number.isFinite(saved) && saved >= 270 && saved <= 640) return saved;
+    } catch {
+      // usa largura padrão
+    }
+    return 340;
+  });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const panelResizeRef = useRef<{ startX: number; startW: number } | null>(null);
+
+  useEffect(() => {
+    const handleMove = (e: MouseEvent) => {
+      if (!panelResizeRef.current) return;
+      const delta = panelResizeRef.current.startX - e.clientX;
+      const next = Math.min(640, Math.max(270, panelResizeRef.current.startW + delta));
+      setPanelWidth(next);
+    };
+    const handleUp = () => {
+      if (!panelResizeRef.current) return;
+      panelResizeRef.current = null;
+      try {
+        window.localStorage.setItem('fiscow.inspector_width.v1', String(panelWidth));
+      } catch {
+        // ignora erro de armazenamento
+      }
+    };
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('mouseup', handleUp);
+    };
+  }, [panelWidth]);
 
   const sourceDir =
     node?.type === 'ingest_nfe_xml' ? String(node.config.source_dir ?? 'fixtures/nfe') : '';
@@ -196,7 +230,19 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   const activePack = rulePacks.find((p) => p.pack_id === selectedPackId);
 
   return (
-    <aside className="flex h-full w-[330px] shrink-0 flex-col border-l border-brand-border bg-brand-surface">
+    <aside
+      style={{ width: `${panelWidth}px` }}
+      className="relative flex h-full shrink-0 flex-col border-l border-brand-border bg-brand-surface"
+    >
+      {/* Alça de redimensionamento na borda esquerda */}
+      <div
+        onMouseDown={(e) => {
+          e.preventDefault();
+          panelResizeRef.current = { startX: e.clientX, startW: panelWidth };
+        }}
+        title="Arraste para ajustar a largura do painel"
+        className="absolute bottom-0 left-0 top-0 z-20 w-1.5 cursor-col-resize bg-transparent transition hover:bg-brand-primary/60"
+      />
       {/* Cabeçalho do Inspetor */}
       <div className="flex items-center justify-between border-b border-brand-border px-4 py-2.5">
         <div className="min-w-0">

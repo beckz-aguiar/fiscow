@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -15,6 +15,7 @@ import {
   type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { useTheme } from '../../theme/ThemeProvider';
 import type { GraphDefinition, NodeExecutionSummary, NodeType } from '../../types/fiscow';
 import { FiscowNode, type FiscowFlowNodeData } from './FiscowNode';
 
@@ -49,22 +50,34 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
   onRemoveNode,
   onDropNewNode,
 }) => {
+  const { theme } = useTheme();
   const rfInstanceRef = useRef<ReactFlowInstance<Node<FiscowFlowNodeData>, Edge> | null>(null);
+  const [measuredDims, setMeasuredDims] = useState<
+    Record<string, { width: number; height: number }>
+  >({});
 
   const nodes = useMemo<Node<FiscowFlowNodeData>[]>(
     () =>
-      graph.nodes.map((def) => ({
-        id: def.id,
-        type: 'fiscowNode',
-        position: { x: def.position.x, y: def.position.y },
-        selected: def.id === selectedNodeId,
-        data: {
-          definition: def,
-          summary: summaries[def.id],
-          onDoubleClickNode,
-        },
-      })),
-    [graph.nodes, summaries, selectedNodeId, onDoubleClickNode],
+      graph.nodes.map((def) => {
+        const fallbackW = def.type === 'note' ? 200 : 186;
+        const fallbackH = def.type === 'note' ? 92 : 76;
+        const dims = measuredDims[def.id] ?? { width: fallbackW, height: fallbackH };
+        return {
+          id: def.id,
+          type: 'fiscowNode',
+          position: { x: def.position.x, y: def.position.y },
+          selected: def.id === selectedNodeId,
+          width: dims.width,
+          height: dims.height,
+          measured: dims,
+          data: {
+            definition: def,
+            summary: summaries[def.id],
+            onDoubleClickNode,
+          },
+        };
+      }),
+    [graph.nodes, summaries, selectedNodeId, onDoubleClickNode, measuredDims],
   );
 
   const edges = useMemo<Edge[]>(
@@ -88,12 +101,35 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
 
   const handleNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      const dimUpdates: Record<string, { width: number; height: number }> = {};
       for (const change of changes) {
         if (change.type === 'position' && change.position) {
           onMoveNode(change.id, Math.round(change.position.x), Math.round(change.position.y));
         } else if (change.type === 'remove') {
           onRemoveNode(change.id);
+        } else if (
+          change.type === 'dimensions' &&
+          change.dimensions &&
+          change.dimensions.width > 0 &&
+          change.dimensions.height > 0
+        ) {
+          dimUpdates[change.id] = {
+            width: Math.round(change.dimensions.width),
+            height: Math.round(change.dimensions.height),
+          };
         }
+      }
+      if (Object.keys(dimUpdates).length > 0) {
+        setMeasuredDims((prev) => {
+          let changed = false;
+          for (const [id, d] of Object.entries(dimUpdates)) {
+            if (!prev[id] || prev[id].width !== d.width || prev[id].height !== d.height) {
+              changed = true;
+              break;
+            }
+          }
+          return changed ? { ...prev, ...dimUpdates } : prev;
+        });
       }
     },
     [onMoveNode, onRemoveNode],
@@ -168,8 +204,14 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
           position="top-right"
           pannable
           zoomable
-          nodeColor={() => 'var(--brand-primary)'}
-          maskColor="color-mix(in srgb, var(--brand-background) 75%, transparent)"
+          nodeColor={(node) =>
+            node.selected ? theme.brand.primary : theme.brand.accent
+          }
+          nodeStrokeColor={() => theme.brand.secondary}
+          nodeStrokeWidth={2}
+          nodeBorderRadius={4}
+          bgColor={theme.brand.surface}
+          maskColor="color-mix(in srgb, var(--brand-background) 68%, transparent)"
         />
       </ReactFlow>
     </div>
