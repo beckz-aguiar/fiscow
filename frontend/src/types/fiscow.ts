@@ -1,0 +1,194 @@
+export type NodeType =
+  | 'ingest_nfe_xml'
+  | 'audit_filter'
+  | 'legal_rule_apply'
+  | 'dossier_export';
+
+export type FilterOperator =
+  | 'eq'
+  | 'neq'
+  | 'in'
+  | 'not_in'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'is_null'
+  | 'not_null'
+  | 'contains';
+
+export interface BrandTokens {
+  primary: string;
+  secondary: string;
+  accent: string;
+  surface: string;
+  background: string;
+  textPrimary: string;
+  textMuted: string;
+  border: string;
+}
+
+export interface StatusTokens {
+  approved: string;
+  approvedBg: string;
+  excluded: string;
+  excludedBg: string;
+  warning: string;
+  warningBg: string;
+}
+
+export interface BrandPreset {
+  label: string;
+  description: string;
+  brand: BrandTokens;
+  status: StatusTokens;
+}
+
+export interface BrandConfigFile {
+  appName: string;
+  subtitle: string;
+  logoFullPath: string;
+  logoCompactPath: string;
+  logoAlt: string;
+  activePreset: string;
+  presets: Record<string, BrandPreset>;
+}
+
+export interface BrandTheme {
+  appName: string;
+  subtitle: string;
+  logoFullUrl: string;
+  logoCompactUrl: string;
+  logoAlt: string;
+  presetId: string;
+  brand: BrandTokens;
+  status: StatusTokens;
+}
+
+export interface LegalCitation {
+  dispositivo_legal: string;
+  vigencia_inicio?: string | null;
+  vigencia_fim?: string | null;
+  fonte?: string | null;
+}
+
+export interface FilterCondition {
+  campo: string;
+  operador: FilterOperator;
+  valor?: unknown;
+  motivo_exclusao?: string | null;
+}
+
+export interface LegalRule {
+  rule_id: string;
+  titulo: string;
+  descricao_simples: string;
+  dispositivo_legal: string;
+  vigencia_inicio: string;
+  vigencia_fim?: string | null;
+  condicoes: FilterCondition[];
+  aliquota_esperada: number;
+  tolerancia_valor: number;
+}
+
+export interface LegalRulePack {
+  pack_id: string;
+  nome: string;
+  versao: string;
+  tributo: string;
+  descricao: string;
+  regras: LegalRule[];
+}
+
+export interface NodePosition {
+  x: number;
+  y: number;
+}
+
+export interface NodeDefinition {
+  id: string;
+  type: NodeType;
+  label: string;
+  descricao_simples: string;
+  base_legal: LegalCitation;
+  config: Record<string, unknown>;
+  position: NodePosition;
+}
+
+export interface EdgeDefinition {
+  id: string;
+  source: string;
+  target: string;
+}
+
+export interface GraphDefinition {
+  graph_id: string;
+  name: string;
+  description: string;
+  nodes: NodeDefinition[];
+  edges: EdgeDefinition[];
+}
+
+export interface DataQualityIssue {
+  severidade: 'error' | 'warning';
+  codigo: string;
+  titulo: string;
+  descricao: string;
+  chave_nfe?: string | null;
+  arquivo?: string | null;
+  detalhes: Record<string, unknown>;
+}
+
+export interface DataQualityReport {
+  arquivos_lidos: number;
+  notas_unicas: number;
+  itens_lidos: number;
+  total_erros: number;
+  total_alertas: number;
+  issues: DataQualityIssue[];
+}
+
+export interface NodeExecutionSummary {
+  node_id: string;
+  node_type: NodeType;
+  label: string;
+  descricao_simples: string;
+  base_legal: LegalCitation;
+  input_count: number;
+  approved_count: number;
+  excluded_count: number;
+  duration_ms: number;
+  metrics: Record<string, unknown>;
+  data_quality?: DataQualityReport | null;
+  applied_rules: LegalRule[];
+}
+
+export interface DossierResult {
+  run_id: string;
+  generated_at: string;
+  title: string;
+  markdown: string;
+  html: string;
+  summary_metrics: Record<string, unknown>;
+}
+
+export interface RunFlowResponse {
+  run_id: string;
+  executed_at: string;
+  graph_id: string;
+  graph_name: string;
+  execution_order: string[];
+  nodes: Record<string, NodeExecutionSummary>;
+  dossier?: DossierResult | null;
+}
+
+export interface AuditInspectionPage {
+  run_id: string;
+  node_id: string;
+  kind: 'approved' | 'excluded';
+  total: number;
+  limit: number;
+  offset: number;
+  columns: string[];
+  rows: Record<string, unknown>[];
+}

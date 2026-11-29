@@ -1,0 +1,95 @@
+pack_id: exemplo_revisao_icms
+nome: "Revisão Didática de Alíquotas de ICMS (Saídas NF-e)"
+versao: "0.1.0"
+tributo: "ICMS"
+descricao: >-
+  Pacote didático de exemplo para conferência determinística de alíquotas de ICMS
+  em operações de venda interna e interestadual a partir de XMLs de NF-e.
+  Preparado para futuras extensões com tabelas oficiais (SVRS/Portal NF-e) e RTC (IBS/CBS).
+regras:
+  - rule_id: "ICMS_SP_INTERNA_18"
+    titulo: "Venda Interna em SP — Alíquota Padrão 18%"
+    descricao_simples: >-
+      Nas vendas internas dentro do Estado de São Paulo (CFOP 5102), a alíquota
+      modal esperada de ICMS sobre a base de cálculo do item é de 18%, salvo
+      benefício fiscal específico ou redução de base comprovada.
+    dispositivo_legal: "RICMS/SP (Decreto nº 45.490/2000), art. 52, inciso I"
+    vigencia_inicio: "2000-11-30"
+    vigencia_fim: null
+    condicoes:
+      - campo: "cfop"
+        operador: "eq"
+        valor: "5102"
+      - campo: "uf_emit"
+        operador: "eq"
+        valor: "SP"
+      - campo: "uf_dest"
+        operador: "eq"
+        valor: "SP"
+    aliquota_esperada: 18.0
+    tolerancia_valor: 0.02
+
+  - rule_id: "ICMS_INTER_SUL_SUDESTE_12"
+    titulo: "Venda Interestadual SP -> Sul/Sudeste (exceto ES) — 12%"
+    descricao_simples: >-
+      Nas operações interestaduais saindo de São Paulo para contribuintes nos
+      estados do Sul e Sudeste (RJ, MG, PR, SC e RS) com CFOP 6102, aplica-se a
+      alíquota interestadual de 12%.
+    dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º; CF/88, art. 155, § 2º, IV"
+    vigencia_inicio: "1989-05-19"
+    vigencia_fim: null
+    condicoes:
+      - campo: "cfop"
+        operador: "eq"
+        valor: "6102"
+      - campo: "uf_emit"
+        operador: "eq"
+        valor: "SP"
+      - campo: "uf_dest"
+        operador: "in"
+        valor: ["RJ", "MG", "PR", "SC", "RS"]
+    aliquota_esperada: 12.0
+    tolerancia_valor: 0.02
+
+  - rule_id: "ICMS_INTER_N_NE_CO_ES_7"
+    titulo: "Venda Interestadual SP -> N/NE/CO/ES — 7%"
+    descricao_simples: >-
+      Nas operações interestaduais saindo de São Paulo para contribuintes no
+      Norte, Nordeste, Centro-Oeste ou Espírito Santo (CFOP 6102), aplica-se a
+      alíquota interestadual de 7%.
+    dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, parágrafo único"
+    vigencia_inicio: "1989-05-19"
+    vigencia_fim: null
+    condicoes:
+      - campo: "cfop"
+        operador: "eq"
+        valor: "6102"
+      - campo: "uf_emit"
+        operador: "eq"
+        valor: "SP"
+      - campo: "uf_dest"
+        operador: "in"
+        valor:
+          - "BA"
+          - "PE"
+          - "CE"
+          - "GO"
+          - "DF"
+          - "ES"
+          - "AM"
+          - "PA"
+          - "MT"
+          - "MS"
+          - "MA"
+          - "PB"
+          - "RN"
+          - "AL"
+          - "SE"
+          - "PI"
+          - "TO"
+          - "RO"
+          - "AC"
+          - "AP"
+          - "RR"
+    aliquota_esperada: 7.0
+    tolerancia_valor: 0.02

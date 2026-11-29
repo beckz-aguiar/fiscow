@@ -1,0 +1,148 @@
+"""Endpoints REST fortemente tipados do Fiscow (execução DAG, auditoria, marca e dossiê)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import FileResponse
+
+from app.config import (
+    RUNS_DIR,
+    load_raw_brand_config,
+    resolve_brand_asset_path,
+)
+from app.domain.models import (
+    AuditInspectionPage,
+    BrandConfigFile,
+    DossierExportRequest,
+    DossierResult,
+    GraphDefinition,
+    LegalRulePack,
+    RunFlowRequest,
+    RunFlowResponse,
+)
+from app.engine.dag import CycleDetectedError, GraphValidationError
+from app.engine.executor import build_default_example_graph, execute_graph
+from app.engine.store import DuckDBAuditStore
+from app.reporting.dossier import compile_dossier
+from app.rules.loader import list_rule_packs
+
+router = APIRouter(prefix="/api", tags=["fiscow"])
+
+SAFE_RUN_ID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+
+
+def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
+    if not SAFE_RUN_ID_RE.match(run_id):
+        raise HTTPException(status_code=400, detail="Identificador de execução (run_id) inválido.")
+    target_dir = runs_dir or RUNS_DIR
+    db_path = (target_dir / f"{run_id}.duckdb").resolve()
+    try:
+        db_path.relative_to(target_dir.resolve())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Caminho de execução inválido.") from exc
+    if not db_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail=f"Execução '{run_id}' não encontrada. Execute o fluxo novamente.",
+        )
+    return db_path
+
+
+@router.get("/health")
+def health_check() -> dict[str, str]:
+    """Verificação simples de disponibilidade da API local."""
+    return {"status": "ok", "engine": "polars+duckdb", "version": "0.1.0"}
+
+
+@router.get("/brand/default", response_model=BrandConfigFile)
+def get_default_brand_config() -> BrandConfigFile:
+    """Retorna a configuração central de marca, logos e presets de brand.config.json."""
+    raw = load_raw_brand_config()
+    return BrandConfigFile.model_validate(raw)
+
+
+@router.get("/brand/assets/{variant}")
+def get_brand_asset(variant: Literal["full", "compact"]) -> FileResponse:
+    """Serve os arquivos locais de logotipo configurados em brand.config.json."""
+    cfg = BrandConfigFile.model_validate(load_raw_brand_config())
+    rel_path = cfg.logoFullPath if variant == "full" else cfg.logoCompactPath
+    asset_path = resolve_brand_asset_path(rel_path)
+    if asset_path is None:
+        raise HTTPException(status_code=404, detail=f"Ativo de marca '{variant}' não encontrado.")
+    return FileResponse(asset_path)
+
+
+@router.get("/rules-packs", response_model=list[LegalRulePack])
+def get_rules_packs() -> list[LegalRulePack]:
+    """Lista todos os pacotes declarativos YAML disponíveis em rules_packs/."""
+    return list_rule_packs()
+
+
+@router.get("/flows/default", response_model=GraphDefinition)
+def get_default_flow() -> GraphDefinition:
+    """Retorna o fluxo didático de exemplo pré-conectado com os 4 nós do MVP."""
+    return build_default_example_graph()
+
+
+@router.post("/flows/run", response_model=RunFlowResponse)
+def run_flow(payload: RunFlowRequest) -> RunFlowResponse:
+    """Executa um grafo DAG de forma determinística e persiste a Trilha de Exclusões no DuckDB."""
+    try:
+        return execute_graph(
+            graph=payload.graph,
+            brand_theme=payload.brand_theme,
+        )
+    except CycleDetectedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except (GraphValidationError, FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/runs/{run_id}/nodes/{node_id}/records",
+    response_model=AuditInspectionPage,
+)
+def inspect_node_records(
+    run_id: str,
+    node_id: str,
+    kind: Literal["approved", "excluded"] = Query(default="approved"),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> AuditInspectionPage:
+    """Consulta paginada de registros aprovados ou excluídos direto no DuckDB da sessão."""
+    db_path = _get_run_db_path(run_id)
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            return store.inspect_node(
+                run_id=run_id,
+                node_id=node_id,
+                kind=kind,
+                limit=limit,
+                offset=offset,
+            )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/runs/{run_id}/dossier", response_model=DossierResult)
+def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierResult:
+    """Recompila o Dossiê (HTML + Markdown) de uma execução existente aplicando o tema ativo."""
+    db_path = _get_run_db_path(run_id)
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            loaded_run_id, _executed_at, graph, execution_order, summaries = store.load_run_state()
+            return compile_dossier(
+                run_id=loaded_run_id,
+                graph=graph,
+                execution_order=execution_order,
+                summaries=summaries,
+                store=store,
+                brand_theme=payload.brand_theme,
+                title=payload.title,
+            )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
