@@ -119,16 +119,16 @@ def generate_all_brand_assets() -> dict[str, Path]:
             sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)],
         )
 
-        # Wizard small image (55x58) em marrom café para o instalador Inno Setup
-        wiz_small = Image.new("RGB", (55, 58), (30, 23, 19))
+        # Wizard small image (55x58) em grafite orgânico para o instalador Inno Setup
+        wiz_small = Image.new("RGB", (55, 58), (28, 30, 27))
         thumb = square_icon.copy()
         thumb.thumbnail((46, 46), Image.Resampling.LANCZOS)
         wiz_small.paste(thumb, ((55 - thumb.width) // 2, (58 - thumb.height) // 2), thumb)
         wiz_small_path = PACKAGING_ASSETS_DIR / "wizard-small.bmp"
         wiz_small.save(wiz_small_path, format="BMP")
 
-        # Wizard side image (164x314) em marrom café expresso para o instalador Inno Setup
-        wiz_large = Image.new("RGB", (164, 314), (20, 15, 12))
+        # Wizard side image (164x314) em grafite escuro para o instalador Inno Setup
+        wiz_large = Image.new("RGB", (164, 314), (20, 21, 19))
         thumb_large = square_icon.copy()
         thumb_large.thumbnail((120, 120), Image.Resampling.LANCZOS)
         wiz_large.paste(thumb_large, ((164 - thumb_large.width) // 2, 82), thumb_large)

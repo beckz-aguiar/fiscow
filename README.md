@@ -31,9 +31,11 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
   - Pré-preenche automaticamente dados objetivos a partir dos XMLs (Razão Social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST e sugestão de ramo) e permite ao auditor complementar regime tributário e características internas (como consumo de **materiais intermediários**, energia elétrica industrial e frete sobre insumos).
   - Cruza o perfil com o catálogo público declarativo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para incluir oportunidades e guias práticos no Dossiê.
 - **Tabela Interativa de Auditoria:**
-  - Colunas redimensionáveis arrastando a borda, ordenação por clique, busca instantânea em tempo real, seleção de linhas, altura ajustável da gaveta e cópia de célula com duplo clique.
+  - Filtro por coluna ao passar o mouse (com busca e seleção múltipla estilo planilha), colunas redimensionáveis arrastando a borda, ordenação por clique, busca global em tempo real, seleção de linhas, altura ajustável e cópia de célula com duplo clique.
+- **Vaquinha Guia Interativa (habilitável/desabilitável):**
+  - Assistente de documentação local (sem IA) no canto inferior direito com caixa de diálogo navegável por tópicos e busca de dúvidas, podendo ser ocultada ou reativada pelo menu.
 - **Aplicativo Desktop Nativo para Windows (Portable e Instalável):**
-  - Janela nativa via `pywebview` (Edge WebView2, sem abrir navegador nem janela de console), com tema escuro em **marrom café** harmonizado à identidade visual do Fiscow (alternável para Modo Claro) e diálogos nativos do Windows.
+  - Janela nativa via `pywebview` (Edge WebView2, sem abrir navegador nem janela de console), com tema escuro em **grafite orgânico** confortável aos olhos (alternável para Modo Claro — sincronizado também no Dossiê) e diálogos nativos do Windows.
 
 ---
 

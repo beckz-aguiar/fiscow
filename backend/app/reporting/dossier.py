@@ -6,9 +6,10 @@ import base64
 import html
 import re
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
-from app.config import load_raw_brand_config, resolve_brand_asset_path
+from app.config import FRONTEND_DIST_DIR, REPO_ROOT, load_raw_brand_config, resolve_brand_asset_path
 from app.domain.models import (
     BrandConfigFile,
     BrandTheme,
@@ -35,22 +36,20 @@ def resolve_default_brand_theme() -> BrandTheme:
     return config.to_active_theme()
 
 
-def _resolve_logo_data_uri(theme: BrandTheme) -> str | None:
-    """Converte o logotipo ativo para Data URI Base64, tornando o Dossiê HTML autocontido."""
-    candidate = theme.logoFullUrl.strip()
-    if SAFE_DATA_IMAGE_RE.match(candidate):
-        return candidate
+def _is_dark_hex(hex_color: str) -> bool:
+    cleaned = hex_color.strip().lstrip("#")
+    if len(cleaned) == 3:
+        cleaned = "".join(ch * 2 for ch in cleaned)
+    if len(cleaned) != 6:
+        return False
+    r = int(cleaned[0:2], 16)
+    g = int(cleaned[2:4], 16)
+    b = int(cleaned[4:6], 16)
+    luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    return luminance < 0.45
 
-    raw_cfg = load_raw_brand_config()
-    config = BrandConfigFile.model_validate(raw_cfg)
-    asset_rel = config.logoFullPath
-    if candidate.endswith("/compact"):
-        asset_rel = config.logoCompactPath
 
-    asset_path = resolve_brand_asset_path(asset_rel)
-    if asset_path is None:
-        return None
-
+def _file_to_data_uri(asset_path: Path) -> str:
     mime = "image/png"
     suffix = asset_path.suffix.lower()
     if suffix == ".svg":
@@ -59,9 +58,31 @@ def _resolve_logo_data_uri(theme: BrandTheme) -> str | None:
         mime = "image/jpeg"
     elif suffix == ".webp":
         mime = "image/webp"
-
     encoded = base64.b64encode(asset_path.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
+
+
+def _resolve_logo_data_uri(theme: BrandTheme, prefer_compact: bool = False) -> str | None:
+    """Converte o logotipo transparente (ou padrão) para Data URI Base64."""
+    candidate = (theme.logoCompactUrl if prefer_compact else theme.logoFullUrl).strip()
+    if SAFE_DATA_IMAGE_RE.match(candidate):
+        return candidate
+
+    transparent_name = "logo_icon.png" if prefer_compact else "logo_wordmark.png"
+    for candidate_path in (
+        FRONTEND_DIST_DIR / "brand" / transparent_name,
+        REPO_ROOT / "frontend" / "public" / "brand" / transparent_name,
+    ):
+        if candidate_path.is_file():
+            return _file_to_data_uri(candidate_path)
+
+    raw_cfg = load_raw_brand_config()
+    config = BrandConfigFile.model_validate(raw_cfg)
+    asset_rel = config.logoCompactPath if prefer_compact else config.logoFullPath
+    asset_path = resolve_brand_asset_path(asset_rel)
+    if asset_path is None:
+        return None
+    return _file_to_data_uri(asset_path)
 
 
 def _fmt_brl(value: Any) -> str:
@@ -227,12 +248,19 @@ def compile_dossier(
     markdown_text = "\n".join(md_lines)
 
     # 2. HTML Minimalista, Executivo e 100% Adaptável à Tela (CSS Variables only)
-    logo_data_uri = _resolve_logo_data_uri(theme)
-    logo_html = (
-        f'<img class="brand-logo" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
-        if logo_data_uri
-        else f'<div class="brand-fallback">{html.escape(theme.appName)}</div>'
-    )
+    is_dark_theme = _is_dark_hex(theme.brand.background)
+    logo_data_uri = _resolve_logo_data_uri(theme, prefer_compact=is_dark_theme)
+    if logo_data_uri and is_dark_theme:
+        logo_html = (
+            "<div class='brand-lockup'>"
+            f'<img class="brand-icon" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
+            f'<span class="brand-word">{html.escape(theme.appName.lower())}</span>'
+            "</div>"
+        )
+    elif logo_data_uri:
+        logo_html = f'<img class="brand-logo" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
+    else:
+        logo_html = f'<div class="brand-fallback">{html.escape(theme.appName)}</div>'
 
     # KPIs principais do topo (resumo imediato para o cliente)
     top_kpis = ""
@@ -406,8 +434,10 @@ def compile_dossier(
         else ""
     )
 
+    color_scheme = "dark" if is_dark_theme else "light"
     css_tokens = f"""
     :root {{
+      color-scheme: {color_scheme};
       --brand-primary: {theme.brand.primary};
       --brand-secondary: {theme.brand.secondary};
       --brand-accent: {theme.brand.accent};
@@ -462,6 +492,9 @@ def compile_dossier(
       border-bottom: 1px solid var(--brand-border);
     }}
     .brand-logo {{ max-height: 44px; width: auto; object-fit: contain; margin-bottom: 6px; }}
+    .brand-lockup {{ display: inline-flex; align-items: center; gap: 10px; margin-bottom: 6px; }}
+    .brand-icon {{ height: 34px; width: 34px; object-fit: contain; }}
+    .brand-word {{ font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--brand-secondary); }}
     .brand-fallback {{ font-size: 22px; font-weight: 800; color: var(--brand-secondary); }}
     h1 {{ margin: 0; font-size: clamp(20px, 2vw, 26px); font-weight: 700; color: var(--brand-secondary); letter-spacing: -0.02em; }}
     h2 {{ margin: 0 0 14px 0; font-size: 15px; font-weight: 700; color: var(--brand-secondary); letter-spacing: -0.01em; }}

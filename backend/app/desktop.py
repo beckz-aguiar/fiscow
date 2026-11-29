@@ -254,7 +254,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         width=1380,
         height=860,
         min_size=(1060, 680),
-        background_color="#140F0C",
+        background_color="#141513",
         text_select=True,
     )
     api.attach_window(window)

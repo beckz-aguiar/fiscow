@@ -5,10 +5,16 @@ import type { DossierResult } from '../../types/fiscow';
 interface DossierModalProps {
   open: boolean;
   dossier: DossierResult | null;
+  loadingTheme?: boolean;
   onClose: () => void;
 }
 
-export const DossierModal: React.FC<DossierModalProps> = ({ open, dossier, onClose }) => {
+export const DossierModal: React.FC<DossierModalProps> = ({
+  open,
+  dossier,
+  loadingTheme = false,
+  onClose,
+}) => {
   const [viewMode, setViewMode] = useState<'html' | 'markdown'>('html');
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
@@ -104,8 +110,13 @@ export const DossierModal: React.FC<DossierModalProps> = ({ open, dossier, onClo
         </div>
 
         <div className="flex-1 overflow-auto bg-brand-background">
-          {viewMode === 'html' ? (
+          {loadingTheme ? (
+            <div className="flex h-full items-center justify-center text-xs text-brand-muted">
+              Atualizando Dossiê no tema ativo...
+            </div>
+          ) : viewMode === 'html' ? (
             <iframe
+              key={dossier.generated_at + dossier.html.length}
               title="Prévia do Dossiê Fiscal"
               srcDoc={dossier.html}
               className="h-full w-full border-0"

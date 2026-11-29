@@ -165,7 +165,7 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
         />
         <Controls position="bottom-left" showInteractive={false} />
         <MiniMap
-          position="bottom-right"
+          position="top-right"
           pannable
           zoomable
           nodeColor={() => 'var(--brand-primary)'}

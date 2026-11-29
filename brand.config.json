@@ -8,24 +8,24 @@
   "presets": {
     "modo-escuro": {
       "label": "Modo Escuro",
-      "description": "Paleta escura em marrom café harmonizada com a identidade visual do Fiscow.",
+      "description": "Grafite neutro orgânico confortável aos olhos, harmonizado com o verde folha do Fiscow.",
       "brand": {
-        "primary": "#7CB518",
-        "secondary": "#F5EFE6",
-        "accent": "#9ED145",
-        "surface": "#1E1713",
-        "background": "#140F0C",
-        "textPrimary": "#EDE4D9",
-        "textMuted": "#A89687",
-        "border": "#332720"
+        "primary": "#76B82A",
+        "secondary": "#F3F4F1",
+        "accent": "#95CF4B",
+        "surface": "#1C1E1B",
+        "background": "#141513",
+        "textPrimary": "#E2E5DF",
+        "textMuted": "#949C90",
+        "border": "#2C302A"
       },
       "status": {
         "approved": "#4ADE80",
-        "approvedBg": "#14261B",
+        "approvedBg": "#14271D",
         "excluded": "#F87171",
-        "excludedBg": "#2E1617",
+        "excludedBg": "#2C1618",
         "warning": "#FBBF24",
-        "warningBg": "#2E2211"
+        "warningBg": "#2B2212"
       }
     },
     "fiscow-padrao": {

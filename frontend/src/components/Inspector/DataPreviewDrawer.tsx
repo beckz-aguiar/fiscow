@@ -5,11 +5,14 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  CheckSquare,
   ChevronDown,
   ChevronUp,
   Copy,
   Database,
+  Filter,
   Search,
+  Square,
   Table2,
   X,
   XCircle,
@@ -62,9 +65,9 @@ function defaultColumnWidth(col: string): number {
   if (col === 'x_prod' || col === 'razao_emit' || col === 'razao_dest') return 210;
   if (col === 'arquivo' || col === 'dispositivo_legal') return 200;
   if (col === 'regra_id' || col === 'situacao_fiscal') return 155;
-  if (col.startsWith('v_') || col.includes('icms') || col.includes('total_')) return 120;
-  if (col === 'cfop' || col === 'uf_emit' || col === 'uf_dest' || col === 'n_item') return 86;
-  return 130;
+  if (col.startsWith('v_') || col.includes('icms') || col.includes('total_')) return 125;
+  if (col === 'cfop' || col === 'uf_emit' || col === 'uf_dest' || col === 'n_item') return 96;
+  return 135;
 }
 
 function isNumericColumn(col: string): boolean {
@@ -138,17 +141,25 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   const [page, setPage] = useState<AuditInspectionPage | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Interatividade da tabela: busca, ordenação, largura das colunas, linha selecionada e altura
+  // Interatividade: busca global, filtros por coluna, ordenação, resize, seleção
   const [searchTerm, setSearchTerm] = useState('');
+  const [columnFilters, setColumnFilters] = useState<Record<string, string[]>>({});
+  const [openFilterCol, setOpenFilterCol] = useState<string | null>(null);
+  const [filterPopoverPos, setFilterPopoverPos] = useState<{ top: number; left: number } | null>(
+    null,
+  );
+  const [colFilterSearch, setColFilterSearch] = useState('');
+
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [colWidths, setColWidths] = useState<Record<string, number>>({});
   const [selectedRowIdx, setSelectedRowIdx] = useState<number | null>(null);
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
-  const [drawerHeight, setDrawerHeight] = useState<number>(300);
+  const [drawerHeight, setDrawerHeight] = useState<number>(310);
 
   const resizeRef = useRef<{ col: string; startX: number; startW: number } | null>(null);
   const drawerResizeRef = useRef<{ startY: number; startH: number } | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (tab === 'quality' && !dq) {
@@ -159,7 +170,21 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   useEffect(() => {
     setSelectedRowIdx(null);
     setSortCol(null);
+    setColumnFilters({});
+    setOpenFilterCol(null);
   }, [activeNodeId, tab, runId]);
+
+  // Fecha popover de filtro de coluna ao clicar fora
+  useEffect(() => {
+    if (!openFilterCol) return;
+    const handleDown = (e: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+        setOpenFilterCol(null);
+      }
+    };
+    window.addEventListener('mousedown', handleDown);
+    return () => window.removeEventListener('mousedown', handleDown);
+  }, [openFilterCol]);
 
   useEffect(() => {
     if (!open || !runId || !activeNodeId || tab === 'quality') {
@@ -184,13 +209,12 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     };
   }, [open, runId, activeNodeId, tab]);
 
-  // Listeners globais de mouse para redimensionar colunas e altura da gaveta
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (resizeRef.current) {
         const { col, startX, startW } = resizeRef.current;
         const delta = e.clientX - startX;
-        const nextW = Math.min(540, Math.max(70, startW + delta));
+        const nextW = Math.min(540, Math.max(76, startW + delta));
         setColWidths((prev) => ({ ...prev, [col]: nextW }));
       } else if (drawerResizeRef.current) {
         const { startY, startH } = drawerResizeRef.current;
@@ -212,15 +236,46 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
 
   const orderedCols = useMemo(() => (page ? orderColumns(page.columns) : []), [page]);
 
+  const uniqueValuesForOpenCol = useMemo(() => {
+    if (!page || !openFilterCol) return [];
+    const set = new Set<string>();
+    for (const row of page.rows) {
+      set.add(formatCellValue(openFilterCol, row[openFilterCol]));
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  }, [page, openFilterCol]);
+
+  const filteredPopoverValues = useMemo(() => {
+    const q = colFilterSearch.trim().toLowerCase();
+    if (!q) return uniqueValuesForOpenCol;
+    return uniqueValuesForOpenCol.filter((val) => val.toLowerCase().includes(q));
+  }, [uniqueValuesForOpenCol, colFilterSearch]);
+
+  const activeFilterCount = Object.keys(columnFilters).length;
+
   const processedRows = useMemo(() => {
     if (!page) return [];
-    const term = searchTerm.trim().toLowerCase();
     let list = page.rows;
+
+    // Filtros específicos por coluna
+    const filterEntries = Object.entries(columnFilters);
+    if (filterEntries.length > 0) {
+      list = list.filter((row) =>
+        filterEntries.every(([col, allowed]) => {
+          const val = formatCellValue(col, row[col]);
+          return allowed.includes(val);
+        }),
+      );
+    }
+
+    // Busca global
+    const term = searchTerm.trim().toLowerCase();
     if (term) {
       list = list.filter((row) =>
         Object.values(row).some((val) => String(val ?? '').toLowerCase().includes(term)),
       );
     }
+
     if (!sortCol) return list;
     return [...list].sort((a, b) => {
       const va = a[sortCol];
@@ -234,7 +289,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
           : String(va).localeCompare(String(vb), 'pt-BR', { numeric: true });
       return sortDir === 'asc' ? cmp : -cmp;
     });
-  }, [page, searchTerm, sortCol, sortDir]);
+  }, [page, columnFilters, searchTerm, sortCol, sortDir]);
 
   const handleHeaderClick = (col: string) => {
     if (sortCol !== col) {
@@ -247,13 +302,49 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     }
   };
 
+  const handleOpenColumnFilter = (col: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (openFilterCol === col) {
+      setOpenFilterCol(null);
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const left = Math.min(window.innerWidth - 260, Math.max(12, rect.left - 140));
+    const top = Math.min(window.innerHeight - 280, rect.bottom + 6);
+    setFilterPopoverPos({ top, left });
+    setColFilterSearch('');
+    setOpenFilterCol(col);
+  };
+
+  const toggleColumnFilterValue = (col: string, value: string, allValues: string[]) => {
+    setColumnFilters((prev) => {
+      const current = prev[col] ?? allValues;
+      const exists = current.includes(value);
+      const next = exists ? current.filter((v) => v !== value) : [...current, value];
+      if (next.length === allValues.length) {
+        const clone = { ...prev };
+        delete clone[col];
+        return clone;
+      }
+      return { ...prev, [col]: next };
+    });
+  };
+
+  const clearColumnFilter = (col: string) => {
+    setColumnFilters((prev) => {
+      const clone = { ...prev };
+      delete clone[col];
+      return clone;
+    });
+  };
+
   const handleCopyCell = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedNotice(`Copiado: "${text.slice(0, 42)}${text.length > 42 ? '…' : ''}"`);
       window.setTimeout(() => setCopiedNotice(null), 2200);
     } catch {
-      // ignora se clipboard não permitido
+      // ignora
     }
   };
 
@@ -286,9 +377,9 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   return (
     <section
       style={{ height: `${drawerHeight}px` }}
-      className="flex shrink-0 flex-col border-t border-brand-border bg-brand-surface select-none"
+      className="relative flex shrink-0 flex-col border-t border-brand-border bg-brand-surface select-none"
     >
-      {/* Alça superior para redimensionar altura da gaveta */}
+      {/* Alça superior para redimensionar altura */}
       <div
         onMouseDown={(e) => {
           drawerResizeRef.current = { startY: e.clientY, startH: drawerHeight };
@@ -297,7 +388,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         className="h-1.5 w-full cursor-row-resize bg-transparent transition hover:bg-brand-primary/40"
       />
 
-      {/* Barra superior interativa */}
+      {/* Barra superior */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -357,6 +448,17 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setColumnFilters({})}
+              className="inline-flex items-center gap-1 rounded-md bg-status-warning-bg px-2 py-1 text-[11px] font-semibold text-status-warning hover:opacity-90"
+            >
+              <X className="h-3 w-3" />
+              Limpar filtros ({activeFilterCount})
+            </button>
+          )}
+
           {tab !== 'quality' && (
             <div className="relative">
               <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-muted" />
@@ -364,8 +466,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Filtrar linhas..."
-                className="w-40 rounded-md border border-brand-border bg-brand-background py-1 pl-7 pr-6 text-xs text-brand-text placeholder:text-brand-muted focus:border-brand-primary focus:outline-none sm:w-52"
+                placeholder="Buscar na tabela..."
+                className="w-40 rounded-md border border-brand-border bg-brand-background py-1 pl-7 pr-6 text-xs text-brand-text placeholder:text-brand-muted focus:border-brand-primary focus:outline-none sm:w-48"
               />
               {searchTerm && (
                 <button
@@ -471,7 +573,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
           <div className="flex h-full items-center justify-center text-xs text-brand-muted">
             Carregando tabela...
           </div>
-        ) : processedRows.length > 0 ? (
+        ) : page && page.rows.length > 0 ? (
           <table className="w-max min-w-full table-fixed border-collapse text-[11.5px]">
             <thead className="sticky top-0 z-10 bg-brand-background shadow-[0_1px_0_0_var(--brand-border)]">
               <tr>
@@ -481,32 +583,51 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                 {orderedCols.map((col) => {
                   const width = colWidths[col] ?? defaultColumnWidth(col);
                   const isSorted = sortCol === col;
+                  const hasFilter = Boolean(columnFilters[col]);
                   const numeric = isNumericColumn(col);
                   return (
                     <th
                       key={col}
                       style={{ width: `${width}px`, minWidth: `${width}px` }}
-                      className="group relative border-r border-brand-border/60 px-2.5 py-2 font-semibold uppercase tracking-wide text-brand-muted last:border-r-0"
+                      className="group relative border-r border-brand-border/60 px-2 py-1.5 font-semibold uppercase tracking-wide text-brand-muted last:border-r-0"
                     >
-                      <button
-                        type="button"
-                        onClick={() => handleHeaderClick(col)}
-                        className={`flex w-full items-center gap-1 text-[10.5px] transition hover:text-brand-secondary ${
-                          numeric ? 'justify-end' : 'justify-between'
-                        }`}
-                        title="Clique para ordenar · Arraste a borda direita para redimensionar"
-                      >
-                        <span className="truncate">{col}</span>
-                        {isSorted ? (
-                          sortDir === 'asc' ? (
-                            <ArrowUp className="h-3 w-3 shrink-0 text-brand-primary" />
+                      <div className="flex items-center justify-between gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleHeaderClick(col)}
+                          className={`flex min-w-0 flex-1 items-center gap-1 text-[10.5px] transition hover:text-brand-secondary ${
+                            numeric ? 'justify-end' : 'justify-start'
+                          }`}
+                          title="Clique para ordenar"
+                        >
+                          <span className="truncate">{col}</span>
+                          {isSorted ? (
+                            sortDir === 'asc' ? (
+                              <ArrowUp className="h-3 w-3 shrink-0 text-brand-primary" />
+                            ) : (
+                              <ArrowDown className="h-3 w-3 shrink-0 text-brand-primary" />
+                            )
                           ) : (
-                            <ArrowDown className="h-3 w-3 shrink-0 text-brand-primary" />
-                          )
-                        ) : (
-                          <ArrowUpDown className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-60" />
-                        )}
-                      </button>
+                            <ArrowUpDown className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-55" />
+                          )}
+                        </button>
+
+                        {/* Botão de filtro na própria coluna (aparece ao passar o mouse ou quando filtrado) */}
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenColumnFilter(col, e)}
+                          title={`Filtrar coluna "${col}"`}
+                          className={`shrink-0 rounded p-0.5 transition ${
+                            hasFilter
+                              ? 'bg-brand-primary/20 text-brand-primary opacity-100'
+                              : openFilterCol === col
+                                ? 'bg-brand-surface text-brand-secondary opacity-100'
+                                : 'text-brand-muted opacity-0 hover:bg-brand-surface hover:text-brand-primary group-hover:opacity-100'
+                          }`}
+                        >
+                          <Filter className="h-3 w-3" />
+                        </button>
+                      </div>
 
                       {/* Handle de redimensionamento da coluna */}
                       <div
@@ -523,88 +644,171 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border/70">
-              {processedRows.map((row, idx) => {
-                const isSelected = selectedRowIdx === idx;
-                return (
-                  <tr
-                    key={idx}
-                    onClick={() => setSelectedRowIdx(isSelected ? null : idx)}
-                    className={`cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'bg-brand-primary/15'
-                        : idx % 2 === 1
-                          ? 'bg-brand-background/35 hover:bg-brand-background/80'
-                          : 'bg-brand-surface hover:bg-brand-background/80'
-                    }`}
-                  >
-                    <td className="border-r border-brand-border/40 px-2 py-1.5 text-center font-mono text-[10px] text-brand-muted">
-                      {idx + 1}
-                    </td>
-                    {orderedCols.map((col) => {
-                      const formatted = formatCellValue(col, row[col]);
-                      const numeric = isNumericColumn(col);
-                      if (col === 'motivo_exclusao') {
+              {processedRows.length > 0 ? (
+                processedRows.map((row, idx) => {
+                  const isSelected = selectedRowIdx === idx;
+                  return (
+                    <tr
+                      key={idx}
+                      onClick={() => setSelectedRowIdx(isSelected ? null : idx)}
+                      className={`cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'bg-brand-primary/15'
+                          : idx % 2 === 1
+                            ? 'bg-brand-background/35 hover:bg-brand-background/80'
+                            : 'bg-brand-surface hover:bg-brand-background/80'
+                      }`}
+                    >
+                      <td className="border-r border-brand-border/40 px-2 py-1.5 text-center font-mono text-[10px] text-brand-muted">
+                        {idx + 1}
+                      </td>
+                      {orderedCols.map((col) => {
+                        const formatted = formatCellValue(col, row[col]);
+                        const numeric = isNumericColumn(col);
+                        if (col === 'motivo_exclusao') {
+                          return (
+                            <td
+                              key={col}
+                              onDoubleClick={() => void handleCopyCell(formatted)}
+                              title={`${formatted} (duplo clique para copiar)`}
+                              className="truncate border-r border-brand-border/40 px-2.5 py-1.5 font-medium text-status-excluded last:border-r-0"
+                            >
+                              <span className="rounded bg-status-excluded-bg px-1.5 py-0.5">
+                                {formatted}
+                              </span>
+                            </td>
+                          );
+                        }
+                        if (col === 'situacao_fiscal') {
+                          const ok = formatted === 'CONFORME';
+                          return (
+                            <td
+                              key={col}
+                              onDoubleClick={() => void handleCopyCell(formatted)}
+                              className="truncate border-r border-brand-border/40 px-2.5 py-1.5 last:border-r-0"
+                            >
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  ok
+                                    ? 'bg-status-approved-bg text-status-approved'
+                                    : 'bg-status-warning-bg text-status-warning'
+                                }`}
+                              >
+                                {formatted}
+                              </span>
+                            </td>
+                          );
+                        }
                         return (
                           <td
                             key={col}
                             onDoubleClick={() => void handleCopyCell(formatted)}
                             title={`${formatted} (duplo clique para copiar)`}
-                            className="truncate border-r border-brand-border/40 px-2.5 py-1.5 font-medium text-status-excluded last:border-r-0"
+                            className={`truncate border-r border-brand-border/40 px-2.5 py-1.5 text-brand-text last:border-r-0 ${
+                              numeric ? 'text-right font-mono' : ''
+                            } ${col === 'chave_nfe' || col === 'cfop' || col === 'ncm' ? 'font-mono' : ''}`}
                           >
-                            <span className="rounded bg-status-excluded-bg px-1.5 py-0.5">
-                              {formatted}
-                            </span>
+                            {formatted}
                           </td>
                         );
-                      }
-                      if (col === 'situacao_fiscal') {
-                        const ok = formatted === 'CONFORME';
-                        return (
-                          <td
-                            key={col}
-                            onDoubleClick={() => void handleCopyCell(formatted)}
-                            className="truncate border-r border-brand-border/40 px-2.5 py-1.5 last:border-r-0"
-                          >
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                ok
-                                  ? 'bg-status-approved-bg text-status-approved'
-                                  : 'bg-status-warning-bg text-status-warning'
-                              }`}
-                            >
-                              {formatted}
-                            </span>
-                          </td>
-                        );
-                      }
-                      return (
-                        <td
-                          key={col}
-                          onDoubleClick={() => void handleCopyCell(formatted)}
-                          title={`${formatted} (duplo clique para copiar)`}
-                          className={`truncate border-r border-brand-border/40 px-2.5 py-1.5 text-brand-text last:border-r-0 ${
-                            numeric ? 'text-right font-mono' : ''
-                          } ${col === 'chave_nfe' || col === 'cfop' || col === 'ncm' ? 'font-mono' : ''}`}
-                        >
-                          {formatted}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
+                      })}
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td
+                    colSpan={orderedCols.length + 1}
+                    className="py-8 text-center text-xs text-brand-muted"
+                  >
+                    Nenhuma linha corresponde aos filtros ativos.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-brand-muted">
-            {searchTerm
-              ? `Nenhuma linha encontrada para "${searchTerm}".`
-              : tab === 'approved'
-                ? 'Nenhum registro aprovado nesta caixa.'
-                : 'Nenhum registro excluído nesta caixa.'}
+            {tab === 'approved'
+              ? 'Nenhum registro aprovado nesta caixa.'
+              : 'Nenhum registro excluído nesta caixa.'}
           </div>
         )}
       </div>
+
+      {/* Popover de Filtro por Coluna */}
+      {openFilterCol && filterPopoverPos && (
+        <div
+          ref={popoverRef}
+          style={{ top: `${filterPopoverPos.top}px`, left: `${filterPopoverPos.left}px` }}
+          className="fixed z-50 flex w-60 flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-brand-border bg-brand-background px-3 py-2 text-[11px]">
+            <span className="truncate font-bold text-brand-secondary">
+              Filtrar: <code>{openFilterCol}</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpenFilterCol(null)}
+              className="text-brand-muted hover:text-brand-text"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="border-b border-brand-border p-2">
+            <input
+              type="text"
+              value={colFilterSearch}
+              onChange={(e) => setColFilterSearch(e.target.value)}
+              placeholder="Buscar valor..."
+              autoFocus
+              className="w-full rounded-md border border-brand-border bg-brand-background px-2 py-1 text-xs text-brand-text focus:border-brand-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="max-h-44 space-y-0.5 overflow-y-auto p-1.5 text-xs">
+            {filteredPopoverValues.map((val) => {
+              const selectedList = columnFilters[openFilterCol] ?? uniqueValuesForOpenCol;
+              const checked = selectedList.includes(val);
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() =>
+                    toggleColumnFilterValue(openFilterCol, val, uniqueValuesForOpenCol)
+                  }
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] text-brand-text hover:bg-brand-background"
+                >
+                  {checked ? (
+                    <CheckSquare className="h-3.5 w-3.5 shrink-0 text-brand-primary" />
+                  ) : (
+                    <Square className="h-3.5 w-3.5 shrink-0 text-brand-muted" />
+                  )}
+                  <span className="truncate">{val}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between border-t border-brand-border bg-brand-background px-2.5 py-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => clearColumnFilter(openFilterCol)}
+              className="font-semibold text-brand-primary hover:underline"
+            >
+              Selecionar todos
+            </button>
+            <button
+              type="button"
+              onClick={() => setColumnFilters((p) => ({ ...p, [openFilterCol]: [] }))}
+              className="font-semibold text-brand-muted hover:text-brand-secondary"
+            >
+              Desmarcar
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Rodapé informativo */}
       <div className="flex items-center justify-between border-t border-brand-border bg-brand-background px-3 py-1 text-[11px]">
@@ -625,7 +829,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
           )}
         </div>
         <span className="hidden text-brand-muted sm:inline">
-          Clique no cabeçalho para ordenar · Arraste bordas para redimensionar · Duplo clique copia
+          Passe o mouse na coluna para filtrar · Clique para ordenar · Arraste bordas para
+          redimensionar
         </span>
       </div>
     </section>

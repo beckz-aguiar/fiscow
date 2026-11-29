@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ChevronDown,
   Database,
   Download,
   FilePlus2,
   FileText,
   FolderOpen,
+  HelpCircle,
+  Menu,
   Moon,
   Play,
   Sparkles,
@@ -16,6 +19,7 @@ import {
   CompanyProfileModal,
   SECTOR_OPTIONS,
 } from './components/CompanyProfile/CompanyProfileModal';
+import { CowGuide } from './components/CowGuide/CowGuide';
 import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
@@ -33,6 +37,7 @@ import type {
 } from './types/fiscow';
 
 const LAKE_DIR_STORAGE_KEY = 'fiscow.lake_dir.v1';
+const COW_GUIDE_STORAGE_KEY = 'fiscow.cow_guide.v1';
 
 const DEFAULT_COMPANY_PROFILE: CompanyProfile = {
   razao_social: '',
@@ -151,12 +156,24 @@ export const App: React.FC = () => {
   const [runId, setRunId] = useState<string | null>(null);
   const [summaries, setSummaries] = useState<Record<string, NodeExecutionSummary>>({});
   const [dossier, setDossier] = useState<DossierResult | null>(null);
+  const [dossierThemePreset, setDossierThemePreset] = useState<string | null>(null);
+  const [recompilingDossier, setRecompilingDossier] = useState(false);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const [cowGuideEnabled, setCowGuideEnabled] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(COW_GUIDE_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
 
   const [lakeDir, setLakeDir] = useState<string>(() => {
     try {
@@ -172,6 +189,31 @@ export const App: React.FC = () => {
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const flowFileInputRef = useRef<HTMLInputElement | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Fecha o menu dropdown ao clicar fora
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handleClickOutside);
+    return () => window.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpen]);
+
+  const handleToggleCowGuide = useCallback((next?: boolean) => {
+    setCowGuideEnabled((prev) => {
+      const resolved = next !== undefined ? next : !prev;
+      try {
+        window.localStorage.setItem(COW_GUIDE_STORAGE_KEY, String(resolved));
+      } catch {
+        // ignora erro de armazenamento
+      }
+      return resolved;
+    });
+  }, []);
 
   const handleChangeLakeDir = useCallback((nextDir: string) => {
     setLakeDir(nextDir);
@@ -181,6 +223,30 @@ export const App: React.FC = () => {
       // ignora erro de armazenamento
     }
   }, []);
+
+  // Garante que o Dossiê acompanhe SEMPRE o tema Claro / Escuro ativo (corrige o bug do dark mode)
+  useEffect(() => {
+    if (!runId || !dossier || dossierThemePreset === theme.presetId) return;
+    let cancelled = false;
+    setRecompilingDossier(true);
+    fiscowApi
+      .compileDossierWithTheme(runId, theme, dossier.title)
+      .then((updated) => {
+        if (!cancelled) {
+          setDossier(updated);
+          setDossierThemePreset(theme.presetId);
+        }
+      })
+      .catch(() => {
+        // mantém versão anterior se falhar
+      })
+      .finally(() => {
+        if (!cancelled) setRecompilingDossier(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [runId, dossier, dossierThemePreset, theme]);
 
   const loadExampleFlow = useCallback(async () => {
     setLoadingFlow(true);
@@ -198,6 +264,7 @@ export const App: React.FC = () => {
       setRunId(null);
       setSummaries({});
       setDossier(null);
+      setDossierThemePreset(null);
       setSelectedNodeId(defaultGraph.nodes[0]?.id ?? null);
     } catch (err) {
       setError(
@@ -224,6 +291,7 @@ export const App: React.FC = () => {
       setRunId(response.run_id);
       setSummaries(response.nodes);
       setDossier(response.dossier ?? null);
+      setDossierThemePreset(response.dossier ? theme.presetId : null);
       setDataDrawerOpen(true);
       if (!selectedNodeId && response.execution_order.length > 0) {
         setSelectedNodeId(response.execution_order[0]);
@@ -235,6 +303,21 @@ export const App: React.FC = () => {
       setRunning(false);
     }
   }, [graph, theme, selectedNodeId]);
+
+  const handleOpenDossier = useCallback(async () => {
+    if (!dossier) return;
+    setDossierModalOpen(true);
+    if (runId && dossierThemePreset !== theme.presetId) {
+      setRecompilingDossier(true);
+      try {
+        const updated = await fiscowApi.compileDossierWithTheme(runId, theme, dossier.title);
+        setDossier(updated);
+        setDossierThemePreset(theme.presetId);
+      } finally {
+        setRecompilingDossier(false);
+      }
+    }
+  }, [dossier, runId, dossierThemePreset, theme]);
 
   const handlePublishToLake = useCallback(
     async (nodeId: string, kind: 'approved' | 'excluded') => {
@@ -291,9 +374,10 @@ export const App: React.FC = () => {
     setRunId(null);
     setSummaries({});
     setDossier(null);
+    setDossierThemePreset(null);
     setDataDrawerOpen(false);
     setSelectedNodeId(fresh.nodes[0].id);
-    setStatusNotice('Novo fluxo iniciado. Use a barra à esquerda para adicionar caixas.');
+    setStatusNotice('Novo fluxo iniciado.');
   }, []);
 
   const handleMoveNode = useCallback((nodeId: string, x: number, y: number) => {
@@ -393,6 +477,7 @@ export const App: React.FC = () => {
       setRunId(null);
       setSummaries({});
       setDossier(null);
+      setDossierThemePreset(null);
       setSelectedNodeId(parsed.nodes[0]?.id ?? null);
       setStatusNotice(`Fluxo "${parsed.name}" carregado.`);
       setError(null);
@@ -423,8 +508,8 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex h-screen flex-col bg-brand-background text-brand-text">
-      {/* Barra Superior Compacta */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-3">
+      {/* Barra Superior Limpa: Marca + Menu Agrupado à esquerda | Apenas Tema, Executar e Dossiê à direita */}
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-brand-border bg-brand-surface px-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-2">
             <img
@@ -439,6 +524,144 @@ export const App: React.FC = () => {
 
           <span className="h-4 w-px bg-brand-border" />
 
+          {/* Menu Agrupado */}
+          <div className="relative" ref={menuContainerRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                menuOpen
+                  ? 'border-brand-primary bg-brand-background text-brand-secondary'
+                  : 'border-brand-border bg-brand-background text-brand-secondary hover:border-brand-primary'
+              }`}
+            >
+              <Menu className="h-3.5 w-3.5 text-brand-primary" />
+              <span>Menu</span>
+              <ChevronDown className="h-3 w-3 text-brand-muted" />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute left-0 top-10 z-50 w-64 overflow-hidden rounded-xl border border-brand-border bg-brand-surface py-1.5 shadow-2xl">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+                  Fluxo
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleNewEmptyFlow();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <FilePlus2 className="h-3.5 w-3.5 text-brand-muted" />
+                  Novo fluxo em branco
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void loadExampleFlow();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-brand-primary" />
+                  Carregar exemplo (5 XMLs)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void handleLoadFlow();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <FolderOpen className="h-3.5 w-3.5 text-brand-muted" />
+                  Abrir fluxo (.fiscow.json)
+                </button>
+                <button
+                  type="button"
+                  disabled={!graph}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void handleSaveFlow();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5 text-brand-muted" />
+                  Salvar fluxo (.fiscow.json)
+                </button>
+
+                <div className="my-1.5 border-t border-brand-border" />
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+                  Auditoria &amp; Dados
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setCompanyModalOpen(true);
+                  }}
+                  className="flex w-full items-center justify-between px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <SectorIcon className="h-3.5 w-3.5 text-brand-primary" />
+                    Perfil Fiscal da Empresa
+                  </span>
+                  <span className="rounded bg-brand-background px-1.5 py-0.5 text-[10px] text-brand-muted border border-brand-border">
+                    {activeSectorMeta.shortLabel}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setLakeModalOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <Database className="h-3.5 w-3.5 text-brand-primary" />
+                  Data Lake &amp; Queries SQL
+                </button>
+
+                <div className="my-1.5 border-t border-brand-border" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleToggleCowGuide();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center justify-between px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <HelpCircle className="h-3.5 w-3.5 text-brand-primary" />
+                    Guia da Vaquinha
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      cowGuideEnabled
+                        ? 'bg-status-approved-bg text-status-approved'
+                        : 'bg-brand-background text-brand-muted border border-brand-border'
+                    }`}
+                  >
+                    {cowGuideEnabled ? 'Ativo' : 'Oculto'}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <input
+            ref={flowFileInputRef}
+            type="file"
+            accept=".json,.fiscow.json,application/json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void file.text().then(applyLoadedFlowJson);
+              e.target.value = '';
+            }}
+            className="hidden"
+          />
+
           {graph && (
             <input
               type="text"
@@ -447,65 +670,26 @@ export const App: React.FC = () => {
                 setGraph((prev) => (prev ? { ...prev, name: e.target.value } : prev))
               }
               aria-label="Nome do fluxo atual"
-              className="min-w-[140px] max-w-[260px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
+              className="min-w-[140px] max-w-[320px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
             />
           )}
 
           {statusNotice && (
-            <span className="hidden truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted 2xl:inline-block">
+            <span className="hidden truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted xl:inline-block">
               {statusNotice}
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        {/* Direita: apenas Tema Claro/Escuro, Executar Fluxo e Dossiê */}
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={toggleColorMode}
             title={isDark ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
             className="rounded-lg border border-brand-border bg-brand-background p-1.5 text-brand-muted transition hover:border-brand-primary hover:text-brand-secondary"
           >
-            {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCompanyModalOpen(true)}
-            title="Configurar ramo, regime e características da empresa auditada"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
-          >
-            <SectorIcon className="h-3.5 w-3.5 text-brand-primary" />
-            <span className="hidden lg:inline">{activeSectorMeta.shortLabel}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setLakeModalOpen(true)}
-            title="Abrir Data Lake Parquet e biblioteca de consultas SQL compartilháveis"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
-          >
-            <Database className="h-3.5 w-3.5 text-brand-primary" />
-            <span className="hidden md:inline">Data Lake</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNewEmptyFlow}
-            title="Criar novo fluxo em branco"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
-          >
-            <FilePlus2 className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden xl:inline">Novo</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void loadExampleFlow()}
-            title="Carregar fluxo didático de exemplo (5 XMLs)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-brand-primary" />
-            <span className="hidden xl:inline">Exemplo</span>
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           <button
@@ -520,41 +704,9 @@ export const App: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => void handleSaveFlow()}
-            disabled={!graph}
-            title="Salvar fluxo (.fiscow.json)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary disabled:opacity-40"
-          >
-            <Download className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden xl:inline">Salvar</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleLoadFlow()}
-            title="Carregar fluxo (.fiscow.json)"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
-          >
-            <FolderOpen className="h-3.5 w-3.5 text-brand-muted" />
-            <span className="hidden xl:inline">Carregar</span>
-          </button>
-          <input
-            ref={flowFileInputRef}
-            type="file"
-            accept=".json,.fiscow.json,application/json"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void file.text().then(applyLoadedFlowJson);
-              e.target.value = '';
-            }}
-            className="hidden"
-          />
-
-          <button
-            type="button"
-            onClick={() => setDossierModalOpen(true)}
+            onClick={() => void handleOpenDossier()}
             disabled={!dossier}
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-primary/50 bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-background disabled:opacity-35"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/50 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-background disabled:opacity-35"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Dossiê</span>
@@ -633,10 +785,19 @@ export const App: React.FC = () => {
               setSelectedNodeId(nodeId);
               setDataDrawerOpen(true);
             }}
-            onOpenDossier={() => setDossierModalOpen(true)}
+            onOpenDossier={() => void handleOpenDossier()}
           />
         )}
       </div>
+
+      {/* Vaquinha Guia flutuante no canto inferior direito */}
+      <CowGuide
+        enabled={cowGuideEnabled}
+        bottomOffsetClass={dataDrawerOpen ? 'bottom-10' : 'bottom-12'}
+        onDisable={() => handleToggleCowGuide(false)}
+        onOpenProfile={() => setCompanyModalOpen(true)}
+        onOpenLake={() => setLakeModalOpen(true)}
+      />
 
       <CompanyProfileModal
         open={companyModalOpen}
@@ -659,6 +820,7 @@ export const App: React.FC = () => {
       <DossierModal
         open={dossierModalOpen}
         dossier={dossier}
+        loadingTheme={recompilingDossier}
         onClose={() => setDossierModalOpen(false)}
       />
     </div>
