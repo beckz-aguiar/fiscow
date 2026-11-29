@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 desktop = [
+    "markdown>=3.7",
     "pillow>=10.0.0",
     "pyinstaller>=6.10.0",
     "pywebview>=5.3.0",

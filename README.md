@@ -6,6 +6,29 @@
   <strong>Estúdio desktop open source (MIT) de Tax Analytics brasileiro: 100% local, determinístico, sem IA embarcada, com Data Lake em Parquet, trilha de auditoria e Dossiê Executivo.</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/beckz-aguiar/fiscow/releases/latest"><strong>⬇️ Baixar para Windows</strong></a>
+  ·
+  <a href="docs/guia-do-usuario.md"><strong>📘 Guia do Usuário</strong></a>
+  ·
+  <a href="CHANGELOG.md">Novidades</a>
+</p>
+
+---
+
+## Download
+
+Na página de [**Releases**](https://github.com/beckz-aguiar/fiscow/releases) cada versão traz:
+
+| Arquivo | Descrição |
+|---|---|
+| `Fiscow-<versão>-setup.exe` | **Instalador** recomendado (PT-BR, por usuário, sem precisar de administrador) |
+| `Fiscow-<versão>-portable.zip` | **Portátil**: extraia e execute `Fiscow.exe` |
+| `Fiscow-<versão>-guia-do-usuario.pdf` / `.html` | **Guia do Usuário** (também incluso dentro do app) |
+| `SHA256SUMS.txt` | Checksums para conferir a integridade |
+
+Requisitos: Windows 10/11 64 bits com Microsoft Edge WebView2 (já incluso no Windows 11).
+
 ---
 
 ## O que é o Fiscow?
@@ -171,6 +194,15 @@ Artefatos gerados em `dist/`:
 - `dist/Fiscow/Fiscow.exe` — Pasta executável pronta para uso direto
 - `dist/Fiscow-0.1.0-portable.zip` — Versão **Portable** compactada
 - `dist/Fiscow-0.1.0-setup.exe` — **Instalador Windows** (Inno Setup 6 em PT-BR, instalação por usuário em `%LOCALAPPDATA%\Programs\Fiscow`, sem exigir privilégios de administrador)
+- `dist/Fiscow-0.1.0-guia-do-usuario.pdf` / `.html` — **Guia do Usuário** gerado de [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md) (só o guia: `python packaging/build_guide.py`)
+- `dist/SHA256SUMS.txt` — Checksums de todos os artefatos
+
+### Publicar uma nova versão
+
+1. Atualize `APP_VERSION` em `packaging/build.py` (e as versões em `backend/pyproject.toml`, `frontend/package.json` e `installer.iss`).
+2. Escreva as notas em `docs/releases/vX.Y.Z.md` e atualize o [`CHANGELOG.md`](CHANGELOG.md).
+3. Crie e envie a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. O workflow [`release.yml`](.github/workflows/release.yml) testa, empacota e publica Instalador, Portátil, Guia e checksums na página de Releases. Tags com `-beta`, `-rc` ou `-alpha` são marcadas como pré-lançamento.
 
 ---
 
