@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Building2,
   Database,
   Download,
   FilePlus2,
@@ -13,7 +12,10 @@ import {
 } from 'lucide-react';
 import { FlowCanvas } from './components/Canvas/FlowCanvas';
 import { NodePalette } from './components/Canvas/NodePalette';
-import { CompanyProfileModal } from './components/CompanyProfile/CompanyProfileModal';
+import {
+  CompanyProfileModal,
+  SECTOR_OPTIONS,
+} from './components/CompanyProfile/CompanyProfileModal';
 import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
@@ -22,7 +24,6 @@ import { fiscowApi } from './services/api';
 import { useTheme } from './theme/ThemeProvider';
 import type {
   CompanyProfile,
-  CompanySector,
   DossierResult,
   GraphDefinition,
   LegalRulePack,
@@ -40,15 +41,6 @@ const DEFAULT_COMPANY_PROFILE: CompanyProfile = {
   ramo_atividade: 'industria',
   regime_tributario: 'lucro_real',
   caracteristicas: ['usa_materiais_intermediarios', 'opera_interestadual', 'possui_frete_insumos'],
-};
-
-const SECTOR_SHORT_LABEL: Record<CompanySector, string> = {
-  industria: 'Indústria',
-  comercio_atacadista: 'Atacado',
-  comercio_varejista: 'Varejo',
-  transporte_logistica: 'Logística',
-  agronegocio: 'Agro',
-  servicos: 'Serviços',
 };
 
 function createNodeTemplate(type: NodeType, index: number, x: number, y: number): NodeDefinition {
@@ -92,6 +84,41 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       descricao_simples: 'Aplica pacote declarativo YAML para conferência de alíquotas e créditos.',
       base_legal: { dispositivo_legal: 'Pacote YAML versionado' },
       config: { rule_pack: 'exemplo_revisao_icms' },
+      position: { x, y },
+    };
+  }
+  if (type === 'group_aggregate') {
+    return {
+      id,
+      type,
+      label: `Agrupar ${index}`,
+      descricao_simples: 'Agrupa e totaliza valores fiscais por CFOP, UF, NCM ou situação.',
+      base_legal: { dispositivo_legal: '' },
+      config: { group_by: ['cfop', 'uf_dest'] },
+      position: { x, y },
+    };
+  }
+  if (type === 'sql_transform') {
+    return {
+      id,
+      type,
+      label: `Consulta SQL ${index}`,
+      descricao_simples: 'Transforma os dados da etapa anterior com consulta SQL DuckDB.',
+      base_legal: { dispositivo_legal: '' },
+      config: {
+        sql: 'SELECT cfop, uf_dest, COUNT(*) AS itens, ROUND(SUM(v_icms), 2) AS total_icms FROM input GROUP BY cfop, uf_dest ORDER BY cfop',
+      },
+      position: { x, y },
+    };
+  }
+  if (type === 'export_csv') {
+    return {
+      id,
+      type,
+      label: `Exportar CSV ${index}`,
+      descricao_simples: 'Prepara planilha CSV compatível com Excel em Português.',
+      base_legal: { dispositivo_legal: '' },
+      config: { filename: 'revisao_fiscal.csv', delimiter: ';' },
       position: { x, y },
     };
   }
@@ -388,6 +415,11 @@ export const App: React.FC = () => {
 
   const selectedNode = graph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
   const activeProfile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
+  const activeSectorMeta =
+    SECTOR_OPTIONS.find((s) => s.value === activeProfile.ramo_atividade) ?? SECTOR_OPTIONS[0];
+  const SectorIcon = activeSectorMeta.icon;
+  const firstXmlNode = graph?.nodes.find((n) => n.type === 'ingest_nfe_xml');
+  const activeXmlSourceDir = String(firstXmlNode?.config.source_dir ?? 'fixtures/nfe');
 
   return (
     <div className="flex h-screen flex-col bg-brand-background text-brand-text">
@@ -440,12 +472,10 @@ export const App: React.FC = () => {
             type="button"
             onClick={() => setCompanyModalOpen(true)}
             title="Configurar ramo, regime e características da empresa auditada"
-            className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition hover:border-brand-primary"
           >
-            <Building2 className="h-3.5 w-3.5 text-brand-primary" />
-            <span className="hidden lg:inline">
-              {SECTOR_SHORT_LABEL[activeProfile.ramo_atividade]}
-            </span>
+            <SectorIcon className="h-3.5 w-3.5 text-brand-primary" />
+            <span className="hidden lg:inline">{activeSectorMeta.shortLabel}</span>
           </button>
 
           <button
@@ -593,6 +623,7 @@ export const App: React.FC = () => {
         {selectedNode && (
           <NodeConfigPanel
             node={selectedNode}
+            runId={runId}
             summary={summaries[selectedNode.id]}
             rulePacks={rulePacks}
             hasDossier={Boolean(dossier)}
@@ -610,6 +641,7 @@ export const App: React.FC = () => {
       <CompanyProfileModal
         open={companyModalOpen}
         profile={activeProfile}
+        xmlSourceDir={activeXmlSourceDir}
         onChange={(nextProfile) =>
           setGraph((prev) => (prev ? { ...prev, company_profile: nextProfile } : prev))
         }

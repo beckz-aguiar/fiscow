@@ -3,37 +3,53 @@
 </p>
 
 <p align="center">
-  <strong>Tax Analytics brasileiro open source (MIT), 100% local, sem IA embarcada, auditável e aplicativo desktop nativo para Windows.</strong>
+  <strong>Estúdio desktop open source (MIT) de Tax Analytics brasileiro: 100% local, determinístico, sem IA embarcada, com Data Lake em Parquet, trilha de auditoria e Dossiê Executivo.</strong>
 </p>
 
 ---
 
 ## O que é o Fiscow?
 
-O **Fiscow** é um estúdio visual desktop para construir, executar e documentar trilhas de análise tributária no Brasil. Inspirado na agilidade visual de ferramentas em blocos (como Taxcel Studio e Desata), ele elimina caixas-pretas e garante rastreabilidade fiscal de ponta a ponta.
+O **Fiscow** é um aplicativo desktop visual para construir, executar, compartilhar e documentar trilhas de revisão tributária no Brasil. Todas as transformações usam álgebra relacional e SQL puro sobre **Polars** e **DuckDB**, garantindo reprodutibilidade absoluta e rastreabilidade linha a linha.
 
-### Filosofia: Zero Caixa-Preta e Zero IA Embarcada
+### Principais Recursos (v0.1)
 
-- **100% Determinístico:** Toda transformação fiscal usa álgebra relacional e SQL puro sobre **Polars** e **DuckDB**. Os mesmos XMLs e regras produzem sempre o mesmo resultado, linha por linha.
-- **Trilha de Exclusões (*Audit Drill-Through*):** Nenhum registro some silenciosamente. Todo nó salva separadamente o que **passou** e o que foi **excluído**, acompanhado de `motivo_exclusao` e da chave fiscal (`chave_nfe`, `n_item`).
-- **Data Quality Fiscal Nativo na Entrada:** Antes de qualquer cálculo, a ingestão executa check-up automático de integridade (duplicidade de chaves, notas canceladas/denegadas, lacunas de sequência numérica e divergência entre cabeçalho e itens).
-- **Base Legal Plugável e Versionada:** Regras tributárias vivem em pacotes declarativos YAML (`rules_packs/`) com vigência e dispositivo legal explícito — prontos para futura integração com tabelas oficiais (SVRS/Portal NF-e) e Calculadora RTC (IBS/CBS).
-- **Aplicativo Desktop Nativo (Windows):** Roda como um programa dedicado em janela própria (Edge WebView2 via `pywebview`) com diálogos nativos do Windows para selecionar pastas/XMLs e salvar fluxos/dossiês — disponível em versão **Portable** e **Instalável (`setup.exe`)**.
-- **Governança Git-friendly:** Fluxos (`.fiscow.json`), pacotes de regras YAML e identidade visual do desenvolvedor (`brand.config.json`) são arquivos texto legíveis e versionáveis.
+- **Estúdio Visual em Blocos (8 Caixas):**
+  1. **Importar XML NF-e (`ingest_nfe_xml`):** Lê pastas locais ou arquivos `.xml` enviados por drag-and-drop e executa **Data Quality Fiscal** automático na entrada (duplicidades de chave, notas canceladas/denegadas, divergência entre cabeçalho e itens e lacunas de sequência numérica).
+  2. **Filtro Auditável (`audit_filter`):** Construtor visual de condições que separa registros aprovados e grava os descartados na **Trilha de Exclusões** com `motivo_exclusao`.
+  3. **Regra Fiscal YAML (`legal_rule_apply`):** Aplica pacotes declarativos versionados (`rules_packs/`) com vigência e fundamentação legal, calculando divergências item a item por chave NF-e.
+  4. **Agrupar / Totalizar (`group_aggregate`):** Agrupa e soma valores fiscais por CFOP, UF, NCM, CST ou situação fiscal sem precisar escrever SQL.
+  5. **Consulta SQL (`sql_transform`):** Transformação determinística em SQL DuckDB somente-leitura (`SELECT ... FROM input`) sobre os dados da caixa anterior.
+  6. **Exportar CSV (`export_csv`):** Gera planilhas CSV (UTF-8 com BOM e separador `;` ou `,`) prontas para abrir no Excel em Português.
+  7. **Dossiê Executivo (`dossier_export`):** Compila relatório minimalista, adaptável à tela e voltado ao usuário final/cliente em **HTML autocontido** e **Markdown**.
+  8. **Anotação (`note`):** Bloco estilo nota no canvas para documentar premissas e observações da revisão.
+- **Data Lake Local / Compartilhável (Apache Parquet + Queries SQL):**
+  - Publique o resultado de qualquer caixa em `tables/*.parquet` com 1 clique.
+  - Salve e compartilhe consultas SQL DuckDB somente-leitura em `queries/*.query.json` (ou exporte/importe arquivos `.query.json`).
+  - Aponte a **Pasta do Lake** para uma pasta compartilhada da empresa (rede interna, OneDrive ou SharePoint) para que toda a equipe acesse as mesmas tabelas e queries.
+- **Perfil Fiscal da Empresa Auditada (Híbrido: Auto-detecção + Revisão):**
+  - Pré-preenche automaticamente dados objetivos a partir dos XMLs (Razão Social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST e sugestão de ramo) e permite ao auditor complementar regime tributário e características internas (como consumo de **materiais intermediários**, energia elétrica industrial e frete sobre insumos).
+  - Cruza o perfil com o catálogo público declarativo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para incluir oportunidades e guias práticos no Dossiê.
+- **Tabela Interativa de Auditoria:**
+  - Colunas redimensionáveis arrastando a borda, ordenação por clique, busca instantânea em tempo real, seleção de linhas, altura ajustável da gaveta e cópia de célula com duplo clique.
+- **Aplicativo Desktop Nativo para Windows (Portable e Instalável):**
+  - Janela nativa via `pywebview` (Edge WebView2, sem abrir navegador nem janela de console), com tema escuro em **marrom café** harmonizado à identidade visual do Fiscow (alternável para Modo Claro) e diálogos nativos do Windows.
 
 ---
 
-## Arquitetura (v0.1)
+## Arquitetura
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
 │           Janela Desktop Nativa (pywebview / Edge WebView2)          │
 │  ┌────────┐  ┌──────────────────────────┐  ┌──────────────────────┐  │
-│  │ Paleta │  │ Canvas React Flow        │  │ Inspetor de Caixas   │  │
-│  │ Caixas │  │ (Nós compactos + Notas)  │  │ Upload/Pasta XML,    │  │
-│  │        │  ├──────────────────────────┤  │ Filtros, Regras YAML │  │
-│  │        │  │ Gaveta de Dados/Excl.    │  │ e Base Legal         │  │
-│  └────────┘  └──────────────────────────┘  └──────────────────────┘  │
+│  │ Paleta │  │ Canvas React Flow        │  │ Inspetor da Caixa    │  │
+│  │ 8 Bloc.│  │ (Caixas compactas +      │  │ Upload/Pasta XML,    │  │
+│  │        │  │  conexões minimalistas)  │  │ Filtros, YAML, SQL,  │  │
+│  │        │  ├──────────────────────────┤  │ Agrupar, CSV         │  │
+│  │        │  │ Tabela Interativa        │  └──────────────────────┘  │
+│  │        │  │ (Resize · Sort · Busca)  │  [Data Lake] [Perfil Emp.] │
+│  └────────┘  └──────────────────────────┘                            │
 └────────────────────────────────┬─────────────────────────────────────┘
                                  │ HTTP Local (127.0.0.1:47615) + DesktopApi
                                  ▼
@@ -42,12 +58,12 @@ O **Fiscow** é um estúdio visual desktop para construir, executar e documentar
 │   XMLs NF-e ──► [Polars Parser + Data Quality]                       │
 │                        │ (Arrow Zero-Copy)                           │
 │                        ▼                                             │
-│                 [DuckDB Sessão Local (%LOCALAPPDATA%\Fiscow\runs)]   │
-│                  ├── node_<id>__approved  (Registros válidos)        │
-│                  ├── node_<id>__excluded  (Trilha + motivo_exclusao) │
-│                  └── audit_node_summary / audit_run_meta             │
+│   [DuckDB Sessão Local (%LOCALAPPDATA%\Fiscow\runs)]                 │
+│     ├── node_<id>__approved  (Registros válidos)                     │
+│     └── node_<id>__excluded  (Trilha + motivo_exclusao)              │
 │                        │                                             │
-│   YAML Rules ──► [legal_rule_apply] ──► [dossier_export HTML / MD]   │
+│   [Data Lake Parquet (tables/*.parquet + queries/*.query.json)]      │
+│   [YAML Regras & Oportunidades] ──► [Dossiê Executivo HTML / MD]     │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -58,42 +74,44 @@ O **Fiscow** é um estúdio visual desktop para construir, executar e documentar
 ```text
 fiscow/
 ├── README.md
-├── LICENSE                         # Licença MIT
-├── brand.config.json               # Identidade visual e tokens (configuração do desenvolvedor)
-├── logo_grande.png                 # Logotipo horizontal oficial do Fiscow
-├── logo_pequeno.png                # Ícone compacto oficial do Fiscow
+├── LICENSE
+├── brand.config.json                           # Identidade visual e Design Tokens (desenvolvedor)
+├── logo_grande.png / logo_pequeno.png          # Ativos oficiais da marca
 ├── rules_packs/
-│   └── exemplo_revisao_icms.yaml   # Pacote declarativo de regras fiscais com base legal
-├── packaging/                      # Empacotamento Windows (Portable + Instalador Inno Setup)
-│   ├── build.py                    # Compila Fiscow.exe, .zip portable e setup.exe
-│   ├── installer.iss               # Script Inno Setup 6 (instalação por usuário, PT-BR)
-│   ├── launcher.py                 # Entrypoint desktop sem console
-│   └── make_icon.py                # Gera ícones transparentes (.png/.ico) e telas do wizard
+│   ├── exemplo_revisao_icms.yaml               # Regras declarativas de conferência de ICMS
+│   └── oportunidades_fiscais_setoriais.yaml    # Guia público de oportunidades por perfil empresarial
+├── packaging/                                  # Empacotamento Windows (Portable + Inno Setup 6)
+│   ├── build.py                                # Gera Fiscow.exe, .zip portable e setup.exe
+│   ├── installer.iss                           # Instalador Windows em PT-BR (por usuário)
+│   ├── launcher.py                             # Entrypoint desktop sem console
+│   └── make_icon.py                            # Gera logos transparentes, .ico e telas do wizard
 ├── backend/
 │   ├── pyproject.toml
 │   ├── app/
-│   │   ├── main.py                 # API FastAPI + serviço do frontend compilado
-│   │   ├── desktop.py              # Janela nativa pywebview + diálogos do Windows
-│   │   ├── domain/                 # Contratos Pydantic v2
-│   │   ├── engine/                 # Validador DAG, DuckDB Audit Store e Executor
-│   │   ├── parsers/                # Parser XML NF-e + Data Quality + base SPED TXT
-│   │   ├── rules/                  # Carregador declarativo de pacotes YAML
-│   │   ├── reporting/              # Gerador determinístico de Dossiê (HTML/MD)
-│   │   └── api/                    # Rotas REST (execução, upload XML, inspeção, dossiê)
+│   │   ├── main.py                             # API FastAPI + serviço do frontend compilado
+│   │   ├── desktop.py                          # Janela nativa pywebview + diálogos do Windows
+│   │   ├── domain/                             # Contratos Pydantic v2
+│   │   ├── engine/                             # Validador DAG, DuckDB Store, Executor e Data Lake Parquet
+│   │   ├── parsers/                            # Parser XML NF-e + Data Quality + base SPED TXT
+│   │   ├── rules/                              # Carregador YAML + motor de oportunidades e detecção de perfil
+│   │   ├── reporting/                          # Gerador do Dossiê Executivo (HTML/MD)
+│   │   └── api/                                # Rotas REST
 │   └── tests/
-│       ├── fixtures/nfe/           # 5 XMLs sintéticos didáticos
+│       ├── fixtures/nfe/                       # 5 XMLs sintéticos didáticos
 │       ├── test_engine.py
 │       └── test_api.py
 └── frontend/
     ├── package.json
     └── src/
-        ├── theme/                  # ThemeProvider (CSS Variables + alternância Claro/Escuro)
+        ├── theme/                              # ThemeProvider (CSS Variables + Modo Escuro Café / Claro)
         ├── components/
-        │   ├── Canvas/             # React Flow, nós compactos e paleta lateral de caixas
-        │   ├── Inspector/          # Painel de configuração (upload/pasta XML, filtros, YAML) e Gaveta de Dados
-        │   └── DossierModal/       # Prévia e salvamento nativo do Dossiê HTML/MD
-        ├── services/               # Cliente tipado da API FastAPI
-        └── types/                  # Contratos espelhados do backend
+        │   ├── Canvas/                         # React Flow, nós compactos e paleta de 8 caixas
+        │   ├── Inspector/                      # Configurador de caixas + Tabela Interativa
+        │   ├── DataLake/                       # Estúdio Data Lake Parquet + Queries compartilháveis
+        │   ├── CompanyProfile/                 # Perfil fiscal da empresa (ícones por ramo + auto-detecção)
+        │   └── DossierModal/                   # Prévia larga e salvamento nativo do Dossiê HTML/MD
+        ├── services/                           # Cliente tipado da API FastAPI
+        └── types/                              # Contratos espelhados do backend
 ```
 
 ---
@@ -113,7 +131,7 @@ pip install -e ".[dev,desktop]"
 uvicorn app.main:app --reload --port 8000
 ```
 
-Testes, linter e tipagem estrita:
+Validação de qualidade:
 ```powershell
 pytest -v
 ruff check app tests
@@ -127,7 +145,7 @@ npm install
 npm run dev
 ```
 
-Ou para abrir diretamente em **janela desktop nativa** durante o desenvolvimento (após `npm run build` no `frontend`):
+Ou para abrir em **janela desktop nativa** localmente após `npm run build` em `frontend/`:
 ```powershell
 .\backend\.venv\Scripts\python.exe packaging\launcher.py
 ```
@@ -137,28 +155,25 @@ Ou para abrir diretamente em **janela desktop nativa** durante o desenvolvimento
 ## Gerar Distribuições Windows (Portable e Instalável)
 
 ```powershell
-# 1. Compilar o frontend
 cd frontend
 npm run build
 cd ..
-
-# 2. Gerar Fiscow.exe (janela nativa), Fiscow-0.1.0-portable.zip e Fiscow-0.1.0-setup.exe
 .\backend\.venv\Scripts\python.exe packaging\build.py
 ```
 
-Os artefatos são gerados em `dist/`:
+Artefatos gerados em `dist/`:
 - `dist/Fiscow/Fiscow.exe` — Pasta executável pronta para uso direto
 - `dist/Fiscow-0.1.0-portable.zip` — Versão **Portable** compactada
-- `dist/Fiscow-0.1.0-setup.exe` — **Instalador Windows** (Inno Setup 6, instalação por usuário em `%LOCALAPPDATA%\Programs\Fiscow`, sem exigir privilégios de administrador)
+- `dist/Fiscow-0.1.0-setup.exe` — **Instalador Windows** (Inno Setup 6 em PT-BR, instalação por usuário em `%LOCALAPPDATA%\Programs\Fiscow`, sem exigir privilégios de administrador)
 
 ---
 
 ## Personalização de Marca (White-Label para Desenvolvedores)
 
-A identidade visual é controlada exclusivamente em tempo de desenvolvimento / distribuição (não exposta como configuração na interface do usuário final):
-- Edite [`brand.config.json`](brand.config.json) (nome, subtítulo e tokens semânticos de marca/auditoria para os modos claro e escuro);
-- Substitua `logo_grande.png` e `logo_pequeno.png` na raiz e execute `packaging/make_icon.py` (ou `packaging/build.py`) para regerar os ícones transparentes, o `.ico` do aplicativo e as telas do instalador;
-- Toda a interface React e o template HTML do Dossiê consomem exclusivamente **CSS Variables** (`--brand-*` e `--status-*`), sem cores hexadecimais hardcoded nos componentes.
+A identidade visual é configurada exclusivamente no código-fonte pelo desenvolvedor (sem painel de edição de marca na interface do usuário):
+- Edite [`brand.config.json`](brand.config.json) (nome, subtítulo e tokens semânticos de marca e auditoria para os modos escuro café e claro);
+- Substitua `logo_grande.png` e `logo_pequeno.png` e execute `packaging/make_icon.py` (ou `packaging/build.py`) para regerar os ativos transparentes, o `.ico` e as imagens do instalador;
+- Todos os componentes React e o Dossiê HTML consomem exclusivamente **CSS Variables** (`--brand-*` e `--status-*`), sem cores hexadecimais hardcoded.
 
 ---
 

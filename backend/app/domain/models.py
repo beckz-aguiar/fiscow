@@ -27,6 +27,9 @@ NodeType = Literal[
     "ingest_nfe_xml",
     "audit_filter",
     "legal_rule_apply",
+    "group_aggregate",
+    "sql_transform",
+    "export_csv",
     "dossier_export",
     "note",
 ]
@@ -484,3 +487,16 @@ class RunLakeQueryResponse(BaseModel):
     row_count: int
     truncated: bool
     duration_ms: float
+
+
+class DetectProfileRequest(BaseModel):
+    """Solicita detecção determinística de perfil empresarial a partir dos XMLs."""
+
+    source_dir: str = "fixtures/nfe"
+
+
+class DetectProfileResponse(BaseModel):
+    """Perfil sugerido automaticamente a partir dos dados fiscais dos XMLs."""
+
+    profile: CompanyProfile
+    detected_signals: list[str]

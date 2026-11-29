@@ -147,9 +147,11 @@ def test_api_datalake_publish_and_shared_queries(tmp_path: Path, monkeypatch: ob
     run_data = run_res.json()
     run_id = run_data["run_id"]
 
-    # Valida que o Dossiê traz oportunidades de Materiais Intermediários pelo perfil industrial
+    # Valida que o Dossiê traz oportunidades de Materiais Intermediários sem jargões técnicos
     assert "Materiais Intermediários" in run_data["dossier"]["html"]
     assert "OPP_MATERIAIS_INTERMEDIARIOS_ICMS" not in run_data["dossier"]["html"]
+    assert "Zero caixa-preta" not in run_data["dossier"]["html"]
+    assert "Zero IA" not in run_data["dossier"]["html"]
     assert "LC nº 87/1996" in run_data["dossier"]["markdown"]
 
     # Publica tabela de cálculo ICMS no Data Lake compartilhável
@@ -211,6 +213,70 @@ def test_api_datalake_publish_and_shared_queries(tmp_path: Path, monkeypatch: ob
         json={"sql": "DROP TABLE vendas_icms_revisadas", "lake_dir": str(lake_dir)},
     )
     assert bad_q.status_code == 400
+
+
+def test_api_detect_profile_and_extra_nodes(tmp_path: Path, monkeypatch: object) -> None:
+    runs_dir = tmp_path / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(routes, "RUNS_DIR", runs_dir)  # type: ignore[attr-defined]
+    from app.engine import executor
+
+    monkeypatch.setattr(executor, "ensure_runs_dir", lambda _=None: runs_dir)  # type: ignore[attr-defined]
+
+    client = TestClient(create_app())
+
+    detect_res = client.post("/api/profile/detect", json={"source_dir": "fixtures/nfe"})
+    assert detect_res.status_code == 200
+    detected = detect_res.json()
+    assert detected["profile"]["uf_sede"] == "SP"
+    assert "opera_interestadual" in detected["profile"]["caracteristicas"]
+
+    # Testa as novas caixas: group_aggregate, sql_transform e export_csv
+    graph = {
+        "graph_id": "extra_nodes_test",
+        "name": "Fluxo com Agrupar, SQL e CSV",
+        "nodes": [
+            {
+                "id": "ing",
+                "type": "ingest_nfe_xml",
+                "label": "Ingestão",
+                "config": {"source_dir": "fixtures/nfe"},
+            },
+            {
+                "id": "grp",
+                "type": "group_aggregate",
+                "label": "Agrupar por CFOP",
+                "config": {"group_by": ["cfop"]},
+            },
+            {
+                "id": "sql1",
+                "type": "sql_transform",
+                "label": "SQL Ordenado",
+                "config": {"sql": "SELECT cfop, qtd_registros FROM input ORDER BY cfop"},
+            },
+            {
+                "id": "csv1",
+                "type": "export_csv",
+                "label": "CSV Final",
+                "config": {"filename": "resumo.csv", "delimiter": ";"},
+            },
+        ],
+        "edges": [
+            {"id": "e1", "source": "ing", "target": "grp"},
+            {"id": "e2", "source": "grp", "target": "sql1"},
+            {"id": "e3", "source": "sql1", "target": "csv1"},
+        ],
+    }
+
+    run_res = client.post("/api/flows/run", json={"graph": graph})
+    assert run_res.status_code == 200
+    run_id = run_res.json()["run_id"]
+    assert run_res.json()["nodes"]["grp"]["approved_count"] == 3
+    assert run_res.json()["nodes"]["sql1"]["approved_count"] == 3
+
+    csv_res = client.get(f"/api/runs/{run_id}/nodes/csv1/export-csv")
+    assert csv_res.status_code == 200
+    assert "cfop;qtd_registros" in csv_res.text
 
 
 def test_api_rejects_cyclic_graph() -> None:

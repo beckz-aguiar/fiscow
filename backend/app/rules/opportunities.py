@@ -7,12 +7,15 @@ from typing import Any
 
 import yaml
 
-from app.config import RULES_PACKS_DIR
+from app.config import RULES_PACKS_DIR, resolve_data_directory
 from app.domain.models import (
     CompanyProfile,
+    CompanySector,
+    DetectProfileResponse,
     FiscalOpportunityFinding,
     FiscalOpportunityPack,
 )
+from app.parsers.nfe_xml import parse_nfe_directory
 
 SECTOR_LABELS: dict[str, str] = {
     "industria": "Indústria / Manufatura",
@@ -142,3 +145,86 @@ def evaluate_fiscal_opportunities(
     impact_rank = {"ALTO": 0, "MEDIO": 1, "BAIXO": 2}
     findings.sort(key=lambda f: (impact_rank.get(f.impacto, 9), f.titulo))
     return findings
+
+
+def _format_cnpj(raw: str) -> str:
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) == 14:
+        return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}/{digits[8:12]}-{digits[12:]}"
+    return raw
+
+
+def detect_company_profile_from_xmls(source_dir: str) -> DetectProfileResponse:
+    """Infere dados objetivos do perfil empresarial a partir dos XMLs de NF-e."""
+    directory = resolve_data_directory(source_dir)
+    ingested = parse_nfe_directory(directory)
+    df = ingested.approved_df
+
+    signals: list[str] = []
+    if df.height == 0:
+        return DetectProfileResponse(
+            profile=CompanyProfile(),
+            detected_signals=["Nenhum XML encontrado na pasta para inferir o perfil."],
+        )
+
+    razao = str(df["razao_emit"][0] or "")
+    cnpj_raw = str(df["cnpj_emit"][0] or "")
+    uf_sede = str(df["uf_emit"][0] or "SP").upper()
+    if razao:
+        signals.append(f"Emitente identificado nos XMLs: {razao} (UF {uf_sede}).")
+
+    cfops = {str(c) for c in df["cfop"].to_list() if c}
+    csts = {str(c) for c in df["cst_icms"].to_list() if c}
+    ufs_dest = {str(u).upper() for u in df["uf_dest"].to_list() if u}
+
+    # Heurística determinística de ramo por CFOP e razão social
+    razao_up = razao.upper()
+    sector: CompanySector = "comercio_atacadista"
+    if any(c in {"5101", "6101", "5124", "6124"} for c in cfops) or "IND" in razao_up:
+        sector = "industria"
+        signals.append("Ramo sugerido: Indústria (CFOP de produção própria ou razão social).")
+    elif "VAREJ" in razao_up or "SUPERMERC" in razao_up or "LOJA" in razao_up:
+        sector = "comercio_varejista"
+        signals.append("Ramo sugerido: Comércio Varejista (identificado na razão social).")
+    elif "TRANSP" in razao_up or "LOGIST" in razao_up:
+        sector = "transporte_logistica"
+        signals.append("Ramo sugerido: Transporte e Logística.")
+    elif "AGRO" in razao_up or "FAZEND" in razao_up:
+        sector = "agronegocio"
+        signals.append("Ramo sugerido: Agronegócio.")
+    else:
+        signals.append(
+            "Ramo sugerido: Comércio Atacadista / Distribuição (CFOPs de revenda 5102/6102)."
+        )
+
+    features: list[str] = []
+    if any(c.startswith("6") for c in cfops) or any(u != uf_sede for u in ufs_dest):
+        features.append("opera_interestadual")
+        signals.append("Operações interestaduais detectadas (CFOP 6xxx ou UF destino distinta).")
+    if any(c.startswith("7") or c in {"5501", "6501"} for c in cfops):
+        features.append("exporta_mercadorias")
+        signals.append("Operações de exportação detectadas nos CFOPs.")
+    if any(c in {"10", "30", "60", "70", "201", "202", "500"} for c in csts):
+        features.append("vende_produtos_st_monofasico")
+        signals.append("CST/CSOSN com indicação de ICMS-ST detectado nas notas.")
+    if sector == "industria":
+        features.append("usa_materiais_intermediarios")
+        signals.append(
+            "Perfil industrial: sugerida revisão de materiais intermediários (confirmar)."
+        )
+
+    signals.append(
+        "Regime tributário e características de compras/energia devem ser confirmados pelo auditor."
+    )
+
+    return DetectProfileResponse(
+        profile=CompanyProfile(
+            razao_social=razao,
+            cnpj=_format_cnpj(cnpj_raw),
+            uf_sede=uf_sede,
+            ramo_atividade=sector,
+            regime_tributario="lucro_real",
+            caracteristicas=features,
+        ),
+        detected_signals=signals,
+    )

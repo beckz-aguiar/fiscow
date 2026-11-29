@@ -8,24 +8,24 @@
   "presets": {
     "modo-escuro": {
       "label": "Modo Escuro",
-      "description": "Interface analítica escura de alta densidade inspirada em estúdios modernos.",
+      "description": "Paleta escura em marrom café harmonizada com a identidade visual do Fiscow.",
       "brand": {
-        "primary": "#74B816",
-        "secondary": "#F1F5F9",
-        "accent": "#94D82D",
-        "surface": "#111827",
-        "background": "#0B111B",
-        "textPrimary": "#E5EDF7",
-        "textMuted": "#94A3B8",
-        "border": "#1F2A3C"
+        "primary": "#7CB518",
+        "secondary": "#F5EFE6",
+        "accent": "#9ED145",
+        "surface": "#1E1713",
+        "background": "#140F0C",
+        "textPrimary": "#EDE4D9",
+        "textMuted": "#A89687",
+        "border": "#332720"
       },
       "status": {
-        "approved": "#34D399",
-        "approvedBg": "#0D2B22",
+        "approved": "#4ADE80",
+        "approvedBg": "#14261B",
         "excluded": "#F87171",
-        "excludedBg": "#31151B",
+        "excludedBg": "#2E1617",
         "warning": "#FBBF24",
-        "warningBg": "#2F230E"
+        "warningBg": "#2E2211"
       }
     },
     "fiscow-padrao": {

@@ -2,6 +2,9 @@ export type NodeType =
   | 'ingest_nfe_xml'
   | 'audit_filter'
   | 'legal_rule_apply'
+  | 'group_aggregate'
+  | 'sql_transform'
+  | 'export_csv'
   | 'dossier_export'
   | 'note';
 
@@ -269,6 +272,11 @@ export interface RunLakeQueryResponse {
   duration_ms: number;
 }
 
+export interface DetectProfileResponse {
+  profile: CompanyProfile;
+  detected_signals: string[];
+}
+
 export interface PyWebViewDesktopApi {
   get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
   select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
@@ -283,7 +291,7 @@ export interface PyWebViewDesktopApi {
   save_text_file: (
     defaultFilename: string,
     content: string,
-    kind: 'html' | 'md' | 'json' | 'query',
+    kind: 'html' | 'md' | 'csv' | 'json' | 'query',
   ) => Promise<{ saved: boolean; path?: string }>;
   open_flow_file: () => Promise<{ cancelled: boolean; path?: string; content?: string }>;
 }

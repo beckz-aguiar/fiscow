@@ -20,18 +20,26 @@
   background-color: var(--brand-background);
 }
 
+/* Conexões minimalistas e profissionais (Bezier suave + realce no hover/seleção) */
 .react-flow__edge-path {
-  stroke: var(--brand-accent);
-  stroke-width: 1.8;
+  stroke: color-mix(in srgb, var(--brand-text-muted) 65%, var(--brand-border));
+  stroke-width: 1.5;
+  transition: stroke 160ms ease, stroke-width 160ms ease;
 }
 
-.react-flow__edge.animated .react-flow__edge-path {
-  stroke-dasharray: 6 4;
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--brand-accent);
+  stroke-width: 2;
 }
 
 .react-flow__edge.selected .react-flow__edge-path {
   stroke: var(--brand-primary);
-  stroke-width: 2.4;
+  stroke-width: 2.2;
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke: var(--brand-primary);
+  stroke-dasharray: 5 4;
 }
 
 .react-flow__controls {

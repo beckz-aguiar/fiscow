@@ -2,9 +2,12 @@ import React from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import {
   AlertTriangle,
+  Code2,
+  FileSpreadsheet,
   FileText,
   FileUp,
   Filter,
+  Layers,
   Scale,
   StickyNote,
 } from 'lucide-react';
@@ -40,6 +43,21 @@ const NODE_STYLE: Record<
     icon: <Scale className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-accent',
   },
+  group_aggregate: {
+    subtitle: 'Agrupar / Somar',
+    icon: <Layers className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-primary',
+  },
+  sql_transform: {
+    subtitle: 'Consulta SQL',
+    icon: <Code2 className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-accent',
+  },
+  export_csv: {
+    subtitle: 'Exportar CSV',
+    icon: <FileSpreadsheet className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-status-approved',
+  },
   dossier_export: {
     subtitle: 'Dossiê',
     icon: <FileText className="h-3.5 w-3.5" />,
@@ -66,6 +84,16 @@ function getCompactSubtitle(definition: NodeDefinition): string {
   if (definition.type === 'legal_rule_apply') {
     return String(definition.config.rule_pack ?? 'exemplo_revisao_icms');
   }
+  if (definition.type === 'group_aggregate') {
+    const cols = (definition.config.group_by as string[] | undefined) ?? ['cfop', 'uf_dest'];
+    return `por ${cols.join(', ')}`;
+  }
+  if (definition.type === 'sql_transform') {
+    return 'DuckDB SELECT';
+  }
+  if (definition.type === 'export_csv') {
+    return String(definition.config.filename ?? 'fiscow_export.csv');
+  }
   if (definition.type === 'dossier_export') {
     return 'HTML + Markdown';
   }
@@ -76,7 +104,6 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const nodeData = data as FiscowFlowNodeData;
   const { definition, summary, onDoubleClickNode } = nodeData;
 
-  // Bloco de Anotação estilo post-it do Taxcel Studio
   if (definition.type === 'note') {
     return (
       <div
@@ -91,7 +118,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           <StickyNote className="h-3 w-3" />
           <span className="truncate">{definition.label || 'Nota'}</span>
         </div>
-        <p className="whitespace-pre-wrap text-[11px] leading-snug text-brand-text line-clamp-4">
+        <p className="line-clamp-4 whitespace-pre-wrap text-[11px] leading-snug text-brand-text">
           {definition.descricao_simples || 'Clique para escrever uma anotação...'}
         </p>
       </div>
@@ -102,18 +129,17 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);
   const compactSub = getCompactSubtitle(definition);
+  const hasOutputPort = definition.type !== 'dossier_export' && definition.type !== 'export_csv';
 
   return (
     <div
       onDoubleClick={() => onDoubleClickNode?.(definition.id)}
       className="group relative flex flex-col items-start"
     >
-      {/* Rótulo compacto flutuando logo acima da caixa (estilo Taxcel Studio) */}
       <div className="mb-1 max-w-[186px] truncate px-0.5 text-[11px] font-semibold text-brand-secondary">
         {definition.label}
       </div>
 
-      {/* Caixa compacta */}
       <div
         className={`relative w-[186px] rounded-lg border border-l-[3px] bg-brand-surface px-2.5 py-2 shadow-card transition-all ${
           style.accentClass
@@ -127,13 +153,13 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           <Handle
             type="target"
             position={Position.Left}
-            className="!-left-[6px] !h-2.5 !w-2.5 !border-2 !border-brand-surface !bg-brand-primary"
+            className="!-left-[5px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
           />
         )}
 
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-brand-background text-brand-primary border border-brand-border">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-brand-border bg-brand-background text-brand-primary">
               {style.icon}
             </span>
             <div className="min-w-0">
@@ -157,12 +183,9 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           )}
         </div>
 
-        {/* Rodapé discreto com contadores de auditoria */}
         {summary && (
           <div className="mt-1.5 flex items-center justify-between border-t border-brand-border/80 pt-1 text-[10px]">
-            <span className="font-semibold text-status-approved">
-              ✓ {summary.approved_count}
-            </span>
+            <span className="font-semibold text-status-approved">✓ {summary.approved_count}</span>
             <span
               className={
                 summary.excluded_count > 0
@@ -175,11 +198,11 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           </div>
         )}
 
-        {definition.type !== 'dossier_export' && (
+        {hasOutputPort && (
           <Handle
             type="source"
             position={Position.Right}
-            className="!-right-[6px] !h-2.5 !w-2.5 !border-2 !border-brand-surface !bg-brand-primary"
+            className="!-right-[5px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
           />
         )}
       </div>

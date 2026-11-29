@@ -2,6 +2,7 @@ import type {
   AuditInspectionPage,
   BrandConfigFile,
   BrandTheme,
+  DetectProfileResponse,
   DirectoryInspectResponse,
   DossierResult,
   GraphDefinition,
@@ -151,4 +152,23 @@ export const fiscowApi = {
       method: 'POST',
       body: JSON.stringify({ sql, lake_dir: lakeDir?.trim() || null, limit }),
     }),
+
+  detectProfileFromXmls: (sourceDir: string) =>
+    requestJson<DetectProfileResponse>('/api/profile/detect', {
+      method: 'POST',
+      body: JSON.stringify({ source_dir: sourceDir }),
+    }),
+
+  exportNodeCsvText: async (
+    runId: string,
+    nodeId: string,
+    kind: 'approved' | 'excluded' = 'approved',
+    delimiter = ';',
+  ): Promise<string> => {
+    const res = await fetch(
+      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/export-csv?kind=${kind}&delimiter=${encodeURIComponent(delimiter)}`,
+    );
+    if (!res.ok) throw new Error(`Erro ao exportar CSV (HTTP ${res.status})`);
+    return res.text();
+  },
 };

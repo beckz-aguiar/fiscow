@@ -1,21 +1,49 @@
-import React from 'react';
-import { Building2, CheckSquare, Square, X } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Briefcase,
+  CheckSquare,
+  Factory,
+  Sparkles,
+  Sprout,
+  Square,
+  Store,
+  Truck,
+  Warehouse,
+  X,
+} from 'lucide-react';
+import { fiscowApi } from '../../services/api';
 import type { CompanyProfile, CompanySector, TaxRegime } from '../../types/fiscow';
 
 interface CompanyProfileModalProps {
   open: boolean;
   profile: CompanyProfile;
+  xmlSourceDir: string;
   onChange: (next: CompanyProfile) => void;
   onClose: () => void;
 }
 
-const SECTORS: { value: CompanySector; label: string }[] = [
-  { value: 'industria', label: 'Indústria / Manufatura' },
-  { value: 'comercio_atacadista', label: 'Comércio Atacadista / Distribuição' },
-  { value: 'comercio_varejista', label: 'Comércio Varejista' },
-  { value: 'transporte_logistica', label: 'Transporte e Logística' },
-  { value: 'agronegocio', label: 'Agronegócio / Agroindústria' },
-  { value: 'servicos', label: 'Prestação de Serviços' },
+export const SECTOR_OPTIONS: {
+  value: CompanySector;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { value: 'industria', label: 'Indústria / Manufatura', shortLabel: 'Indústria', icon: Factory },
+  {
+    value: 'comercio_atacadista',
+    label: 'Atacado / Distribuição',
+    shortLabel: 'Atacado',
+    icon: Warehouse,
+  },
+  { value: 'comercio_varejista', label: 'Comércio Varejista', shortLabel: 'Varejo', icon: Store },
+  {
+    value: 'transporte_logistica',
+    label: 'Transporte e Logística',
+    shortLabel: 'Logística',
+    icon: Truck,
+  },
+  { value: 'agronegocio', label: 'Agronegócio', shortLabel: 'Agro', icon: Sprout },
+  { value: 'servicos', label: 'Prestação de Serviços', shortLabel: 'Serviços', icon: Briefcase },
 ];
 
 const REGIMES: { value: TaxRegime; label: string }[] = [
@@ -66,10 +94,19 @@ const OPERATIONAL_FEATURES: { id: string; title: string; hint: string }[] = [
 export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
   open,
   profile,
+  xmlSourceDir,
   onChange,
   onClose,
 }) => {
+  const [detecting, setDetecting] = useState(false);
+  const [signals, setSignals] = useState<string[]>([]);
+  const [detectErr, setDetectErr] = useState<string | null>(null);
+
   if (!open) return null;
+
+  const activeSector =
+    SECTOR_OPTIONS.find((s) => s.value === profile.ramo_atividade) ?? SECTOR_OPTIONS[0];
+  const HeaderIcon = activeSector.icon;
 
   const toggleFeature = (featureId: string) => {
     const exists = profile.caracteristicas.includes(featureId);
@@ -79,19 +116,39 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
     onChange({ ...profile, caracteristicas: next });
   };
 
+  const handleAutoDetect = async () => {
+    setDetecting(true);
+    setDetectErr(null);
+    try {
+      const res = await fiscowApi.detectProfileFromXmls(xmlSourceDir || 'fixtures/nfe');
+      onChange({
+        ...res.profile,
+        // preserva regime escolhido pelo auditor caso já tenha ajustado
+        regime_tributario: profile.regime_tributario,
+      });
+      setSignals(res.detected_signals);
+    } catch (err) {
+      setDetectErr(err instanceof Error ? err.message : 'Não foi possível analisar os XMLs.');
+    } finally {
+      setDetecting(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-background/75 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-brand-border px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-brand-primary" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-border bg-brand-background text-brand-primary">
+              <HeaderIcon className="h-4 w-4" />
+            </span>
             <div>
               <h2 className="text-sm font-bold text-brand-secondary">
                 Perfil Fiscal da Empresa Auditada
               </h2>
               <p className="text-[11px] text-brand-muted">
-                Cruza características reais da empresa com regras públicas YAML para enriquecer o
-                Dossiê (100% determinístico, sem IA).
+                O programa pode pré-preencher dados objetivos pelos XMLs e você complementa o
+                regime e características internas.
               </p>
             </div>
           </div>
@@ -105,6 +162,45 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+          {/* Barra de detecção automática pelos XMLs */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-border bg-brand-background p-3">
+            <div>
+              <div className="font-semibold text-brand-secondary">
+                Preenchimento assistido pelos XMLs
+              </div>
+              <div className="text-[11px] text-brand-muted">
+                Extrai Razão Social, CNPJ, UF, operações interestaduais e indícios de ramo
+                diretamente das notas fiscais.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleAutoDetect()}
+              disabled={detecting}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-primary/60 bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-background disabled:opacity-50"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {detecting ? 'Analisando XMLs...' : 'Detectar pelos XMLs'}
+            </button>
+          </div>
+
+          {detectErr && (
+            <div className="rounded-lg bg-status-excluded-bg px-3 py-2 text-xs text-status-excluded">
+              {detectErr}
+            </div>
+          )}
+
+          {signals.length > 0 && (
+            <div className="rounded-xl border border-brand-primary/30 bg-brand-background px-3.5 py-2.5 text-[11px] text-brand-text">
+              <div className="mb-1 font-bold text-brand-primary">Detectado nos XMLs:</div>
+              <ul className="space-y-0.5 text-brand-muted">
+                {signals.map((s, idx) => (
+                  <li key={idx}>• {s}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="mb-1 block font-semibold text-brand-muted">Razão Social</label>
@@ -129,25 +225,38 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block font-semibold text-brand-muted">Ramo de Atividade</label>
-              <select
-                value={profile.ramo_atividade}
-                onChange={(e) =>
-                  onChange({ ...profile, ramo_atividade: e.target.value as CompanySector })
-                }
-                className="w-full rounded-lg border border-brand-border bg-brand-background px-2.5 py-2 text-xs text-brand-text focus:border-brand-primary focus:outline-none"
-              >
-                {SECTORS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
+          {/* Seletor visual de Ramo com ícones individuais */}
+          <div className="space-y-2">
+            <label className="block font-bold text-brand-secondary">Ramo de Atividade</label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {SECTOR_OPTIONS.map((sector) => {
+                const IconComp = sector.icon;
+                const active = profile.ramo_atividade === sector.value;
+                return (
+                  <button
+                    key={sector.value}
+                    type="button"
+                    onClick={() => onChange({ ...profile, ramo_atividade: sector.value })}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
+                      active
+                        ? 'border-brand-primary bg-brand-background text-brand-secondary ring-1 ring-brand-primary/40'
+                        : 'border-brand-border bg-brand-surface text-brand-muted hover:bg-brand-background/70 hover:text-brand-text'
+                    }`}
+                  >
+                    <IconComp
+                      className={`h-4 w-4 shrink-0 ${
+                        active ? 'text-brand-primary' : 'text-brand-muted'
+                      }`}
+                    />
+                    <span className="truncate text-xs font-semibold">{sector.label}</span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            <div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
               <label className="mb-1 block font-semibold text-brand-muted">Regime Tributário</label>
               <select
                 value={profile.regime_tributario}
@@ -216,7 +325,7 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
 
         <div className="flex items-center justify-between border-t border-brand-border bg-brand-background px-5 py-3">
           <span className="text-[11px] text-brand-muted">
-            O perfil é salvo junto com o fluxo e aplicado automaticamente ao executar o Dossiê.
+            O perfil é salvo junto com o fluxo e refletido no Dossiê executivo.
           </span>
           <button
             type="button"

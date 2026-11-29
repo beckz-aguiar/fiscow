@@ -171,6 +171,7 @@ class DesktopApi:
         filters_map = {
             "html": ("Dossiê HTML (*.html)",),
             "md": ("Dossiê Markdown (*.md)",),
+            "csv": ("Planilha CSV (*.csv)",),
             "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
             "query": ("Consulta Data Lake (*.query.json;*.json)",),
         }
@@ -253,7 +254,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         width=1380,
         height=860,
         min_size=(1060, 680),
-        background_color="#0B111B",
+        background_color="#140F0C",
         text_select=True,
     )
     api.attach_window(window)

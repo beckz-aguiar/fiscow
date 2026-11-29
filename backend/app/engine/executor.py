@@ -25,6 +25,7 @@ from app.domain.models import (
     RunFlowResponse,
 )
 from app.engine.dag import GraphValidationError, topological_sort_graph
+from app.engine.datalake import validate_readonly_sql
 from app.engine.store import DuckDBAuditStore
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.reporting.dossier import compile_dossier
@@ -386,6 +387,132 @@ def _execute_legal_rule_apply(
     )
 
 
+def _execute_group_aggregate(
+    node: NodeDefinition,
+    parent_ids: list[str],
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    start = time.perf_counter()
+    input_df = _read_parent_dataframe(node, parent_ids, store)
+    raw_group_by = node.config.get("group_by", ["cfop", "uf_dest"])
+    group_cols = [
+        str(col)
+        for col in (raw_group_by if isinstance(raw_group_by, list) else [raw_group_by])
+        if str(col) in input_df.columns
+    ]
+
+    empty_excluded = input_df.head(0).with_columns(
+        pl.lit("").cast(pl.Utf8).alias("motivo_exclusao"),
+        pl.lit("").cast(pl.Utf8).alias("regra_id"),
+    )
+
+    if input_df.height == 0 or not group_cols:
+        store.save_node_tables(node.id, input_df, empty_excluded)
+        return NodeExecutionSummary(
+            node_id=node.id,
+            node_type=node.type,
+            label=node.label,
+            descricao_simples=node.descricao_simples,
+            base_legal=node.base_legal,
+            input_count=input_df.height,
+            approved_count=input_df.height,
+            excluded_count=0,
+            duration_ms=round((time.perf_counter() - start) * 1000, 2),
+            metrics={"group_by": group_cols},
+        )
+
+    agg_exprs: list[pl.Expr] = [pl.len().alias("qtd_registros")]
+    for num_col in ("v_prod", "v_bc_icms", "v_icms", "icms_esperado", "diferenca_icms"):
+        if num_col in input_df.columns:
+            agg_exprs.append(pl.col(num_col).sum().round(2).alias(f"total_{num_col}"))
+
+    grouped_df = input_df.group_by(group_cols).agg(agg_exprs).sort(group_cols)
+    store.save_node_tables(node.id, grouped_df, empty_excluded)
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=input_df.height,
+        approved_count=grouped_df.height,
+        excluded_count=0,
+        duration_ms=duration_ms,
+        metrics={"group_by": group_cols, "grupos": grouped_df.height},
+    )
+
+
+def _execute_sql_transform(
+    node: NodeDefinition,
+    parent_ids: list[str],
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    start = time.perf_counter()
+    input_df = _read_parent_dataframe(node, parent_ids, store)
+    raw_sql = str(node.config.get("sql", "SELECT * FROM input")).strip()
+    validated_sql = validate_readonly_sql(raw_sql)
+
+    empty_excluded = input_df.head(0).with_columns(
+        pl.lit("").cast(pl.Utf8).alias("motivo_exclusao"),
+        pl.lit("").cast(pl.Utf8).alias("regra_id"),
+    )
+
+    store.conn.register("input", input_df.to_arrow())
+    try:
+        result_df = store.query_sql_to_polars(validated_sql)
+    finally:
+        store.conn.unregister("input")
+
+    store.save_node_tables(node.id, result_df, empty_excluded)
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=input_df.height,
+        approved_count=result_df.height,
+        excluded_count=0,
+        duration_ms=duration_ms,
+        metrics={"colunas_saida": len(result_df.columns)},
+    )
+
+
+def _execute_export_csv(
+    node: NodeDefinition,
+    parent_ids: list[str],
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    start = time.perf_counter()
+    input_df = _read_parent_dataframe(node, parent_ids, store)
+    empty_excluded = input_df.head(0).with_columns(
+        pl.lit("").cast(pl.Utf8).alias("motivo_exclusao"),
+        pl.lit("").cast(pl.Utf8).alias("regra_id"),
+    )
+    store.save_node_tables(node.id, input_df, empty_excluded)
+    sep = str(node.config.get("delimiter", ";"))
+
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=input_df.height,
+        approved_count=input_df.height,
+        excluded_count=0,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics={
+            "delimiter": sep,
+            "filename": str(node.config.get("filename", "fiscow_export.csv")),
+        },
+    )
+
+
 def _execute_dossier_export(
     node: NodeDefinition,
     parent_ids: list[str],
@@ -461,6 +588,12 @@ def execute_graph(
                 summary = _execute_audit_filter(node, parent_ids, store)
             elif node.type == "legal_rule_apply":
                 summary = _execute_legal_rule_apply(node, parent_ids, store)
+            elif node.type == "group_aggregate":
+                summary = _execute_group_aggregate(node, parent_ids, store)
+            elif node.type == "sql_transform":
+                summary = _execute_sql_transform(node, parent_ids, store)
+            elif node.type == "export_csv":
+                summary = _execute_export_csv(node, parent_ids, store)
             elif node.type == "dossier_export":
                 summary, dossier_result = _execute_dossier_export(
                     node=node,

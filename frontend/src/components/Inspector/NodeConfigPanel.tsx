@@ -26,6 +26,7 @@ import type {
 
 interface NodeConfigPanelProps {
   node: NodeDefinition | null;
+  runId: string | null;
   summary?: NodeExecutionSummary;
   rulePacks: LegalRulePack[];
   hasDossier: boolean;
@@ -63,6 +64,7 @@ const FILTER_OPERATORS: { value: FilterOperator; label: string }[] = [
 
 export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   node,
+  runId,
   summary,
   rulePacks,
   hasDossier,
@@ -509,6 +511,144 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* === 3.5 AGRUPAR / TOTALIZAR === */}
+        {node.type === 'group_aggregate' && (
+          <div className="space-y-3">
+            <div className="font-bold text-brand-secondary">Agrupar registros por:</div>
+            <p className="text-[11px] text-brand-muted">
+              Totaliza automaticamente quantidade de itens, valor dos produtos, base ICMS, ICMS
+              destacado, ICMS esperado e diferença.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {['cfop', 'uf_emit', 'uf_dest', 'ncm', 'cst_icms', 'status_nfe', 'situacao_fiscal'].map(
+                (col) => {
+                  const current =
+                    (node.config.group_by as string[] | undefined) ?? ['cfop', 'uf_dest'];
+                  const active = current.includes(col);
+                  return (
+                    <button
+                      key={col}
+                      type="button"
+                      onClick={() => {
+                        const next = active
+                          ? current.filter((c) => c !== col)
+                          : [...current, col];
+                        onUpdateNode(node.id, (prev) => ({
+                          ...prev,
+                          config: { ...prev.config, group_by: next },
+                        }));
+                      }}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
+                        active
+                          ? 'border-brand-primary bg-brand-primary text-brand-background'
+                          : 'border-brand-border bg-brand-background text-brand-muted hover:text-brand-text'
+                      }`}
+                    >
+                      {col}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* === 3.6 CONSULTA SQL === */}
+        {node.type === 'sql_transform' && (
+          <div className="space-y-2.5">
+            <label className="block font-bold text-brand-secondary">
+              Consulta SQL DuckDB (tabela <code>input</code>)
+            </label>
+            <textarea
+              rows={7}
+              value={String(
+                node.config.sql ??
+                  'SELECT cfop, uf_dest, COUNT(*) AS itens, ROUND(SUM(v_icms), 2) AS total_icms FROM input GROUP BY cfop, uf_dest ORDER BY cfop',
+              )}
+              onChange={(e) =>
+                onUpdateNode(node.id, (prev) => ({
+                  ...prev,
+                  config: { ...prev.config, sql: e.target.value },
+                }))
+              }
+              className="w-full rounded-lg border border-brand-border bg-brand-background p-2.5 font-mono text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
+            />
+            <p className="text-[11px] text-brand-muted">
+              Somente leitura (<code>SELECT</code> / <code>WITH</code>). Os dados da caixa conectada
+              ficam disponíveis na tabela <code>input</code>.
+            </p>
+          </div>
+        )}
+
+        {/* === 3.7 EXPORTAR CSV === */}
+        {node.type === 'export_csv' && (
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block font-bold text-brand-secondary">Nome do arquivo</label>
+              <input
+                type="text"
+                value={String(node.config.filename ?? 'revisao_fiscal.csv')}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, filename: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-brand-border bg-brand-background px-2.5 py-2 text-xs text-brand-text focus:border-brand-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block font-bold text-brand-secondary">Separador CSV</label>
+              <select
+                value={String(node.config.delimiter ?? ';')}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, delimiter: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-brand-border bg-brand-background px-2.5 py-2 text-xs text-brand-text focus:border-brand-primary focus:outline-none"
+              >
+                <option value=";">Ponto e vírgula ( ; ) — Excel Brasil</option>
+                <option value=",">Vírgula ( , ) — Padrão internacional</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              disabled={!runId || !summary}
+              onClick={async () => {
+                if (!runId) return;
+                const sep = String(node.config.delimiter ?? ';');
+                const fname = String(node.config.filename ?? 'revisao_fiscal.csv');
+                const csvText = await fiscowApi.exportNodeCsvText(runId, node.id, 'approved', sep);
+                const api = window.pywebview?.api;
+                if (api) {
+                  const res = await api.save_text_file(fname, csvText, 'csv');
+                  if (res.saved && res.path) setUploadMsg(`CSV salvo em: ${res.path}`);
+                  return;
+                }
+                const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fname;
+                link.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+            >
+              {runId && summary ? 'Salvar Planilha CSV' : 'Execute o fluxo para exportar CSV'}
+            </button>
+            {uploadMsg && (
+              <div className="rounded-lg border border-brand-primary/30 bg-brand-background px-2.5 py-1.5 text-[11px] text-brand-secondary">
+                {uploadMsg}
               </div>
             )}
           </div>

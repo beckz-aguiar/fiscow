@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from app.config import (
     RUNS_DIR,
@@ -20,6 +20,8 @@ from app.config import (
 from app.domain.models import (
     AuditInspectionPage,
     BrandConfigFile,
+    DetectProfileRequest,
+    DetectProfileResponse,
     DirectoryInspectResponse,
     DossierExportRequest,
     DossierResult,
@@ -49,6 +51,7 @@ from app.engine.executor import build_default_example_graph, execute_graph
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import list_rule_packs
+from app.rules.opportunities import detect_company_profile_from_xmls
 
 router = APIRouter(prefix="/api", tags=["fiscow"])
 
@@ -171,6 +174,40 @@ async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchRes
         files_count=len(saved_names),
         files=saved_names,
     )
+
+
+@router.post("/profile/detect", response_model=DetectProfileResponse)
+def detect_profile(payload: DetectProfileRequest) -> DetectProfileResponse:
+    """Detecta automaticamente dados objetivos da empresa a partir dos XMLs de NF-e."""
+    try:
+        return detect_company_profile_from_xmls(payload.source_dir)
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/runs/{run_id}/nodes/{node_id}/export-csv")
+def export_node_csv(
+    run_id: str,
+    node_id: str,
+    kind: Literal["approved", "excluded"] = Query(default="approved"),
+    delimiter: str = Query(default=";"),
+) -> PlainTextResponse:
+    """Exporta os registros de um nó em CSV UTF-8 com BOM (compatível com Excel PT-BR)."""
+    db_path = _get_run_db_path(run_id)
+    sep = delimiter[0] if delimiter else ";"
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            df = store.read_node_table(node_id, kind=kind)
+        csv_text = "\ufeff" + df.write_csv(separator=sep)
+        return PlainTextResponse(
+            content=csv_text,
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{node_id}_{kind}.csv"'
+            },
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/flows/default", response_model=GraphDefinition)
