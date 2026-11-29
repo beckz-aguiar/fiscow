@@ -28,6 +28,7 @@ NodeType = Literal[
     "audit_filter",
     "legal_rule_apply",
     "dossier_export",
+    "note",
 ]
 
 
@@ -310,3 +311,22 @@ class DossierExportRequest(BaseModel):
 
     brand_theme: BrandTheme | None = None
     title: str | None = None
+
+
+class UploadBatchResponse(BaseModel):
+    """Resposta do upload local de arquivos XML de NF-e."""
+
+    batch_id: str
+    source_dir: str
+    files_count: int
+    files: list[str]
+
+
+class DirectoryInspectResponse(BaseModel):
+    """Diagnóstico rápido de uma pasta de XMLs selecionada pelo usuário."""
+
+    source_dir: str
+    resolved_path: str
+    exists: bool
+    xml_count: int
+    files: list[str]

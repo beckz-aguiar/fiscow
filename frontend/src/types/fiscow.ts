@@ -2,7 +2,8 @@ export type NodeType =
   | 'ingest_nfe_xml'
   | 'audit_filter'
   | 'legal_rule_apply'
-  | 'dossier_export';
+  | 'dossier_export'
+  | 'note';
 
 export type FilterOperator =
   | 'eq'
@@ -191,4 +192,46 @@ export interface AuditInspectionPage {
   offset: number;
   columns: string[];
   rows: Record<string, unknown>[];
+}
+
+export interface UploadBatchResponse {
+  batch_id: string;
+  source_dir: string;
+  files_count: number;
+  files: string[];
+}
+
+export interface DirectoryInspectResponse {
+  source_dir: string;
+  resolved_path: string;
+  exists: boolean;
+  xml_count: number;
+  files: string[];
+}
+
+export interface PyWebViewDesktopApi {
+  get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
+  select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
+  select_xml_files: () => Promise<{
+    cancelled: boolean;
+    batch_id?: string;
+    source_dir?: string;
+    files_count?: number;
+    files?: string[];
+    error?: string;
+  }>;
+  save_text_file: (
+    defaultFilename: string,
+    content: string,
+    kind: 'html' | 'md' | 'json',
+  ) => Promise<{ saved: boolean; path?: string }>;
+  open_flow_file: () => Promise<{ cancelled: boolean; path?: string; content?: string }>;
+}
+
+declare global {
+  interface Window {
+    pywebview?: {
+      api?: PyWebViewDesktopApi;
+    };
+  }
 }

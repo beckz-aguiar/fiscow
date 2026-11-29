@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,15 @@ from typing import Any
 def is_frozen_executable() -> bool:
     """Indica se o Fiscow está rodando empacotado via PyInstaller."""
     return bool(getattr(sys, "frozen", False))
+
+
+def user_data_dir() -> Path:
+    """Diretório gravável de dados do usuário fora da pasta de instalação."""
+    if not is_frozen_executable():
+        return Path(__file__).resolve().parent.parent
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    base = Path(local_app_data) if local_app_data else (Path.home() / "AppData" / "Local")
+    return base / "Fiscow"
 
 
 def _resolve_roots() -> tuple[Path, Path]:
@@ -51,7 +61,10 @@ FRONTEND_DIST_DIR = _first_existing(
     BACKEND_ROOT / "frontend_dist",
     REPO_ROOT / "frontend" / "dist",
 )
-RUNS_DIR = (REPO_ROOT / "runs") if is_frozen_executable() else (BACKEND_ROOT / "runs")
+
+USER_DATA_ROOT = user_data_dir()
+RUNS_DIR = USER_DATA_ROOT / "runs"
+UPLOADS_DIR = USER_DATA_ROOT / "uploads"
 
 
 def ensure_runs_dir(base_dir: Path | None = None) -> Path:
@@ -61,8 +74,15 @@ def ensure_runs_dir(base_dir: Path | None = None) -> Path:
     return target
 
 
+def ensure_uploads_dir(base_dir: Path | None = None) -> Path:
+    """Garante que o diretório local de uploads de XMLs exista."""
+    target = base_dir or UPLOADS_DIR
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
 def load_raw_brand_config(config_path: Path | None = None) -> dict[str, Any]:
-    """Lê o arquivo central brand.config.json."""
+    """Lê o arquivo central brand.config.json (definido pelo desenvolvedor)."""
     path = config_path or BRAND_CONFIG_PATH
     with path.open("r", encoding="utf-8") as fh:
         data: dict[str, Any] = json.load(fh)
@@ -83,16 +103,25 @@ def resolve_brand_asset_path(relative_path: str) -> Path | None:
 
 
 def resolve_data_directory(source_dir: str) -> Path:
-    """Resolve o diretório de origem de XMLs de forma segura e amigável."""
+    """Resolve o diretório de origem de XMLs (fixtures, uploads gerenciados ou pasta local)."""
     normalized = source_dir.strip().replace("\\", "/")
     if normalized in {"", "fixtures/nfe", "default"}:
         return DEFAULT_FIXTURES_DIR
 
-    candidate = Path(source_dir)
+    if normalized.startswith("uploads/"):
+        rel = normalized.removeprefix("uploads/").strip("/")
+        candidate = (UPLOADS_DIR / rel).resolve()
+        try:
+            candidate.relative_to(UPLOADS_DIR.resolve())
+        except ValueError as exc:
+            raise ValueError("Caminho de upload inválido.") from exc
+        return candidate
+
+    candidate = Path(source_dir.strip())
     if candidate.is_absolute():
         return candidate
 
-    for root in (REPO_ROOT, BACKEND_ROOT):
+    for root in (USER_DATA_ROOT, REPO_ROOT, BACKEND_ROOT):
         resolved = (root / candidate).resolve()
         if resolved.exists():
             return resolved

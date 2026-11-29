@@ -1,28 +1,33 @@
-"""Endpoints REST fortemente tipados do Fiscow (execução DAG, auditoria, marca e dossiê)."""
+"""Endpoints REST fortemente tipados do Fiscow (execução DAG, uploads XML, auditoria e dossiê)."""
 
 from __future__ import annotations
 
 import re
+import uuid
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 
 from app.config import (
     RUNS_DIR,
+    ensure_uploads_dir,
     load_raw_brand_config,
     resolve_brand_asset_path,
+    resolve_data_directory,
 )
 from app.domain.models import (
     AuditInspectionPage,
     BrandConfigFile,
+    DirectoryInspectResponse,
     DossierExportRequest,
     DossierResult,
     GraphDefinition,
     LegalRulePack,
     RunFlowRequest,
     RunFlowResponse,
+    UploadBatchResponse,
 )
 from app.engine.dag import CycleDetectedError, GraphValidationError
 from app.engine.executor import build_default_example_graph, execute_graph
@@ -33,6 +38,7 @@ from app.rules.loader import list_rule_packs
 router = APIRouter(prefix="/api", tags=["fiscow"])
 
 SAFE_RUN_ID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+SAFE_FILENAME_RE = re.compile(r"[^a-zA-Z0-9._-]")
 
 
 def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
@@ -60,7 +66,7 @@ def health_check() -> dict[str, str]:
 
 @router.get("/brand/default", response_model=BrandConfigFile)
 def get_default_brand_config() -> BrandConfigFile:
-    """Retorna a configuração central de marca, logos e presets de brand.config.json."""
+    """Retorna a configuração de marca definida pelo desenvolvedor em brand.config.json."""
     raw = load_raw_brand_config()
     return BrandConfigFile.model_validate(raw)
 
@@ -80,6 +86,76 @@ def get_brand_asset(variant: Literal["full", "compact"]) -> FileResponse:
 def get_rules_packs() -> list[LegalRulePack]:
     """Lista todos os pacotes declarativos YAML disponíveis em rules_packs/."""
     return list_rule_packs()
+
+
+@router.get("/sources/inspect", response_model=DirectoryInspectResponse)
+def inspect_source_directory(
+    source_dir: str = Query(default="fixtures/nfe"),
+) -> DirectoryInspectResponse:
+    """Verifica rapidamente quantos arquivos XML existem em uma pasta local ou lote enviado."""
+    try:
+        resolved = resolve_data_directory(source_dir)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if not resolved.exists() or not resolved.is_dir():
+        return DirectoryInspectResponse(
+            source_dir=source_dir,
+            resolved_path=str(resolved),
+            exists=False,
+            xml_count=0,
+            files=[],
+        )
+
+    xml_files = sorted(
+        [p.name for p in resolved.glob("*.xml")],
+        key=lambda name: name.lower(),
+    )
+    return DirectoryInspectResponse(
+        source_dir=source_dir,
+        resolved_path=str(resolved),
+        exists=True,
+        xml_count=len(xml_files),
+        files=xml_files[:200],
+    )
+
+
+@router.post("/uploads/nfe", response_model=UploadBatchResponse)
+async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchResponse:  # noqa: B008
+    """Recebe arquivos XML de NF-e do computador do usuário e cria um lote local isolado."""
+    if not files:
+        raise HTTPException(status_code=400, detail="Nenhum arquivo XML enviado.")
+
+    batch_id = f"lote_{uuid.uuid4().hex[:10]}"
+    batch_dir = ensure_uploads_dir() / batch_id
+    batch_dir.mkdir(parents=True, exist_ok=True)
+
+    saved_names: list[str] = []
+    for idx, upload in enumerate(files, start=1):
+        raw_name = Path(upload.filename or f"nfe_{idx}.xml").name
+        if not raw_name.lower().endswith(".xml"):
+            continue
+        safe_name = SAFE_FILENAME_RE.sub("_", raw_name)
+        target = batch_dir / safe_name
+        if target.exists():
+            target = batch_dir / f"{idx:03d}_{safe_name}"
+        content = await upload.read()
+        target.write_bytes(content)
+        saved_names.append(target.name)
+
+    if not saved_names:
+        raise HTTPException(
+            status_code=400,
+            detail="Nenhum arquivo .xml válido foi encontrado nos arquivos enviados.",
+        )
+
+    saved_names.sort(key=str.lower)
+    return UploadBatchResponse(
+        batch_id=batch_id,
+        source_dir=f"uploads/{batch_id}",
+        files_count=len(saved_names),
+        files=saved_names,
+    )
 
 
 @router.get("/flows/default", response_model=GraphDefinition)

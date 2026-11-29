@@ -4,72 +4,50 @@
   "logoFullPath": "logo_grande.png",
   "logoCompactPath": "logo_pequeno.png",
   "logoAlt": "Logotipo Fiscow",
-  "activePreset": "fiscow-padrao",
+  "activePreset": "modo-escuro",
   "presets": {
+    "modo-escuro": {
+      "label": "Modo Escuro",
+      "description": "Interface analítica escura de alta densidade inspirada em estúdios modernos.",
+      "brand": {
+        "primary": "#74B816",
+        "secondary": "#F1F5F9",
+        "accent": "#94D82D",
+        "surface": "#111827",
+        "background": "#0B111B",
+        "textPrimary": "#E5EDF7",
+        "textMuted": "#94A3B8",
+        "border": "#1F2A3C"
+      },
+      "status": {
+        "approved": "#34D399",
+        "approvedBg": "#0D2B22",
+        "excluded": "#F87171",
+        "excludedBg": "#31151B",
+        "warning": "#FBBF24",
+        "warningBg": "#2F230E"
+      }
+    },
     "fiscow-padrao": {
-      "label": "Fiscow Padrão",
-      "description": "Paleta orgânica original derivada da identidade visual do Fiscow.",
+      "label": "Modo Claro",
+      "description": "Paleta clara orgânica derivada da identidade visual original do Fiscow.",
       "brand": {
         "primary": "#4F7A1C",
-        "secondary": "#432818",
+        "secondary": "#3A2214",
         "accent": "#7FA82E",
         "surface": "#FFFFFF",
-        "background": "#FCF9F2",
-        "textPrimary": "#3A2214",
-        "textMuted": "#6E5849",
-        "border": "#E6DEC8"
+        "background": "#F7F4EC",
+        "textPrimary": "#2C1A10",
+        "textMuted": "#6B5749",
+        "border": "#E2D9C5"
       },
       "status": {
         "approved": "#157347",
-        "approvedBg": "#E8F7EF",
+        "approvedBg": "#E6F6EE",
         "excluded": "#B42318",
         "excludedBg": "#FEECEB",
         "warning": "#9A5B00",
         "warningBg": "#FFF4DE"
-      }
-    },
-    "modo-escuro": {
-      "label": "Modo Escuro",
-      "description": "Tema escuro confortável para revisões fiscais prolongadas.",
-      "brand": {
-        "primary": "#8CC142",
-        "secondary": "#E6CCB2",
-        "accent": "#A8D85B",
-        "surface": "#1E1B18",
-        "background": "#141210",
-        "textPrimary": "#F7F3EA",
-        "textMuted": "#B9AEA2",
-        "border": "#342E28"
-      },
-      "status": {
-        "approved": "#4ADE80",
-        "approvedBg": "#112A1D",
-        "excluded": "#F87171",
-        "excludedBg": "#331518",
-        "warning": "#FBBF24",
-        "warningBg": "#33250E"
-      }
-    },
-    "alto-contraste": {
-      "label": "Alto Contraste",
-      "description": "Contraste reforçado para acessibilidade e apresentações em projetor.",
-      "brand": {
-        "primary": "#0B4F00",
-        "secondary": "#1A1008",
-        "accent": "#166534",
-        "surface": "#FFFFFF",
-        "background": "#FFFFFF",
-        "textPrimary": "#000000",
-        "textMuted": "#262626",
-        "border": "#1F2937"
-      },
-      "status": {
-        "approved": "#005A2B",
-        "approvedBg": "#DCFCE7",
-        "excluded": "#990000",
-        "excludedBg": "#FEE2E2",
-        "warning": "#7A3E00",
-        "warningBg": "#FEF3C7"
       }
     }
   }

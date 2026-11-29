@@ -1,21 +1,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import rawBrandConfig from '../../../brand.config.json';
-import type { BrandConfigFile, BrandPreset, BrandTheme, BrandTokens } from '../types/fiscow';
+import type { BrandConfigFile, BrandTheme } from '../types/fiscow';
 
-const STORAGE_KEY = 'fiscow.brand_theme.v1';
+const MODE_STORAGE_KEY = 'fiscow.color_mode.v1';
 
-const defaultConfig = rawBrandConfig as BrandConfigFile;
+const brandConfig = rawBrandConfig as BrandConfigFile;
 
-function buildDefaultTheme(config: BrandConfigFile): BrandTheme {
-  const preset =
-    config.presets[config.activePreset] ?? Object.values(config.presets)[0];
+function buildThemeForPreset(presetId: string): BrandTheme {
+  const resolvedId = brandConfig.presets[presetId] ? presetId : brandConfig.activePreset;
+  const preset = brandConfig.presets[resolvedId] ?? Object.values(brandConfig.presets)[0];
   return {
-    appName: config.appName,
-    subtitle: config.subtitle,
-    logoFullUrl: `/brand/${config.logoFullPath}`,
-    logoCompactUrl: `/brand/${config.logoCompactPath}`,
-    logoAlt: config.logoAlt,
-    presetId: config.activePreset,
+    appName: brandConfig.appName,
+    subtitle: brandConfig.subtitle,
+    logoFullUrl: '/brand/logo_wordmark.png',
+    logoCompactUrl: '/brand/logo_icon.png',
+    logoAlt: brandConfig.logoAlt,
+    presetId: resolvedId,
     brand: { ...preset.brand },
     status: { ...preset.status },
   };
@@ -42,131 +42,44 @@ function applyThemeToCssVariables(theme: BrandTheme): void {
   document.title = `${theme.appName} — ${theme.subtitle}`;
 }
 
-function loadInitialTheme(): BrandTheme {
-  const fallback = buildDefaultTheme(defaultConfig);
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return fallback;
-    const parsed = JSON.parse(saved) as Partial<BrandTheme>;
-    return {
-      ...fallback,
-      ...parsed,
-      brand: { ...fallback.brand, ...(parsed.brand ?? {}) },
-      status: { ...fallback.status, ...(parsed.status ?? {}) },
-    };
-  } catch {
-    return fallback;
-  }
-}
-
 interface ThemeContextValue {
   theme: BrandTheme;
-  presets: Record<string, BrandPreset>;
-  selectPreset: (presetId: string) => void;
-  updateBrandToken: (key: keyof BrandTokens, value: string) => void;
-  updateIdentity: (patch: Partial<Pick<BrandTheme, 'appName' | 'subtitle' | 'logoFullUrl' | 'logoCompactUrl' | 'logoAlt'>>) => void;
-  importThemeJson: (jsonText: string) => { ok: boolean; error?: string };
-  exportThemeJson: () => string;
-  resetTheme: () => void;
+  isDark: boolean;
+  toggleColorMode: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<BrandTheme>(() => loadInitialTheme());
+  const [presetId, setPresetId] = useState<string>(() => {
+    try {
+      const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
+      if (saved && brandConfig.presets[saved]) return saved;
+    } catch {
+      // usa preset padrão definido em brand.config.json
+    }
+    return brandConfig.activePreset;
+  });
+
+  const theme = useMemo(() => buildThemeForPreset(presetId), [presetId]);
+  const isDark = presetId === 'modo-escuro';
 
   useEffect(() => {
     applyThemeToCssVariables(theme);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(theme));
+      window.localStorage.setItem(MODE_STORAGE_KEY, presetId);
     } catch {
-      // ignora erro de quota do localStorage caso imagem seja muito grande
+      // ignora erro de armazenamento
     }
-  }, [theme]);
+  }, [theme, presetId]);
 
-  const selectPreset = useCallback((presetId: string) => {
-    const preset = defaultConfig.presets[presetId];
-    if (!preset) return;
-    setTheme((prev) => ({
-      ...prev,
-      presetId,
-      brand: { ...preset.brand },
-      status: { ...preset.status },
-    }));
-  }, []);
-
-  const updateBrandToken = useCallback((key: keyof BrandTokens, value: string) => {
-    setTheme((prev) => ({
-      ...prev,
-      presetId: 'custom',
-      brand: {
-        ...prev.brand,
-        [key]: value,
-      },
-    }));
-  }, []);
-
-  const updateIdentity = useCallback(
-    (
-      patch: Partial<
-        Pick<BrandTheme, 'appName' | 'subtitle' | 'logoFullUrl' | 'logoCompactUrl' | 'logoAlt'>
-      >,
-    ) => {
-      setTheme((prev) => ({ ...prev, ...patch }));
-    },
-    [],
-  );
-
-  const importThemeJson = useCallback((jsonText: string): { ok: boolean; error?: string } => {
-    try {
-      const parsed = JSON.parse(jsonText) as Partial<BrandTheme>;
-      if (!parsed || typeof parsed !== 'object' || !parsed.brand) {
-        return { ok: false, error: 'JSON inválido: campo obrigatório "brand" não encontrado.' };
-      }
-      const fallback = buildDefaultTheme(defaultConfig);
-      setTheme({
-        ...fallback,
-        ...parsed,
-        brand: { ...fallback.brand, ...parsed.brand },
-        status: { ...fallback.status, ...(parsed.status ?? {}) },
-      });
-      return { ok: true };
-    } catch (err) {
-      return {
-        ok: false,
-        error: err instanceof Error ? err.message : 'Não foi possível ler o JSON.',
-      };
-    }
-  }, []);
-
-  const exportThemeJson = useCallback(() => JSON.stringify(theme, null, 2), [theme]);
-
-  const resetTheme = useCallback(() => {
-    const fallback = buildDefaultTheme(defaultConfig);
-    setTheme(fallback);
-    window.localStorage.removeItem(STORAGE_KEY);
+  const toggleColorMode = useCallback(() => {
+    setPresetId((prev) => (prev === 'modo-escuro' ? 'fiscow-padrao' : 'modo-escuro'));
   }, []);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({
-      theme,
-      presets: defaultConfig.presets,
-      selectPreset,
-      updateBrandToken,
-      updateIdentity,
-      importThemeJson,
-      exportThemeJson,
-      resetTheme,
-    }),
-    [
-      theme,
-      selectPreset,
-      updateBrandToken,
-      updateIdentity,
-      importThemeJson,
-      exportThemeJson,
-      resetTheme,
-    ],
+    () => ({ theme, isDark, toggleColorMode }),
+    [theme, isDark, toggleColorMode],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

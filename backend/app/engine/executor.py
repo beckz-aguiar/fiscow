@@ -471,6 +471,19 @@ def execute_graph(
                     store=store,
                     brand_theme=brand_theme,
                 )
+            elif node.type == "note":
+                summary = NodeExecutionSummary(
+                    node_id=node.id,
+                    node_type=node.type,
+                    label=node.label,
+                    descricao_simples=node.descricao_simples,
+                    base_legal=node.base_legal,
+                    input_count=0,
+                    approved_count=0,
+                    excluded_count=0,
+                    duration_ms=0.0,
+                    metrics={"kind": "annotation"},
+                )
             else:
                 raise GraphValidationError(f"Tipo de nó desconhecido: '{node.type}'.")
 
@@ -502,7 +515,7 @@ def build_default_example_graph() -> GraphDefinition:
             NodeDefinition(
                 id="ingestao_nfe",
                 type="ingest_nfe_xml",
-                label="1. Ingestão XML NF-e + Data Quality",
+                label="Importar XML NF-e",
                 descricao_simples=(
                     "Lê o lote de XMLs de NF-e, normaliza cabeçalho e itens em Polars e "
                     "executa o check-up automático de integridade (duplicidades, canceladas, "
@@ -514,12 +527,12 @@ def build_default_example_graph() -> GraphDefinition:
                     fonte="CONFAZ / Portal NF-e",
                 ),
                 config={"source_dir": "fixtures/nfe"},
-                position=NodePosition(x=40, y=140),
+                position=NodePosition(x=50, y=130),
             ),
             NodeDefinition(
                 id="filtro_vendas_autorizadas",
                 type="audit_filter",
-                label="2. Filtro Auditável (Vendas Autorizadas)",
+                label="Filtro Vendas Autorizadas",
                 descricao_simples=(
                     "Mantém apenas notas fiscais com status AUTORIZADA e CFOP de venda de "
                     "mercadoria (5102 interna ou 6102 interestadual). Notas canceladas e "
@@ -552,12 +565,12 @@ def build_default_example_graph() -> GraphDefinition:
                         },
                     ]
                 },
-                position=NodePosition(x=370, y=140),
+                position=NodePosition(x=300, y=130),
             ),
             NodeDefinition(
                 id="regra_icms_aliquotas",
                 type="legal_rule_apply",
-                label="3. Conferência de Alíquotas ICMS (YAML)",
+                label="Conferência ICMS (YAML)",
                 descricao_simples=(
                     "Aplica as regras declarativas do pacote exemplo_revisao_icms.yaml em "
                     "DuckDB para comparar o ICMS destacado em cada item com a alíquota legal "
@@ -571,16 +584,15 @@ def build_default_example_graph() -> GraphDefinition:
                     fonte="rules_packs/exemplo_revisao_icms.yaml",
                 ),
                 config={"rule_pack": "exemplo_revisao_icms"},
-                position=NodePosition(x=700, y=140),
+                position=NodePosition(x=550, y=130),
             ),
             NodeDefinition(
                 id="dossie_auditoria",
                 type="dossier_export",
-                label="4. Dossiê Didático e Memória de Cálculo",
+                label="Dossiê e Memória",
                 descricao_simples=(
                     "Compila o passo a passo da revisão tributária, achados de Data Quality, "
-                    "Trilha de Exclusões e memória de cálculo linha a linha em HTML e Markdown "
-                    "com a marca e paleta ativas."
+                    "Trilha de Exclusões e memória de cálculo linha a linha em HTML e Markdown."
                 ),
                 base_legal=LegalCitation(
                     dispositivo_legal=(
@@ -590,7 +602,7 @@ def build_default_example_graph() -> GraphDefinition:
                     fonte="Fiscow Reporting Engine",
                 ),
                 config={"title": "Dossiê de Revisão de ICMS — Saídas NF-e"},
-                position=NodePosition(x=1030, y=140),
+                position=NodePosition(x=800, y=130),
             ),
         ],
         edges=[

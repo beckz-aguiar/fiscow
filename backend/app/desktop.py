@@ -1,0 +1,286 @@
+"""Aplicativo Desktop Nativo do Fiscow (FastAPI local + janela WebView2 via pywebview)."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import shutil
+import socket
+import sys
+import threading
+import time
+import urllib.request
+import uuid
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+from typing import Any
+
+import uvicorn
+
+from app.config import (
+    ensure_uploads_dir,
+    load_raw_brand_config,
+    user_data_dir,
+)
+from app.main import app
+
+PREFERRED_PORT = 47615
+APP_VERSION = "0.1.0"
+log = logging.getLogger("fiscow.desktop")
+
+
+def _setup_logging(data_dir: Path) -> Path:
+    logs_dir = data_dir / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    log_file = logs_dir / "fiscow.log"
+    handler = RotatingFileHandler(
+        log_file, maxBytes=2_000_000, backupCount=3, encoding="utf-8"
+    )
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
+
+    # Em executável sem console (--noconsole), stdout/stderr podem ser None.
+    if sys.stdout is None:
+        sys.stdout = Path(os.devnull).open("w", encoding="utf-8")  # noqa: SIM115
+    if sys.stderr is None:
+        sys.stderr = Path(os.devnull).open("w", encoding="utf-8")  # noqa: SIM115
+    return log_file
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def choose_port(preferred: int = PREFERRED_PORT) -> int:
+    """Usa sempre a porta preferida (preservando localStorage da janela) ou sorteia livre."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind(("127.0.0.1", preferred))
+        except OSError:
+            return _free_port()
+    return preferred
+
+
+def _wait_until_ready(url: str, server_thread: threading.Thread, timeout: float = 25.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not server_thread.is_alive():
+            raise RuntimeError("O servidor interno do Fiscow encerrou durante a inicialização.")
+        try:
+            with urllib.request.urlopen(f"{url}/api/health", timeout=1) as res:  # noqa: S310
+                if res.status == 200:
+                    return
+        except OSError:
+            time.sleep(0.12)
+    raise RuntimeError(f"O servidor interno não respondeu em {timeout:.0f} segundos.")
+
+
+def _error_box(title: str, message: str) -> None:
+    if sys.platform == "win32":
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, message, title, 0x10)
+    else:
+        print(f"[{title}] {message}", file=sys.stderr)
+
+
+class DesktopApi:
+    """Ponte nativa segura exposta ao frontend em window.pywebview.api."""
+
+    def __init__(self) -> None:
+        self._window: Any = None
+
+    def attach_window(self, window: Any) -> None:
+        self._window = window
+
+    def get_app_info(self) -> dict[str, Any]:
+        cfg = load_raw_brand_config()
+        return {
+            "desktop": True,
+            "appName": cfg.get("appName", "Fiscow"),
+            "version": APP_VERSION,
+        }
+
+    def select_xml_folder(self) -> dict[str, Any]:
+        """Abre o seletor nativo de pastas do Windows para apontar XMLs de NF-e."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(webview.FileDialog.FOLDER)
+        if not result:
+            return {"cancelled": True}
+        folder = str(result[0])
+        xml_count = len(list(Path(folder).glob("*.xml")))
+        return {"cancelled": False, "path": folder, "xml_count": xml_count}
+
+    def select_xml_files(self) -> dict[str, Any]:
+        """Seleciona múltiplos arquivos XML no Windows e copia para um lote local gerenciado."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=True,
+            file_types=("Arquivos XML NF-e (*.xml)",),
+        )
+        if not result:
+            return {"cancelled": True}
+
+        batch_id = f"lote_{uuid.uuid4().hex[:10]}"
+        batch_dir = ensure_uploads_dir() / batch_id
+        batch_dir.mkdir(parents=True, exist_ok=True)
+
+        saved: list[str] = []
+        for idx, src_str in enumerate(result, start=1):
+            src = Path(src_str)
+            if not src.is_file() or src.suffix.lower() != ".xml":
+                continue
+            target = batch_dir / src.name
+            if target.exists():
+                target = batch_dir / f"{idx:03d}_{src.name}"
+            shutil.copy2(src, target)
+            saved.append(target.name)
+
+        if not saved:
+            return {"cancelled": True, "error": "Nenhum arquivo .xml válido selecionado."}
+
+        return {
+            "cancelled": False,
+            "batch_id": batch_id,
+            "source_dir": f"uploads/{batch_id}",
+            "files_count": len(saved),
+            "files": sorted(saved, key=str.lower),
+        }
+
+    def save_text_file(
+        self,
+        default_filename: str,
+        content: str,
+        kind: str = "json",
+    ) -> dict[str, Any]:
+        """Salva Dossiê HTML/MD ou fluxo JSON usando o diálogo nativo do Windows."""
+        if self._window is None:
+            return {"saved": False}
+        import webview
+
+        filters_map = {
+            "html": ("Dossiê HTML (*.html)",),
+            "md": ("Dossiê Markdown (*.md)",),
+            "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
+        }
+        result = self._window.create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename=default_filename,
+            file_types=filters_map.get(kind, ("Todos os arquivos (*.*)",)),
+        )
+        if not result:
+            return {"saved": False}
+        target_path = Path(result[0] if isinstance(result, (list, tuple)) else str(result))
+        target_path.write_text(content, encoding="utf-8")
+        return {"saved": True, "path": str(target_path)}
+
+    def open_flow_file(self) -> dict[str, Any]:
+        """Abre um arquivo de fluxo JSON salvo localmente."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=False,
+            file_types=("Fluxo Fiscow (*.fiscow.json;*.json)",),
+        )
+        if not result:
+            return {"cancelled": True}
+        target_path = Path(str(result[0]))
+        return {
+            "cancelled": False,
+            "path": str(target_path),
+            "content": target_path.read_text(encoding="utf-8"),
+        }
+
+
+def run_desktop(port_override: int | None = None, headless: bool = False) -> None:
+    """Inicia servidor FastAPI em thread + janela nativa pywebview (ou modo headless para teste)."""
+    data_dir = user_data_dir()
+    _setup_logging(data_dir)
+    cfg = load_raw_brand_config()
+    app_name = str(cfg.get("appName", "Fiscow"))
+
+    port = choose_port(port_override or PREFERRED_PORT)
+    url = f"http://127.0.0.1:{port}"
+
+    config = uvicorn.Config(
+        app,
+        host="127.0.0.1",
+        port=port,
+        log_level="warning",
+        access_log=False,
+    )
+    server = uvicorn.Server(config)
+    server_thread = threading.Thread(target=server.run, daemon=True)
+    server_thread.start()
+
+    try:
+        _wait_until_ready(url, server_thread)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Falha ao inicializar servidor interno.")
+        _error_box(app_name, f"Não foi possível iniciar o {app_name}:\n\n{exc}")
+        return
+
+    if headless:
+        # Modo usado para testes automatizados de fumaça do executável
+        try:
+            while server_thread.is_alive():
+                time.sleep(0.2)
+        except KeyboardInterrupt:
+            server.should_exit = True
+        return
+
+    import webview
+
+    api = DesktopApi()
+    window = webview.create_window(
+        title=f"{app_name} {APP_VERSION}",
+        url=url,
+        js_api=api,
+        width=1380,
+        height=860,
+        min_size=(1060, 680),
+        background_color="#0B111B",
+        text_select=True,
+    )
+    api.attach_window(window)
+
+    storage_dir = data_dir / "webview_profile"
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        webview.start(
+            gui="edgechromium",
+            private_mode=False,
+            storage_path=str(storage_dir),
+        )
+    finally:
+        server.should_exit = True
+        server_thread.join(timeout=3.0)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Fiscow Desktop — Tax Analytics local")
+    parser.add_argument("--port", type=int, default=None, help="Porta fixa opcional")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="Sobe apenas o servidor sem abrir a janela nativa (uso em testes)",
+    )
+    args = parser.parse_args()
+    run_desktop(port_override=args.port, headless=args.headless)
+
+
+if __name__ == "__main__":
+    main()

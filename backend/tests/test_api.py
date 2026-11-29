@@ -97,6 +97,40 @@ def test_api_end_to_end_flow(tmp_path: Path, monkeypatch: object) -> None:
     assert "--brand-primary: #224466;" in recompiled_res.json()["html"]
 
 
+def test_api_upload_and_inspect_sources(tmp_path: Path, monkeypatch: object) -> None:
+    monkeypatch.setattr(routes, "ensure_uploads_dir", lambda _=None: tmp_path)  # type: ignore[attr-defined]
+    from app import config as cfg_mod
+
+    monkeypatch.setattr(cfg_mod, "UPLOADS_DIR", tmp_path)  # type: ignore[attr-defined]
+
+    client = TestClient(create_app())
+
+    inspect_default = client.get("/api/sources/inspect", params={"source_dir": "fixtures/nfe"})
+    assert inspect_default.status_code == 200
+    assert inspect_default.json()["exists"] is True
+    assert inspect_default.json()["xml_count"] == 5
+
+    sample_xml = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "nfe"
+        / "nfe_001_venda_interna_valida.xml"
+    ).read_bytes()
+
+    upload_res = client.post(
+        "/api/uploads/nfe",
+        files=[("files", ("minha_nota.xml", sample_xml, "application/xml"))],
+    )
+    assert upload_res.status_code == 200
+    body = upload_res.json()
+    assert body["files_count"] == 1
+    assert body["source_dir"].startswith("uploads/")
+
+    inspect_uploaded = client.get("/api/sources/inspect", params={"source_dir": body["source_dir"]})
+    assert inspect_uploaded.status_code == 200
+    assert inspect_uploaded.json()["xml_count"] == 1
+
+
 def test_api_rejects_cyclic_graph() -> None:
     client = TestClient(create_app())
     bad_graph = {

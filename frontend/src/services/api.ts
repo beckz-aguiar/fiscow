@@ -2,10 +2,12 @@ import type {
   AuditInspectionPage,
   BrandConfigFile,
   BrandTheme,
+  DirectoryInspectResponse,
   DossierResult,
   GraphDefinition,
   LegalRulePack,
   RunFlowResponse,
+  UploadBatchResponse,
 } from '../types/fiscow';
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -37,6 +39,33 @@ export const fiscowApi = {
   getDefaultFlow: () => requestJson<GraphDefinition>('/api/flows/default'),
 
   getRulePacks: () => requestJson<LegalRulePack[]>('/api/rules-packs'),
+
+  inspectSourceDir: (sourceDir: string) =>
+    requestJson<DirectoryInspectResponse>(
+      `/api/sources/inspect?source_dir=${encodeURIComponent(sourceDir)}`,
+    ),
+
+  uploadNfeXmls: async (files: FileList | File[]): Promise<UploadBatchResponse> => {
+    const form = new FormData();
+    Array.from(files).forEach((file) => {
+      form.append('files', file, file.name);
+    });
+    const response = await fetch('/api/uploads/nfe', {
+      method: 'POST',
+      body: form,
+    });
+    if (!response.ok) {
+      let detail = `Erro HTTP ${response.status}`;
+      try {
+        const errBody = (await response.json()) as { detail?: string };
+        if (errBody.detail) detail = errBody.detail;
+      } catch {
+        // mantém padrão
+      }
+      throw new Error(detail);
+    }
+    return (await response.json()) as UploadBatchResponse;
+  },
 
   runFlow: (graph: GraphDefinition, brandTheme: BrandTheme) =>
     requestJson<RunFlowResponse>('/api/flows/run', {

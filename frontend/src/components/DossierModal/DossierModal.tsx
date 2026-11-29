@@ -1,27 +1,30 @@
 import React, { useState } from 'react';
-import { Code2, Download, Eye, RefreshCw, X } from 'lucide-react';
+import { Code2, Download, Eye, X } from 'lucide-react';
 import type { DossierResult } from '../../types/fiscow';
 
 interface DossierModalProps {
   open: boolean;
   dossier: DossierResult | null;
-  recompiling: boolean;
-  onRecompileWithCurrentTheme: () => void;
   onClose: () => void;
 }
 
-export const DossierModal: React.FC<DossierModalProps> = ({
-  open,
-  dossier,
-  recompiling,
-  onRecompileWithCurrentTheme,
-  onClose,
-}) => {
+export const DossierModal: React.FC<DossierModalProps> = ({ open, dossier, onClose }) => {
   const [viewMode, setViewMode] = useState<'html' | 'markdown'>('html');
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   if (!open || !dossier) return null;
 
-  const downloadFile = (content: string, filename: string, mime: string) => {
+  const exportFile = async (content: string, filename: string, kind: 'html' | 'md') => {
+    setSaveNotice(null);
+    const desktopApi = window.pywebview?.api;
+    if (desktopApi) {
+      const res = await desktopApi.save_text_file(filename, content, kind);
+      if (res.saved && res.path) {
+        setSaveNotice(`Salvo em: ${res.path}`);
+      }
+      return;
+    }
+    const mime = kind === 'html' ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8';
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -32,14 +35,14 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-secondary/45 p-4 backdrop-blur-[1px]">
-      <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border px-5 py-3.5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-background/75 p-4 backdrop-blur-xs">
+      <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-brand-border bg-brand-surface shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border px-4 py-3">
           <div>
             <h2 className="text-sm font-bold text-brand-secondary">{dossier.title}</h2>
-            <p className="text-xs text-brand-muted">
-              Execução <code>{dossier.run_id}</code> · Gerado deterministicamente em{' '}
-              {dossier.generated_at}
+            <p className="text-[11px] text-brand-muted">
+              Execução <code>{dossier.run_id}</code> · {dossier.generated_at}
+              {saveNotice && <span className="ml-2 text-status-approved">· {saveNotice}</span>}
             </p>
           </div>
 
@@ -50,7 +53,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 onClick={() => setViewMode('html')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                   viewMode === 'html'
-                    ? 'bg-brand-primary text-brand-surface'
+                    ? 'bg-brand-primary text-brand-background'
                     : 'text-brand-muted hover:text-brand-text'
                 }`}
               >
@@ -62,7 +65,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 onClick={() => setViewMode('markdown')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                   viewMode === 'markdown'
-                    ? 'bg-brand-primary text-brand-surface'
+                    ? 'bg-brand-primary text-brand-background'
                     : 'text-brand-muted hover:text-brand-text'
                 }`}
               >
@@ -73,42 +76,20 @@ export const DossierModal: React.FC<DossierModalProps> = ({
 
             <button
               type="button"
-              onClick={onRecompileWithCurrentTheme}
-              disabled={recompiling}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-secondary hover:border-brand-primary disabled:opacity-60"
+              onClick={() => void exportFile(dossier.html, `dossie-${dossier.run_id}.html`, 'html')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${recompiling ? 'animate-spin' : ''}`} />
-              Aplicar Tema Atual
+              <Download className="h-3.5 w-3.5" />
+              Salvar HTML
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                downloadFile(
-                  dossier.html,
-                  `dossie-${dossier.run_id}.html`,
-                  'text/html;charset=utf-8',
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-semibold text-brand-surface hover:opacity-90"
+              onClick={() => void exportFile(dossier.markdown, `dossie-${dossier.run_id}.md`, 'md')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-secondary hover:border-brand-primary"
             >
               <Download className="h-3.5 w-3.5" />
-              Baixar HTML
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                downloadFile(
-                  dossier.markdown,
-                  `dossie-${dossier.run_id}.md`,
-                  'text/markdown;charset=utf-8',
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-secondary hover:border-brand-primary"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Baixar MD
+              Salvar MD
             </button>
 
             <button
@@ -131,7 +112,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
               sandbox="allow-same-origin"
             />
           ) : (
-            <pre className="whitespace-pre-wrap p-6 font-mono text-xs leading-relaxed text-brand-text">
+            <pre className="whitespace-pre-wrap p-5 font-mono text-xs leading-relaxed text-brand-text">
               {dossier.markdown}
             </pre>
           )}

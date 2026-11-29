@@ -8,6 +8,7 @@ from app.domain.models import (
     BrandTokens,
     DataQualityIssue,
     DataQualityReport,
+    DirectoryInspectResponse,
     DossierExportRequest,
     DossierResult,
     EdgeDefinition,
@@ -22,6 +23,7 @@ from app.domain.models import (
     RunFlowRequest,
     RunFlowResponse,
     StatusTokens,
+    UploadBatchResponse,
 )
 
 __all__ = [
@@ -32,6 +34,7 @@ __all__ = [
     "BrandTokens",
     "DataQualityIssue",
     "DataQualityReport",
+    "DirectoryInspectResponse",
     "DossierExportRequest",
     "DossierResult",
     "EdgeDefinition",
@@ -46,4 +49,5 @@ __all__ = [
     "RunFlowRequest",
     "RunFlowResponse",
     "StatusTokens",
+    "UploadBatchResponse",
 ]

@@ -1,0 +1,165 @@
+"""Empacotador oficial do Fiscow: gera versão Portable (.exe + .zip) e Instalador Windows (Inno Setup)."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+from make_icon import generate_all_brand_assets
+
+APP_NAME = "Fiscow"
+APP_VERSION = "0.1.0"
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BACKEND_DIR = REPO_ROOT / "backend"
+FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
+PACKAGING_DIR = REPO_ROOT / "packaging"
+BUILD_WORK = REPO_ROOT / "build" / "pyinstaller"
+DIST_DIR = REPO_ROOT / "dist"
+
+
+def find_iscc() -> Path | None:
+    """Procura o compilador do Inno Setup 6 (ISCC.exe) na máquina."""
+    in_path = shutil.which("iscc") or shutil.which("ISCC")
+    if in_path:
+        return Path(in_path)
+    candidates = [
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe",
+        Path("C:/Program Files (x86)/Inno Setup 6/ISCC.exe"),
+        Path("C:/Program Files/Inno Setup 6/ISCC.exe"),
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def run_pyinstaller(icon_path: Path) -> Path:
+    if not FRONTEND_DIST.is_dir():
+        raise FileNotFoundError(
+            f"Build do frontend não encontrado em {FRONTEND_DIST}. "
+            "Execute 'npm run build' dentro de frontend/ antes."
+        )
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--noconfirm",
+        "--clean",
+        "--onedir",
+        "--noconsole",
+        "--name",
+        APP_NAME,
+        "--icon",
+        str(icon_path),
+        "--distpath",
+        str(DIST_DIR),
+        "--workpath",
+        str(BUILD_WORK / "work"),
+        "--specpath",
+        str(BUILD_WORK),
+        "--paths",
+        str(BACKEND_DIR),
+        "--add-data",
+        f"{FRONTEND_DIST};frontend_dist",
+        "--collect-all",
+        "polars",
+        "--collect-all",
+        "duckdb",
+        "--collect-all",
+        "pyarrow",
+        "--collect-all",
+        "uvicorn",
+        "--collect-all",
+        "webview",
+        "--collect-all",
+        "pythonnet",
+        "--collect-all",
+        "clr_loader",
+        "--hidden-import",
+        "app.main",
+        "--hidden-import",
+        "app.api.routes",
+        "--hidden-import",
+        "app.desktop",
+        "--hidden-import",
+        "multipart",
+        str(PACKAGING_DIR / "launcher.py"),
+    ]
+    print("[build] Compilando Fiscow.exe (desktop nativo WebView2, sem console)...")
+    subprocess.run(cmd, check=True)
+    return DIST_DIR / APP_NAME
+
+
+def copy_runtime_assets(app_dir: Path) -> None:
+    """Copia brand.config.json, logos, regras YAML e fixtures ao lado de Fiscow.exe."""
+    for filename in ("brand.config.json", "logo_grande.png", "logo_pequeno.png", "LICENSE"):
+        shutil.copy2(REPO_ROOT / filename, app_dir / filename)
+
+    rules_target = app_dir / "rules_packs"
+    if rules_target.exists():
+        shutil.rmtree(rules_target)
+    shutil.copytree(REPO_ROOT / "rules_packs", rules_target)
+
+    fixtures_target = app_dir / "fixtures" / "nfe"
+    if fixtures_target.exists():
+        shutil.rmtree(fixtures_target)
+    shutil.copytree(BACKEND_DIR / "tests" / "fixtures" / "nfe", fixtures_target)
+
+
+def build_portable_zip(app_dir: Path) -> Path:
+    """Empacota a versão Portable em arquivo .zip pronto para distribuição."""
+    zip_path = DIST_DIR / f"{APP_NAME}-{APP_VERSION}-portable.zip"
+    if zip_path.exists():
+        zip_path.unlink()
+    print(f"[build] Gerando pacote portable: {zip_path.name}")
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for file_path in sorted(app_dir.rglob("*")):
+            if file_path.is_file():
+                rel = file_path.relative_to(app_dir.parent)
+                zf.write(file_path, arcname=str(rel))
+    return zip_path
+
+
+def build_installer(app_dir: Path) -> Path | None:
+    """Compila o instalador Windows (Inno Setup 6) se ISCC.exe estiver disponível."""
+    iscc = find_iscc()
+    if iscc is None:
+        print("[build] ISCC.exe (Inno Setup 6) não encontrado; pulando gerador de setup.exe.")
+        return None
+
+    iss_path = PACKAGING_DIR / "installer.iss"
+    cmd = [
+        str(iscc),
+        f"/DAppVersion={APP_VERSION}",
+        f"/DAppName={APP_NAME}",
+        f"/DSourceDir={app_dir}",
+        str(iss_path),
+    ]
+    print(f"[build] Compilando instalador Windows com {iscc}...")
+    subprocess.run(cmd, check=True)
+    return DIST_DIR / f"{APP_NAME}-{APP_VERSION}-setup.exe"
+
+
+def main() -> None:
+    assets = generate_all_brand_assets()
+    app_dir = run_pyinstaller(assets["ico"])
+    copy_runtime_assets(app_dir)
+    portable_zip = build_portable_zip(app_dir)
+    setup_exe = build_installer(app_dir)
+
+    print("=" * 60)
+    print(f"  Pasta executável : {app_dir / f'{APP_NAME}.exe'}")
+    print(f"  Versão Portable  : {portable_zip}")
+    if setup_exe and setup_exe.is_file():
+        print(f"  Instalador Setup : {setup_exe}")
+    print("=" * 60)
+
+
+if __name__ == "__main__":
+    main()
