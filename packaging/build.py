@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -9,6 +10,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+from build_guide import build_guide
 from make_icon import generate_all_brand_assets
 
 APP_NAME = "Fiscow"
@@ -146,18 +148,50 @@ def build_installer(app_dir: Path) -> Path | None:
     return DIST_DIR / f"{APP_NAME}-{APP_VERSION}-setup.exe"
 
 
+def bundle_user_guide(app_dir: Path) -> dict[str, Path]:
+    """Gera o Guia do Usuário (HTML + PDF) em dist/ e copia o PDF para dentro do aplicativo."""
+    outputs = build_guide(DIST_DIR, APP_VERSION)
+    guide_pdf = outputs.get("pdf")
+    if guide_pdf is not None:
+        shutil.copy2(guide_pdf, app_dir / "Guia do Usuario.pdf")
+    return outputs
+
+
+def write_checksums(files: list[Path]) -> Path:
+    """Gera SHA256SUMS.txt para conferência de integridade dos artefatos de release."""
+    lines = []
+    for path in sorted(files, key=lambda p: p.name):
+        digest = hashlib.sha256()
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                digest.update(chunk)
+        lines.append(f"{digest.hexdigest()}  {path.name}")
+    target = DIST_DIR / "SHA256SUMS.txt"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     assets = generate_all_brand_assets()
     app_dir = run_pyinstaller(assets["ico"])
     copy_runtime_assets(app_dir)
+    guide_outputs = bundle_user_guide(app_dir)
     portable_zip = build_portable_zip(app_dir)
     setup_exe = build_installer(app_dir)
+
+    release_files = [portable_zip, *guide_outputs.values()]
+    if setup_exe and setup_exe.is_file():
+        release_files.append(setup_exe)
+    checksums = write_checksums(release_files)
 
     print("=" * 60)
     print(f"  Pasta executável : {app_dir / f'{APP_NAME}.exe'}")
     print(f"  Versão Portable  : {portable_zip}")
     if setup_exe and setup_exe.is_file():
         print(f"  Instalador Setup : {setup_exe}")
+    for kind, path in guide_outputs.items():
+        print(f"  Guia ({kind.upper():4})      : {path}")
+    print(f"  Checksums        : {checksums}")
     print("=" * 60)
 
 

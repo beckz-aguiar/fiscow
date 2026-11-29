@@ -1,0 +1,76 @@
+# Spec-Driven Development (SDD) no Fiscow
+
+O Fiscow é desenvolvido **a partir de especificações**: primeiro se descreve *o quê* e *por quê*,
+depois *como*, e só então se escreve o código. Isso vale tanto para pessoas quanto para agentes de IA.
+
+## Por que este modelo
+
+Combinamos os dois frameworks de SDD mais maduros, ambos em Markdown puro e independentes de
+ferramenta:
+
+| Ideia | Origem | Por que adotamos |
+|---|---|---|
+| **Constituição** com princípios inegociáveis e o *Constitution Check* em cada plano | GitHub Spec Kit | Temas sensíveis (fiscal + LGPD) exigem regras que não se negociam a cada feature |
+| Fluxo **specify → plan → tasks → implement** | GitHub Spec Kit | Separa requisito (negócio) de decisão técnica |
+| Separação **`capabilities/` (verdade atual)** × **`changes/` (propostas)** | OpenSpec | O Fiscow já existe (*brownfield*): precisamos registrar o que o sistema faz hoje e revisar as mudanças como deltas |
+
+Não dependemos da CLI de nenhum dos dois. Se quiser usar `specify` (Spec Kit) ou `openspec`, a
+estrutura abaixo é compatível em espírito, e os templates estão em [`templates/`](templates/).
+
+## Estrutura
+
+```text
+specs/
+├── constitution.md          # Princípios inegociáveis (leia primeiro)
+├── README.md                # Este processo
+├── templates/               # proposal, spec, plan, tasks
+├── capabilities/            # VERDADE ATUAL: o que o Fiscow faz hoje, por capacidade
+├── changes/                 # MUDANÇAS EM ANDAMENTO: uma pasta por mudança
+│   └── NNNN-nome-curto/
+│       ├── proposal.md      # Por quê + escopo (curto)
+│       ├── spec.md          # O quê: requisitos e cenários Dado/Quando/Então
+│       ├── plan.md          # Como: arquitetura, contratos, Constitution Check
+│       └── tasks.md         # Passos executáveis e verificáveis
+├── archive/                 # Mudanças concluídas (histórico)
+└── adr/                     # Decisões de arquitetura (ADRs)
+```
+
+## Ciclo de vida de uma mudança
+
+```text
+ 1. PROPOR    proposal.md     → alinhamento: problema, valor, fora de escopo
+ 2. ESPECIFICAR spec.md       → requisitos testáveis; dúvidas marcadas [PRECISA ESCLARECER]
+ 3. ESCLARECER                → resolver todos os [PRECISA ESCLARECER] antes do plano
+ 4. PLANEJAR  plan.md         → Constitution Check ✅ antes e depois do design
+ 5. TAREFAS   tasks.md        → tarefas pequenas, testes primeiro, marcadas [P] se paralelizáveis
+ 6. IMPLEMENTAR               → um PR por tarefa ou grupo coeso; CI verde
+ 7. ARQUIVAR                  → atualizar capabilities/ com a nova verdade; mover para archive/
+```
+
+**Regras de ouro**
+
+- Uma spec descreve comportamento observável e **não** cita frameworks. Isso é assunto do plano.
+- Todo requisito tem pelo menos um cenário **Dado / Quando / Então** que vira teste.
+- Se o código divergir da spec durante a implementação, **a spec é atualizada no mesmo PR**.
+- Mudanças triviais (correção de digitação, ajuste de estilo ou bump de patch) dispensam spec, mas
+  continuam sujeitas à Constituição.
+
+## Definition of Done
+
+- [ ] Todos os cenários da spec têm teste automatizado passando
+- [ ] Gates do CI verdes (Constituição, Art. VI §3)
+- [ ] Constitution Check revisado no `plan.md`
+- [ ] Termos novos adicionados ao glossário (Art. VII §2)
+- [ ] Sem dados reais de clientes em fixtures, logs ou screenshots
+- [ ] `capabilities/` atualizado e mudança movida para `archive/`
+- [ ] README/CHANGELOG atualizados se o comportamento visível mudou
+
+## Mudanças abertas
+
+| ID | Mudança | Prioridade | Status |
+|---|---|---|---|
+| [0001](changes/0001-hardening-seguranca/proposal.md) | Hardening de segurança e privacidade | **P0** | Especificada |
+| [0002](changes/0002-explorador-arvore-sped/proposal.md) | Parser SPED + Explorador visual em árvore | P1 | Especificada |
+| [0003](changes/0003-ux-didatica-dupla-camada/proposal.md) | UX didática em dupla camada (Essencial × Especialista) | P1 | Especificada |
+| 0004 | Modularização: nós como plugins + features no frontend | P2 | A propor |
+| 0005 | CI/CD com gates de qualidade e auditoria de dependências | P0 | A propor |
