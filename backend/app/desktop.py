@@ -16,18 +16,16 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
 
-import uvicorn
-
 from app import __version__
 from app.config import (
+    FRONTEND_DIST_DIR,
+    REPO_ROOT,
     RUNS_DIR,
     UPLOADS_DIR,
     ensure_uploads_dir,
     load_raw_brand_config,
     user_data_dir,
 )
-from app.engine.retention import purge_expired_data, retention_days_from_env
-from app.main import app
 
 PREFERRED_PORT = 47615
 APP_VERSION = __version__
@@ -246,6 +244,112 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
     """Inicia servidor FastAPI em thread + janela nativa pywebview (ou modo headless para teste)."""
     data_dir = user_data_dir()
     _setup_logging(data_dir)
+    cfg = load_raw_brand_config()
+    app_name = str(cfg.get("appName", "Fiscow"))
+
+    port = choose_port(port_override or PREFERRED_PORT)
+    url = f"http://127.0.0.1:{port}"
+
+    if headless:
+        # Modo usado para testes automatizados de fumaça do executável
+        try:
+            server, server_thread = _start_server(port, url)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Falha ao inicializar servidor interno.")
+            _error_box(app_name, f"Não foi possível iniciar o {app_name}:\n\n{exc}")
+            return
+        try:
+            while server_thread.is_alive():
+                time.sleep(0.2)
+        except KeyboardInterrupt:
+            server.should_exit = True
+        return
+
+    import webview
+
+    from app.desktop_splash import SPLASH_SIZE, splash_html
+
+    # 1. Tela de inicialização: aparece já, enquanto o restante carrega (Spec 0008, H4)
+    splash = webview.create_window(
+        title=app_name,
+        html=splash_html(app_name, APP_VERSION, _splash_logo()),
+        width=SPLASH_SIZE[0],
+        height=SPLASH_SIZE[1],
+        frameless=True,
+        resizable=False,
+        on_top=True,
+        background_color="#F7F4EC",
+    )
+    assert splash is not None
+    api = DesktopApi()
+    running: dict[str, Any] = {}
+
+    def _boot() -> None:
+        """Sobe o servidor e abre a janela principal escondida; ao carregar, a splash fecha."""
+        try:
+            server, server_thread = _start_server(port, url)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Falha ao inicializar servidor interno.")
+            _error_box(app_name, f"Não foi possível iniciar o {app_name}:\n\n{exc}")
+            splash.destroy()
+            return
+        running.update(server=server, thread=server_thread)
+        window = webview.create_window(
+            title=f"{app_name} {APP_VERSION}",
+            url=url,
+            js_api=api,
+            width=1380,
+            height=860,
+            min_size=(1060, 680),
+            background_color="#141513",
+            text_select=True,
+            hidden=True,
+        )
+        assert window is not None
+        api.attach_window(window)
+        shown = threading.Event()
+
+        def _reveal() -> None:
+            if shown.is_set():
+                return
+            shown.set()
+            window.show()
+            splash.destroy()
+
+        window.events.loaded += _reveal
+        # Garantia: se o evento de carregamento não vier, mostra a janela mesmo assim
+        threading.Timer(20.0, _reveal).start()
+
+    storage_dir = data_dir / "webview_profile"
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        webview.start(
+            _boot,
+            gui="edgechromium",
+            private_mode=False,
+            storage_path=str(storage_dir),
+        )
+    finally:
+        server = running.get("server")
+        if server is not None:
+            server.should_exit = True
+            running["thread"].join(timeout=3.0)
+
+
+def _splash_logo() -> Path | None:
+    for candidate in (
+        FRONTEND_DIST_DIR / "brand" / "logo_wordmark.png",
+        REPO_ROOT / "frontend" / "public" / "brand" / "logo_wordmark.png",
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _apply_retention() -> None:
+    """Política de retenção (Constituição Art. II §4); roda enquanto a splash está na tela."""
+    from app.engine.retention import purge_expired_data, retention_days_from_env
+
     try:
         purge = purge_expired_data(RUNS_DIR, UPLOADS_DIR, retention_days_from_env())
         if purge.runs_removed or purge.uploads_removed:
@@ -257,11 +361,14 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             )
     except OSError:
         log.warning("Não foi possível aplicar a política de retenção nesta inicialização.")
-    cfg = load_raw_brand_config()
-    app_name = str(cfg.get("appName", "Fiscow"))
 
-    port = choose_port(port_override or PREFERRED_PORT)
-    url = f"http://127.0.0.1:{port}"
+
+def _start_server(port: int, url: str) -> tuple[Any, threading.Thread]:
+    """Importa a aplicação (parte pesada), sobe o uvicorn numa thread e espera responder."""
+    _apply_retention()
+    import uvicorn
+
+    from app.main import app
 
     config = uvicorn.Config(
         app,
@@ -273,49 +380,8 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
     server = uvicorn.Server(config)
     server_thread = threading.Thread(target=server.run, daemon=True)
     server_thread.start()
-
-    try:
-        _wait_until_ready(url, server_thread)
-    except Exception as exc:  # noqa: BLE001
-        log.exception("Falha ao inicializar servidor interno.")
-        _error_box(app_name, f"Não foi possível iniciar o {app_name}:\n\n{exc}")
-        return
-
-    if headless:
-        # Modo usado para testes automatizados de fumaça do executável
-        try:
-            while server_thread.is_alive():
-                time.sleep(0.2)
-        except KeyboardInterrupt:
-            server.should_exit = True
-        return
-
-    import webview
-
-    api = DesktopApi()
-    window = webview.create_window(
-        title=f"{app_name} {APP_VERSION}",
-        url=url,
-        js_api=api,
-        width=1380,
-        height=860,
-        min_size=(1060, 680),
-        background_color="#141513",
-        text_select=True,
-    )
-    api.attach_window(window)
-
-    storage_dir = data_dir / "webview_profile"
-    storage_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        webview.start(
-            gui="edgechromium",
-            private_mode=False,
-            storage_path=str(storage_dir),
-        )
-    finally:
-        server.should_exit = True
-        server_thread.join(timeout=3.0)
+    _wait_until_ready(url, server_thread)
+    return server, server_thread
 
 
 def main() -> None:
