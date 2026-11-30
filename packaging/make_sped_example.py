@@ -215,5 +215,108 @@ def main() -> None:
     print(f"Gerado {TARGET} ({len(lines)} linhas)")
 
 
+
+
+# ── EFD-Contribuições (PIS/COFINS) ──────────────────────────────────────────
+TARGET_CONTRIB = REPO_ROOT / "backend" / "tests" / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt"
+
+
+def _pct(value: Decimal) -> str:
+    return f"{value:.4f}".replace(".", ",")
+
+
+def build_contribuicoes() -> list[str]:
+    """Empresa no Lucro Real (não cumulativo). Problema plantado: o item 2 da nota 000202 usa as
+    alíquotas do regime cumulativo (0,65% e 3%) — a conferência de PIS/COFINS deve apontar."""
+    out: list[str] = []
+    add = out.append
+    add(line("0000", "006", "0", "", "", "01012026", "31012026", "INDUSTRIA EXEMPLO DIDATICO LTDA",
+             CNPJ, "SP", "3550308", "", "00", "0"))
+    add(line("0001", "0"))
+    add(line("0110", "1", "1", "1", ""))
+    add(line("0140", "EST01", "INDUSTRIA EXEMPLO DIDATICO LTDA", CNPJ, "SP", "111222333444",
+             "3550308", "", ""))
+    add(line("0150", "C001", "DISTRIBUIDORA FICTICIA LTDA", "1058", "44555666000172", "", "",
+             "3550308", "", "RUA FICTICIA", "1", "", "CENTRO"))
+    add(line("0150", "C002", "COMERCIO FICTICIO DO SUL LTDA", "1058", "77888999000163", "", "",
+             "4106902", "", "RUA FICTICIA", "1", "", "CENTRO"))
+    add(line("0200", "P003", "PARAFUSO SEXTAVADO M6", "", "", "UN", "04", "73181500", "", "", "", "18,00"))
+    add(line("0200", "P004", "SUPORTE METALICO", "", "", "UN", "04", "73269090", "", "", "", "18,00"))
+    add(line("A001", "1"))
+    add(line("C001", "0"))
+    add(line("C010", CNPJ, "2"))
+    notas = [
+        ("C001", "000201", "08012026", [("P003", Decimal("2000.00"), Decimal("1.65"), Decimal("7.6"))]),
+        ("C002", "000202", "15012026", [("P004", Decimal("3000.00"), Decimal("1.65"), Decimal("7.6")),
+                                         ("P003", Decimal("1000.00"), Decimal("0.65"), Decimal("3.0"))]),
+    ]
+    base_total = Decimal("0")
+    pis_total = Decimal("0")
+    cofins_total = Decimal("0")
+    for part, num, data, itens in notas:
+        total = sum((i[1] for i in itens), Decimal("0"))
+        pis_nota = sum(((i[1] * i[2] / 100).quantize(Decimal("0.01")) for i in itens), Decimal("0"))
+        cof_nota = sum(((i[1] * i[3] / 100).quantize(Decimal("0.01")) for i in itens), Decimal("0"))
+        add(line("C100", "1", "0", part, "55", "00", "001", num, f"3526011234567800019555001{num.zfill(9)}1{num.zfill(9)}",
+                 data, data, money(total), "1", "0,00", "0,00", money(total), "9", "0,00", "0,00",
+                 "0,00", money(total), money(total * Decimal("0.18")), "0,00", "0,00", "0,00",
+                 money(pis_nota), money(cof_nota), "0,00", "0,00"))
+        for n, (cod, valor, aliq_pis, aliq_cof) in enumerate(itens, start=1):
+            pis = (valor * aliq_pis / 100).quantize(Decimal("0.01"))
+            cof = (valor * aliq_cof / 100).quantize(Decimal("0.01"))
+            base_total += valor
+            pis_total += pis
+            cofins_total += cof
+            add(line("C170", str(n), cod, "", "10,00000", "UN", money(valor), "0,00", "0", "000", "5101",
+                     "", money(valor), "18,00", money(valor * Decimal("0.18")), "0,00", "0,00", "0,00",
+                     "0", "", "", "0,00", "0,00", "0,00", "01", money(valor), _pct(aliq_pis), "", "",
+                     money(pis), "01", money(valor), _pct(aliq_cof), "", "", money(cof), ""))
+    add(line("D001", "1"))
+    add(line("F001", "1"))
+    add(line("I001", "1"))
+    add(line("M001", "0"))
+    add(line("M200", money(pis_total), "0,00", "0,00", money(pis_total), "0,00", "0,00",
+             money(pis_total), "0,00", "0,00", "0,00", "0,00", money(pis_total)))
+    add(line("M210", "01", money(base_total), money(base_total), _pct(Decimal("1.65")), "", "",
+             money(pis_total), "0,00", "0,00", "0,00", "0,00", money(pis_total)))
+    add(line("M600", money(cofins_total), "0,00", "0,00", money(cofins_total), "0,00", "0,00",
+             money(cofins_total), "0,00", "0,00", "0,00", "0,00", money(cofins_total)))
+    add(line("M610", "01", money(base_total), money(base_total), _pct(Decimal("7.6")), "", "",
+             money(cofins_total), "0,00", "0,00", "0,00", "0,00", money(cofins_total)))
+    add(line("P001", "1"))
+    add(line("1001", "1"))
+    return out
+
+
+def finalize_generic(body: list[str]) -> list[str]:
+    """Insere os encerramentos X990 e o bloco 9 com contagens corretas."""
+    blocks: list[str] = []
+    for item in body:
+        b = item.split("|")[1][0]
+        if b not in blocks:
+            blocks.append(b)
+    result: list[str] = []
+    for b in blocks:
+        lines_b = [item for item in body if item.split("|")[1][0] == b]
+        result.extend(lines_b)
+        result.append(line(f"{b}990", str(len(lines_b) + 1)))
+    regs = Counter(item.split("|")[1] for item in result)
+    all_regs = sorted(set(regs) | {"9001", "9900", "9990", "9999"})
+    block9 = [line("9001", "0")]
+    for reg in all_regs:
+        qtd = len(all_regs) if reg == "9900" else regs.get(reg, 1)
+        block9.append(line("9900", reg, str(qtd)))
+    block9.append(line("9990", str(len(block9) + 2)))
+    block9.append(line("9999", str(len(result) + len(block9) + 1)))
+    return result + block9
+
+
+def main_contribuicoes() -> None:
+    lines = finalize_generic(build_contribuicoes())
+    TARGET_CONTRIB.write_bytes(("\r\n".join(lines) + "\r\n").encode("latin-1"))
+    print(f"Gerado {TARGET_CONTRIB} ({len(lines)} linhas)")
+
+
 if __name__ == "__main__":
     main()
+    main_contribuicoes()

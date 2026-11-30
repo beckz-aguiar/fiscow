@@ -10,8 +10,9 @@ from hypothesis import strategies as st
 
 from app.engine import executor, sped_explorer
 from app.engine.sped_explorer import SpedExplorer, open_sped_file
-from app.parsers.sped_efd import LineRow, parse_sped_file
+from app.parsers.sped_efd import LineRow, detect_sped_kind, parse_sped_file
 from app.parsers.sped_layout import format_brl, load_layout
+from app.rules.guias import effective_rules
 from tests.conftest import make_client
 
 EXAMPLE = Path(__file__).resolve().parent / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt"
@@ -19,7 +20,8 @@ EXAMPLE = Path(__file__).resolve().parent / "fixtures" / "sped" / "efd_icms_ipi_
 
 def _parse(path: Path) -> tuple[list[LineRow], list[str]]:
     rows: list[LineRow] = []
-    stats = parse_sped_file(path, load_layout(), rows.extend)
+    kind = detect_sped_kind(path)
+    stats = parse_sped_file(path, load_layout(kind), rows.extend, effective_rules(kind))
     return rows, sorted(a.codigo for a in stats.alerts)
 
 
@@ -31,7 +33,11 @@ def _write(tmp_path: Path, lines: list[str]) -> Path:
 
 def test_example_has_exactly_the_three_planted_problems() -> None:
     _rows, codes = _parse(EXAMPLE)
-    assert codes == ["CONTAGEM_9900_DIVERGENTE", "REGISTRO_ORFAO", "SOMA_RESUMO_DIFERENTE"]
+    assert codes == [
+        "CONTAGEM_9900_DIVERGENTE",
+        "REGISTRO_ORFAO",
+        "fiscow.C100.VL_DOC.soma_vl_opr",
+    ]
 
 
 def test_parent_child_hierarchy_by_level_stack() -> None:
@@ -71,13 +77,17 @@ def test_content_after_9999_is_ignored(tmp_path: Path) -> None:
     assert len(rows) == 2 and "LINHA_MALFORMADA" not in codes
 
 
-@settings(max_examples=60, suppress_health_check=[HealthCheck.function_scoped_fixture])
+@settings(
+    max_examples=60,
+    deadline=None,  # com medição de cobertura cada exemplo fica mais lento
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
 @given(st.lists(st.text(alphabet="|ABC0129,.xyz \t", max_size=40), max_size=30))
 def test_parser_never_crashes_on_garbage(tmp_path: Path, lines: list[str]) -> None:
     path = tmp_path / "lixo.txt"
     path.write_text("\n".join(lines), encoding="latin-1", errors="replace")
     rows: list[LineRow] = []
-    parse_sped_file(path, load_layout(), rows.extend)
+    parse_sped_file(path, load_layout(), rows.extend, effective_rules("efd_icms_ipi"))
 
 
 def test_brl_formatting() -> None:
@@ -114,7 +124,7 @@ def test_explorer_map_tree_record_and_search(tmp_path: Path) -> None:
     nota = ex.search("000104").resultados[0]
     assert nota.reg == "C100" and nota.caminho[-1] == nota.linha
     detail = ex.record(nota.linha)
-    assert [a.codigo for a in detail.alertas] == ["SOMA_RESUMO_DIFERENTE"]
+    assert [a.codigo for a in detail.alertas] == ["fiscow.C100.VL_DOC.soma_vl_opr"]
     assert next(c for c in detail.campos if c.nome == "IND_OPER").valor_formatado == "Saída"
 
 

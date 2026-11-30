@@ -72,6 +72,11 @@ specs/
 | [0001](changes/0001-hardening-seguranca/proposal.md) | Hardening de segurança e privacidade | **P0** | Implementada (v0.1.1) |
 | [0002](changes/0002-explorador-arvore-sped/proposal.md) | Parser SPED + Explorador visual em árvore | P1 | Implementada (v0.1.1); RNF-001 (desempenho por GB) pendente |
 | [0003](changes/0003-ux-didatica-dupla-camada/proposal.md) | UX didática em dupla camada (Essencial × Especialista) | P1 | Implementada (v0.1.1); CS-001 (teste com usuários) pendente |
-| 0004 | Modularização: nós como plugins + features no frontend | P2 | A propor |
-| 0005 | CI/CD com gates de qualidade e auditoria de dependências | P0 | Entregue junto com a 0001 (v0.1.1) |
-| 0006 | Desempenho do parser SPED (split vetorizado) | P2 | A propor |
+| [0004](changes/0004-guias-sped-editaveis/spec.md) | Guias SPED editáveis (regras e alíquotas extraídas dos Guias Práticos) | P1 | Implementada (v0.2.0) |
+| [0005](changes/0005-tabela-tratada-e-rota/spec.md) | Tabela tratada no Lake e rota de tratamento; Dossiê didático | P1 | Implementada (v0.2.0) |
+| [0006](changes/0006-mascote-e-usabilidade/spec.md) | Nova Vaquinha e ajustes de usabilidade | P2 | Implementada (v0.2.0) |
+| 0007 | Modularização: nós como plugins + features no frontend | P2 | A propor |
+| 0008 | Desempenho do parser SPED (split vetorizado; RNF-001 da 0002) | P2 | A propor |
+
+O CI/CD com gates de qualidade e auditoria de dependências foi entregue junto com a 0001 (v0.1.1) e
+enxugado na v0.2.0.

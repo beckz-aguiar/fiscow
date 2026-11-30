@@ -38,6 +38,7 @@ def test_cancelled_note_stops_at_filter_with_reason(run: tuple[object, str]) -> 
         ("ingestao_nfe", "seguiu"),
         ("filtro_vendas_autorizadas", "separado"),
         ("regra_icms_aliquotas", "nao_chegou"),
+        ("tabela_tratada", "nao_chegou"),
         ("dossie_auditoria", "nao_chegou"),
     ]
     assert "cancelada" in body["passos"][1]["motivo"].lower()
@@ -53,7 +54,7 @@ def test_authorized_item_carries_rule_details(run: tuple[object, str]) -> None:
     assert rule["detalhes"]["situacao_fiscal"] in {
         "CONFORME", "DIVERGENTE_A_MAIOR", "DIVERGENTE_A_MENOR"
     }
-    assert isinstance(rule["detalhes"]["icms_esperado"], float)
+    assert isinstance(rule["detalhes"]["valor_esperado"], float)
 
 
 def test_lineage_requires_a_complete_key(run: tuple[object, str]) -> None:

@@ -59,6 +59,15 @@ SPED_EXAMPLE_FILE = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
 )
+SPED_EXAMPLE_CONTRIB_FILE = _first_existing(
+    REPO_ROOT / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",
+    BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",
+)
+GLOSSARY_FILE = _first_existing(
+    REPO_ROOT / "content" / "glossario.json",
+    REPO_ROOT / "frontend" / "src" / "content" / "glossario.json",
+    BACKEND_ROOT / "content" / "glossario.json",
+)
 DEFAULT_FIXTURES_DIR = _first_existing(
     REPO_ROOT / "fixtures" / "nfe",
     BACKEND_ROOT / "fixtures" / "nfe",
@@ -154,6 +163,8 @@ def resolve_sped_source(source_path: str) -> Path:
     cleaned = source_path.strip().replace("\\", "/")
     if cleaned in {"", "exemplo", "default"}:
         return SPED_EXAMPLE_FILE
+    if cleaned == "exemplo_contribuicoes":
+        return SPED_EXAMPLE_CONTRIB_FILE
     if cleaned.startswith("uploads/"):
         candidate = (UPLOADS_DIR / cleaned.removeprefix("uploads/")).resolve()
         try:

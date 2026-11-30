@@ -6,6 +6,42 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.0.md).
+
+### Adicionado
+- Aba **Guias SPED** (Spec 0004): visão geral, registros e campos, regras de validação e alíquotas do
+  SPED Fiscal e do SPED Contribuições, extraídos dos Guias Práticos oficiais (EFD ICMS/IPI 3.2.2 e
+  EFD-Contribuições 1.35) por `packaging/extract_guia_sped.py`.
+- Regras de validação **editáveis** (ligar/desligar, severidade e tolerância) e pacotes de alíquotas
+  editáveis; as edições ficam à parte e podem ser restauradas. São as mesmas regras que rodam no
+  Explorador e nas caixas.
+- Suporte à **EFD-Contribuições**: detecção automática do tipo de SPED, leiaute próprio, arquivo de
+  exemplo fictício e pacotes de PIS e COFINS (cumulativo e não cumulativo); pacote de ICMS
+  interestadual e de consistência do C170.
+- Caixa **Salvar tabela tratada** e **rota de tratamento** gravada ao lado da tabela no Data Lake
+  (Spec 0005); botão "Ver rota de tratamento" no catálogo.
+- Dossiê com rota de tratamento, tabelas tratadas e glossário.
+- Painel **Entender esta linha**, aberto com um clique na linha, com as abas "De onde veio?" e
+  "Como foi calculado".
+- Trilha pronta "Conferir PIS e COFINS no SPED Contribuições".
+- Nova **Vaquinha Guia** desenhada em SVG, sentada à espera e em pé ao abrir a ajuda; logo e ícone
+  gerados do mesmo desenho (Spec 0006).
+
+### Alterado
+- Conferência de impostos genérica: colunas `tributo`, `base_calculo`, `aliquota_aplicada`,
+  `aliquota_esperada`, `valor_destacado`, `valor_esperado`, `diferenca` e `situacao_fiscal`.
+- Dicas do glossário nas colunas viram um ícone ⓘ e abrem fora da tabela, sem serem cortadas.
+- Ligações do canvas presas aos pontos de conexão das caixas.
+- Menu sem borda, com destaque ao passar o mouse; a barra superior não mostra mais o código da execução.
+- O Dossiê é gerado por último na execução, para incluir as tabelas tratadas do mesmo fluxo.
+- CI enxuto (um workflow de verificação e um de release) e Dependabot mensal e agrupado.
+
+### Removido
+- Botões "De onde veio?" e "Entender o cálculo" da faixa de linha selecionada (substituídos pelo
+  painel "Entender esta linha").
+
 ## [0.1.1] - 2026-11-29
 
 Veja as [notas da release](docs/releases/v0.1.1.md).

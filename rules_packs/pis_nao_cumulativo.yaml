@@ -1,0 +1,22 @@
+pack_id: pis_nao_cumulativo
+nome: "PIS — alíquota básica no regime Lucro Real (não cumulativo)"
+versao: "1.0.0"
+tributo: "PIS"
+descricao: >-
+  Confere se o PIS de cada item com CST 01 (operação tributável com alíquota básica) foi
+  calculado com a alíquota básica de 1,65% do regime Lucro Real (não cumulativo).
+aplica_em: "SPED Contribuições (EFD-Contribuições) — registro C170"
+campo_base: VL_BC_PIS
+campo_valor: VL_PIS
+campo_aliquota: ALIQ_PIS
+regras:
+  - rule_id: "PIS_CST01_ALIQUOTA_BASICA"
+    titulo: "PIS com CST 01: 1,65%"
+    descricao_simples: >-
+      Itens com CST 01 devem ter o PIS igual à base de cálculo vezes 1,65%.
+    dispositivo_legal: "Lei nº 10.637/2002, art. 2º"
+    vigencia_inicio: "2004-02-01"
+    condicoes:
+      - { campo: CST_PIS, operador: eq, valor: "01" }
+    aliquota_esperada: 1.65
+    tolerancia_valor: 0.02

@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Play,
   RefreshCw,
+  Route,
   Save,
   Share2,
   Table2,
@@ -12,6 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { RouteTimeline } from '../../features/lake/RouteTimeline';
 import { fiscowApi } from '../../services/api';
 import type {
   LakeCatalogResponse,
@@ -42,6 +44,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   const [autor, setAutor] = useState('Equipe Fiscal');
   const [descricao, setDescricao] = useState('');
   const [sql, setSql] = useState('');
+  const [routeTable, setRouteTable] = useState<string | null>(null);
 
   const [runningSql, setRunningSql] = useState(false);
   const [savingQuery, setSavingQuery] = useState(false);
@@ -299,6 +302,16 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
                         {tbl.row_count} linhas · {tbl.columns.length} colunas
                         {tbl.empresa_ref ? ` · ${tbl.empresa_ref}` : ''}
                       </div>
+                      {tbl.tem_rota && (
+                        <button
+                          type="button"
+                          onClick={() => setRouteTable(tbl.table_name)}
+                          className="mt-1 inline-flex items-center gap-1 text-[10.5px] font-semibold text-brand-primary hover:underline"
+                        >
+                          <Route className="h-3 w-3" aria-hidden />
+                          Ver rota de tratamento
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -396,7 +409,16 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
             </div>
           </aside>
 
-          {/* Editor SQL + Grade de Resultado */}
+          {routeTable ? (
+            <main className="min-w-0 flex-1 overflow-y-auto p-4">
+              <RouteTimeline
+                tableName={routeTable}
+                lakeDir={lakeDir || undefined}
+                onClose={() => setRouteTable(null)}
+              />
+            </main>
+          ) : (
+          /* Editor SQL + Grade de Resultado */
           <main className="flex min-w-0 flex-1 flex-col">
             <div className="space-y-2 border-b border-brand-border p-3">
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -518,6 +540,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
               <span>Formato: Apache Parquet + .query.json compartilhável</span>
             </div>
           </main>
+          )}
         </div>
       </div>
     </div>

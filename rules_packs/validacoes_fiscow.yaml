@@ -1,0 +1,87 @@
+# Regras de validação acrescentadas pelo Fiscow às regras extraídas dos Guias Práticos (Spec 0004).
+# Todas são editáveis na aba "Guias SPED" (ativar/desativar, severidade, tolerância).
+versao: "2026.11"
+
+efd_icms_ipi:
+  - id: estrutura.pai_obrigatorio
+    tipo: pai_obrigatorio
+    registro: "*"
+    titulo: "Registro filho sem o registro pai"
+    explicacao: "Itens (C170), resumos (C190) e outros filhos precisam vir logo abaixo do registro pai (ex.: C100)."
+    texto_oficial: "Guia Prático, Seção 2 — hierarquia dos registros (nível hierárquico)."
+  - id: estrutura.contagem_9900
+    tipo: contagem_9900
+    registro: "9900"
+    titulo: "Contagem do bloco 9 não confere"
+    explicacao: "Cada 9900 declara quantas linhas de um registro existem; o Fiscow confere com o arquivo."
+    texto_oficial: "Registro 9900, campo QTD_REG_BLC: quantidade total de registros do tipo informado no campo REG_BLC."
+  - id: estrutura.contagem_bloco
+    tipo: contagem_bloco
+    registro: "*990"
+    titulo: "Total de linhas do bloco não confere"
+    explicacao: "O encerramento de cada bloco (X990) declara quantas linhas o bloco tem."
+    texto_oficial: "Registros de encerramento de bloco (X990): quantidade total de linhas do bloco."
+  - id: estrutura.total_linhas
+    tipo: total_linhas
+    registro: "9999"
+    titulo: "Total de linhas do arquivo não confere"
+    explicacao: "O registro 9999 declara o total de linhas do arquivo."
+    texto_oficial: "Registro 9999, campo QTD_LIN: quantidade total de linhas do arquivo digital."
+  - id: estrutura.linha_malformada
+    tipo: linha_malformada
+    registro: "*"
+    titulo: "Linha fora do padrão"
+    explicacao: "Toda linha deve começar e terminar com '|' e não pode haver linhas em branco."
+    texto_oficial: "Guia Prático, Seção 1.2 — regras gerais de preenchimento (delimitador '|')."
+  - id: fiscow.C100.VL_DOC.soma_vl_opr
+    tipo: soma_filhos
+    registro: C100
+    campo: VL_DOC
+    filho: C190
+    campo_filho: VL_OPR
+    ignorar_cod_sit: ["02", "03", "04", "05"]
+    titulo: "Resumos (C190) não somam o total da nota"
+    explicacao: "A soma do valor das operações (VL_OPR) dos C190 deveria fechar com o valor total da nota (VL_DOC)."
+    texto_oficial: "Campo 12 (VL_DOC) do C100: o valor informado deve corresponder ao valor total da nota fiscal. Quando houver CBS, IBS ou IS, o valor não corresponderá à soma do VL_OPR dos C190, exceto para o exercício 2026."
+  - id: fiscow.D100.VL_DOC.soma_vl_opr
+    tipo: soma_filhos
+    registro: D100
+    campo: VL_DOC
+    filho: D190
+    campo_filho: VL_OPR
+    ignorar_cod_sit: ["02", "03", "04", "05"]
+    titulo: "Resumos (D190) não somam o total do CT-e"
+    explicacao: "A soma do VL_OPR dos D190 deveria fechar com o valor total do documento (VL_DOC)."
+    texto_oficial: "Registro D190: totalização por CST, CFOP e alíquota do documento informado no D100."
+
+efd_contribuicoes:
+  - id: estrutura.pai_obrigatorio
+    tipo: pai_obrigatorio
+    registro: "*"
+    titulo: "Registro filho sem o registro pai"
+    explicacao: "Registros filhos precisam vir logo abaixo do registro pai."
+    texto_oficial: "Guia Prático da EFD-Contribuições — hierarquia dos registros (nível hierárquico)."
+  - id: estrutura.contagem_9900
+    tipo: contagem_9900
+    registro: "9900"
+    titulo: "Contagem do bloco 9 não confere"
+    explicacao: "Cada 9900 declara quantas linhas de um registro existem; o Fiscow confere com o arquivo."
+    texto_oficial: "Registro 9900, campo QTD_REG_BLC."
+  - id: estrutura.contagem_bloco
+    tipo: contagem_bloco
+    registro: "*990"
+    titulo: "Total de linhas do bloco não confere"
+    explicacao: "O encerramento de cada bloco (X990) declara quantas linhas o bloco tem."
+    texto_oficial: "Registros de encerramento de bloco (X990)."
+  - id: estrutura.total_linhas
+    tipo: total_linhas
+    registro: "9999"
+    titulo: "Total de linhas do arquivo não confere"
+    explicacao: "O registro 9999 declara o total de linhas do arquivo."
+    texto_oficial: "Registro 9999, campo QTD_LIN."
+  - id: estrutura.linha_malformada
+    tipo: linha_malformada
+    registro: "*"
+    titulo: "Linha fora do padrão"
+    explicacao: "Toda linha deve começar e terminar com '|' e não pode haver linhas em branco."
+    texto_oficial: "Guia Prático da EFD-Contribuições — regras gerais de preenchimento."

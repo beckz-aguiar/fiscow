@@ -6,7 +6,10 @@
       "termo": "NF-e",
       "simples": "Nota Fiscal Eletrônica de mercadorias. É um arquivo XML assinado digitalmente e autorizado pela Secretaria da Fazenda do estado.",
       "exemplo": "Quando uma indústria vende para uma loja, emite uma NF-e.",
-      "fonte": { "titulo": "Portal Nacional da NF-e", "url": "https://www.nfe.fazenda.gov.br" },
+      "fonte": {
+        "titulo": "Portal Nacional da NF-e",
+        "url": "https://www.nfe.fazenda.gov.br"
+      },
       "colunas": []
     },
     {
@@ -14,8 +17,15 @@
       "termo": "Chave de acesso",
       "simples": "Código de 44 dígitos que identifica uma NF-e de forma única no país. Com ela dá para consultar a nota no portal da SEFAZ.",
       "exemplo": "3526 0112 3456 7800 0195 5500 1000 0001 0110 0000 1010",
-      "fonte": { "titulo": "Portal Nacional da NF-e", "url": "https://www.nfe.fazenda.gov.br" },
-      "colunas": ["chave_nfe", "CHV_NFE", "c100_CHV_NFE"]
+      "fonte": {
+        "titulo": "Portal Nacional da NF-e",
+        "url": "https://www.nfe.fazenda.gov.br"
+      },
+      "colunas": [
+        "chave_nfe",
+        "CHV_NFE",
+        "c100_CHV_NFE"
+      ]
     },
     {
       "id": "numero_nf",
@@ -23,7 +33,13 @@
       "simples": "Número sequencial da nota dentro da série do emitente. Números pulados podem indicar notas faltando no lote.",
       "exemplo": "Nota 000104, série 1.",
       "fonte": null,
-      "colunas": ["numero_nf", "NUM_DOC", "c100_NUM_DOC", "serie", "SER"]
+      "colunas": [
+        "numero_nf",
+        "NUM_DOC",
+        "c100_NUM_DOC",
+        "serie",
+        "SER"
+      ]
     },
     {
       "id": "item",
@@ -31,47 +47,92 @@
       "simples": "Cada produto listado dentro de uma nota fiscal. Uma nota pode ter vários itens, cada um com seus impostos.",
       "exemplo": "Item 2: parafuso M6, 100 unidades.",
       "fonte": null,
-      "colunas": ["n_item", "NUM_ITEM", "c_prod", "x_prod", "COD_ITEM", "DESCR_COMPL"]
+      "colunas": [
+        "n_item",
+        "NUM_ITEM",
+        "c_prod",
+        "x_prod",
+        "COD_ITEM",
+        "DESCR_COMPL"
+      ]
     },
     {
       "id": "status_nfe",
       "termo": "Situação da NF-e",
       "simples": "Se a nota foi autorizada, cancelada ou denegada pela SEFAZ. Nota cancelada não deveria entrar nas apurações.",
       "exemplo": "cStat 100 = autorizada; 101 = cancelada.",
-      "fonte": { "titulo": "Portal Nacional da NF-e", "url": "https://www.nfe.fazenda.gov.br" },
-      "colunas": ["status_nfe", "c_stat", "COD_SIT", "c100_COD_SIT"]
+      "fonte": {
+        "titulo": "Portal Nacional da NF-e",
+        "url": "https://www.nfe.fazenda.gov.br"
+      },
+      "colunas": [
+        "status_nfe",
+        "c_stat",
+        "COD_SIT",
+        "c100_COD_SIT"
+      ]
     },
     {
       "id": "cfop",
       "termo": "CFOP",
       "simples": "Código Fiscal de Operações e Prestações: diz que tipo de operação é (venda, compra, devolução, remessa...). Começa com 5 dentro do estado, 6 entre estados e 7 para o exterior; nas entradas, 1, 2 e 3.",
       "exemplo": "5102 = venda de mercadoria comprada de terceiros, dentro do estado.",
-      "fonte": { "titulo": "CONFAZ — Convênio s/nº de 1970 (tabela CFOP)", "url": "https://www.confaz.fazenda.gov.br" },
-      "colunas": ["cfop", "CFOP"]
+      "fonte": {
+        "titulo": "CONFAZ — Convênio s/nº de 1970 (tabela CFOP)",
+        "url": "https://www.confaz.fazenda.gov.br"
+      },
+      "colunas": [
+        "cfop",
+        "CFOP"
+      ]
     },
     {
       "id": "cst",
       "termo": "CST / CSOSN",
       "simples": "Código de Situação Tributária: diz como o imposto incide no item (tributado, isento, com substituição tributária...). Empresas do Simples usam o CSOSN.",
       "exemplo": "CST 000 = mercadoria nacional, tributada integralmente.",
-      "fonte": { "titulo": "Ajuste SINIEF 07/2005 (Tabelas da NF-e)", "url": "https://www.confaz.fazenda.gov.br" },
-      "colunas": ["cst_icms", "CST_ICMS", "CST_IPI", "CST_PIS", "CST_COFINS"]
+      "fonte": {
+        "titulo": "Ajuste SINIEF 07/2005 (Tabelas da NF-e)",
+        "url": "https://www.confaz.fazenda.gov.br"
+      },
+      "colunas": [
+        "cst_icms",
+        "CST_ICMS",
+        "CST_IPI",
+        "CST_PIS",
+        "CST_COFINS"
+      ]
     },
     {
       "id": "ncm",
       "termo": "NCM",
       "simples": "Nomenclatura Comum do Mercosul: código de 8 dígitos que classifica o produto. Define alíquotas de IPI e de importação e ajuda a achar benefícios.",
       "exemplo": "7318.15.00 = parafusos e pinos de ferro ou aço.",
-      "fonte": { "titulo": "Receita Federal — TIPI/NCM", "url": "https://www.gov.br/receitafederal" },
-      "colunas": ["ncm", "COD_NCM"]
+      "fonte": {
+        "titulo": "Receita Federal — TIPI/NCM",
+        "url": "https://www.gov.br/receitafederal"
+      },
+      "colunas": [
+        "ncm",
+        "COD_NCM"
+      ]
     },
     {
       "id": "icms",
       "termo": "ICMS",
       "simples": "Imposto estadual sobre a circulação de mercadorias e alguns serviços. É o principal imposto conferido nas trilhas do Fiscow.",
       "exemplo": "Venda de R$ 1.000,00 com 18% de ICMS = R$ 180,00 de imposto.",
-      "fonte": { "titulo": "Lei Complementar 87/1996 (Lei Kandir)", "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm" },
-      "colunas": ["v_icms", "VL_ICMS", "total_v_icms", "total_icms_destacado"]
+      "fonte": {
+        "titulo": "Lei Complementar 87/1996 (Lei Kandir)",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm"
+      },
+      "colunas": [
+        "v_icms",
+        "VL_ICMS",
+        "total_v_icms",
+        "total_icms_destacado",
+        "valor_destacado"
+      ]
     },
     {
       "id": "base_calculo",
@@ -79,31 +140,56 @@
       "simples": "O valor sobre o qual a alíquota é aplicada. Normalmente é o valor da mercadoria, mas pode ter reduções ou acréscimos previstos em lei.",
       "exemplo": "Base de R$ 1.000,00 × 18% = R$ 180,00.",
       "fonte": null,
-      "colunas": ["v_bc_icms", "VL_BC_ICMS", "total_v_bc_icms", "total_bc_icms"]
+      "colunas": [
+        "v_bc_icms",
+        "VL_BC_ICMS",
+        "total_v_bc_icms",
+        "total_bc_icms",
+        "base_calculo",
+        "VL_BC_PIS",
+        "VL_BC_COFINS"
+      ]
     },
     {
       "id": "aliquota",
       "termo": "Alíquota",
       "simples": "O percentual do imposto. A alíquota destacada é a que está na nota; a esperada é a que a regra legal indica para aquela operação.",
       "exemplo": "18% nas vendas internas em SP; 12% de SP para o Sul/Sudeste (exceto ES).",
-      "fonte": { "titulo": "Resolução do Senado Federal 22/1989", "url": "https://www.planalto.gov.br" },
-      "colunas": ["p_icms", "aliquota_esperada", "ALIQ_ICMS"]
+      "fonte": {
+        "titulo": "Resolução do Senado Federal 22/1989",
+        "url": "https://www.planalto.gov.br"
+      },
+      "colunas": [
+        "p_icms",
+        "aliquota_esperada",
+        "ALIQ_ICMS",
+        "aliquota_aplicada",
+        "ALIQ_PIS",
+        "ALIQ_COFINS"
+      ]
     },
     {
       "id": "icms_esperado",
-      "termo": "ICMS esperado",
-      "simples": "Quanto de ICMS a nota deveria ter destacado segundo a regra fiscal aplicada: base de cálculo × alíquota esperada, arredondado em centavos.",
-      "exemplo": "R$ 1.000,00 × 18% = R$ 180,00 esperado.",
+      "termo": "Imposto esperado",
+      "simples": "Quanto de imposto (ICMS, PIS ou COFINS) a nota deveria ter, segundo a regra aplicada: base de cálculo × alíquota esperada, arredondado em centavos.",
+      "exemplo": "R$ 1.000,00 × 18% = R$ 180,00 de ICMS esperado.",
       "fonte": null,
-      "colunas": ["icms_esperado", "total_icms_esperado", "total_icms_esperado"]
+      "colunas": [
+        "valor_esperado",
+        "total_valor_esperado"
+      ]
     },
     {
       "id": "diferenca",
-      "termo": "Diferença de ICMS",
-      "simples": "ICMS destacado menos ICMS esperado. Positiva: a nota destacou a mais (possível crédito/restituição). Negativa: destacou a menos (possível débito a regularizar).",
+      "termo": "Diferença",
+      "simples": "Imposto na nota menos imposto esperado. Positiva: a nota destacou a mais (possível crédito). Negativa: destacou a menos (possível débito a regularizar).",
       "exemplo": "Destacado R$ 200,00 − esperado R$ 180,00 = R$ 20,00 a maior.",
       "fonte": null,
-      "colunas": ["diferenca_icms", "total_diferenca_icms", "total_total_diferenca_icms"]
+      "colunas": [
+        "diferenca",
+        "total_diferenca",
+        "total_total_diferenca"
+      ]
     },
     {
       "id": "situacao_fiscal",
@@ -111,7 +197,9 @@
       "simples": "Resultado da conferência do item: CONFORME (dentro da tolerância), DIVERGENTE A MAIOR (imposto a mais) ou DIVERGENTE A MENOR (imposto a menos).",
       "exemplo": "Diferença de R$ 0,01 com tolerância de R$ 0,02 = CONFORME.",
       "fonte": null,
-      "colunas": ["situacao_fiscal"]
+      "colunas": [
+        "situacao_fiscal"
+      ]
     },
     {
       "id": "valor_produto",
@@ -119,7 +207,14 @@
       "simples": "Preço total do item (quantidade × valor unitário), antes de impostos destacados à parte, frete e descontos.",
       "exemplo": "100 unidades × R$ 4,50 = R$ 450,00.",
       "fonte": null,
-      "colunas": ["v_prod", "VL_ITEM", "total_v_prod", "v_prod_cabecalho", "v_nf_cabecalho", "VL_MERC"]
+      "colunas": [
+        "v_prod",
+        "VL_ITEM",
+        "total_v_prod",
+        "v_prod_cabecalho",
+        "v_nf_cabecalho",
+        "VL_MERC"
+      ]
     },
     {
       "id": "uf",
@@ -127,7 +222,11 @@
       "simples": "Unidade da Federação, ou seja, o estado. Comparar a UF de quem vende com a de quem compra mostra se a operação é interna ou interestadual.",
       "exemplo": "SP → RJ é interestadual; SP → SP é interna.",
       "fonte": null,
-      "colunas": ["uf_emit", "uf_dest", "UF"]
+      "colunas": [
+        "uf_emit",
+        "uf_dest",
+        "UF"
+      ]
     },
     {
       "id": "emitente",
@@ -135,15 +234,30 @@
       "simples": "Emitente é quem emitiu a nota (normalmente quem vende); destinatário é quem recebe a mercadoria.",
       "exemplo": "Indústria (emitente) → Distribuidora (destinatária).",
       "fonte": null,
-      "colunas": ["razao_emit", "razao_dest", "cnpj_emit", "cnpj_dest", "NOME", "COD_PART", "c100_COD_PART"]
+      "colunas": [
+        "razao_emit",
+        "razao_dest",
+        "cnpj_emit",
+        "cnpj_dest",
+        "NOME",
+        "COD_PART",
+        "c100_COD_PART"
+      ]
     },
     {
       "id": "cpf",
       "termo": "CPF (dado pessoal)",
       "simples": "Documento de pessoa física. Pela LGPD é dado pessoal: o Fiscow mostra mascarado (***.456.789-**) a menos que você peça para ver completo.",
       "exemplo": "Venda para consumidor final pessoa física.",
-      "fonte": { "titulo": "Lei 13.709/2018 (LGPD)", "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" },
-      "colunas": ["cpf_emit", "cpf_dest", "CPF"]
+      "fonte": {
+        "titulo": "Lei 13.709/2018 (LGPD)",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      },
+      "colunas": [
+        "cpf_emit",
+        "cpf_dest",
+        "CPF"
+      ]
     },
     {
       "id": "icms_st",
@@ -151,14 +265,21 @@
       "simples": "Regime em que uma empresa da cadeia (geralmente a indústria) recolhe antecipadamente o ICMS das etapas seguintes até o consumidor.",
       "exemplo": "Bebidas e autopeças costumam estar na ST.",
       "fonte": null,
-      "colunas": ["VL_ICMS_ST", "VL_BC_ICMS_ST", "ALIQ_ST"]
+      "colunas": [
+        "VL_ICMS_ST",
+        "VL_BC_ICMS_ST",
+        "ALIQ_ST"
+      ]
     },
     {
       "id": "difal",
       "termo": "DIFAL",
       "simples": "Diferencial de alíquotas: diferença entre a alíquota interna do estado de destino e a interestadual, devida em algumas vendas para outro estado.",
       "exemplo": "Venda de SP para consumidor final na BA.",
-      "fonte": { "titulo": "Emenda Constitucional 87/2015 e LC 190/2022", "url": "https://www.planalto.gov.br" },
+      "fonte": {
+        "titulo": "Emenda Constitucional 87/2015 e LC 190/2022",
+        "url": "https://www.planalto.gov.br"
+      },
       "colunas": []
     },
     {
@@ -166,15 +287,23 @@
       "termo": "Crédito de ICMS",
       "simples": "ICMS pago nas compras que a empresa pode abater do ICMS devido nas vendas (princípio da não cumulatividade).",
       "exemplo": "Comprou com R$ 540,00 de ICMS e vendeu com R$ 1.851,00: paga R$ 1.311,00.",
-      "fonte": { "titulo": "Constituição Federal, art. 155, § 2º, I", "url": "https://www.planalto.gov.br" },
-      "colunas": ["VL_TOT_CREDITOS"]
+      "fonte": {
+        "titulo": "Constituição Federal, art. 155, § 2º, I",
+        "url": "https://www.planalto.gov.br"
+      },
+      "colunas": [
+        "VL_TOT_CREDITOS"
+      ]
     },
     {
       "id": "sped",
       "termo": "SPED / EFD",
       "simples": "SPED é o Sistema Público de Escrituração Digital. A EFD ICMS/IPI é o arquivo de texto mensal em que a empresa informa ao Fisco suas notas, apuração e estoque.",
       "exemplo": "Arquivo .txt com linhas como |C100|1|0|...|",
-      "fonte": { "titulo": "Portal SPED (Receita Federal)", "url": "http://sped.rfb.gov.br" },
+      "fonte": {
+        "titulo": "Portal SPED (Receita Federal)",
+        "url": "http://sped.rfb.gov.br"
+      },
       "colunas": []
     },
     {
@@ -182,32 +311,55 @@
       "termo": "Registro (SPED)",
       "simples": "Uma linha do arquivo SPED, identificada por um código de 4 caracteres. O código diz o que a linha representa.",
       "exemplo": "C100 = nota fiscal; C170 = item da nota; C190 = resumo por CST/CFOP.",
-      "fonte": { "titulo": "Guia Prático da EFD ICMS/IPI", "url": "http://sped.rfb.gov.br" },
-      "colunas": ["reg", "REG"]
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI",
+        "url": "http://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "reg",
+        "REG"
+      ]
     },
     {
       "id": "nivel",
       "termo": "Nível hierárquico",
       "simples": "A profundidade do registro na árvore do arquivo. O pai de uma linha é a linha anterior mais próxima com nível menor.",
       "exemplo": "C100 (nível 2) é pai dos C170 e C190 (nível 3) que vêm logo depois.",
-      "fonte": { "titulo": "Guia Prático da EFD ICMS/IPI", "url": "http://sped.rfb.gov.br" },
-      "colunas": ["nivel", "linha_pai"]
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI",
+        "url": "http://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "nivel",
+        "linha_pai"
+      ]
     },
     {
       "id": "bloco",
       "termo": "Bloco (SPED)",
       "simples": "Um capítulo do arquivo SPED que agrupa registros do mesmo assunto, identificado pela primeira letra/número do registro.",
       "exemplo": "Bloco C = notas de mercadorias; Bloco E = apuração do ICMS.",
-      "fonte": { "titulo": "Guia Prático da EFD ICMS/IPI", "url": "http://sped.rfb.gov.br" },
-      "colunas": ["bloco"]
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI",
+        "url": "http://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "bloco"
+      ]
     },
     {
       "id": "vl_opr",
       "termo": "Valor da operação (C190)",
       "simples": "Total dos itens de um grupo CST/CFOP/alíquota da nota. Somando todos os C190 de uma nota deve dar o valor total dela (VL_DOC).",
       "exemplo": "C190 de R$ 2.100,00 + C190 de R$ 1.000,00 = nota de R$ 3.100,00.",
-      "fonte": { "titulo": "Guia Prático da EFD ICMS/IPI", "url": "http://sped.rfb.gov.br" },
-      "colunas": ["VL_OPR", "VL_DOC"]
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI",
+        "url": "http://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "VL_OPR",
+        "VL_DOC"
+      ]
     },
     {
       "id": "trilha",
@@ -215,7 +367,10 @@
       "simples": "Lista de tudo que uma caixa separou, com o motivo. Nada some em silêncio: qualquer revisor consegue ver o que ficou de fora e por quê.",
       "exemplo": "\"NF-e não autorizada (cancelada ou denegada na SEFAZ)\".",
       "fonte": null,
-      "colunas": ["motivo_exclusao", "regra_id"]
+      "colunas": [
+        "motivo_exclusao",
+        "regra_id"
+      ]
     },
     {
       "id": "regra",
@@ -223,7 +378,10 @@
       "simples": "Conferência declarada em arquivo YAML com condição, alíquota esperada, tolerância, dispositivo legal e vigência. O Fiscow aplica sem IA, sempre do mesmo jeito.",
       "exemplo": "ICMS_SP_INTERNA_18: CFOP 5102 de SP para SP → 18%.",
       "fonte": null,
-      "colunas": ["regra_titulo", "dispositivo_legal"]
+      "colunas": [
+        "regra_titulo",
+        "dispositivo_legal"
+      ]
     },
     {
       "id": "data_quality",
@@ -239,7 +397,10 @@
       "simples": "Nome do arquivo de onde a linha veio. Permite voltar à fonte para conferir.",
       "exemplo": "nfe_001_venda_interna_valida.xml",
       "fonte": null,
-      "colunas": ["arquivo", "linha"]
+      "colunas": [
+        "arquivo",
+        "linha"
+      ]
     },
     {
       "id": "agrupamento",
@@ -247,14 +408,66 @@
       "simples": "Resumo que soma valores por categoria (por CFOP, por estado...). Mostra o quadro geral sem olhar item por item.",
       "exemplo": "Total de ICMS por CFOP.",
       "fonte": null,
-      "colunas": ["qtd_registros"]
+      "colunas": [
+        "qtd_registros"
+      ]
     },
     {
       "id": "lgpd",
       "termo": "LGPD",
       "simples": "Lei Geral de Proteção de Dados. Exige cuidado com dados pessoais (como CPF), inclusive em análises fiscais.",
       "exemplo": "Mascarar CPF no relatório enviado ao cliente.",
-      "fonte": { "titulo": "Lei 13.709/2018", "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" },
+      "fonte": {
+        "titulo": "Lei 13.709/2018",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "pis_cofins",
+      "termo": "PIS e COFINS",
+      "simples": "Contribuições federais sobre a receita. No Lucro Real (não cumulativo) as alíquotas básicas são 1,65% e 7,6%, com direito a créditos; no Lucro Presumido (cumulativo), 0,65% e 3%.",
+      "exemplo": "Venda de R$ 1.000,00 no Lucro Real: R$ 16,50 de PIS e R$ 76,00 de COFINS.",
+      "fonte": {
+        "titulo": "Leis 10.637/2002 e 10.833/2003",
+        "url": "https://www.planalto.gov.br"
+      },
+      "colunas": [
+        "VL_PIS",
+        "VL_COFINS",
+        "CST_PIS",
+        "CST_COFINS",
+        "tributo"
+      ]
+    },
+    {
+      "id": "tabela_tratada",
+      "termo": "Tabela tratada e rota de tratamento",
+      "simples": "O resultado final de uma análise, salvo no Data Lake. A rota registra de onde os dados vieram (com o código de integridade dos arquivos) e cada passo aplicado, para qualquer pessoa conferir.",
+      "exemplo": "pis_conferido.parquet + pis_conferido.rota.json",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "efd_contribuicoes",
+      "termo": "EFD-Contribuições (SPED Contribuições)",
+      "simples": "Arquivo mensal do SPED em que a empresa informa à Receita Federal as bases de cálculo e os valores de PIS e COFINS, nota a nota e na apuração (blocos M).",
+      "exemplo": "O registro C170 traz, para cada item, VL_BC_PIS, ALIQ_PIS e VL_PIS.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD-Contribuições — Portal SPED",
+        "url": "http://sped.rfb.gov.br/pasta/show/1989"
+      },
+      "colunas": []
+    },
+    {
+      "id": "guia_pratico",
+      "termo": "Guia Prático",
+      "simples": "O manual oficial de cada SPED, publicado no Portal SPED. Descreve todos os registros, campos e regras de preenchimento; é a fonte das regras da aba Guias SPED.",
+      "exemplo": "Guia Prático da EFD ICMS/IPI, versão 3.2.2.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "http://sped.rfb.gov.br"
+      },
       "colunas": []
     }
   ]

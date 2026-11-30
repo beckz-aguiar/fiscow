@@ -1,0 +1,24 @@
+pack_id: sped_c170_icms_consistencia
+nome: "SPED Fiscal — ICMS do item confere com base × alíquota"
+versao: "1.0.0"
+tributo: "ICMS"
+descricao: >-
+  Confere, em cada item do SPED (C170), se o ICMS informado é igual à base de cálculo vezes a
+  alíquota informada no próprio item. Diferenças indicam erro de digitação, arredondamento fora
+  do padrão ou base/alíquota trocadas.
+aplica_em: "SPED Fiscal (EFD ICMS/IPI) — registro C170"
+campo_base: VL_BC_ICMS
+campo_valor: VL_ICMS
+campo_aliquota: ALIQ_ICMS
+regras:
+  - rule_id: "C170_ICMS_BASE_X_ALIQUOTA"
+    titulo: "ICMS do item = base × alíquota informada"
+    descricao_simples: >-
+      Para itens com base de cálculo, o valor do ICMS deve ser a base multiplicada pela alíquota
+      informada, arredondado em centavos.
+    dispositivo_legal: "Guia Prático EFD ICMS/IPI 3.2.2, registro C170, campos 13 a 15 (VL_BC_ICMS, ALIQ_ICMS, VL_ICMS)"
+    vigencia_inicio: "2009-01-01"
+    condicoes:
+      - { campo: VL_BC_ICMS, operador: gt, valor: 0 }
+    aliquota_do_campo: ALIQ_ICMS
+    tolerancia_valor: 0.02

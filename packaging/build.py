@@ -14,7 +14,7 @@ from build_guide import build_guide
 from make_icon import generate_all_brand_assets
 
 APP_NAME = "Fiscow"
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.2.0"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -112,6 +112,14 @@ def copy_runtime_assets(app_dir: Path) -> None:
     if layouts_target.exists():
         shutil.rmtree(layouts_target)
     shutil.copytree(REPO_ROOT / "layouts", layouts_target)
+
+    # Glossário usado pelo Dossiê (o mesmo da interface): app_dir/content/glossario.json
+    content_target = app_dir / "content"
+    content_target.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        REPO_ROOT / "frontend" / "src" / "content" / "glossario.json",
+        content_target / "glossario.json",
+    )
 
     for kind in ("nfe", "sped"):
         fixtures_target = app_dir / "fixtures" / kind

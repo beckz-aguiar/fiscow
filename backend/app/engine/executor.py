@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import time
 import uuid
 from datetime import UTC, datetime
@@ -20,13 +21,15 @@ from app.domain.models import (
     GraphDefinition,
     LegalCitation,
     LegalRule,
+    LegalRulePack,
     NodeDefinition,
     NodeExecutionSummary,
     NodePosition,
     RunFlowResponse,
 )
 from app.engine.dag import GraphValidationError, topological_sort_graph
-from app.engine.datalake import validate_readonly_sql
+from app.engine.datalake import publish_dataframe_to_lake, validate_readonly_sql
+from app.engine.route import build_route
 from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
@@ -135,6 +138,7 @@ def _execute_ingest_nfe(
         duration_ms=duration_ms,
         metrics={
             "source_dir": source_dir_str,
+            "lote_sha256": _lote_sha256(directory),
             "arquivos_lidos": output.data_quality.arquivos_lidos,
             "notas_unicas": output.data_quality.notas_unicas,
             "total_erros_dq": output.data_quality.total_erros,
@@ -176,6 +180,8 @@ def _execute_ingest_sped(
             "empresa": summary.empresa,
             "periodo": f"{summary.periodo_inicio} a {summary.periodo_fim}",
             "alertas_estruturais_arquivo": summary.total_alertas,
+            "sha256": summary.sha256,
+            "sped_nome": summary.layout_nome,
         },
     )
 
@@ -217,9 +223,7 @@ def _execute_audit_filter(
         pass_exprs.append(cond_expr)
         reason_text = _default_exclusion_reason(cond)
         reason_exprs.append(
-            pl.when(~cond_expr)
-            .then(pl.lit(reason_text))
-            .otherwise(pl.lit(None, dtype=pl.Utf8))
+            pl.when(~cond_expr).then(pl.lit(reason_text)).otherwise(pl.lit(None, dtype=pl.Utf8))
         )
 
     combined_pass = pass_exprs[0]
@@ -264,154 +268,156 @@ def _execute_audit_filter(
     )
 
 
+def _to_money(expr: pl.Expr) -> pl.Expr:
+    return expr.cast(pl.Decimal(precision=18, scale=2), strict=False).fill_null(Decimal("0"))
+
+
+_RULE_OUTPUT_SCHEMA: dict[str, pl.DataType] = {
+    "regra_id": pl.String(),
+    "regra_titulo": pl.String(),
+    "dispositivo_legal": pl.String(),
+    "tributo": pl.String(),
+    "base_calculo": pl.Decimal(precision=18, scale=2),
+    "aliquota_aplicada": pl.Float64(),
+    "aliquota_esperada": pl.Float64(),
+    "valor_destacado": pl.Decimal(precision=18, scale=2),
+    "valor_esperado": pl.Decimal(precision=18, scale=2),
+    "diferenca": pl.Decimal(precision=18, scale=2),
+    "situacao_fiscal": pl.String(),
+}
+
+
+def _rule_frame(matched: pl.DataFrame, rule: LegalRule, pack: LegalRulePack) -> pl.DataFrame:
+    """Calcula, em Decimal exato, o valor esperado de uma regra sobre as linhas que ela pegou."""
+    campo_base = rule.campo_base or pack.campo_base
+    campo_valor = rule.campo_valor or pack.campo_valor
+    campo_aliq = rule.campo_aliquota or pack.campo_aliquota
+    for col in (campo_base, campo_valor):
+        if col not in matched.columns:
+            raise GraphValidationError(
+                f"A regra '{rule.rule_id}' usa a coluna '{col}', que não existe nos dados "
+                "de entrada. "
+                "Confira se o pacote de conferência combina com a origem (NF-e ou SPED)."
+            )
+    if rule.aliquota_do_campo:
+        if rule.aliquota_do_campo not in matched.columns:
+            raise GraphValidationError(
+                f"A regra '{rule.rule_id}' usa a alíquota da coluna '{rule.aliquota_do_campo}', "
+                "que não existe nos dados de entrada."
+            )
+        aliq_expr = pl.col(rule.aliquota_do_campo).cast(pl.Float64, strict=False).fill_null(0.0)
+    else:
+        aliq_expr = pl.lit(float(rule.aliquota_esperada or 0.0))
+    base = _to_money(pl.col(campo_base))
+    # Fração da alíquota com 8 casas: base × fração arredondada em centavos (Constituição Art. I §5)
+    fracao = (aliq_expr / 100.0).round(8).cast(pl.Decimal(precision=12, scale=8))
+    esperado = (base * fracao).round(2).cast(pl.Decimal(precision=18, scale=2))
+    destacado = _to_money(pl.col(campo_valor))
+    diferenca = (destacado - esperado).cast(pl.Decimal(precision=18, scale=2))
+    tolerancia = pl.lit(
+        Decimal(str(rule.tolerancia_valor)), dtype=pl.Decimal(precision=18, scale=2)
+    )
+    aplicada = (
+        pl.col(campo_aliq).cast(pl.Float64, strict=False)
+        if campo_aliq and campo_aliq in matched.columns
+        else pl.lit(None, dtype=pl.Float64)
+    )
+    return matched.with_columns(
+        pl.lit(rule.rule_id).alias("regra_id"),
+        pl.lit(rule.titulo).alias("regra_titulo"),
+        pl.lit(rule.dispositivo_legal).alias("dispositivo_legal"),
+        pl.lit(rule.tributo or pack.tributo).alias("tributo"),
+        base.alias("base_calculo"),
+        aplicada.alias("aliquota_aplicada"),
+        aliq_expr.cast(pl.Float64).alias("aliquota_esperada"),
+        destacado.alias("valor_destacado"),
+        esperado.alias("valor_esperado"),
+        diferenca.alias("diferenca"),
+    ).with_columns(
+        pl.when(pl.col("diferenca").abs() <= tolerancia)
+        .then(pl.lit("CONFORME"))
+        .when(pl.col("diferenca") > 0)
+        .then(pl.lit("DIVERGENTE_A_MAIOR"))
+        .otherwise(pl.lit("DIVERGENTE_A_MENOR"))
+        .alias("situacao_fiscal")
+    )
+
+
 def _execute_legal_rule_apply(
     node: NodeDefinition,
     parent_ids: list[str],
     store: DuckDBAuditStore,
 ) -> NodeExecutionSummary:
+    """Caixa "Conferir impostos": aplica um pacote editável de conferências (Spec 0004, H3).
+
+    Regras são avaliadas na ordem do pacote; cada linha é conferida pela primeira regra cujas
+    condições ela atende. Linhas sem regra aplicável vão para a Trilha de Exclusões.
+    """
     start = time.perf_counter()
     input_df = _read_parent_dataframe(node, parent_ids, store)
     pack_ref = str(node.config.get("rule_pack", "exemplo_revisao_icms"))
     pack = load_rule_pack(pack_ref)
-
-    enriched_schema: dict[str, pl.DataType] = {
-        **dict(zip(input_df.columns, input_df.dtypes, strict=False)),
-        "regra_id": pl.String(),
-        "regra_titulo": pl.String(),
-        "dispositivo_legal": pl.String(),
-        "aliquota_esperada": pl.Float64(),
-        "icms_esperado": pl.Decimal(precision=18, scale=2),
-        "diferenca_icms": pl.Decimal(precision=18, scale=2),
-        "situacao_fiscal": pl.String(),
-    }
     excluded_schema: dict[str, pl.DataType] = {
         **dict(zip(input_df.columns, input_df.dtypes, strict=False)),
         "motivo_exclusao": pl.String(),
         "regra_id": pl.String(),
     }
+    sort_cols = [c for c in ("chave_nfe", "n_item", "arquivo", "linha") if c in input_df.columns]
 
-    if input_df.height == 0:
-        empty_approved = pl.DataFrame(schema=enriched_schema)
-        empty_excluded = pl.DataFrame(schema=excluded_schema)
-        store.save_node_tables(node.id, empty_approved, empty_excluded)
-        return NodeExecutionSummary(
-            node_id=node.id,
-            node_type=node.type,
-            label=node.label,
-            descricao_simples=node.descricao_simples,
-            base_legal=node.base_legal,
-            input_count=0,
-            approved_count=0,
-            excluded_count=0,
-            duration_ms=round((time.perf_counter() - start) * 1000, 2),
-            metrics={"pack_id": pack.pack_id, "pack_versao": pack.versao},
-            applied_rules=pack.regras,
-        )
-
-    # Avaliação declarativa determinística por prioridade de regra no YAML
     remaining_df = input_df.with_row_index("_row_idx")
-    matched_frames: list[pl.DataFrame] = []
-    applied_rule_objs: list[LegalRule] = []
-
+    frames: list[pl.DataFrame] = []
+    applied_rules: list[LegalRule] = []
     for rule in pack.regras:
         if remaining_df.height == 0:
             break
-        if rule.condicoes:
-            rule_expr = _build_condition_expr(rule.condicoes[0], remaining_df.columns).fill_null(
+        rule_expr: pl.Expr = pl.lit(True)
+        for cond in rule.condicoes:
+            rule_expr = rule_expr & _build_condition_expr(cond, remaining_df.columns).fill_null(
                 False
             )
-            for cond in rule.condicoes[1:]:
-                rule_expr = rule_expr & _build_condition_expr(
-                    cond, remaining_df.columns
-                ).fill_null(False)
-        else:
-            rule_expr = pl.lit(True)
-
         matched = remaining_df.filter(rule_expr)
         if matched.height > 0:
-            applied_rule_objs.append(rule)
-            matched_enriched = matched.with_columns(
-                pl.lit(rule.rule_id).alias("regra_id"),
-                pl.lit(rule.titulo).alias("regra_titulo"),
-                pl.lit(rule.dispositivo_legal).alias("dispositivo_legal"),
-                pl.lit(float(rule.aliquota_esperada)).alias("aliquota_esperada"),
-                # Fração da alíquota e tolerância em Decimal: o ICMS esperado é calculado
-                # com aritmética decimal exata (Constituição Art. I §5)
-                pl.lit(
-                    Decimal(str(rule.aliquota_esperada)) / Decimal(100),
-                    dtype=pl.Decimal(precision=12, scale=8),
-                ).alias("_aliquota_fracao"),
-                pl.lit(
-                    Decimal(str(rule.tolerancia_valor)),
-                    dtype=pl.Decimal(precision=18, scale=2),
-                ).alias("_tolerancia_valor"),
-            )
-            matched_frames.append(matched_enriched)
+            applied_rules.append(rule)
+            frames.append(_rule_frame(matched, rule, pack))
             remaining_df = remaining_df.filter(~rule_expr)
 
-    if matched_frames:
-        matched_all = pl.concat(matched_frames, how="vertical").drop("_row_idx")
-        # Cálculo determinístico em DuckDB SQL puro (zero-copy Arrow)
-        tmp_view = "_tmp_rule_input"
-        store.conn.register(tmp_view, matched_all.to_arrow())
-        try:
-            approved_df = store.query_sql_to_polars(
-                f"""
-                WITH calc AS (
-                    SELECT
-                        *,
-                        CAST(
-                            ROUND(v_bc_icms * _aliquota_fracao, 2) AS DECIMAL(18, 2)
-                        ) AS icms_esperado
-                    FROM "{tmp_view}"
-                )
-                SELECT
-                    * EXCLUDE (_tolerancia_valor, _aliquota_fracao),
-                    CAST(v_icms - icms_esperado AS DECIMAL(18, 2)) AS diferenca_icms,
-                    CASE
-                        WHEN ABS(v_icms - icms_esperado) <= _tolerancia_valor
-                            THEN 'CONFORME'
-                        WHEN v_icms > icms_esperado
-                            THEN 'DIVERGENTE_A_MAIOR'
-                        ELSE 'DIVERGENTE_A_MENOR'
-                    END AS situacao_fiscal
-                FROM calc
-                ORDER BY chave_nfe, n_item
-                """
-            )
-        finally:
-            store.conn.unregister(tmp_view)
+    if frames:
+        approved_df = pl.concat(frames, how="vertical_relaxed").sort("_row_idx").drop("_row_idx")
+        if sort_cols:
+            approved_df = approved_df.sort(sort_cols)
     else:
-        approved_df = pl.DataFrame(schema=enriched_schema)
+        approved_df = pl.DataFrame(
+            schema={
+                **dict(zip(input_df.columns, input_df.dtypes, strict=False)),
+                **_RULE_OUTPUT_SCHEMA,
+            }
+        )
 
     if remaining_df.height > 0:
-        excluded_df = (
-            remaining_df.drop("_row_idx")
-            .with_columns(
-                pl.lit(
-                    f"Item não enquadrado em nenhuma regra vigente do pacote '{pack.pack_id}'"
-                ).alias("motivo_exclusao"),
-                pl.lit("UNMATCHED_LEGAL_RULE").alias("regra_id"),
-            )
-            .sort(["chave_nfe", "n_item"])
+        excluded_df = remaining_df.drop("_row_idx").with_columns(
+            pl.lit(f"Item não enquadrado em nenhuma regra vigente do pacote '{pack.nome}'").alias(
+                "motivo_exclusao"
+            ),
+            pl.lit("UNMATCHED_LEGAL_RULE").alias("regra_id"),
         )
+        if sort_cols:
+            excluded_df = excluded_df.sort(sort_cols)
     else:
         excluded_df = pl.DataFrame(schema=excluded_schema)
 
     store.save_node_tables(node.id, approved_df, excluded_df)
-    duration_ms = round((time.perf_counter() - start) * 1000, 2)
 
-    total_bc = round(float(approved_df["v_bc_icms"].sum()), 2) if approved_df.height else 0.0
-    total_dest = round(float(approved_df["v_icms"].sum()), 2) if approved_df.height else 0.0
-    total_esp = round(float(approved_df["icms_esperado"].sum()), 2) if approved_df.height else 0.0
-    total_dif = round(float(approved_df["diferenca_icms"].sum()), 2) if approved_df.height else 0.0
+    def _total(col: str) -> float:
+        return round(float(approved_df[col].sum()), 2) if approved_df.height else 0.0
+
     conformes = (
         int(approved_df.filter(pl.col("situacao_fiscal") == "CONFORME").height)
         if approved_df.height
         else 0
     )
-    divergentes = approved_df.height - conformes
-
+    tributos = (
+        sorted(set(approved_df["tributo"].to_list())) if approved_df.height else [pack.tributo]
+    )
     return NodeExecutionSummary(
         node_id=node.id,
         node_type=node.type,
@@ -421,20 +427,21 @@ def _execute_legal_rule_apply(
         input_count=input_df.height,
         approved_count=approved_df.height,
         excluded_count=excluded_df.height,
-        duration_ms=duration_ms,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
         metrics={
             "pack_id": pack.pack_id,
             "pack_nome": pack.nome,
             "pack_versao": pack.versao,
-            "tributo": pack.tributo,
-            "total_bc_icms": total_bc,
-            "total_icms_destacado": total_dest,
-            "total_icms_esperado": total_esp,
-            "total_diferenca_icms": total_dif,
+            "pack_origem": pack.origem,
+            "tributo": ", ".join(tributos),
+            "total_base": _total("base_calculo"),
+            "total_destacado": _total("valor_destacado"),
+            "total_esperado": _total("valor_esperado"),
+            "total_diferenca": _total("diferenca"),
             "itens_conformes": conformes,
-            "itens_divergentes": divergentes,
+            "itens_divergentes": approved_df.height - conformes,
         },
-        applied_rules=applied_rule_objs or pack.regras,
+        applied_rules=applied_rules or pack.regras,
     )
 
 
@@ -482,7 +489,7 @@ def _execute_group_aggregate(
         and not col.endswith("_cabecalho")  # total da nota repetido em cada item
         and (
             col.startswith(("v_", "VL_"))
-            or col in {"icms_esperado", "diferenca_icms"}
+            or col in {"valor_destacado", "valor_esperado", "diferenca"}
         )
     ]
     for num_col in money_cols:
@@ -618,14 +625,96 @@ def _execute_dossier_export(
     return (summary, dossier)
 
 
+def _lote_sha256(directory: Path) -> str:
+    """Hash determinístico do lote: SHA-256 dos hashes dos XMLs, em ordem de nome."""
+    digest = hashlib.sha256()
+    for xml in sorted(directory.glob("*.xml"), key=lambda p: p.name.lower()):
+        digest.update(xml.name.encode("utf-8"))
+        digest.update(hashlib.sha256(xml.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def _execute_lake_publish(
+    node: NodeDefinition,
+    parent_ids: list[str],
+    store: DuckDBAuditStore,
+    *,
+    graph: GraphDefinition,
+    run_id: str,
+    executed_at: str,
+    execution_order: list[str],
+    summaries: dict[str, NodeExecutionSummary],
+    lake_dir: str | None,
+) -> NodeExecutionSummary:
+    """Caixa "Salvar tabela tratada": grava o resultado no Data Lake com a rota (Spec 0005)."""
+    start = time.perf_counter()
+    input_df = _read_parent_dataframe(node, parent_ids, store)
+    empty_excluded = input_df.head(0).with_columns(
+        pl.lit("").cast(pl.Utf8).alias("motivo_exclusao"),
+        pl.lit("").cast(pl.Utf8).alias("regra_id"),
+    )
+    store.save_node_tables(node.id, input_df, empty_excluded)
+    table_name = str(node.config.get("table_name") or f"tabela_{graph.graph_id}")
+    pending = NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=input_df.height,
+        approved_count=input_df.height,
+        excluded_count=0,
+        duration_ms=0.0,
+        metrics={"tabela": table_name},
+    )
+    rota = build_route(
+        graph=graph,
+        run_id=run_id,
+        executed_at=executed_at,
+        execution_order=execution_order,
+        summaries={**summaries, node.id: pending},
+        target_node=node.id,
+    )
+    info = publish_dataframe_to_lake(
+        input_df,
+        table_name,
+        run_id=run_id,
+        node_id=node.id,
+        empresa_ref=graph.company_profile.razao_social,
+        descricao=str(node.config.get("descricao") or node.descricao_simples),
+        lake_dir=lake_dir,
+        rota=rota,
+    )
+    return pending.model_copy(
+        update={
+            "duration_ms": round((time.perf_counter() - start) * 1000, 2),
+            "metrics": {
+                "tabela": info.table_name,
+                "arquivo": info.file_path,
+                "linhas": info.row_count,
+                "colunas": len(info.columns),
+                "rota_passos": len(rota.passos),
+            },
+        }
+    )
+
+
 def execute_graph(
     graph: GraphDefinition,
     brand_theme: BrandTheme | None = None,
     runs_dir: Path | None = None,
     run_id: str | None = None,
+    lake_dir: str | None = None,
 ) -> RunFlowResponse:
     """Executa um grafo fiscal em ordem topológica determinística e persiste no DuckDB."""
     ordered_nodes, parents_map = topological_sort_graph(graph)
+    # O Dossiê resume a análise inteira: roda por último (depois das tabelas tratadas),
+    # desde que nenhuma caixa dependa dele. A ordem continua determinística.
+    has_children = {edge.source for edge in graph.edges}
+    final_nodes = [
+        n for n in ordered_nodes if n.type == "dossier_export" and n.id not in has_children
+    ]
+    ordered_nodes = [n for n in ordered_nodes if n not in final_nodes] + final_nodes
     execution_order = [node.id for node in ordered_nodes]
 
     resolved_run_id = run_id or f"run_{uuid.uuid4().hex[:12]}"
@@ -653,6 +742,18 @@ def execute_graph(
                 summary = _execute_group_aggregate(node, parent_ids, store)
             elif node.type == "sql_transform":
                 summary = _execute_sql_transform(node, parent_ids, store)
+            elif node.type == "lake_publish":
+                summary = _execute_lake_publish(
+                    node,
+                    parent_ids,
+                    store,
+                    graph=graph,
+                    run_id=resolved_run_id,
+                    executed_at=executed_at,
+                    execution_order=execution_order,
+                    summaries=summaries,
+                    lake_dir=lake_dir,
+                )
             elif node.type == "export_csv":
                 summary = _execute_export_csv(node, parent_ids, store)
             elif node.type == "dossier_export":
@@ -810,7 +911,21 @@ def build_default_example_graph() -> GraphDefinition:
                     fonte="Fiscow Reporting Engine",
                 ),
                 config={"title": "Dossiê de Revisão de ICMS — Saídas NF-e"},
-                position=NodePosition(x=800, y=130),
+                position=NodePosition(x=800, y=60),
+            ),
+            NodeDefinition(
+                id="tabela_tratada",
+                type="lake_publish",
+                label="Tabela tratada no Lake",
+                descricao_simples=(
+                    "Grava os itens conferidos no Data Lake (Parquet) com a rota de tratamento: "
+                    "de onde vieram os dados e o que foi feito em cada passo."
+                ),
+                config={
+                    "table_name": "icms_saidas_conferido",
+                    "descricao": "Itens de venda autorizados com ICMS conferido pela regra legal",
+                },
+                position=NodePosition(x=800, y=230),
             ),
         ],
         edges=[
@@ -819,5 +934,6 @@ def build_default_example_graph() -> GraphDefinition:
                 id="e2", source="filtro_vendas_autorizadas", target="regra_icms_aliquotas"
             ),
             EdgeDefinition(id="e3", source="regra_icms_aliquotas", target="dossie_auditoria"),
+            EdgeDefinition(id="e4", source="regra_icms_aliquotas", target="tabela_tratada"),
         ],
     )

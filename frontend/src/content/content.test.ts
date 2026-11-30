@@ -39,7 +39,7 @@ describe('narrativas determinísticas (Spec 0003, H3)', () => {
         node_type: 'legal_rule_apply',
         input_count: 3,
         approved_count: 3,
-        metrics: { itens_divergentes: 2, itens_conformes: 1, total_diferenca_icms: -12.5 },
+        metrics: { itens_divergentes: 2, itens_conformes: 1, total_diferenca: -12.5, tributo: 'ICMS' },
       }),
     );
     expect(text).toContain('1 conforme e 2 com diferença');
@@ -58,7 +58,7 @@ describe('glossário central (Constituição Art. VII §2)', () => {
     'razao_emit', 'uf_dest', 'cnpj_dest', 'cpf_dest', 'razao_dest', 'status_nfe', 'c_stat',
     'n_item', 'c_prod', 'x_prod', 'ncm', 'cfop', 'cst_icms', 'v_prod', 'v_bc_icms', 'p_icms',
     'v_icms', 'v_prod_cabecalho', 'v_nf_cabecalho', 'motivo_exclusao', 'regra_id',
-    'icms_esperado', 'diferenca_icms', 'situacao_fiscal', 'aliquota_esperada',
+    'valor_esperado', 'diferenca', 'situacao_fiscal', 'aliquota_esperada',
   ];
 
   it('cobre pelo menos 90% das colunas da NF-e (CS-002)', () => {

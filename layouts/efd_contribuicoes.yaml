@@ -1,0 +1,51 @@
+# Leiaute curado da EFD-Contribuições (PIS/PASEP e COFINS) — complementa o catálogo extraído do
+# Guia Prático (rules_packs/guias/efd_contribuicoes.json). Aqui ficam só os textos didáticos:
+# nomes dos blocos, rótulos e explicações; registros, níveis e campos vêm do Guia.
+layout_id: efd_contribuicoes
+nome: "EFD-Contribuições (PIS/COFINS)"
+versao: "2026.2"
+fonte: "Guia Prático da EFD-Contribuições — Portal SPED (sped.rfb.gov.br)"
+cod_ver_suportados: []
+
+blocos:
+  "0": { nome: "Abertura, identificação e cadastros", descricao: "Identifica a empresa, o período e o regime de apuração, e traz os cadastros (participantes, itens, contas)." }
+  "A": { nome: "Serviços (sujeitos ao ISS)", descricao: "Notas fiscais de serviços prestados e contratados." }
+  "C": { nome: "Mercadorias (ICMS/IPI)", descricao: "Notas fiscais de compra e venda de mercadorias, com PIS e COFINS de cada item." }
+  "D": { nome: "Serviços de transporte e comunicação", descricao: "Conhecimentos de transporte e documentos de comunicação." }
+  "F": { nome: "Demais documentos e operações", descricao: "Receitas e créditos que não estão em notas fiscais (aluguéis, financeiras, estoque de abertura...)." }
+  "I": { nome: "Instituições financeiras e assemelhadas", descricao: "Operações de bancos, seguradoras e entidades de previdência." }
+  "M": { nome: "Apuração do PIS e da COFINS", descricao: "Cálculo das contribuições do período: créditos, débitos e valor a recolher." }
+  "P": { nome: "Contribuição previdenciária sobre a receita", descricao: "Apuração da CPRB (desoneração da folha)." }
+  "1": { nome: "Complementos e controles de créditos", descricao: "Controle de saldos de créditos e retenções de períodos anteriores." }
+  "9": { nome: "Controle e encerramento", descricao: "Totalizadores do arquivo: quantas linhas de cada registro existem." }
+
+valores:
+  IND_OPER: { "0": "Entrada", "1": "Saída" }
+  IND_EMIT: { "0": "Emissão própria", "1": "Emissão de terceiros" }
+  TIPO_ESCRIT: { "0": "Escrituração original", "1": "Escrituração retificadora" }
+
+registros:
+  - codigo: "0000"
+    nivel: 0
+    nome: "Abertura do arquivo"
+    descricao: "Capa do arquivo: identifica a pessoa jurídica, o período e se a escrituração é original ou retificadora."
+    rotulo: "Arquivo de {NOME} · {DT_INI} a {DT_FIN}"
+  - codigo: "C100"
+    nivel: 3
+    nome: "Nota fiscal"
+    descricao: "Uma nota fiscal de mercadorias com efeito no PIS e na COFINS. Os filhos (C170) detalham cada item."
+    rotulo: "Nota {NUM_DOC} · {IND_OPER} · {VL_DOC}"
+  - codigo: "C170"
+    nivel: 4
+    nome: "Item da nota"
+    descricao: "Um produto da nota com a base, a alíquota e o valor de PIS e de COFINS."
+    pais: ["C100"]
+    rotulo: "Item {NUM_ITEM} · {COD_ITEM} · {VL_ITEM}"
+  - codigo: "M200"
+    nivel: 2
+    nome: "Consolidação do PIS do período"
+    descricao: "Resumo do PIS do mês: contribuição devida, créditos descontados e valor a recolher."
+  - codigo: "M600"
+    nivel: 2
+    nome: "Consolidação da COFINS do período"
+    descricao: "Resumo da COFINS do mês: contribuição devida, créditos descontados e valor a recolher."

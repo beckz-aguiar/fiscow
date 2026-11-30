@@ -177,7 +177,7 @@ def test_api_datalake_publish_and_shared_queries(tmp_path: Path, monkeypatch: ob
             "autor": "Auditoria Fiscal",
             "empresa_ref": "Empresa Exemplo Ltda",
             "sql": (
-                "SELECT cfop, COUNT(*) AS qtd, ROUND(SUM(diferenca_icms), 2) AS dif_icms "
+                "SELECT cfop, COUNT(*) AS qtd, ROUND(SUM(diferenca), 2) AS dif_icms "
                 "FROM vendas_icms_revisadas GROUP BY cfop ORDER BY cfop"
             ),
             "tags": ["icms", "cfop"],

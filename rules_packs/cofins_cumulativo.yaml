@@ -1,0 +1,22 @@
+pack_id: cofins_cumulativo
+nome: "COFINS — alíquota básica no regime Lucro Presumido (cumulativo)"
+versao: "1.0.0"
+tributo: "COFINS"
+descricao: >-
+  Confere se o COFINS de cada item com CST 01 (operação tributável com alíquota básica) foi
+  calculado com a alíquota básica de 3,0% do regime Lucro Presumido (cumulativo).
+aplica_em: "SPED Contribuições (EFD-Contribuições) — registro C170"
+campo_base: VL_BC_COFINS
+campo_valor: VL_COFINS
+campo_aliquota: ALIQ_COFINS
+regras:
+  - rule_id: "COFINS_CST01_ALIQUOTA_BASICA"
+    titulo: "COFINS com CST 01: 3,0%"
+    descricao_simples: >-
+      Itens com CST 01 devem ter o COFINS igual à base de cálculo vezes 3,0%.
+    dispositivo_legal: "Lei nº 9.718/1998, art. 8º"
+    vigencia_inicio: "2004-02-01"
+    condicoes:
+      - { campo: CST_COFINS, operador: eq, valor: "01" }
+    aliquota_esperada: 3.0
+    tolerancia_valor: 0.02

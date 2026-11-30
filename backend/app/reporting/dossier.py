@@ -18,6 +18,7 @@ from app.domain.models import (
     NodeExecutionSummary,
 )
 from app.engine.store import DuckDBAuditStore
+from app.reporting.didactic import DIDACTIC_CSS, didactic_html, didactic_markdown
 from app.rules.opportunities import (
     FEATURE_LABELS,
     REGIME_LABELS,
@@ -100,6 +101,12 @@ def _fmt_pct(value: Any) -> str:
     except (TypeError, ValueError):
         return "0,00%"
     return f"{num:.2f}%".replace(".", ",")
+
+
+def _rate_text(rule: Any) -> str:
+    if getattr(rule, "aliquota_do_campo", None):
+        return f"a informada no próprio item ({rule.aliquota_do_campo})"
+    return _fmt_pct(rule.aliquota_esperada)
 
 
 def compile_dossier(
@@ -203,10 +210,10 @@ def compile_dossier(
             [
                 "## 3. Memória de Cálculo por Item",
                 "",
-                f"- **Base de Cálculo ICMS:** {_fmt_brl(rule_metrics.get('total_bc_icms', 0))}",
-                f"- **ICMS Destacado:** {_fmt_brl(rule_metrics.get('total_icms_destacado', 0))}",
-                f"- **ICMS Esperado:** {_fmt_brl(rule_metrics.get('total_icms_esperado', 0))}",
-                f"- **Diferença Líquida:** {_fmt_brl(rule_metrics.get('total_diferenca_icms', 0))}",
+                f"- **Base de cálculo:** {_fmt_brl(rule_metrics.get('total_base', 0))}",
+                f"- **Imposto destacado:** {_fmt_brl(rule_metrics.get('total_destacado', 0))}",
+                f"- **Imposto esperado pela regra:** {_fmt_brl(rule_metrics.get('total_esperado', 0))}",
+                f"- **Diferença Líquida:** {_fmt_brl(rule_metrics.get('total_diferenca', 0))}",
                 "",
                 "| NF / Item | UF | CFOP | Base ICMS | Alíq. NF | Alíq. Regra | ICMS NF | ICMS Regra | Diferença | Situação |",
                 "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
@@ -216,9 +223,9 @@ def compile_dossier(
             uf_pair = f"{row.get('uf_emit', '')}->{row.get('uf_dest', '')}"
             md_lines.append(
                 f"| NF {row.get('numero_nf')} / #{row.get('n_item')} | {uf_pair} | `{row.get('cfop')}` | "
-                f"{_fmt_brl(row.get('v_bc_icms'))} | {_fmt_pct(row.get('p_icms'))} | "
-                f"{_fmt_pct(row.get('aliquota_esperada'))} | {_fmt_brl(row.get('v_icms'))} | "
-                f"{_fmt_brl(row.get('icms_esperado'))} | {_fmt_brl(row.get('diferenca_icms'))} | "
+                f"{_fmt_brl(row.get('base_calculo'))} | {_fmt_pct(row.get('aliquota_aplicada'))} | "
+                f"{_fmt_pct(row.get('aliquota_esperada'))} | {_fmt_brl(row.get('valor_destacado'))} | "
+                f"{_fmt_brl(row.get('valor_esperado'))} | {_fmt_brl(row.get('diferenca'))} | "
                 f"{row.get('situacao_fiscal')} |"
             )
         md_lines.append("")
@@ -245,6 +252,7 @@ def compile_dossier(
             md_lines.append(f"- **{issue.titulo}:** {issue.descricao}")
         md_lines.append("")
 
+    md_lines.extend(didactic_markdown(graph, run_id, generated_at, execution_order, summaries))
     markdown_text = "\n".join(md_lines)
 
     # 2. HTML Minimalista, Executivo e 100% Adaptável à Tela (CSS Variables only)
@@ -267,10 +275,10 @@ def compile_dossier(
     if calculation_rows:
         top_kpis = (
             "<div class='kpi-strip'>"
-            f"<div class='kpi'><span class='kpi-label'>Base ICMS Analisada</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_bc_icms', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>ICMS Destacado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_icms_destacado', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>ICMS Esperado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_icms_esperado', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>Diferença Apurada</span><strong class='accent'>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca_icms', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Base de cálculo analisada</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_base', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Imposto destacado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_destacado', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Imposto esperado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_esperado', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Diferença Apurada</span><strong class='accent'>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca', 0)))}</strong></div>"
             "</div>"
         )
 
@@ -349,12 +357,12 @@ def compile_dossier(
                 f"<td class='nowrap'>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"
                 f"<td class='nowrap'>{html.escape(str(row.get('uf_emit')))} → {html.escape(str(row.get('uf_dest')))}</td>"
                 f"<td class='mono'>{html.escape(str(row.get('cfop')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('v_bc_icms')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_pct(row.get('p_icms')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('base_calculo')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_pct(row.get('aliquota_aplicada')))}</td>"
                 f"<td class='num mono'>{html.escape(_fmt_pct(row.get('aliquota_esperada')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('v_icms')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('icms_esperado')))}</td>"
-                f"<td class='num mono'><strong>{html.escape(_fmt_brl(row.get('diferenca_icms')))}</strong></td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('valor_destacado')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('valor_esperado')))}</td>"
+                f"<td class='num mono'><strong>{html.escape(_fmt_brl(row.get('diferenca')))}</strong></td>"
                 f"<td><span class='pill {pill_cls}'>{situacao_lbl}</span></td>"
                 "</tr>"
             )
@@ -423,7 +431,7 @@ def compile_dossier(
             legal_items.append(
                 "<div class='legal-row'>"
                 f"<strong>{html.escape(rule.titulo)}</strong>"
-                f"<span class='sub'>{html.escape(rule.dispositivo_legal)} · Alíquota de referência: {html.escape(_fmt_pct(rule.aliquota_esperada))}</span>"
+                f"<span class='sub'>{html.escape(rule.dispositivo_legal)} · Alíquota de referência: {html.escape(_rate_text(rule))}</span>"
                 "</div>"
             )
     legal_html = (
@@ -632,6 +640,7 @@ def compile_dossier(
       font-size: 11.5px;
       color: var(--brand-text-muted);
     }}
+    {DIDACTIC_CSS}
   </style>
 </head>
 <body>
@@ -670,6 +679,8 @@ def compile_dossier(
         </table>
       </div>
     </section>
+
+    {didactic_html(graph, run_id, generated_at, execution_order, summaries)}
 
     {excl_html}
     {dq_html}

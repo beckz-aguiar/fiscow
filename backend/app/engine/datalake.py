@@ -20,6 +20,7 @@ from app.domain.models import (
     SavedQuery,
 )
 from app.engine.privacy import mask_personal_columns, to_display_row
+from app.engine.route import RotaTratamento, build_route
 from app.engine.sql_sandbox import query_rows
 from app.engine.store import DuckDBAuditStore
 
@@ -61,6 +62,51 @@ def validate_readonly_sql(sql: str) -> str:
     return cleaned
 
 
+def publish_dataframe_to_lake(
+    df: pl.DataFrame,
+    table_name: str,
+    *,
+    run_id: str,
+    node_id: str,
+    kind: Literal["approved", "excluded"] = "approved",
+    empresa_ref: str = "",
+    descricao: str = "",
+    lake_dir: str | None = None,
+    rota: RotaTratamento | None = None,
+) -> LakeTableInfo:
+    """Grava uma tabela tratada em Parquet (CPF mascarado) + metadados + rota de tratamento."""
+    lake_root = resolve_lake_dir(lake_dir)
+    safe_name = _sanitize_identifier(table_name, fallback=f"{node_id}_{kind}")
+    # Tabelas do Lake podem ser compartilhadas: dados pessoais saem mascarados
+    masked = mask_personal_columns(df)
+    parquet_path = lake_root / "tables" / f"{safe_name}.parquet"
+    masked.write_parquet(parquet_path)
+
+    published_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rota_path = lake_root / "tables" / f"{safe_name}.rota.json"
+    if rota is not None:
+        final = rota.model_copy(
+            update={"tabela": safe_name, "linhas": masked.height, "colunas": list(masked.columns)}
+        )
+        rota_path.write_text(final.model_dump_json(indent=2), encoding="utf-8")
+    info = LakeTableInfo(
+        table_name=safe_name,
+        file_path=str(parquet_path),
+        empresa_ref=empresa_ref.strip(),
+        descricao=descricao.strip(),
+        source_run_id=run_id,
+        source_node_id=node_id,
+        source_kind=kind,
+        row_count=masked.height,
+        columns=list(masked.columns),
+        published_at=published_at,
+        tem_rota=rota_path.is_file(),
+    )
+    meta_path = lake_root / "tables" / f"{safe_name}.meta.json"
+    meta_path.write_text(info.model_dump_json(indent=2), encoding="utf-8")
+    return info
+
+
 def publish_node_table_to_lake(
     run_db_path: Path,
     run_id: str,
@@ -71,34 +117,39 @@ def publish_node_table_to_lake(
     descricao: str = "",
     lake_dir: str | None = None,
 ) -> LakeTableInfo:
-    """Exporta a tabela de um nó DuckDB para Apache Parquet no Data Lake compartilhável."""
-    lake_root = resolve_lake_dir(lake_dir)
-    safe_name = _sanitize_identifier(table_name, fallback=f"{node_id}_{kind}")
-
+    """Publica a saída de um nó já executado, reconstruindo a rota a partir da execução."""
     with DuckDBAuditStore(run_db_path) as store:
-        # Tabelas publicadas no Lake podem ser compartilhadas: dados pessoais saem mascarados
-        df: pl.DataFrame = mask_personal_columns(store.read_node_table(node_id, kind=kind))
-
-    parquet_path = lake_root / "tables" / f"{safe_name}.parquet"
-    df.write_parquet(parquet_path)
-
-    published_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    info = LakeTableInfo(
-        table_name=safe_name,
-        file_path=str(parquet_path),
-        empresa_ref=empresa_ref.strip(),
-        descricao=descricao.strip(),
-        source_run_id=run_id,
-        source_node_id=node_id,
-        source_kind=kind,
-        row_count=df.height,
-        columns=list(df.columns),
-        published_at=published_at,
+        df: pl.DataFrame = store.read_node_table(node_id, kind=kind)
+        rid, executed_at, graph, order, summaries = store.load_run_state()
+    rota = build_route(
+        graph=graph,
+        run_id=rid,
+        executed_at=executed_at,
+        execution_order=order,
+        summaries=summaries,
+        target_node=node_id,
+    )
+    return publish_dataframe_to_lake(
+        df,
+        table_name,
+        run_id=run_id,
+        node_id=node_id,
+        kind=kind,
+        empresa_ref=empresa_ref,
+        descricao=descricao,
+        lake_dir=lake_dir,
+        rota=rota,
     )
 
-    meta_path = lake_root / "tables" / f"{safe_name}.meta.json"
-    meta_path.write_text(info.model_dump_json(indent=2), encoding="utf-8")
-    return info
+
+def read_table_route(table_name: str, lake_dir: str | None = None) -> RotaTratamento:
+    """Rota de tratamento gravada ao lado de uma tabela do Lake."""
+    lake_root = resolve_lake_dir(lake_dir)
+    safe_name = _sanitize_identifier(table_name, fallback="")
+    path = lake_root / "tables" / f"{safe_name}.rota.json"
+    if not safe_name or not path.is_file():
+        raise FileNotFoundError("Esta tabela não tem rota de tratamento registrada.")
+    return RotaTratamento.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def list_lake_catalog(lake_dir: str | None = None) -> LakeCatalogResponse:
@@ -115,6 +166,7 @@ def list_lake_catalog(lake_dir: str | None = None) -> LakeCatalogResponse:
             try:
                 info = LakeTableInfo.model_validate_json(meta_file.read_text(encoding="utf-8"))
                 info.file_path = str(parquet_file)
+                info.tem_rota = (tables_dir / f"{table_name}.rota.json").is_file()
                 tables.append(info)
                 continue
             except Exception:  # noqa: BLE001
@@ -222,6 +274,7 @@ def delete_lake_table(table_name: str, lake_dir: str | None = None) -> bool:
         removed = True
     if mfile.is_file():
         mfile.unlink()
+    (lake_root / "tables" / f"{safe_name}.rota.json").unlink(missing_ok=True)
     return removed
 
 

@@ -33,7 +33,7 @@ from app.domain.sped import (
     SpedTreeNode,
     SpedTreePage,
 )
-from app.parsers.sped_efd import LineRow, SpedParseStats, parse_sped_file
+from app.parsers.sped_efd import LineRow, SpedParseStats, detect_sped_kind, parse_sped_file
 from app.parsers.sped_layout import (
     format_date,
     format_field,
@@ -41,8 +41,9 @@ from app.parsers.sped_layout import (
     parse_decimal,
     render_label,
 )
+from app.rules.guias import effective_rules, rules_fingerprint
 
-SCHEMA_VERSION = "3"
+SCHEMA_VERSION = "4"
 SAFE_SPED_ID_RE = re.compile(r"^sped_[a-f0-9]{16}$")
 
 # Plural amigável dos registros mais comuns para o "Mapa do arquivo"
@@ -165,7 +166,7 @@ class SpedExplorer:
         self.db_path = _db_path(sped_id, base_dir)
         if not self.db_path.is_file():
             raise FileNotFoundError("Arquivo SPED não encontrado. Abra o arquivo novamente.")
-        self.layout = load_layout()
+        self.layout = load_layout(self.summary().sped)
 
     @contextmanager
     def _conn(self) -> Iterator[duckdb.DuckDBPyConnection]:
@@ -431,7 +432,13 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
     if not path.is_file():
         raise FileNotFoundError("Arquivo SPED não encontrado.")
     sha = file_sha256(path)
-    sped_id = f"sped_{sha[:16]}"
+    kind = detect_sped_kind(path)
+    rules = effective_rules(kind)
+    # O id muda quando as regras editadas mudam: o resultado em cache nunca fica desatualizado
+    fingerprint = hashlib.sha256(
+        f"{sha}:{kind}:{rules_fingerprint(kind)}:{SCHEMA_VERSION}".encode()
+    ).hexdigest()
+    sped_id = f"sped_{fingerprint[:16]}"
     db_path = _db_path(sped_id, base_dir)
 
     if db_path.is_file():
@@ -444,7 +451,7 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
             pass
         db_path.unlink(missing_ok=True)
 
-    layout = load_layout()
+    layout = load_layout(kind)
     tmp_path = db_path.with_suffix(".tmp.duckdb")
     tmp_path.unlink(missing_ok=True)
     conn = duckdb.connect(str(tmp_path))
@@ -470,7 +477,7 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
             conn.execute("INSERT INTO lines SELECT * FROM _batch")
             conn.unregister("_batch")
 
-        stats = parse_sped_file(path, layout, sink)
+        stats = parse_sped_file(path, layout, sink, rules)
 
         alerts_frame = pl.DataFrame(
             {
@@ -518,6 +525,7 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
         alert_codes = dict(sorted(stats.alert_totals.items()))
         summary = SpedFileSummary(
             sped_id=sped_id,
+            sped=kind,
             arquivo=path.name,
             layout_nome=layout.nome,
             layout_versao=layout.versao,

@@ -35,6 +35,7 @@ interface NodeConfigPanelProps {
   onOpenDataForNode: (nodeId: string) => void;
   onOpenDossier: () => void;
   onOpenSpedExplorer: (sourcePath: string) => void;
+  onOpenGuias: () => void;
 }
 
 const SPED_REGISTERS: { value: string; label: string }[] = [
@@ -99,6 +100,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   onOpenDataForNode,
   onOpenDossier,
   onOpenSpedExplorer,
+  onOpenGuias,
 }) => {
   const [sourceInfo, setSourceInfo] = useState<DirectoryInspectResponse | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -682,6 +684,21 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 <p className="text-[11px] leading-relaxed text-brand-muted">
                   {activePack.descricao}
                 </p>
+                <p className="text-[11px] text-brand-secondary">
+                  <strong>Use com:</strong> {activePack.aplica_em}
+                  {activePack.origem !== 'padrao' && (
+                    <span className="ml-1 rounded bg-status-warning-bg px-1 font-semibold text-status-warning">
+                      editado por você
+                    </span>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenGuias()}
+                  className="text-[11px] font-semibold text-brand-primary hover:underline"
+                >
+                  Ver ou editar estas regras na aba Guias SPED →
+                </button>
                 {activePack.regras.map((rule) => (
                   <div
                     key={rule.rule_id}
@@ -690,7 +707,9 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-brand-secondary">{rule.titulo}</span>
                       <span className="shrink-0 rounded bg-status-approved-bg px-1.5 py-0.5 text-[10px] font-bold text-status-approved">
-                        {rule.aliquota_esperada}%
+                        {rule.aliquota_do_campo
+                          ? `alíquota de ${rule.aliquota_do_campo}`
+                          : `${String(rule.aliquota_esperada).replace('.', ',')}%`}
                       </span>
                     </div>
                     <div className="mt-1 flex items-center gap-1 text-[10px] text-brand-muted">
@@ -843,6 +862,55 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
         )}
 
         {/* === 4. DOSSIÊ DIDÁTICO === */}
+        {/* === SALVAR TABELA TRATADA NO LAKE (Spec 0005) === */}
+        {node.type === 'lake_publish' && (
+          <div className="space-y-3">
+            <p className="leading-snug text-brand-text">
+              Guarda o resultado da etapa anterior no <strong>Data Lake</strong> (Parquet, com CPF
+              mascarado) junto com a <strong>rota de tratamento</strong>: arquivos de origem com
+              código de integridade, cada caixa percorrida, regras e contagens.
+            </p>
+            <label className="block">
+              <span className="mb-1 block font-semibold text-brand-secondary">Nome da tabela</span>
+              <input
+                type="text"
+                value={String(node.config.table_name ?? '')}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: {
+                      ...prev.config,
+                      table_name: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'),
+                    },
+                  }))
+                }
+                className="w-full rounded-md border border-brand-border bg-brand-background px-2 py-1.5 font-mono text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
+              />
+              <span className="mt-1 block text-[11px] text-brand-muted">
+                Só letras minúsculas, números e "_". Executar de novo substitui a tabela.
+              </span>
+            </label>
+            <label className="block">
+              <span className="mb-1 block font-semibold text-brand-secondary">Descrição</span>
+              <textarea
+                rows={2}
+                value={String(node.config.descricao ?? '')}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, descricao: e.target.value },
+                  }))
+                }
+                placeholder="Ex.: Itens de saída de jan/2026 com ICMS conferido"
+                className="w-full rounded-md border border-brand-border bg-brand-background p-2 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
+              />
+            </label>
+            <p className="text-[11px] text-brand-muted">
+              A pasta usada é a do Data Lake configurada em Menu → Data Lake.
+            </p>
+          </div>
+        )}
+
         {node.type === 'dossier_export' && (
           <div className="space-y-3">
             <div>

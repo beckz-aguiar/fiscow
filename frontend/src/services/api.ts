@@ -7,6 +7,13 @@ import type {
   DossierResult,
   ExclusionReason,
   GraphDefinition,
+  GuiaRegistro,
+  GuiaRegistroResumo,
+  GuiaRegra,
+  GuiaResumo,
+  RegraEdicao,
+  RotaTratamento,
+  SpedKind,
   LineageResponse,
   SpedAlert,
   SpedFileSummary,
@@ -107,10 +114,48 @@ export const fiscowApi = {
     return (await response.json()) as UploadBatchResponse;
   },
 
-  runFlow: (graph: GraphDefinition, brandTheme: BrandTheme) =>
+  runFlow: (graph: GraphDefinition, brandTheme: BrandTheme, lakeDir?: string) =>
     requestJson<RunFlowResponse>('/api/flows/run', {
       method: 'POST',
-      body: JSON.stringify({ graph, brand_theme: brandTheme }),
+      body: JSON.stringify({ graph, brand_theme: brandTheme, lake_dir: lakeDir?.trim() || null }),
+    }),
+
+  getTableRoute: (tableName: string, lakeDir?: string) =>
+    requestJson<RotaTratamento>(
+      `/api/lake/tables/${encodeURIComponent(tableName)}/rota${
+        lakeDir && lakeDir.trim() ? `?lake_dir=${encodeURIComponent(lakeDir.trim())}` : ''
+      }`,
+    ),
+
+  // ── Guias SPED ──
+  getGuias: () => requestJson<GuiaResumo[]>('/api/guias'),
+
+  getGuiaRegistros: (sped: SpedKind, q = '') =>
+    requestJson<GuiaRegistroResumo[]>(`/api/guias/${sped}/registros?q=${encodeURIComponent(q)}`),
+
+  getGuiaRegistro: (sped: SpedKind, codigo: string) =>
+    requestJson<GuiaRegistro>(`/api/guias/${sped}/registros/${encodeURIComponent(codigo)}`),
+
+  getGuiaRegras: (sped: SpedKind) => requestJson<GuiaRegra[]>(`/api/guias/${sped}/regras`),
+
+  saveGuiaRegras: (sped: SpedKind, edicoes: Record<string, RegraEdicao>) =>
+    requestJson<GuiaRegra[]>(`/api/guias/${sped}/regras`, {
+      method: 'PUT',
+      body: JSON.stringify({ edicoes }),
+    }),
+
+  restoreGuiaRegras: (sped: SpedKind) =>
+    requestJson<{ restaurado: boolean }>(`/api/guias/${sped}/regras`, { method: 'DELETE' }),
+
+  saveRulePack: (pack: LegalRulePack) =>
+    requestJson<LegalRulePack>(`/api/rules-packs/${encodeURIComponent(pack.pack_id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(pack),
+    }),
+
+  restoreRulePack: (packId: string) =>
+    requestJson<{ restaurado: boolean }>(`/api/rules-packs/${encodeURIComponent(packId)}`, {
+      method: 'DELETE',
     }),
 
   inspectNodeRecords: (

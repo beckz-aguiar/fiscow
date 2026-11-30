@@ -1,8 +1,9 @@
-import React from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
+import React, { useEffect } from 'react';
+import { Handle, Position, useUpdateNodeInternals, type NodeProps } from '@xyflow/react';
 import {
   AlertTriangle,
   Code2,
+  Database,
   FileSpreadsheet,
   FileText,
   FileUp,
@@ -67,6 +68,11 @@ const NODE_STYLE: Record<
     icon: <FileSpreadsheet className="h-3.5 w-3.5" />,
     accentClass: 'border-l-status-approved',
   },
+  lake_publish: {
+    subtitle: 'Tabela tratada',
+    icon: <Database className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-status-approved',
+  },
   dossier_export: {
     subtitle: 'Dossiê',
     icon: <FileText className="h-3.5 w-3.5" />,
@@ -112,6 +118,9 @@ function getCompactSubtitle(definition: NodeDefinition): string {
   if (definition.type === 'dossier_export') {
     return 'HTML + Markdown';
   }
+  if (definition.type === 'lake_publish') {
+    return `Lake: ${String(definition.config.table_name ?? 'tabela_tratada')}`;
+  }
   return '';
 }
 
@@ -119,6 +128,11 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const nodeData = data as FiscowFlowNodeData;
   const { definition, summary, onDoubleClickNode } = nodeData;
   const { mode, isEssencial } = useMode();
+  const updateNodeInternals = useUpdateNodeInternals();
+  // A frase de resultado muda a altura da caixa: o React Flow precisa remedir as conexões
+  useEffect(() => {
+    updateNodeInternals(definition.id);
+  }, [definition.id, summary, mode, updateNodeInternals]);
 
   if (definition.type === 'note') {
     return (
@@ -147,7 +161,10 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);
   const compactSub = getCompactSubtitle(definition);
-  const hasOutputPort = definition.type !== 'dossier_export' && definition.type !== 'export_csv';
+  const hasOutputPort =
+    definition.type !== 'dossier_export' &&
+    definition.type !== 'export_csv' &&
+    definition.type !== 'lake_publish';
 
   return (
     <div
@@ -171,7 +188,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           <Handle
             type="target"
             position={Position.Left}
-            className="!-left-[5px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
+            className="!-left-[5px] !top-[22px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
           />
         )}
 
@@ -232,7 +249,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           <Handle
             type="source"
             position={Position.Right}
-            className="!-right-[5px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
+            className="!-right-[5px] !top-[22px] !h-2 !w-2 !border !border-brand-surface !bg-brand-muted transition-colors group-hover:!bg-brand-primary"
           />
         )}
       </div>
