@@ -1,13 +1,13 @@
 # Spec 0014: Aba "Reforma Tributária" nos Guias SPED
 
-- **Status:** Implementada (não lançada) · **Data:** 2026-11-30
+- **Status:** Implementada (incluída nos arquivos da v0.2.3, atualizados em 2026-11-30) · **Data:** 2026-11-30
 - **Origem:** pedido do usuário: "no Guia de SPED, ter uma aba com a explicação da reforma
   tributária, considerando as novas siglas e o que muda a partir de 2027".
 
 ## Decisões
 - **Só consulta:** o conteúdo fica em `frontend/src/content/reforma.ts` e não entra no caminho de
   cálculo. Nenhuma regra fiscal nova foi criada: a conferência de CBS, IBS e IS fica para quando as
-  alíquotas estiverem definidas, com dispositivo legal, vigência e fonte (Constituição, princípio 4).
+  alíquotas estiverem definidas, com dispositivo legal, vigência e fonte (regra de specs/constitution.md).
 - **Situação explícita:** cada etapa traz "Em vigor", "Previsto em lei" ou "Pendente", a base legal e
   a data de revisão (`REVISADO_EM`). O que depende de decisão (resolução do Senado, conversão de MP,
   regulamentação) aparece em "Ainda em definição" e não como regra definitiva.

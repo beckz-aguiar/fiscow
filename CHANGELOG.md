@@ -6,16 +6,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
-### Adicionado
+## [0.2.3] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.3.md).
+
+### Atualização dos arquivos da 0.2.3 (30/11/2026)
+Os downloads da 0.2.3 foram substituídos para incluir:
 - **Guias SPED → Reforma Tributária** (Spec 0014): o IVA dual (CBS e IBS), o Imposto Seletivo, as
   novas siglas, a linha do tempo de 2026 a 2033, o que muda a partir de 2027 e o que ainda está em
   definição, com a base legal e a data de revisão de cada item. Só consulta: não entra nos cálculos.
 - Verbetes no glossário: Reforma Tributária do Consumo, CBS, IBS, Imposto Seletivo, CGIBS, cClassTrib
   e split payment.
-
-## [0.2.3] - 2026-11-30
-
-Veja as [notas da release](docs/releases/v0.2.3.md).
+- Logo e ícone novos com o rosto da vaquinha preenchido: ela não fica mais "vazada" no modo escuro
+  (app, favicon, executável, instalador, Dossiê e Guia).
 
 ### Adicionado
 - **Ferramentas genéricas** (Spec 0009): **Fórmula** (estilo planilha em pt-BR, com SE, CONCATENAR
