@@ -203,6 +203,7 @@ export const App: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [trailsOpen, setTrailsOpen] = useState(false);
   const history = useGraphHistory(graph, setGraph);
+  const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
   const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
@@ -276,7 +277,7 @@ export const App: React.FC = () => {
     let cancelled = false;
     setRecompilingDossier(true);
     fiscowApi
-      .compileDossierWithTheme(runId, theme, dossier.title)
+      .compileDossierWithTheme(runId, theme, dossier.title, dossierSecoesRef.current)
       .then((updated) => {
         if (!cancelled) {
           setDossier(updated);
@@ -356,7 +357,7 @@ export const App: React.FC = () => {
     if (runId && dossierThemePreset !== theme.presetId) {
       setRecompilingDossier(true);
       try {
-        const updated = await fiscowApi.compileDossierWithTheme(runId, theme, dossier.title);
+        const updated = await fiscowApi.compileDossierWithTheme(runId, theme, dossier.title, dossierSecoesRef.current);
         setDossier(updated);
         setDossierThemePreset(theme.presetId);
       } finally {
@@ -640,6 +641,13 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab, anyModalOpen, graph, history, selectedNodeId]);
+
+  // Seções escolhidas para o Dossiê (Spec 0008, H9): salvas na caixa "Gerar relatório" do fluxo
+  const dossierNode = graph?.nodes.find((n) => n.type === 'dossier_export') ?? null;
+  const dossierSecoes = Array.isArray(dossierNode?.config.secoes)
+    ? (dossierNode?.config.secoes as string[])
+    : null;
+  dossierSecoesRef.current = dossierSecoes;
 
   const selectedNode = graph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
   const activeProfile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
@@ -1101,7 +1109,27 @@ export const App: React.FC = () => {
         loadingTheme={recompilingDossier}
         onClose={() => setDossierModalOpen(false)}
         onRequestPdf={
-          runId ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title) : undefined
+          runId
+            ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title, dossierSecoes)
+            : undefined
+        }
+        sections={dossierSecoes}
+        onChangeSections={
+          runId && dossierNode
+            ? async (secoes) => {
+                handleUpdateNode(dossierNode.id, (prev) => ({ ...prev, config: { ...prev.config, secoes } }));
+                dossierSecoesRef.current = secoes;
+                setRecompilingDossier(true);
+                try {
+                  setDossier(await fiscowApi.compileDossierWithTheme(runId, theme, dossier?.title, secoes));
+                  setDossierThemePreset(theme.presetId);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Não foi possível atualizar o Dossiê.');
+                } finally {
+                  setRecompilingDossier(false);
+                }
+              }
+            : undefined
         }
       />
     </div>

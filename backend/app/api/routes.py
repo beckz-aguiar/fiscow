@@ -64,6 +64,7 @@ from app.engine.route import RotaTratamento
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
 from app.reporting.pdf import PdfUnavailableError, html_to_pdf
+from app.reporting.sections import DOSSIER_SECTIONS, DossierSection
 from app.rules.loader import list_rule_packs
 from app.rules.opportunities import detect_company_profile_from_xmls
 
@@ -386,9 +387,18 @@ def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierRes
                 store=store,
                 brand_theme=payload.brand_theme,
                 title=payload.title,
+                secoes=payload.secoes,
             )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/dossier/secoes", response_model=list[DossierSection])
+def list_dossier_sections() -> list[DossierSection]:
+    """Seções que o Dossiê produz e que o usuário pode incluir ou não (Spec 0008, H9)."""
+    return list(DOSSIER_SECTIONS)
 
 
 @router.post("/runs/{run_id}/dossier/pdf")

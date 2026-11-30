@@ -5,6 +5,7 @@ import type {
   DetectProfileResponse,
   DirectoryInspectResponse,
   DossierResult,
+  DossierSection,
   ExclusionReason,
   GraphDefinition,
   GuiaAtualizacao,
@@ -252,18 +253,25 @@ export const fiscowApi = {
       { method: 'DELETE' },
     ),
 
-  compileDossierWithTheme: (runId: string, brandTheme: BrandTheme, title?: string) =>
+  compileDossierWithTheme: (runId: string, brandTheme: BrandTheme, title?: string, secoes?: string[] | null) =>
     requestJson<DossierResult>(`/api/runs/${encodeURIComponent(runId)}/dossier`, {
       method: 'POST',
-      body: JSON.stringify({ brand_theme: brandTheme, title }),
+      body: JSON.stringify({ brand_theme: brandTheme, title, secoes: secoes ?? null }),
     }),
 
+  getDossierSections: () => requestJson<DossierSection[]>('/api/dossier/secoes'),
+
   /** Dossiê em PDF, impresso no próprio computador (Edge, sem rede). */
-  downloadDossierPdf: async (runId: string, brandTheme: BrandTheme, title?: string): Promise<Blob> => {
+  downloadDossierPdf: async (
+    runId: string,
+    brandTheme: BrandTheme,
+    title?: string,
+    secoes?: string[] | null,
+  ): Promise<Blob> => {
     const response = await authFetch(`/api/runs/${encodeURIComponent(runId)}/dossier/pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brand_theme: brandTheme, title }),
+      body: JSON.stringify({ brand_theme: brandTheme, title, secoes: secoes ?? null }),
     });
     if (!response.ok) {
       let detail = `Erro HTTP ${response.status}`;

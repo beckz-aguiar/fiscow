@@ -621,6 +621,9 @@ def _execute_dossier_export(
         store=store,
         brand_theme=brand_theme,
         title=str(dossier_title) if dossier_title else None,
+        secoes=[str(s) for s in node.config["secoes"]]
+        if isinstance(node.config.get("secoes"), list)
+        else None,
     )
     return (summary, dossier)
 

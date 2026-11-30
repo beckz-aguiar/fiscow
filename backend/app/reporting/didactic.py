@@ -54,6 +54,10 @@ def _terms_for(summaries: dict[str, NodeExecutionSummary]) -> list[dict[str, Any
     return [glossary[t] for t in unique if t in glossary]
 
 
+#: Seções desta parte do Dossiê (todas, quando ninguém escolheu)
+_TODAS = frozenset({"rota", "tabelas_tratadas", "glossario"})
+
+
 def _route(
     graph: GraphDefinition,
     run_id: str,
@@ -76,15 +80,17 @@ def didactic_markdown(
     generated_at: str,
     execution_order: list[str],
     summaries: dict[str, NodeExecutionSummary],
+    incluir: frozenset[str] | None = None,
 ) -> list[str]:
+    incluir = incluir if incluir is not None else _TODAS
     rota = _route(graph, run_id, generated_at, execution_order, summaries)
-    lines = ["## Rota de tratamento", ""]
-    for origem in rota.origens:
+    lines: list[str] = ["## Rota de tratamento", ""] if "rota" in incluir else []
+    for origem in rota.origens if "rota" in incluir else []:
         lines.append(
             f"- **Origem — {origem.tipo}:** {origem.referencia} ({origem.detalhes})"
             + (f" · SHA-256 `{origem.sha256[:16]}…`" if origem.sha256 else "")
         )
-    for passo in rota.passos:
+    for passo in rota.passos if "rota" in incluir else []:
         lines.append(
             f"{passo.ordem}. **{passo.titulo}** — {passo.o_que_fez} "
             f"({passo.entradas} → {passo.saidas}"
@@ -93,7 +99,7 @@ def didactic_markdown(
         )
         lines.extend(f"   - {c}" for c in passo.configuracao)
     tabelas = [s for s in summaries.values() if s.node_type == "lake_publish"]
-    if tabelas:
+    if tabelas and "tabelas_tratadas" in incluir:
         lines.extend(["", "## Tabelas tratadas no Data Lake", ""])
         for t in tabelas:
             lines.append(
@@ -102,7 +108,7 @@ def didactic_markdown(
                 f"com rota de tratamento de {t.metrics.get('rota_passos', 0)} passos"
             )
     termos = _terms_for(summaries)
-    if termos:
+    if termos and "glossario" in incluir:
         lines.extend(["", "## Glossário", ""])
         lines.extend(f"- **{t['termo']}:** {t['simples']}" for t in termos)
     lines.append("")
@@ -115,7 +121,9 @@ def didactic_html(
     generated_at: str,
     execution_order: list[str],
     summaries: dict[str, NodeExecutionSummary],
+    incluir: frozenset[str] | None = None,
 ) -> str:
+    incluir = incluir if incluir is not None else _TODAS
     rota = _route(graph, run_id, generated_at, execution_order, summaries)
     esc = html.escape
     origens = "".join(
@@ -147,7 +155,7 @@ def didactic_html(
             for t in tabelas
         )
         + "</ul></section>"
-        if tabelas
+        if tabelas and "tabelas_tratadas" in incluir
         else ""
     )
     termos = _terms_for(summaries)
@@ -155,16 +163,18 @@ def didactic_html(
         "<section class='section'><h2>Glossário</h2><dl class='glossary'>"
         + "".join(f"<dt>{esc(t['termo'])}</dt><dd>{esc(t['simples'])}</dd>" for t in termos)
         + "</dl></section>"
-        if termos
+        if termos and "glossario" in incluir
         else ""
     )
-    return (
+    rota_html = (
         "<section class='section'><h2>Rota de Tratamento</h2>"
         "<p class='sub'>De onde vieram os dados e o que foi feito com eles, passo a passo. "
         "Qualquer pessoa pode refazer a análise e chegar ao mesmo resultado.</p>"
         f"<ol class='route'>{origens}{passos}</ol></section>"
-        f"{tabelas_html}{glossario_html}"
+        if "rota" in incluir
+        else ""
     )
+    return f"{rota_html}{tabelas_html}{glossario_html}"
 
 
 DIDACTIC_CSS = """

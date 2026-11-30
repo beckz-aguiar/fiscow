@@ -610,3 +610,10 @@ export interface GuiaUpdateJob {
   erros: Record<string, string>;
   terminado: boolean;
 }
+
+/** Uma seção do Dossiê que o usuário pode incluir ou não (Spec 0008, H9). */
+export interface DossierSection {
+  id: string;
+  titulo: string;
+  descricao: string;
+}
