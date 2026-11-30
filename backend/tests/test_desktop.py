@@ -44,3 +44,13 @@ def test_desktop_module_defers_the_heavy_app_import() -> None:
         check=True,
     ).stdout.strip()
     assert out == "False False"
+
+
+def test_app_ready_signal_from_the_interface() -> None:
+    """A tela de inicialização espera este sinal da interface para mostrar a janela principal."""
+    from app.ui_ready import UI_READY
+    from tests.conftest import make_client
+
+    UI_READY.clear()
+    assert make_client().post("/api/app/ready").json() == {"ok": True}
+    assert UI_READY.is_set()

@@ -89,6 +89,9 @@ export const fiscowApi = {
 
   getDefaultFlow: () => requestJson<GraphDefinition>('/api/flows/default'),
 
+  /** O estúdio terminou de carregar (troca a tela de inicialização do desktop pela janela). */
+  appReady: () => requestJson<{ ok: boolean }>('/api/app/ready', { method: 'POST' }),
+
   getRulePacks: () => requestJson<LegalRulePack[]>('/api/rules-packs'),
 
   inspectSourceDir: (sourceDir: string) =>

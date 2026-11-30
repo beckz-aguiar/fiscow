@@ -70,6 +70,7 @@ from app.reporting.pdf import PdfUnavailableError, html_to_pdf
 from app.reporting.sections import DOSSIER_SECTIONS, DossierSection
 from app.rules.loader import list_rule_packs
 from app.rules.opportunities import detect_company_profile_from_xmls
+from app.ui_ready import UI_READY
 
 router = APIRouter(prefix="/api", tags=["fiscow"])
 
@@ -102,6 +103,13 @@ def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
             detail=f"Execução '{run_id}' não encontrada. Execute o fluxo novamente.",
         )
     return db_path
+
+
+@router.post("/app/ready")
+def app_ready() -> dict[str, bool]:
+    """A interface terminou de carregar (usado pela tela de inicialização do desktop)."""
+    UI_READY.set()
+    return {"ok": True}
 
 
 @router.get("/health")

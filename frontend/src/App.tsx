@@ -197,6 +197,14 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
   };
 }
 
+/**
+ * Avisa o aplicativo desktop que o estúdio está pronto: a tela de inicialização (Spec 0008, H4)
+ * só sai quando há algo útil na janela. Usa a API local; no navegador o aviso é inofensivo.
+ */
+function signalDesktopReady(): void {
+  void fiscowApi.appReady().catch(() => undefined);
+}
+
 export const App: React.FC = () => {
   const { theme, isDark, toggleColorMode } = useTheme();
   const [graph, setGraph] = useState<GraphDefinition | null>(null);
@@ -341,7 +349,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadExampleFlow();
+    void loadExampleFlow().finally(signalDesktopReady);
   }, [loadExampleFlow]);
 
   const handleRunFlow = useCallback(async () => {

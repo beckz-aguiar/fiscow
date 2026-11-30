@@ -332,9 +332,28 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             window.show()
             splash.destroy()
 
-        window.events.loaded += _reveal
-        # Garantia: se o evento de carregamento não vier, mostra a janela mesmo assim
-        threading.Timer(20.0, _reveal).start()
+        # A interface avisa pela API local quando o estúdio está pronto; a splash fica até lá.
+        from app.ui_ready import UI_READY
+
+        def _wait_ui() -> None:
+            if UI_READY.wait(timeout=30.0):
+                log.info("Interface pronta: a janela principal substitui a splash.")
+                _reveal()
+
+        threading.Thread(target=_wait_ui, daemon=True, name="fiscow-ui-ready").start()
+
+        def _fallback() -> None:
+            # Garantia: se o aviso não vier (ex.: erro na interface), mostra a janela mesmo assim
+            log.info("Página principal carregada; aguardando o aviso da interface.")
+            threading.Timer(8.0, _reveal_fallback).start()
+
+        def _reveal_fallback() -> None:
+            if not shown.is_set():
+                log.warning("Aviso da interface não chegou: exibindo a janela pela garantia.")
+            _reveal()
+
+        window.events.loaded += _fallback
+        threading.Timer(30.0, _reveal).start()
 
     storage_dir = data_dir / "webview_profile"
     storage_dir.mkdir(parents=True, exist_ok=True)
