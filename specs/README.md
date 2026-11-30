@@ -82,6 +82,7 @@ specs/
 | 0011 | Desempenho do parser SPED (split vetorizado; RNF-001 da 0002) | P2 | A propor |
 | 0012 | eSocial e leitura de arquivos da EFD-Reinf/e-Financeira (XML) no Explorador | P2 | A propor |
 | 0013 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
+| [0014](changes/0014-guia-reforma-tributaria/spec.md) | Aba "Reforma Tributária" nos Guias SPED (CBS, IBS, IS, linha do tempo e 2027) | P2 | Implementada (arquivos da v0.2.3 atualizados) |
 
 O CI/CD com gates de qualidade e auditoria de dependências foi entregue junto com a 0001 (v0.1.1) e
 enxugado na v0.2.0.

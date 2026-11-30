@@ -526,6 +526,7 @@ seletor da esquerda e navegue pelas partes:
 | **Registros e campos** | Cada registro do arquivo com a explicação de cada campo, os valores permitidos e o pai e os filhos dele. |
 | **Regras de validação** | O que o Fiscow confere na estrutura e no conteúdo, agrupado em temas. |
 | **Alíquotas e conferências** | As taxas usadas pela ferramenta **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
+| **Reforma Tributária** | O que é a Reforma Tributária do Consumo, as novas siglas (CBS, IBS, IS, CGIBS, cClassTrib...), a linha do tempo de 2026 a 2033, o que muda a partir de 2027 e o que ainda está em definição. Vale para todas as escriturações. |
 | **Versões e atualizações** | Qual versão de cada guia está em uso, com o link para a fonte, e o botão para atualizar. |
 
 ![Guias SPED: visão geral](img/12-guias-visao-geral.png)
@@ -535,6 +536,25 @@ seletor da esquerda e navegue pelas partes:
 ![Guias SPED: visão geral da ECF](img/19-guias-ecf.png)
 
 *A ECF, com os blocos com os nomes oficiais do manual. No alto, o documento e a versão usados.*
+
+### Reforma Tributária
+
+A parte **Reforma Tributária** explica, em linguagem simples, a troca de PIS, COFINS, IPI, ICMS e ISS
+pela **CBS** (federal) e pelo **IBS** (estados e municípios), mais o **Imposto Seletivo**:
+
+- **Linha do tempo:** 2026 (teste, sem cobrança), 2027 (a CBS substitui o PIS e a COFINS, IPI zerado
+  fora da Zona Franca e início do Imposto Seletivo), 2029 a 2032 (o ICMS e o ISS diminuem enquanto o
+  IBS cresce) e 2033 (fim do ICMS e do ISS).
+- **As novas siglas**, cada uma com a base legal.
+- **O que muda a partir de 2027** nas notas fiscais e no SPED.
+- **Ainda em definição:** o que depende de decisão (alíquota da CBS de 2027, alíquotas do Imposto
+  Seletivo, split payment), sem apresentar como regra definitiva.
+
+Cada item mostra a **fonte** (Constituição, leis complementares, Receita Federal) e a data em que a
+situação foi revisada. É material de consulta: nada dele entra nos cálculos, e o Fiscow ainda não
+confere CBS, IBS nem Imposto Seletivo.
+
+![Guias SPED: Reforma Tributária](img/27-guias-reforma.png)
 
 ### Editando as regras de validação
 

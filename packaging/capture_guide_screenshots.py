@@ -126,6 +126,16 @@ with sync_playwright() as p:
         shot(page, "14-guias-aliquotas")
         page.context.close()
 
+    if MODE in {"all", "reforma"}:
+        page = new_page(browser)
+        page.get_by_role("tab", name="Guias SPED").click()
+        page.wait_for_selector("text=Como o arquivo se organiza")
+        page.get_by_role("button", name=re.compile("Reforma Tributária")).click()
+        page.wait_for_selector("text=Linha do tempo")
+        page.wait_for_timeout(500)
+        shot(page, "27-guias-reforma")
+        page.context.close()
+
     if MODE in {"all", "rota"}:
         page = new_page(browser)
         run_flow(page)
