@@ -330,7 +330,8 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
                 return
             shown.set()
             window.show()
-            splash.destroy()
+            # A splash (sempre por cima) cobre a primeira pintura da janela principal e sai em seguida
+            threading.Timer(0.7, splash.destroy).start()
 
         # A interface avisa pela API local quando o estúdio está pronto; a splash fica até lá.
         from app.ui_ready import UI_READY
