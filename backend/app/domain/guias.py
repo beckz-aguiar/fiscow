@@ -6,7 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-SpedKind = Literal["efd_icms_ipi", "efd_contribuicoes"]
+SpedKind = Literal["efd_icms_ipi", "efd_contribuicoes", "ecd", "ecf", "efd_reinf", "e_financeira"]
+GuiaFormato = Literal["registros", "eventos"]
 RuleKind = Literal[
     "valores_validos",
     "soma_filhos",
@@ -24,6 +25,20 @@ Severity = Literal["error", "warning", "info"]
 SPED_NAMES: dict[str, str] = {
     "efd_icms_ipi": "EFD ICMS/IPI (SPED Fiscal)",
     "efd_contribuicoes": "EFD-Contribuições (PIS/COFINS)",
+    "ecd": "ECD (Escrituração Contábil Digital)",
+    "ecf": "ECF (Escrituração Contábil Fiscal — IRPJ/CSLL)",
+    "efd_reinf": "EFD-Reinf (retenções e informações fiscais)",
+    "e_financeira": "e-Financeira (operações financeiras)",
+}
+
+#: Nome do documento oficial de cada escrituração (o que o usuário procura no Portal SPED)
+DOC_NAMES: dict[str, str] = {
+    "efd_icms_ipi": "Guia Prático da EFD ICMS/IPI",
+    "efd_contribuicoes": "Guia Prático da EFD-Contribuições",
+    "ecd": "Manual de Orientação do Leiaute da ECD",
+    "ecf": "Manual de Orientação do Leiaute da ECF",
+    "efd_reinf": "Manual de Orientação do Usuário da EFD-Reinf",
+    "e_financeira": "Manual da e-Financeira — Anexo II (Leiautes Gerais)",
 }
 
 
@@ -39,6 +54,8 @@ class GuiaCampo(BaseModel):
     obrig_entrada: str | None = None
     obrig_saida: str | None = None
     regras_texto: str = ""
+    #: Grupo XML pai (só em leiautes por evento: e-Financeira)
+    grupo: str = ""
 
 
 class GuiaRegra(BaseModel):
@@ -72,18 +89,26 @@ class GuiaRegistro(BaseModel):
     validacao_registro: str = ""
     nivel: int | None = None
     ocorrencia: str = ""
+    #: Orientações de preenchimento (eventos da EFD-Reinf)
+    orientacoes: str = ""
     campos: list[GuiaCampo] = Field(default_factory=list)
     regras: list[GuiaRegra] = Field(default_factory=list)
 
 
 class GuiaSped(BaseModel):
     sped: SpedKind
+    formato: GuiaFormato = "registros"
     fonte: str
+    url_fonte: str = ""
     documento: str
     versao_guia: str
     sha256_pdf: str
     extraido_em: str
+    #: Nomes oficiais dos blocos, quando o documento os traz (ECD e ECF)
+    blocos: dict[str, str] = Field(default_factory=dict)
     registros: list[GuiaRegistro]
+    #: Preenchido ao carregar: "embutido" (veio com o Fiscow) ou "atualizado" (baixado)
+    origem: Literal["embutido", "atualizado"] = "embutido"
 
 
 class GuiaResumo(BaseModel):
@@ -91,7 +116,12 @@ class GuiaResumo(BaseModel):
 
     sped: SpedKind
     nome: str
+    documento: str = ""
+    formato: GuiaFormato = "registros"
     versao_guia: str
+    url_fonte: str = ""
+    extraido_em: str = ""
+    origem: Literal["embutido", "atualizado"] = "embutido"
     fonte: str
     total_registros: int
     total_campos: int

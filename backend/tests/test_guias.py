@@ -30,7 +30,7 @@ def _alert_codes(path: Path) -> list[str]:
 def test_catalogs_extracted_from_official_guides() -> None:
     icms = load_guia("efd_icms_ipi")
     contrib = load_guia("efd_contribuicoes")
-    assert icms.versao_guia == "3.2.2" and len(icms.registros) >= 250
+    assert icms.versao_guia == "3.2.4" and len(icms.registros) >= 250
     assert contrib.versao_guia == "1.35" and len(contrib.registros) >= 190
     c100 = next(r for r in icms.registros if r.codigo == "C100")
     assert c100.nivel == 2 and len(c100.campos) == 29
@@ -163,7 +163,17 @@ def test_explorer_opens_contribuicoes(tmp_path: Path) -> None:
 def test_guias_api(monkeypatch: pytest.MonkeyPatch) -> None:
     client = make_client()
     resumos = client.get("/api/guias").json()
-    assert {r["sped"] for r in resumos} == {"efd_icms_ipi", "efd_contribuicoes"}
+    assert {r["sped"] for r in resumos} == {
+        "efd_icms_ipi",
+        "efd_contribuicoes",
+        "ecd",
+        "ecf",
+        "efd_reinf",
+        "e_financeira",
+    }
+    icms = next(r for r in resumos if r["sped"] == "efd_icms_ipi")
+    assert icms["documento"] == "Guia Prático da EFD ICMS/IPI" and icms["origem"] == "embutido"
+    assert icms["url_fonte"].startswith("https://www.gov.br/sped/")
     regs = client.get("/api/guias/efd_icms_ipi/registros", params={"q": "C19"}).json()
     assert any(r["codigo"] == "C190" for r in regs)
     c100 = client.get("/api/guias/efd_icms_ipi/registros/C100").json()

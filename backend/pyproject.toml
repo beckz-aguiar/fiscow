@@ -15,6 +15,7 @@ dependencies = [
     "polars>=2.0,<3",
     "pyarrow>=17.0.0,<30",
     "pydantic>=2.9.0,<3",
+    "pypdf>=7.0,<8",
     "python-multipart>=0.0.12",
     "pyyaml>=6.0.2,<7",
     "uvicorn[standard]>=0.32.0,<1",
