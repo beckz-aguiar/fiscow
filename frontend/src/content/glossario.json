@@ -615,6 +615,80 @@
       "exemplo": "CFOP = 5102 OU CFOP = 6102.",
       "fonte": null,
       "colunas": []
+    },
+    {
+      "id": "reforma_tributaria",
+      "termo": "Reforma Tributária do Consumo (RTC)",
+      "simples": "Troca PIS, COFINS, IPI, ICMS e ISS por um IVA dual (CBS federal e IBS de estados e municípios) e cria o Imposto Seletivo. A transição vai de 2026 a 2033.",
+      "exemplo": "2027: a CBS substitui o PIS e a COFINS; 2033: fim do ICMS e do ISS.",
+      "fonte": {
+        "titulo": "Emenda Constitucional nº 132/2023",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "cbs",
+      "termo": "CBS",
+      "simples": "Contribuição sobre Bens e Serviços: tributo federal que substitui o PIS e a COFINS a partir de 2027, com crédito amplo do que foi pago nas etapas anteriores.",
+      "exemplo": "Em 2026 aparece como teste de 0,9% na nota, sem cobrança.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 214/2025",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "ibs",
+      "termo": "IBS",
+      "simples": "Imposto sobre Bens e Serviços: tributo de estados, DF e municípios que substitui o ICMS e o ISS de forma gradual, de 2029 a 2033. É administrado pelo Comitê Gestor (CGIBS).",
+      "exemplo": "Em 2027 e 2028, alíquota simbólica de 0,1%.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 214/2025",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "imposto_seletivo",
+      "termo": "Imposto Seletivo (IS)",
+      "simples": "Tributo federal sobre bens e serviços prejudiciais à saúde ou ao meio ambiente, como cigarros, bebidas alcoólicas e açucaradas e veículos. Começa em 2027.",
+      "exemplo": "Refrigerantes passam a ter Imposto Seletivo além da CBS e do IBS.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 214/2025",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "cgibs",
+      "termo": "CGIBS",
+      "simples": "Comitê Gestor do IBS: entidade de estados e municípios que regulamenta, arrecada e distribui o IBS.",
+      "exemplo": "Edita o regulamento único do IBS.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 227/2026",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm"
+      },
+      "colunas": []
+    },
+    {
+      "id": "cclasstrib",
+      "termo": "cClassTrib",
+      "simples": "Código de Classificação Tributária informado em cada item da nota junto com o CST do IBS e da CBS. Indica o artigo da lei que fundamenta o tratamento do item.",
+      "exemplo": "Um item com redução de 60% traz o cClassTrib dessa redução.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "split_payment",
+      "termo": "Split payment (pagamento cindido)",
+      "simples": "No pagamento eletrônico de uma compra, a parte do tributo é separada e enviada direto ao Fisco.",
+      "exemplo": "Num Pix de R$ 1.000, a parcela de CBS e IBS vai para o governo e o restante para o vendedor.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 214/2025",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+      },
+      "colunas": []
     }
   ]
 }

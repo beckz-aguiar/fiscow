@@ -6,6 +6,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+### Adicionado
+- **Guias SPED → Reforma Tributária** (Spec 0014): o IVA dual (CBS e IBS), o Imposto Seletivo, as
+  novas siglas, a linha do tempo de 2026 a 2033, o que muda a partir de 2027 e o que ainda está em
+  definição, com a base legal e a data de revisão de cada item. Só consulta: não entra nos cálculos.
+- Verbetes no glossário: Reforma Tributária do Consumo, CBS, IBS, Imposto Seletivo, CGIBS, cClassTrib
+  e split payment.
+
 ## [0.2.3] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.3.md).

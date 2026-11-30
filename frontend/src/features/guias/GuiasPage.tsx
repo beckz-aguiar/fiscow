@@ -4,21 +4,23 @@
  * conferidas. As regras e alíquotas são editáveis e são as mesmas que rodam no Estúdio.
  */
 import React, { useEffect, useState } from 'react';
-import { BookOpen, ChevronRight, CloudDownload, FileSearch, Percent, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChevronRight, CloudDownload, FileSearch, Landmark, Percent, ShieldCheck } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { GuiaResumo, SpedKind } from '../../types/fiscow';
 import { AliquotasView } from './AliquotasView';
 import { RegistrosView } from './RegistrosView';
+import { ReformaView } from './ReformaView';
 import { RegrasView } from './RegrasView';
 import { VersoesView } from './VersoesView';
 
-type Section = 'visao' | 'registros' | 'regras' | 'aliquotas' | 'versoes';
+type Section = 'visao' | 'registros' | 'regras' | 'aliquotas' | 'reforma' | 'versoes';
 
 const SECTIONS: { id: Section; label: string; hint: string; icon: React.ReactNode }[] = [
   { id: 'visao', label: 'Visão geral', hint: 'O que é cada SPED e como se organiza', icon: <BookOpen className="h-4 w-4" aria-hidden /> },
   { id: 'registros', label: 'Registros e campos', hint: 'Cada linha do arquivo explicada', icon: <FileSearch className="h-4 w-4" aria-hidden /> },
   { id: 'regras', label: 'Regras de validação', hint: 'O que o Fiscow confere na estrutura', icon: <ShieldCheck className="h-4 w-4" aria-hidden /> },
   { id: 'aliquotas', label: 'Alíquotas e conferências', hint: 'Taxas usadas em "Conferir impostos"', icon: <Percent className="h-4 w-4" aria-hidden /> },
+  { id: 'reforma', label: 'Reforma Tributária', hint: 'IBS, CBS, Imposto Seletivo e o que muda em 2027', icon: <Landmark className="h-4 w-4" aria-hidden /> },
   { id: 'versoes', label: 'Versões e atualizações', hint: 'Qual versão de cada Guia está em uso', icon: <CloudDownload className="h-4 w-4" aria-hidden /> },
 ];
 
@@ -193,6 +195,7 @@ export const GuiasPage: React.FC = () => {
         {section === 'registros' && <RegistrosView sped={sped} initial={focusRegistro} onRulesChanged={reload} />}
         {section === 'regras' && <RegrasView sped={sped} onChanged={reload} />}
         {section === 'aliquotas' && <AliquotasView />}
+        {section === 'reforma' && <ReformaView />}
         {section === 'versoes' && <VersoesView resumos={resumos} onChanged={reload} />}
       </div>
     </div>
