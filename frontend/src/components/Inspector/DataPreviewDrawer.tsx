@@ -11,6 +11,7 @@ import {
   Copy,
   Database,
   Filter,
+  MousePointerClick,
   Search,
   Square,
   Table2,
@@ -20,9 +21,8 @@ import {
 import { Term } from '../Glossary/Term';
 import { columnTitle, SITUACAO_TEXT } from '../../content/labels';
 import { glossaryForColumn } from '../../content/glossary';
-import { IcmsWaterfall, canExplainIcms } from '../../features/explain/IcmsWaterfall';
 import { ApprovalFunnel } from '../../features/funnel/ApprovalFunnel';
-import { LineagePanel } from '../../features/lineage/LineagePanel';
+import { RowInsightPanel, rowIsExplainable } from '../../features/insight/RowInsightPanel';
 import { useMode } from '../../features/mode/ModeContext';
 import { fiscowApi } from '../../services/api';
 import type {
@@ -43,17 +43,18 @@ interface DataPreviewDrawerProps {
   revealPersonal: boolean;
 }
 
-type SidePanel = { kind: 'lineage'; key: Record<string, string | number> } | { kind: 'icms'; row: Record<string, unknown> };
-
-/** Chave de origem da linha para a linhagem: NF-e (chave + item) ou SPED (arquivo + linha). */
-function lineageKey(row: Record<string, unknown>): Record<string, string | number> | null {
-  if (typeof row.chave_nfe === 'string' && typeof row.n_item === 'number') {
-    return { chave_nfe: row.chave_nfe, n_item: row.n_item };
-  }
-  if (typeof row.arquivo === 'string' && typeof row.linha === 'number') {
-    return { arquivo: row.arquivo, linha: row.linha };
-  }
-  return null;
+/** Rótulo curto de uma linha para o cabeçalho do painel "Entender esta linha". */
+function describeRow(row: Record<string, unknown>): string {
+  const nota = row.numero_nf ?? row.c100_NUM_DOC ?? row.NUM_DOC;
+  const item = row.n_item ?? row.NUM_ITEM;
+  const prod = row.x_prod ?? row.COD_ITEM;
+  const parts = [
+    nota !== undefined && nota !== null ? `Nota ${String(nota)}` : null,
+    item !== undefined && item !== null ? `item ${String(item)}` : null,
+    prod ? String(prod) : null,
+    typeof row.linha === 'number' ? `linha ${row.linha}` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Linha selecionada';
 }
 
 type DataTab = 'approved' | 'excluded' | 'quality';
@@ -72,8 +73,12 @@ const PRIORITY_COLUMNS = [
   'p_icms',
   'aliquota_esperada',
   'v_icms',
-  'icms_esperado',
-  'diferenca_icms',
+  'tributo',
+  'base_calculo',
+  'aliquota_aplicada',
+  'valor_destacado',
+  'valor_esperado',
+  'diferenca',
   'situacao_fiscal',
   'regra_id',
   'chave_nfe',
@@ -95,7 +100,8 @@ function isNumericColumn(col: string): boolean {
   return (
     col.startsWith('v_') ||
     col.startsWith('total_') ||
-    col.includes('icms_esperado') ||
+    ['base_calculo', 'valor_destacado', 'valor_esperado', 'diferenca', 'aliquota_aplicada'].includes(col) ||
+    col.startsWith('VL_') ||
     col.includes('diferenca') ||
     col === 'p_icms' ||
     col === 'aliquota_esperada' ||
@@ -121,7 +127,9 @@ function formatCellValue(column: string, value: unknown): string {
     if (
       column.startsWith('v_') ||
       column.startsWith('total_v_') ||
-      column.includes('icms_esperado') ||
+      ['base_calculo', 'valor_destacado', 'valor_esperado'].includes(column) ||
+      column.startsWith('VL_') ||
+      column.startsWith('total_VL_') ||
       column.includes('diferenca') ||
       column === 'total_v_icms'
     ) {
@@ -151,11 +159,28 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   revealPersonal,
 }) => {
   const { mode, isEssencial } = useMode();
-  const [sidePanel, setSidePanel] = useState<SidePanel | null>(null);
-  const openSidePanel = (panel: SidePanel) => {
-    setSidePanel(panel);
-    // Painéis explicativos precisam de altura para ser lidos sem rolagem
+  const [insightOpen, setInsightOpen] = useState(false);
+  const [hintSeen, setHintSeen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('fiscow.row_hint.v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  /** Clicar numa linha abre o painel "Entender esta linha" (Spec 0006, H5). */
+  const openInsight = (idx: number) => {
+    setSelectedRowIdx(idx);
+    setInsightOpen(true);
+    // O painel precisa de altura para ser lido sem rolagem
     setDrawerHeight((h) => Math.max(h, 470));
+    if (!hintSeen) {
+      setHintSeen(true);
+      try {
+        window.localStorage.setItem('fiscow.row_hint.v1', '1');
+      } catch {
+        // preferência só desta sessão
+      }
+    }
   };
   const dataNodes = nodes.filter((n) => n.type !== 'note');
   const activeNodeId =
@@ -200,7 +225,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     setSelectedRowIdx(null);
     setSortCol(null);
     setOpenFilterCol(null);
-    setSidePanel(null);
+    setInsightOpen(false);
   }, [activeNodeId, tab, runId]);
 
   useEffect(() => {
@@ -326,7 +351,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
 
   const selectedRow =
     selectedRowIdx !== null ? (processedRows[selectedRowIdx] as Record<string, unknown> | undefined) ?? null : null;
-  const selectedLineageKey = selectedRow ? lineageKey(selectedRow) : null;
+  const explainable = page ? page.rows.some((r) => rowIsExplainable(r)) : false;
 
   const handleHeaderClick = (col: string) => {
     if (sortCol !== col) {
@@ -405,7 +430,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         </button>
 
         <span className="text-[11px] text-brand-muted">
-          {runId ? `Execução: ${runId}` : 'Execute o fluxo para visualizar os registros'}
+          {runId ? 'Clique para abrir a tabela' : 'Execute o fluxo para visualizar os registros'}
         </span>
       </div>
     );
@@ -544,27 +569,27 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
       {summary?.node_type === 'legal_rule_apply' && tab !== 'quality' && (
         <div className="grid grid-cols-4 gap-2 border-b border-brand-border bg-brand-background px-3 py-1.5 text-[11px]">
           <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-surface px-2.5 py-1">
-            <span className="text-brand-muted">Base ICMS</span>
+            <span className="text-brand-muted">Base de cálculo</span>
             <strong className="font-mono text-brand-secondary">
-              {fmtBrl(summary.metrics.total_bc_icms)}
+              {fmtBrl(summary.metrics.total_base)}
             </strong>
           </div>
           <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-surface px-2.5 py-1">
-            <span className="text-brand-muted">ICMS Nota</span>
+            <span className="text-brand-muted">{String(summary.metrics.tributo ?? "Imposto")} na nota</span>
             <strong className="font-mono text-brand-secondary">
-              {fmtBrl(summary.metrics.total_icms_destacado)}
+              {fmtBrl(summary.metrics.total_destacado)}
             </strong>
           </div>
           <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-surface px-2.5 py-1">
-            <span className="text-brand-muted">ICMS Regra</span>
+            <span className="text-brand-muted">{String(summary.metrics.tributo ?? "Imposto")} esperado</span>
             <strong className="font-mono text-brand-secondary">
-              {fmtBrl(summary.metrics.total_icms_esperado)}
+              {fmtBrl(summary.metrics.total_esperado)}
             </strong>
           </div>
           <div className="flex items-center justify-between rounded-md border border-brand-border bg-brand-surface px-2.5 py-1">
             <span className="text-brand-muted">Diferença</span>
             <strong className="font-mono text-status-warning">
-              {fmtBrl(summary.metrics.total_diferenca_icms)}
+              {fmtBrl(summary.metrics.total_diferenca)}
             </strong>
           </div>
         </div>
@@ -584,30 +609,13 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         />
       )}
 
-      {selectedRow && runId && tab !== 'quality' && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-brand-border bg-brand-primary/10 px-3 py-1.5 text-[11px]" aria-live="polite">
-          <span className="font-semibold text-brand-secondary">Linha selecionada:</span>
-          {selectedLineageKey && (
-            <button
-              type="button"
-              onClick={() => openSidePanel({ kind: 'lineage', key: selectedLineageKey })}
-              className="rounded-md border border-brand-primary/50 bg-brand-surface px-2 py-0.5 font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
-            >
-              De onde veio?
-            </button>
-          )}
-          {canExplainIcms(selectedRow) && (
-            <button
-              type="button"
-              onClick={() => openSidePanel({ kind: 'icms', row: selectedRow })}
-              className="rounded-md border border-brand-primary/50 bg-brand-surface px-2 py-0.5 font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
-            >
-              Entender o cálculo
-            </button>
-          )}
-          {!selectedLineageKey && !canExplainIcms(selectedRow) && (
-            <span className="text-brand-muted">Esta tabela é um resumo; selecione uma linha de nota ou item para ver o caminho.</span>
-          )}
+      {runId && tab !== 'quality' && explainable && !insightOpen && (
+        <div className="flex items-center gap-2 border-b border-brand-border bg-brand-primary/10 px-3 py-1.5 text-[11px] text-brand-secondary">
+          <MousePointerClick className="h-3.5 w-3.5 text-brand-primary" aria-hidden />
+          <span>
+            <strong>Dica:</strong> clique em qualquer linha para ver <strong>de onde ela veio</strong>
+            {summary?.node_type === 'legal_rule_apply' && <> e <strong>como o imposto foi calculado</strong></>}.
+          </span>
         </div>
       )}
 
@@ -678,15 +686,9 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                           className={`flex min-w-0 flex-1 items-center gap-1 text-[10.5px] transition hover:text-brand-secondary ${
                             numeric ? 'justify-end' : 'justify-start'
                           }`}
-                          title="Clique para ordenar"
+                          title={`Ordenar por "${columnTitle(col, mode)}"`}
                         >
-                          <span className="truncate">
-                            {glossaryForColumn(col) ? (
-                              <Term column={col}>{columnTitle(col, mode)}</Term>
-                            ) : (
-                              columnTitle(col, mode)
-                            )}
-                          </span>
+                          <span className="truncate">{columnTitle(col, mode)}</span>
                           {isSorted ? (
                             sortDir === 'asc' ? (
                               <ArrowUp className="h-3 w-3 shrink-0 text-brand-primary" />
@@ -697,6 +699,9 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                             <ArrowUpDown className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-55" />
                           )}
                         </button>
+
+                        {/* "O que é esta coluna?" — explicação do glossário num ícone próprio */}
+                        {glossaryForColumn(col) && <Term column={col} variant="icon" />}
 
                         {/* Botão de filtro na própria coluna (aparece ao passar o mouse ou quando filtrado) */}
                         <button
@@ -736,7 +741,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                   return (
                     <tr
                       key={idx}
-                      onClick={() => setSelectedRowIdx(isSelected ? null : idx)}
+                      onClick={() => openInsight(idx)}
+                      title="Clique para entender esta linha: de onde veio e como foi calculada"
                       className={`cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-brand-primary/15'
@@ -822,11 +828,13 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
           </div>
         )}
       </div>
-      {sidePanel && runId && sidePanel.kind === 'lineage' && (
-        <LineagePanel runId={runId} rowKey={sidePanel.key} onClose={() => setSidePanel(null)} />
-      )}
-      {sidePanel && sidePanel.kind === 'icms' && (
-        <IcmsWaterfall row={sidePanel.row} onClose={() => setSidePanel(null)} />
+      {insightOpen && selectedRow && runId && (
+        <RowInsightPanel
+          runId={runId}
+          row={selectedRow}
+          rowLabel={describeRow(selectedRow)}
+          onClose={() => setInsightOpen(false)}
+        />
       )}
       </div>
 

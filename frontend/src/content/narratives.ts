@@ -45,11 +45,12 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
     case 'legal_rule_apply': {
       const div = Number(m.itens_divergentes ?? 0);
       const conf = Number(m.itens_conformes ?? 0);
-      const dif = Number(m.total_diferenca_icms ?? 0);
+      const dif = Number(m.total_diferenca ?? 0);
+      const tributo = String(m.tributo ?? 'imposto');
       if (ok === 0) return 'Nenhum item se enquadrou nas regras deste pacote.';
-      if (div === 0) return `Conferi ${plural(ok, 'item', 'itens')}: todos com o ICMS esperado pela regra.`;
+      if (div === 0) return `Conferi ${plural(ok, 'item', 'itens')}: todos com o ${tributo} esperado pela regra.`;
       const sentido = dif > 0 ? 'a mais' : 'a menos';
-      return `Conferi ${plural(ok, 'item', 'itens')}: ${int(conf)} ${conf === 1 ? 'conforme' : 'conformes'} e ${int(div)} com diferença. No total, ${brl(Math.abs(dif))} de ICMS ${sentido} do que a regra indica.`;
+      return `Conferi ${plural(ok, 'item', 'itens')}: ${int(conf)} ${conf === 1 ? 'conforme' : 'conformes'} e ${int(div)} com diferença. No total, ${brl(Math.abs(dif))} de ${tributo} ${sentido} do que a regra indica.`;
     }
     case 'group_aggregate':
       return `Resumi ${plural(entrada, 'registro', 'registros')} em ${plural(ok, 'grupo', 'grupos')}.`;
@@ -57,6 +58,8 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
       return `A consulta devolveu ${plural(ok, 'linha', 'linhas')} a partir de ${int(entrada)}.`;
     case 'export_csv':
       return `${plural(ok, 'linha pronta', 'linhas prontas')} para a planilha.`;
+    case 'lake_publish':
+      return `Tabela "${String(m.tabela ?? '')}" salva no Data Lake com ${plural(Number(m.linhas ?? ok), 'linha', 'linhas')} e a rota de tratamento (${plural(Number(m.rota_passos ?? 0), 'passo', 'passos')}).`;
     case 'dossier_export':
       return `Relatório montado com ${plural(ok, 'linha', 'linhas')} de memória de cálculo.`;
     default:

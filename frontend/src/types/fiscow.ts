@@ -7,6 +7,7 @@ export type NodeType =
   | 'sql_transform'
   | 'export_csv'
   | 'dossier_export'
+  | 'lake_publish'
   | 'note';
 
 export type CompanySector =
@@ -111,8 +112,14 @@ export interface LegalRule {
   vigencia_inicio: string;
   vigencia_fim?: string | null;
   condicoes: FilterCondition[];
-  aliquota_esperada: number;
+  aliquota_esperada?: number | null;
+  /** Conferência de consistência: usa a alíquota informada nesta coluna. */
+  aliquota_do_campo?: string | null;
   tolerancia_valor: number;
+  tributo?: string | null;
+  campo_base?: string | null;
+  campo_valor?: string | null;
+  campo_aliquota?: string | null;
 }
 
 export interface LegalRulePack {
@@ -121,7 +128,13 @@ export interface LegalRulePack {
   versao: string;
   tributo: string;
   descricao: string;
+  campo_base: string;
+  campo_valor: string;
+  campo_aliquota?: string | null;
+  aplica_em: string;
   regras: LegalRule[];
+  editado_em?: string | null;
+  origem: 'padrao' | 'editado' | 'novo';
 }
 
 export interface NodePosition {
@@ -244,6 +257,7 @@ export interface LakeTableInfo {
   row_count: number;
   columns: string[];
   published_at: string;
+  tem_rota?: boolean;
 }
 
 export interface SavedQuery {
@@ -417,6 +431,115 @@ export interface ExclusionReason {
   motivo: string;
   regra_id: string;
   quantidade: number;
+}
+
+// ── Rota de tratamento (Spec 0005) ──────────────────────────────────────────
+export interface RotaOrigem {
+  tipo: string;
+  referencia: string;
+  sha256: string;
+  detalhes: string;
+}
+
+export interface RotaPasso {
+  ordem: number;
+  node_id: string;
+  tipo: NodeType;
+  titulo: string;
+  o_que_fez: string;
+  configuracao: string[];
+  regras: string[];
+  entradas: number;
+  saidas: number;
+  excluidos: number;
+  duracao_ms: number;
+}
+
+export interface RotaTratamento {
+  tabela: string;
+  fluxo_id: string;
+  fluxo_nome: string;
+  run_id: string;
+  gerada_em: string;
+  versao_fiscow: string;
+  origens: RotaOrigem[];
+  passos: RotaPasso[];
+  linhas: number;
+  colunas: string[];
+}
+
+// ── Guias SPED (Spec 0004) ──────────────────────────────────────────────────
+export type SpedKind = 'efd_icms_ipi' | 'efd_contribuicoes';
+export type RuleSeverity = 'error' | 'warning' | 'info';
+
+export interface GuiaResumo {
+  sped: SpedKind;
+  nome: string;
+  versao_guia: string;
+  fonte: string;
+  total_registros: number;
+  total_campos: number;
+  total_regras: number;
+  regras_editadas: number;
+  blocos: { bloco: string; nome: string; descricao: string }[];
+}
+
+export interface GuiaRegistroResumo {
+  codigo: string;
+  titulo: string;
+  nivel: number | null;
+  bloco: string;
+  campos: number;
+  regras: number;
+}
+
+export interface GuiaCampo {
+  posicao: number;
+  nome: string;
+  descricao: string;
+  tipo: string | null;
+  tamanho: string | null;
+  decimais: number | null;
+  obrig_entrada: string | null;
+  obrig_saida: string | null;
+  regras_texto: string;
+}
+
+export interface GuiaRegra {
+  id: string;
+  tipo: string;
+  registro: string;
+  campo: string;
+  valores: string[];
+  filho: string;
+  campo_filho: string;
+  registro_ref: string;
+  campo_ref: string;
+  origem: 'guia' | 'fiscow';
+  titulo: string;
+  explicacao: string;
+  texto_oficial: string;
+  ativa: boolean;
+  severidade: RuleSeverity;
+  tolerancia: number;
+  editada: boolean;
+}
+
+export interface GuiaRegistro {
+  codigo: string;
+  titulo: string;
+  descricao: string;
+  validacao_registro: string;
+  nivel: number | null;
+  ocorrencia: string;
+  campos: GuiaCampo[];
+  regras: GuiaRegra[];
+}
+
+export interface RegraEdicao {
+  ativa?: boolean;
+  severidade?: RuleSeverity;
+  tolerancia?: number;
 }
 
 export interface PyWebViewDesktopApi {

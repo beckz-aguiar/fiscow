@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Code2,
+  Database,
   FileSpreadsheet,
   FileText,
   FileUp,
@@ -31,6 +32,7 @@ const PALETTE_ITEMS: { type: NodeType; icon: React.ReactNode; especialistaOnly?:
   { type: 'legal_rule_apply', icon: <Scale className="h-4 w-4" /> },
   { type: 'group_aggregate', icon: <Layers className="h-4 w-4" /> },
   { type: 'sql_transform', icon: <Code2 className="h-4 w-4" />, especialistaOnly: true },
+  { type: 'lake_publish', icon: <Database className="h-4 w-4" /> },
   { type: 'export_csv', icon: <FileSpreadsheet className="h-4 w-4" /> },
   { type: 'dossier_export', icon: <FileText className="h-4 w-4" /> },
   { type: 'note', icon: <StickyNote className="h-4 w-4" /> },

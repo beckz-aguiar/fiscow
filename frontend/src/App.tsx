@@ -26,6 +26,7 @@ import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
+import { GuiasPage } from './features/guias/GuiasPage';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
 import { PrivacyBadge } from './features/privacy/PrivacyBadge';
@@ -146,6 +147,18 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       position: { x, y },
     };
   }
+  if (type === 'lake_publish') {
+    return {
+      id,
+      type,
+      label: `Tabela tratada ${index}`,
+      descricao_simples:
+        'Grava o resultado da etapa anterior no Data Lake com a rota de tratamento (de onde veio e o que foi feito).',
+      base_legal: { dispositivo_legal: '' },
+      config: { table_name: `tabela_tratada_${index}`, descricao: '' },
+      position: { x, y },
+    };
+  }
   if (type === 'dossier_export') {
     return {
       id,
@@ -185,6 +198,7 @@ export const App: React.FC = () => {
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [trailsOpen, setTrailsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
   const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
     open: false,
     source: 'exemplo',
@@ -313,7 +327,7 @@ export const App: React.FC = () => {
     setError(null);
     setStatusNotice(null);
     try {
-      const response = await fiscowApi.runFlow(graph, theme);
+      const response = await fiscowApi.runFlow(graph, theme, lakeDir || undefined);
       setRunId(response.run_id);
       setSummaries(response.nodes);
       setDossier(response.dossier ?? null);
@@ -322,13 +336,13 @@ export const App: React.FC = () => {
       if (!selectedNodeId && response.execution_order.length > 0) {
         setSelectedNodeId(response.execution_order[0]);
       }
-      setStatusNotice(`Fluxo concluído (${response.run_id})`);
+      setStatusNotice('Fluxo concluído.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao executar o fluxo.');
     } finally {
       setRunning(false);
     }
-  }, [graph, theme, selectedNodeId]);
+  }, [graph, theme, selectedNodeId, lakeDir]);
 
   const handleOpenDossier = useCallback(async () => {
     if (!dossier) return;
@@ -591,6 +605,35 @@ export const App: React.FC = () => {
             </span>
           </div>
 
+          {/* Abas principais: Estúdio (canvas) e Guias SPED */}
+          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
+            {(
+              [
+                { id: 'estudio', label: 'Estúdio' },
+                { id: 'guias', label: 'Guias SPED' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  // Regras e alíquotas podem ter sido editadas nos Guias
+                  if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
+                }}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+                  activeTab === tab.id
+                    ? 'bg-brand-primary/10 text-brand-primary'
+                    : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
           <span className="h-4 w-px bg-brand-border" />
 
           {/* Menu Agrupado */}
@@ -598,10 +641,10 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                menuOpen
-                  ? 'border-brand-primary bg-brand-background text-brand-secondary'
-                  : 'border-brand-border bg-brand-background text-brand-secondary hover:border-brand-primary'
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-secondary transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+                menuOpen ? 'bg-brand-background' : 'hover:bg-brand-background'
               }`}
             >
               <Menu className="h-3.5 w-3.5 text-brand-primary" />
@@ -823,7 +866,13 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Corpo Principal: Paleta Esquerda + Canvas Central/Gaveta de Dados + Inspetor Direito */}
+      {/* Aba "Guias SPED": consulta didática e edição das regras que rodam no Estúdio */}
+      {activeTab === 'guias' ? (
+        <main className="min-h-0 flex-1">
+          <GuiasPage />
+        </main>
+      ) : (
+      /* Corpo Principal: Paleta Esquerda + Canvas Central/Gaveta de Dados + Inspetor Direito */
       <div className="flex min-h-0 flex-1">
         <NodePalette
           onAddNode={(type) => handleAddNode(type)}
@@ -905,9 +954,11 @@ export const App: React.FC = () => {
             }}
             onOpenDossier={() => void handleOpenDossier()}
             onOpenSpedExplorer={(source) => setSpedExplorer({ open: true, source })}
+            onOpenGuias={() => setActiveTab('guias')}
           />
         )}
       </div>
+      )}
 
       {/* Vaquinha Guia flutuante no canto inferior direito */}
       <CowGuide
