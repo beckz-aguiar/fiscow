@@ -678,7 +678,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         ) : !runId ? (
           <div className="flex h-full items-center justify-center text-xs text-brand-muted">
             Clique em <strong className="mx-1 text-brand-secondary">Executar fluxo</strong> para
-            explorar os registros desta caixa.
+            explorar os registros desta ferramenta.
           </div>
         ) : loading ? (
           <div className="flex h-full items-center justify-center text-xs text-brand-muted">
@@ -847,8 +847,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-brand-muted">
             {tab === 'approved'
-              ? 'Nenhum registro aprovado nesta caixa.'
-              : 'Nenhum registro excluído nesta caixa.'}
+              ? 'Nenhum registro aprovado nesta ferramenta.'
+              : 'Nenhum registro excluído nesta ferramenta.'}
           </div>
         )}
       </div>

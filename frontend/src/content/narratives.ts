@@ -64,6 +64,20 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
       return `Tabela "${String(m.tabela ?? '')}" salva no Data Lake com ${plural(Number(m.linhas ?? ok), 'linha', 'linhas')} e a rota de tratamento (${plural(Number(m.rota_passos ?? 0), 'passo', 'passos')}).`;
     case 'dossier_export':
       return `Relatório montado com ${plural(ok, 'linha', 'linhas')} de memória de cálculo.`;
+    case 'formula': {
+      const cols = Array.isArray(m.colunas_criadas) ? (m.colunas_criadas as string[]) : [];
+      return `Calculei ${plural(cols.length, 'coluna', 'colunas')} (${cols.join(', ')}) em ${plural(ok, 'linha', 'linhas')}.`;
+    }
+    case 'select_columns':
+      return `Deixei ${plural(Number(m.colunas_saida ?? 0), 'coluna', 'colunas')} na tabela.`;
+    case 'sort_rows':
+      return `Ordenei ${plural(ok, 'linha', 'linhas')} por ${plural(Number(m.criterios ?? 0), 'critério', 'critérios')}.`;
+    case 'rank_rows':
+      return `Dei a posição de ${plural(ok, 'linha', 'linhas')} na coluna ${String(m.coluna_posicao ?? '')}.`;
+    case 'data_cleaning':
+      return fora > 0
+        ? `Apliquei ${plural(Number(m.tratamentos ?? 0), 'tratamento', 'tratamentos')}; ${plural(fora, 'linha foi removida', 'linhas foram removidas')} (veja Excluídos).`
+        : `Apliquei ${plural(Number(m.tratamentos ?? 0), 'tratamento', 'tratamentos')} em ${plural(ok, 'linha', 'linhas')}.`;
     default:
       return null;
   }

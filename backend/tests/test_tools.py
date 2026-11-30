@@ -455,3 +455,31 @@ def test_existing_aggregate_and_filter_keep_their_behavior() -> None:
     assert (
         out.nodes["agrupar"].approved_count > 0
     )  # modo clássico (sem "agregacoes") continua igual
+
+
+def test_filter_converts_typed_text_to_the_column_type() -> None:
+    from datetime import date
+
+    from app.engine.tools.registry import coerce_filter_value
+
+    assert coerce_filter_value("1.500,50", pl.Float64()) == 1500.5
+    assert coerce_filter_value("2500", pl.Int64()) == 2500.0
+    assert coerce_filter_value(["1,5", "2"], pl.Float64()) == [1.5, 2.0]
+    assert coerce_filter_value("31/12/2024", pl.Date()) == date(2024, 12, 31)
+    assert coerce_filter_value("SP", pl.Utf8()) == "SP"
+    erros = validate_filter(
+        {"conditions": [{"campo": "valor", "operador": "gt", "valor": "abc"}]}, SCHEMA
+    )
+    assert erros and "não é um número" in erros[0]
+
+
+def test_filter_with_text_value_on_numeric_column_runs(tmp_path: Path) -> None:
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    graph = _chain(_db(tmp_path))
+    for n in graph.nodes:
+        if n.id == "filtro":
+            n.config["conditions"] = [{"campo": "total", "operador": "gte", "valor": "2.500,00"}]
+            n.config["logica"] = "e"
+    run = execute_graph(graph, runs_dir=runs, lake_dir=tempfile.mkdtemp())
+    assert sorted(_table(run.run_id, runs, "filtro")["total"].to_list()) == [2500.0, 2700.0]

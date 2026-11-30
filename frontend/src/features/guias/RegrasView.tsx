@@ -81,7 +81,7 @@ export const RegrasView: React.FC<{ sped: SpedKind; onChanged: () => void }> = (
           <h2 className="text-base font-extrabold text-brand-secondary">Regras de validação</h2>
           <p className="mt-1 max-w-2xl text-brand-muted">
             Extraídas automaticamente do Guia Prático oficial. Desligue, mude a severidade ou a tolerância:
-            o Explorador SPED e a caixa "Trazer arquivo SPED" passam a usar a sua versão.
+            o Explorador SPED e a ferramenta "Trazer arquivo SPED" passam a usar a sua versão.
           </p>
         </div>
         <button

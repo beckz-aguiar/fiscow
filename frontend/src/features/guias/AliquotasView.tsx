@@ -69,7 +69,7 @@ export const AliquotasView: React.FC = () => {
     try {
       await fiscowApi.saveRulePack(draft);
       await load(draft.pack_id);
-      setMsg('Pacote salvo. A caixa "Conferir impostos" usa esta versão na próxima execução.');
+      setMsg('Pacote salvo. A ferramenta "Conferir impostos" usa esta versão na próxima execução.');
     } catch (err) {
       setMsg(err instanceof Error ? `Não foi possível salvar: ${err.message}` : 'Não foi possível salvar.');
     } finally {

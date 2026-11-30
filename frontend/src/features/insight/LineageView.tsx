@@ -65,7 +65,7 @@ export const LineageView: React.FC<{ runId: string; rowKey: Record<string, strin
   if (!data) return <p className="text-brand-muted">Reconstruindo o caminho...</p>;
 
   return (
-    <ol className="space-y-1" aria-label="Caminho da linha pelas caixas">
+    <ol className="space-y-1" aria-label="Caminho da linha pelas ferramentas">
       <li className="flex items-center gap-2 rounded-lg border border-brand-border bg-brand-background px-2.5 py-2">
         <FileText className="h-4 w-4 text-brand-primary" aria-hidden />
         <div className="min-w-0">

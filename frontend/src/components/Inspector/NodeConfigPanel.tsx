@@ -7,20 +7,18 @@ import {
   FileText,
   FileUp,
   FolderOpen,
-  Plus,
   Scale,
   Table2,
-  Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
 import { DatabaseSourcePanel, SourceSwitch, convertIngestNode } from '../../features/database/DatabaseSource';
+import { ToolPanelRouter } from '../../features/tools/ToolPanelRouter';
 import type {
   DirectoryInspectResponse,
-  FilterCondition,
-  FilterOperator,
+  GraphDefinition,
   LegalRulePack,
   NodeDefinition,
   NodeExecutionSummary,
@@ -30,6 +28,9 @@ interface NodeConfigPanelProps {
   node: NodeDefinition | null;
   runId: string | null;
   summary?: NodeExecutionSummary;
+  /** Fluxo e resumos da última execução: alimentam as colunas de entrada das ferramentas. */
+  graph: GraphDefinition | null;
+  summaries: Record<string, NodeExecutionSummary>;
   rulePacks: LegalRulePack[];
   hasDossier: boolean;
   onClose: () => void;
@@ -78,23 +79,12 @@ const FILTER_FIELDS = [
   { value: 'numero_nf', label: 'numero_nf (Número NF-e)' },
 ];
 
-const FILTER_OPERATORS: { value: FilterOperator; label: string }[] = [
-  { value: 'eq', label: 'igual a' },
-  { value: 'neq', label: 'diferente de' },
-  { value: 'in', label: 'está na lista' },
-  { value: 'not_in', label: 'fora da lista' },
-  { value: 'gt', label: 'maior que' },
-  { value: 'gte', label: 'maior ou igual' },
-  { value: 'lt', label: 'menor que' },
-  { value: 'lte', label: 'menor ou igual' },
-  { value: 'contains', label: 'contém texto' },
-  { value: 'not_null', label: 'não vazio' },
-];
-
 export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   node,
   runId,
   summary,
+  graph,
+  summaries,
   rulePacks,
   hasDossier,
   onClose,
@@ -233,37 +223,6 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
     }
   };
 
-  // Condições do Filtro Auditável
-  const conditions = (node.config.conditions as FilterCondition[] | undefined) ?? [];
-
-  const updateConditions = (next: FilterCondition[]) => {
-    onUpdateNode(node.id, (prev) => ({
-      ...prev,
-      config: { ...prev.config, conditions: next },
-    }));
-  };
-
-  const handleConditionChange = (idx: number, patch: Partial<FilterCondition>) => {
-    const next = conditions.map((c, i) => (i === idx ? { ...c, ...patch } : c));
-    updateConditions(next);
-  };
-
-  const handleAddCondition = () => {
-    updateConditions([
-      ...conditions,
-      {
-        campo: 'cfop',
-        operador: 'in',
-        valor: ['5102', '6102'],
-        motivo_exclusao: 'Registro fora da condição definida no filtro',
-      },
-    ]);
-  };
-
-  const handleRemoveCondition = (idx: number) => {
-    updateConditions(conditions.filter((_, i) => i !== idx));
-  };
-
   const selectedPackId = String(node.config.rule_pack ?? 'exemplo_revisao_icms');
   const activePack = rulePacks.find((p) => p.pack_id === selectedPackId);
 
@@ -285,7 +244,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       <div className="flex items-center justify-between border-b border-brand-border px-4 py-2.5">
         <div className="min-w-0">
           <div className="text-[10px] font-bold uppercase tracking-wider text-brand-primary">
-            Configuração da Caixa
+            Configuração da ferramenta
           </div>
           <input
             type="text"
@@ -555,127 +514,25 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
           </div>
         )}
 
-        {node.type === 'audit_filter' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-brand-secondary">Condições do Filtro</span>
-              <button
-                type="button"
-                onClick={handleAddCondition}
-                className="inline-flex items-center gap-1 rounded-md bg-brand-primary px-2 py-1 text-[11px] font-bold text-brand-background hover:opacity-95"
-              >
-                <Plus className="h-3 w-3" />
-                Condição
-              </button>
-            </div>
-
-            {conditions.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-brand-border bg-brand-background p-3 text-center text-[11px] text-brand-muted">
-                Nenhuma condição definida. Todos os registros passarão sem exclusões.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {conditions.map((cond, idx) => {
-                  const isListOp = cond.operador === 'in' || cond.operador === 'not_in';
-                  const displayVal = Array.isArray(cond.valor)
-                    ? cond.valor.join(', ')
-                    : String(cond.valor ?? '');
-
-                  return (
-                    <div
-                      key={idx}
-                      className="space-y-2 rounded-xl border border-brand-border bg-brand-background p-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase text-brand-muted">
-                          Regra #{idx + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCondition(idx)}
-                          className="text-brand-muted hover:text-status-excluded"
-                          title="Remover condição"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-
-                      <select
-                        value={cond.campo}
-                        onChange={(e) => handleConditionChange(idx, { campo: e.target.value })}
-                        className="w-full rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
-                      >
-                        {![...FILTER_FIELDS, ...SPED_FILTER_FIELDS].some(
-                          (f) => f.value === cond.campo,
-                        ) && <option value={cond.campo}>{cond.campo}</option>}
-                        <optgroup label="Notas fiscais (XML)">
-                          {FILTER_FIELDS.map((f) => (
-                            <option key={f.value} value={f.value}>
-                              {f.label}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="SPED (EFD)">
-                          {SPED_FILTER_FIELDS.map((f) => (
-                            <option key={f.value} value={f.value}>
-                              {f.label}
-                            </option>
-                          ))}
-                        </optgroup>
-                      </select>
-
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <select
-                          value={cond.operador}
-                          onChange={(e) =>
-                            handleConditionChange(idx, {
-                              operador: e.target.value as FilterOperator,
-                            })
-                          }
-                          className="rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
-                        >
-                          {FILTER_OPERATORS.map((op) => (
-                            <option key={op.value} value={op.value}>
-                              {op.label}
-                            </option>
-                          ))}
-                        </select>
-
-                        {cond.operador !== 'is_null' && cond.operador !== 'not_null' && (
-                          <input
-                            type="text"
-                            value={displayVal}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              const parsed = isListOp
-                                ? raw
-                                    .split(',')
-                                    .map((s) => s.trim())
-                                    .filter(Boolean)
-                                : raw;
-                              handleConditionChange(idx, { valor: parsed });
-                            }}
-                            placeholder={isListOp ? '5102, 6102' : 'AUTORIZADA'}
-                            className="rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
-                          />
-                        )}
-                      </div>
-
-                      <input
-                        type="text"
-                        value={cond.motivo_exclusao ?? ''}
-                        onChange={(e) =>
-                          handleConditionChange(idx, { motivo_exclusao: e.target.value })
-                        }
-                        placeholder="Motivo gravado na Trilha de Exclusões"
-                        className="w-full rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+        {(node.type === 'audit_filter' ||
+          node.type === 'group_aggregate' ||
+          node.type === 'formula' ||
+          node.type === 'select_columns' ||
+          node.type === 'sort_rows' ||
+          node.type === 'rank_rows' ||
+          node.type === 'data_cleaning') && (
+          <ToolPanelRouter
+            key={node.id}
+            node={node}
+            graph={graph}
+            runId={runId}
+            summaries={summaries}
+            onUpdateNode={onUpdateNode}
+            filterSuggestions={[
+              { grupo: 'Notas fiscais (XML)', campos: FILTER_FIELDS },
+              { grupo: 'SPED (EFD)', campos: SPED_FILTER_FIELDS },
+            ]}
+          />
         )}
 
         {/* === 3. REGRA FISCAL YAML === */}
@@ -747,48 +604,6 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
           </div>
         )}
 
-        {/* === 3.5 AGRUPAR / TOTALIZAR === */}
-        {node.type === 'group_aggregate' && (
-          <div className="space-y-3">
-            <div className="font-bold text-brand-secondary">Agrupar registros por:</div>
-            <p className="text-[11px] text-brand-muted">
-              Totaliza automaticamente quantidade de itens, valor dos produtos, base ICMS, ICMS
-              destacado, ICMS esperado e diferença.
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {['cfop', 'uf_emit', 'uf_dest', 'ncm', 'cst_icms', 'status_nfe', 'situacao_fiscal'].map(
-                (col) => {
-                  const current =
-                    (node.config.group_by as string[] | undefined) ?? ['cfop', 'uf_dest'];
-                  const active = current.includes(col);
-                  return (
-                    <button
-                      key={col}
-                      type="button"
-                      onClick={() => {
-                        const next = active
-                          ? current.filter((c) => c !== col)
-                          : [...current, col];
-                        onUpdateNode(node.id, (prev) => ({
-                          ...prev,
-                          config: { ...prev.config, group_by: next },
-                        }));
-                      }}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
-                        active
-                          ? 'border-brand-primary bg-brand-primary text-brand-background'
-                          : 'border-brand-border bg-brand-background text-brand-muted hover:text-brand-text'
-                      }`}
-                    >
-                      {col}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-          </div>
-        )}
-
         {/* === 3.6 CONSULTA SQL === */}
         {node.type === 'sql_transform' && (
           <div className="space-y-2.5">
@@ -810,7 +625,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
               className="w-full rounded-lg border border-brand-border bg-brand-background p-2.5 font-mono text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
             />
             <p className="text-[11px] text-brand-muted">
-              Somente leitura (<code>SELECT</code> / <code>WITH</code>). Os dados da caixa conectada
+              Somente leitura (<code>SELECT</code> / <code>WITH</code>). Os dados da ferramenta conectada
               ficam disponíveis na tabela <code>input</code>.
             </p>
           </div>
@@ -892,7 +707,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
             <p className="leading-snug text-brand-text">
               Guarda o resultado da etapa anterior no <strong>Data Lake</strong> (Parquet, com CPF
               mascarado) junto com a <strong>rota de tratamento</strong>: arquivos de origem com
-              código de integridade, cada caixa percorrida, regras e contagens.
+              código de integridade, cada ferramenta percorrida, regras e contagens.
             </p>
             <label className="block">
               <span className="mb-1 block font-semibold text-brand-secondary">Nome da tabela</span>

@@ -8,6 +8,7 @@ O painel do Estúdio usa ``validate_tool`` para mostrar os mesmos erros antes de
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 import polars as pl
@@ -61,6 +62,43 @@ def _familia(dtype: pl.DataType) -> str:
     return "texto"
 
 
+def _converte_um(valor: Any, familia: str) -> Any:
+    if not isinstance(valor, str):
+        return valor
+    texto = valor.strip()
+    if familia == "numero":
+        normal = texto.replace(".", "").replace(",", ".") if "," in texto else texto
+        try:
+            return float(normal)
+        except ValueError:
+            raise ValueError(f"'{valor}' não é um número (use, por exemplo, 1500 ou 1.500,50).") from None
+    if familia == "data":
+        for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+            try:
+                return datetime.strptime(texto, fmt).date()
+            except ValueError:
+                continue
+        raise ValueError(f"'{valor}' não é uma data (use 31/12/2024 ou 2024-12-31).")
+    if familia == "logico":
+        mapa = {"verdadeiro": True, "sim": True, "true": True, "falso": False, "nao": False, "não": False, "false": False}
+        if texto.lower() not in mapa:
+            raise ValueError(f"'{valor}' não é Verdadeiro/Falso.")
+        return mapa[texto.lower()]
+    return valor
+
+
+def coerce_filter_value(valor: Any, dtype: pl.DataType) -> Any:
+    """Converte o valor digitado no painel (texto) para o tipo da coluna, sem adivinhar.
+
+    Números aceitam vírgula decimal; datas aceitam dd/mm/aaaa ou aaaa-mm-dd. Valor que não
+    converte gera erro claro (ValueError) em vez de comparação silenciosamente falsa.
+    """
+    familia = _familia(dtype)
+    if isinstance(valor, list):
+        return [_converte_um(v, familia) for v in valor]
+    return _converte_um(valor, familia)
+
+
 def validate_filter(config: dict[str, Any], schema: Schema) -> list[str]:
     erros = []
     conds = config.get("conditions") or []
@@ -79,8 +117,14 @@ def validate_filter(config: dict[str, Any], schema: Schema) -> list[str]:
             erros.append(
                 f"Condição {i}: o operador escolhido não vale para a coluna '{campo}' ({familia})."
             )
-        if op not in {"is_null", "not_null"} and c.get("valor") in (None, "", []):
-            erros.append(f"Condição {i}: informe o valor para comparar.")
+        if op not in {"is_null", "not_null"}:
+            if c.get("valor") in (None, "", []):
+                erros.append(f"Condição {i}: informe o valor para comparar.")
+            elif op != "contains":
+                try:
+                    coerce_filter_value(c.get("valor"), schema[campo])
+                except ValueError as exc:
+                    erros.append(f"Condição {i}: {exc}")
     return erros
 
 

@@ -318,7 +318,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
               ) : (
                 <p className="rounded-lg border border-dashed border-brand-border p-3 text-[11px] text-brand-muted">
                   Nenhuma tabela Parquet publicada ainda. Execute um fluxo e clique em{' '}
-                  <strong>Publicar no Lake</strong> na gaveta de dados de qualquer caixa.
+                  <strong>Publicar no Lake</strong> na gaveta de dados de qualquer ferramenta.
                 </p>
               )}
             </div>

@@ -36,15 +36,22 @@ from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.engine.tools.preparo import aggregation_exprs
-from app.engine.tools.registry import apply_tool, validate_tool
+from app.engine.tools.registry import apply_tool, coerce_filter_value, validate_tool
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.parsers.sqlite_source import read_sqlite_table
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import load_rule_pack
 
 
-def _build_condition_expr(condition: FilterCondition, available_columns: list[str]) -> pl.Expr:
-    """Compila uma FilterCondition declarativa para expressão Polars (sem SQL/eval arbitrário)."""
+def _build_condition_expr(
+    condition: FilterCondition,
+    available_columns: list[str],
+    schema: pl.Schema | None = None,
+) -> pl.Expr:
+    """Compila uma FilterCondition declarativa para expressão Polars (sem SQL/eval arbitrário).
+
+    Com ``schema`` (Filtro, Spec 0009), o valor digitado é convertido para o tipo da coluna.
+    """
     col_name = condition.campo
     if col_name not in available_columns:
         raise GraphValidationError(
@@ -54,6 +61,11 @@ def _build_condition_expr(condition: FilterCondition, available_columns: list[st
     col = pl.col(col_name)
     op = condition.operador
     val = condition.valor
+    if schema is not None and op not in {"contains", "is_null", "not_null"}:
+        try:
+            val = coerce_filter_value(val, schema[col_name])
+        except ValueError as exc:
+            raise GraphValidationError(f"Filtro, coluna '{col_name}': {exc}") from exc
 
     if op == "eq":
         return col.eq(val)
@@ -111,7 +123,7 @@ def _read_parent_dataframe(
 ) -> pl.DataFrame:
     if not parent_ids:
         raise GraphValidationError(
-            f"O nó '{node.id}' ({node.type}) exige pelo menos um nó de entrada conectado."
+            f"A ferramenta '{node.label}' precisa de uma etapa anterior ligada a ela."
         )
     frames = [store.read_node_table(pid, kind="approved") for pid in parent_ids]
     if len(frames) == 1:
@@ -204,12 +216,12 @@ def _execute_ingest_database(
     table = str(node.config.get("table", "")).strip()
     if not db_path or not table:
         raise GraphValidationError(
-            f"Na caixa '{node.label}', escolha o arquivo do banco e a tabela a importar."
+            f"Na ferramenta '{node.label}', escolha o arquivo do banco e a tabela a importar."
         )
     try:
         df, metrics = read_sqlite_table(Path(db_path), table)
     except (FileNotFoundError, ValueError) as exc:
-        raise GraphValidationError(f"Caixa '{node.label}': {exc}") from exc
+        raise GraphValidationError(f"Ferramenta '{node.label}': {exc}") from exc
     store.save_node_tables(node.id, df, df.head(0))
     return NodeExecutionSummary(
         node_id=node.id,
@@ -259,7 +271,7 @@ def _execute_audit_filter(
     reason_exprs: list[pl.Expr] = []
     pass_exprs: list[pl.Expr] = []
     for cond in conditions:
-        cond_expr = _build_condition_expr(cond, input_df.columns).fill_null(False)
+        cond_expr = _build_condition_expr(cond, input_df.columns, input_df.schema).fill_null(False)
         pass_exprs.append(cond_expr)
         reason_text = _default_exclusion_reason(cond)
         reason_exprs.append(

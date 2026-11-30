@@ -128,6 +128,30 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       position: { x, y },
     };
   }
+  // Ferramentas genéricas (Spec 0009): começam sem configuração; o selo "Configurar" avisa
+  const GENERICAS: Partial<Record<NodeType, { label: string; descricao: string; config: Record<string, unknown> }>> = {
+    formula: { label: 'Fórmula', descricao: 'Cria ou recalcula colunas com fórmulas.', config: { formulas: [] } },
+    select_columns: { label: 'Selecionar colunas', descricao: 'Escolhe, ordena, renomeia e converte colunas.', config: { colunas: [], manter_novas: true } },
+    sort_rows: { label: 'Ordenar', descricao: 'Ordena as linhas por uma ou mais colunas.', config: { ordenacao: [] } },
+    rank_rows: {
+      label: 'Ranking',
+      descricao: 'Dá a posição de cada linha pelo valor de uma coluna.',
+      config: { coluna: '', direcao: 'desc', nome_coluna: 'posicao', grupos: [], empate: 'competicao' },
+    },
+    data_cleaning: { label: 'Limpeza de dados', descricao: 'Aplica os tratamentos de limpeza escolhidos.', config: { operacoes: [] } },
+  };
+  const generica = GENERICAS[type];
+  if (generica) {
+    return {
+      id,
+      type,
+      label: `${generica.label} ${index}`,
+      descricao_simples: generica.descricao,
+      base_legal: { dispositivo_legal: '' },
+      config: generica.config,
+      position: { x, y },
+    };
+  }
   if (type === 'group_aggregate') {
     return {
       id,
@@ -403,7 +427,7 @@ export const App: React.FC = () => {
           kind,
           table_name: tableName,
           empresa_ref: graph.company_profile?.razao_social ?? '',
-          descricao: `Publicado da caixa "${node?.label ?? nodeId}" (${kind})`,
+          descricao: `Publicado da ferramenta "${node?.label ?? nodeId}" (${kind})`,
           lake_dir: lakeDir || undefined,
         });
         setStatusNotice(
@@ -638,9 +662,9 @@ export const App: React.FC = () => {
         if (key === 'x') {
           setGraph(removeNodes(graph, [selectedNodeId]));
           setSelectedNodeId(null);
-          setStatusNotice('Caixa recortada. Ctrl+V cola.');
+          setStatusNotice('Ferramenta recortada. Ctrl+V cola.');
         } else {
-          setStatusNotice('Caixa copiada. Ctrl+V cola.');
+          setStatusNotice('Ferramenta copiada. Ctrl+V cola.');
         }
       } else if (mod && key === 'v' && clipboardRef.current && graph) {
         e.preventDefault();
@@ -1060,6 +1084,7 @@ export const App: React.FC = () => {
           onDeleteSelected={() => {
             if (selectedNodeId) handleRemoveNode(selectedNodeId);
           }}
+          selectedType={selectedNode?.type ?? null}
         />
 
         <main className="flex min-w-0 flex-1 flex-col">
@@ -1084,8 +1109,8 @@ export const App: React.FC = () => {
                     Por onde começar?
                   </h2>
                   <p className="mb-4 mt-1 text-xs text-brand-muted">
-                    Escolha uma trilha pronta (com arquivos de exemplo) ou adicione caixas pela
-                    barra à esquerda. Cada caixa faz uma tarefa; ligue uma à outra arrastando a
+                    Escolha uma trilha pronta (com arquivos de exemplo) ou adicione ferramentas pela
+                    barra à esquerda. Cada ferramenta faz uma tarefa; ligue uma à outra arrastando a
                     bolinha da direita para a esquerda da próxima.
                   </p>
                   <TrailCards onPick={(trail) => void handlePickTrail(trail)} />
@@ -1131,6 +1156,8 @@ export const App: React.FC = () => {
             node={selectedNode}
             runId={runId}
             summary={summaries[selectedNode.id]}
+            graph={graph}
+            summaries={summaries}
             rulePacks={rulePacks}
             hasDossier={Boolean(dossier)}
             onClose={() => setSelectedNodeId(null)}
