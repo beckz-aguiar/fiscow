@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 
 from app import __version__
 from app.config import (
@@ -63,6 +63,7 @@ from app.engine.retention import delete_run_data
 from app.engine.route import RotaTratamento
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
+from app.reporting.pdf import PdfUnavailableError, html_to_pdf
 from app.rules.loader import list_rule_packs
 from app.rules.opportunities import detect_company_profile_from_xmls
 
@@ -388,6 +389,21 @@ def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierRes
             )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/runs/{run_id}/dossier/pdf")
+def dossier_pdf(run_id: str, payload: DossierExportRequest) -> Response:
+    """Dossiê em PDF: regenerado a partir da execução e impresso pelo Edge local (sem rede)."""
+    dossier = regenerate_dossier(run_id, payload)
+    try:
+        data = html_to_pdf(dossier.html)
+    except PdfUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="dossie_{run_id}.pdf"'},
+    )
 
 
 # === ROTAS DO DATA LAKE PARQUET + QUERIES COMPARTILHÁVEIS ===

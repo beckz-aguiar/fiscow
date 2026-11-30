@@ -85,3 +85,67 @@ efd_contribuicoes:
     titulo: "Linha fora do padrão"
     explicacao: "Toda linha deve começar e terminar com '|' e não pode haver linhas em branco."
     texto_oficial: "Guia Prático da EFD-Contribuições — regras gerais de preenchimento."
+
+ecd:
+  - id: estrutura.pai_obrigatorio
+    tipo: pai_obrigatorio
+    registro: "*"
+    titulo: "Registro filho sem o registro pai"
+    explicacao: "Registros filhos (ex.: partidas I250) precisam vir logo abaixo do registro pai (ex.: lançamento I200)."
+    texto_oficial: "Manual de Orientação do Leiaute da ECD, Seção 1 — hierarquia dos registros (nível hierárquico)."
+  - id: estrutura.contagem_9900
+    tipo: contagem_9900
+    registro: "9900"
+    titulo: "Contagem do bloco 9 não confere"
+    explicacao: "Cada 9900 declara quantas linhas de um registro existem; o Fiscow confere com o arquivo."
+    texto_oficial: "Registro 9900, campo QTD_REG_BLC: quantidade total de registros do tipo informado no campo REG_BLC."
+  - id: estrutura.contagem_bloco
+    tipo: contagem_bloco
+    registro: "*990"
+    titulo: "Total de linhas do bloco não confere"
+    explicacao: "O encerramento de cada bloco (X990) declara quantas linhas o bloco tem."
+    texto_oficial: "Registros de encerramento de bloco (X990): quantidade total de linhas do bloco."
+  - id: estrutura.total_linhas
+    tipo: total_linhas
+    registro: "9999"
+    titulo: "Total de linhas do arquivo não confere"
+    explicacao: "O registro 9999 declara o total de linhas do arquivo."
+    texto_oficial: "Registro 9999, campo QTD_LIN: quantidade total de linhas do arquivo digital."
+  - id: estrutura.linha_malformada
+    tipo: linha_malformada
+    registro: "*"
+    titulo: "Linha fora do padrão"
+    explicacao: "Toda linha deve começar e terminar com '|' e não pode haver linhas em branco."
+    texto_oficial: "Manual de Orientação do Leiaute da ECD, regras gerais — regras gerais de preenchimento (delimitador '|')."
+
+ecf:
+  - id: estrutura.pai_obrigatorio
+    tipo: pai_obrigatorio
+    registro: "*"
+    titulo: "Registro filho sem o registro pai"
+    explicacao: "Registros filhos (ex.: partidas I250) precisam vir logo abaixo do registro pai (ex.: lançamento I200)."
+    texto_oficial: "Manual de Orientação do Leiaute da ECF, Seção 1 — hierarquia dos registros (nível hierárquico)."
+  - id: estrutura.contagem_9900
+    tipo: contagem_9900
+    registro: "9900"
+    titulo: "Contagem do bloco 9 não confere"
+    explicacao: "Cada 9900 declara quantas linhas de um registro existem; o Fiscow confere com o arquivo."
+    texto_oficial: "Registro 9900, campo QTD_REG_BLC: quantidade total de registros do tipo informado no campo REG_BLC."
+  - id: estrutura.contagem_bloco
+    tipo: contagem_bloco
+    registro: "*990"
+    titulo: "Total de linhas do bloco não confere"
+    explicacao: "O encerramento de cada bloco (X990) declara quantas linhas o bloco tem."
+    texto_oficial: "Registros de encerramento de bloco (X990): quantidade total de linhas do bloco."
+  - id: estrutura.total_linhas
+    tipo: total_linhas
+    registro: "9999"
+    titulo: "Total de linhas do arquivo não confere"
+    explicacao: "O registro 9999 declara o total de linhas do arquivo."
+    texto_oficial: "Registro 9999, campo QTD_LIN: quantidade total de linhas do arquivo digital."
+  - id: estrutura.linha_malformada
+    tipo: linha_malformada
+    registro: "*"
+    titulo: "Linha fora do padrão"
+    explicacao: "Toda linha deve começar e terminar com '|' e não pode haver linhas em branco."
+    texto_oficial: "Manual de Orientação do Leiaute da ECF, regras gerais — regras gerais de preenchimento (delimitador '|')."

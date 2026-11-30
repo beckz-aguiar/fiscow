@@ -43,10 +43,16 @@ _LINE_RULES = {"valores_validos", "maior_que_zero", "ate_fim_periodo", "referenc
 
 
 def detect_sped_kind(path: Path) -> SpedKind:
-    """EFD ICMS/IPI tem DT_INI no 4º campo do 0000; a EFD-Contribuições, no 7º."""
+    """Tipo de escrituração pelo registro 0000.
+
+    ECD e ECF trazem o identificador no 2º campo ("LECD" / "LECF"); a EFD ICMS/IPI tem DT_INI no
+    4º campo e a EFD-Contribuições, no 7º.
+    """
     with path.open("rb") as fh:
         first = fh.readline().decode("latin-1", errors="replace").strip()
     parts = first.strip("|").split("|")
+    if len(parts) >= 2 and parts[0] == "0000" and parts[1] in {"LECD", "LECF"}:
+        return "ecd" if parts[1] == "LECD" else "ecf"
     if len(parts) >= 4 and parts[0] == "0000" and _DATE_RE.match(parts[3] or ""):
         return "efd_icms_ipi"
     if len(parts) >= 7 and parts[0] == "0000" and _DATE_RE.match(parts[6] or ""):

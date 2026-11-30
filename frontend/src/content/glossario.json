@@ -469,6 +469,61 @@
         "url": "http://sped.rfb.gov.br"
       },
       "colunas": []
+    },
+    {
+      "id": "ecd",
+      "termo": "ECD (Escrituração Contábil Digital)",
+      "simples": "A contabilidade da empresa em formato digital: plano de contas, Livro Diário (lançamentos), saldos e demonstrações. Entregue uma vez por ano.",
+      "exemplo": "O registro I250 traz cada partida de débito ou crédito de um lançamento.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://www.gov.br/sped"
+      },
+      "colunas": []
+    },
+    {
+      "id": "ecf",
+      "termo": "ECF (Escrituração Contábil Fiscal)",
+      "simples": "A apuração anual do IRPJ e da CSLL: parte do lucro contábil, aplica adições e exclusões (e-Lalur e e-Lacs) e calcula os tributos.",
+      "exemplo": "O registro M300 traz cada adição ou exclusão do lucro real.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://www.gov.br/sped"
+      },
+      "colunas": []
+    },
+    {
+      "id": "efd_reinf",
+      "termo": "EFD-Reinf",
+      "simples": "Escrituração das retenções na fonte (INSS, IR, CSLL, PIS e COFINS) e de outras informações fiscais, enviada evento a evento em XML.",
+      "exemplo": "O evento R-4020 informa pagamentos a pessoas jurídicas com retenção.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://www.gov.br/sped"
+      },
+      "colunas": []
+    },
+    {
+      "id": "e_financeira",
+      "termo": "e-Financeira",
+      "simples": "Declaração em que bancos, corretoras e seguradoras informam à Receita os saldos e movimentações dos clientes e os planos de previdência privada.",
+      "exemplo": "O evento evtMovOpFin traz a movimentação financeira de um semestre.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://www.gov.br/sped"
+      },
+      "colunas": []
+    },
+    {
+      "id": "evento_sped",
+      "termo": "Evento (EFD-Reinf e e-Financeira)",
+      "simples": "Nas escriturações enviadas em XML, cada envio de informação é um evento: um cadastro, uma retenção, um fechamento. Dentro dele, as informações ficam em grupos com seus campos.",
+      "exemplo": "R-1000 (informações do contribuinte) é o primeiro evento da EFD-Reinf.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://www.gov.br/sped"
+      },
+      "colunas": []
     }
   ]
 }

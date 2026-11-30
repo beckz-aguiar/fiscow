@@ -23,6 +23,10 @@ def _isolated_user_rules(
     (base / "packs").mkdir()
     monkeypatch.setattr(guias, "overrides_dir", lambda: base / "overrides")
     monkeypatch.setattr(loader, "user_packs_dir", lambda: base / "packs")
+    # Guias atualizados pelo botão "Atualizar" também ficam isolados por teste
+    (base / "guias").mkdir()
+    monkeypatch.setattr(guias, "guias_atualizados_dir", lambda: base / "guias")
+    guias.load_guia.cache_clear()
     # O fluxo de exemplo salva a tabela tratada no Lake padrão: nunca na pasta real
     monkeypatch.setattr(config, "DEFAULT_LAKE_DIR", base / "datalake")
     return base

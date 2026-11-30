@@ -80,6 +80,8 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
     }
   };
 
+  const temGrupo = Boolean(registro?.campos.some((c) => c.grupo));
+
   const regrasPorCampo = useMemo(() => {
     const map = new Map<string, GuiaRegistro['regras']>();
     for (const r of registro?.regras ?? []) {
@@ -137,17 +139,29 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
                 </code>
                 <h2 className="text-sm font-bold text-brand-secondary">{registro.titulo}</h2>
               </div>
-              <p className="mt-1 text-[11px] text-brand-muted">
-                Nível hierárquico {registro.nivel ?? '—'} · Ocorrência: {registro.ocorrencia || '—'}
-              </p>
+              {registro.nivel !== null ? (
+                <p className="mt-1 text-[11px] text-brand-muted">
+                  Nível hierárquico {registro.nivel} · Ocorrência: {registro.ocorrencia || '—'}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-brand-muted">Evento enviado em XML</p>
+              )}
             </header>
             {registro.descricao && (
               <p className="whitespace-pre-line leading-relaxed text-brand-text">{registro.descricao.slice(0, 1400)}</p>
             )}
             {registro.validacao_registro && (
               <p className="rounded-lg border border-brand-border bg-brand-surface p-3 leading-snug text-brand-text">
-                {registro.validacao_registro.slice(0, 900)}
+                {registro.validacao_registro.slice(0, 1600)}
               </p>
+            )}
+            {registro.orientacoes && (
+              <details className="rounded-lg border border-brand-border bg-brand-surface p-3">
+                <summary className="cursor-pointer text-[11.5px] font-semibold text-brand-primary">
+                  Orientações de preenchimento do manual
+                </summary>
+                <p className="mt-2 whitespace-pre-line leading-relaxed text-brand-text">{registro.orientacoes}</p>
+              </details>
             )}
 
             <section aria-labelledby="campos-titulo">
@@ -160,6 +174,7 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
                     <tr className="border-b border-brand-border text-left text-[10px] uppercase tracking-wider text-brand-muted">
                       <th scope="col" className="px-2 py-1.5">Nº</th>
                       <th scope="col" className="px-2 py-1.5">Campo</th>
+                      {temGrupo && <th scope="col" className="px-2 py-1.5">Grupo</th>}
                       <th scope="col" className="px-2 py-1.5">O que é</th>
                       <th scope="col" className="px-2 py-1.5">Entrada</th>
                       <th scope="col" className="px-2 py-1.5">Saída</th>
@@ -177,6 +192,7 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
                             </span>
                           )}
                         </td>
+                        {temGrupo && <td className="px-2 py-1.5 font-mono text-[11px] text-brand-muted">{c.grupo || '—'}</td>}
                         <td className="px-2 py-1.5 text-brand-text">{c.descricao}</td>
                         <td className="whitespace-nowrap px-2 py-1.5 text-brand-muted">{OBRIG[c.obrig_entrada ?? ''] ?? c.obrig_entrada ?? '—'}</td>
                         <td className="whitespace-nowrap px-2 py-1.5 text-brand-muted">{OBRIG[c.obrig_saida ?? ''] ?? c.obrig_saida ?? '—'}</td>

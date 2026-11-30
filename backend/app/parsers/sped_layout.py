@@ -10,8 +10,9 @@ from pathlib import Path
 import yaml
 
 from app.config import LAYOUTS_DIR
+from app.domain.guias import DOC_NAMES, SPED_NAMES
 from app.domain.privacy import mask_cpf
-from app.domain.sped import SpedFieldLayout, SpedLayout, SpedRegisterLayout
+from app.domain.sped import SpedBlockLayout, SpedFieldLayout, SpedLayout, SpedRegisterLayout
 
 _TEMPLATE_RE = re.compile(r"\{([A-Z0-9_]+)\}")
 
@@ -78,10 +79,22 @@ def load_layout(layout_id: str = "efd_icms_ipi", base_dir: Path | None = None) -
     (`layouts/<id>.yaml`) sobrepõe nome, descrição, rótulo, pais e — quando define campos —
     os campos com suas explicações verificadas.
     """
-    curated = _load_curated(layout_id, base_dir)
-    try:
-        from app.rules.guias import load_guia  # import tardio: evita ciclo de importação
+    from app.rules.guias import load_guia  # import tardio: evita ciclo de importação
 
+    try:
+        curated = _load_curated(layout_id, base_dir)
+    except FileNotFoundError:
+        # Sem leiaute curado (ECD, ECF): tudo vem do catálogo do manual oficial
+        guia = load_guia(layout_id)
+        curated = SpedLayout(
+            layout_id=layout_id,
+            nome=SPED_NAMES.get(layout_id, layout_id),
+            versao="catálogo",
+            fonte=f"{DOC_NAMES.get(layout_id, 'Manual oficial')} — Portal SPED",
+            blocos={c: SpedBlockLayout(nome=n) for c, n in guia.blocos.items()},
+            registros=[],
+        )
+    try:
         guia = load_guia(layout_id)
     except (FileNotFoundError, ValueError):
         return curated

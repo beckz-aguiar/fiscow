@@ -1,10 +1,11 @@
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.2.0 · **Aplica-se a:** Fiscow 0.2.0 para Windows
+**Versão do guia:** 0.2.1 · **Aplica-se a:** Fiscow 0.2.1 para Windows
 
-> O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED Fiscal** e
-> do **SPED Contribuições** de forma visual, explicando cada passo. Ele também **ensina** como esses
-> arquivos se organizam e quais regras e alíquotas valem para cada um. Ele roda **só no seu computador**: nenhum arquivo é enviado
+> O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
+> visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
+> (EFD ICMS/IPI, EFD-Contribuições, ECD, ECF, EFD-Reinf e e-Financeira) e quais regras e alíquotas
+> valem para cada uma, sempre a partir dos guias oficiais mais recentes. Ele roda **só no seu computador**: nenhum arquivo é enviado
 > para a internet.
 >
 > O Fiscow **apoia** a revisão tributária e **não substitui** a análise de um contador ou advogado
@@ -67,12 +68,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.2.0-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.2.0-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.2.1-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.2.1-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.2.0-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.2.1-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -83,7 +84,7 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.2.0-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.2.1-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -94,7 +95,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.2.0-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.2.1-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -111,21 +112,23 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 |---|---|---|
 | 1 | **Estúdio / Guias SPED** | Alterna entre o **Estúdio** (onde você monta e executa as análises) e os **Guias SPED** (registros, regras e alíquotas explicados; veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)). |
 | 2 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
-| 3 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
-| 4 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
-| 5 | **Tema** | Alterna entre o tema claro e o escuro. |
-| 6 | **Executar fluxo** | Roda a análise inteira, caixa por caixa. |
-| 7 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a caixa de relatório). |
-| 8 | **Paleta de caixas** | Clique ou arraste uma caixa para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a caixa selecionada. |
-| 9 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
-| 10 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
-| 11 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
+| 3 | **Desfazer / Refazer** | Desfaz ou refaz a última mudança no fluxo (também com Ctrl+Z e Ctrl+Y). Veja os [atalhos de teclado](#atalhos-de-teclado). |
+| 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
+| 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
+| 6 | **Tema** | Alterna entre o tema claro e o escuro. |
+| 7 | **Executar fluxo** | Roda a análise inteira, caixa por caixa. |
+| 8 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a caixa de relatório). |
+| 9 | **Paleta de caixas** | Clique ou arraste uma caixa para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a caixa selecionada. |
+| 10 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
+| 11 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
+| 12 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
 
-No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Clique nela: ela se
-levanta e abre uma ajuda rápida por tópicos. A busca da ajuda também procura no glossário
+No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Passe o mouse e ela
+pergunta, num balão, se você precisa de ajuda; clique nela: ela se levanta e abre uma ajuda rápida
+por tópicos (inclusive os **atalhos de teclado**). A busca da ajuda também procura no glossário
 (experimente digitar "CFOP").
 
-![A Vaquinha Guia sentada, esperando um clique](img/16-vaquinha-sentada.png)
+![A Vaquinha Guia com o balão "Precisa de ajuda?"](img/16-vaquinha-sentada.png)
 
 *A Vaquinha Guia. Se preferir, desligue-a em Menu.*
 
@@ -147,7 +150,7 @@ Na primeira vez que você abre o Fiscow, ele pergunta como você prefere trabalh
 |---|---|---|
 | Nome das caixas | "Trazer notas fiscais", "Separar o que importa", "Conferir impostos" | "XML NF-e", "Filtro Auditável", "Regra YAML" |
 | Resultado na caixa | Uma frase: *"4 de 6 seguiram. 2 foram separados..."* | Contadores compactos: `✓ 4 · ✕ 2` |
-| Colunas da tabela | "Base de cálculo", "Alíquota esperada" | `v_bc_icms`, `aliquota_esperada` |
+| Colunas da tabela | "Base de cálculo", "Alíquota esperada" | O nome oficial do documento: a tag do XML da NF-e (`ICMS.vBC`, `nNF`) ou o campo do Guia do SPED (`VL_DOC`, `C100.NUM_DOC`); colunas calculadas pelo Fiscow em maiúsculas (`ALIQUOTA_ESPERADA`) |
 | Caixa SQL | Oculta (fluxos salvos com SQL continuam funcionando) | Disponível na paleta |
 | SPED | Campos explicados | Também a linha original, o número da linha e os códigos |
 
@@ -227,6 +230,25 @@ Clique na caixa e use o **painel da direita**. Por exemplo, em **Separar o que i
 2. Escolha o **operador** (igual a, diferente de, está na lista, maior que...).
 3. Informe o **valor** (como `AUTORIZADA`).
 4. Escreva o **motivo de exclusão**, que vai aparecer na Trilha (como "Nota não autorizada na SEFAZ").
+
+### Atalhos de teclado
+
+| Atalho | O que faz |
+|---|---|
+| **Ctrl+Z** | Desfaz a última mudança no fluxo (mover, ligar, excluir, editar uma caixa...) |
+| **Ctrl+Y** ou **Ctrl+Shift+Z** | Refaz o que foi desfeito |
+| **Ctrl+C** / **Ctrl+X** / **Ctrl+V** | Copia, recorta e cola a caixa selecionada (a cópia ganha "(cópia)" no nome) |
+| **Ctrl+D** | Duplica a caixa selecionada |
+| **Delete** | Exclui a caixa ou a ligação selecionada |
+| **Ctrl+S** | Salva o fluxo |
+| **Esc** | Tira a seleção |
+
+Para excluir uma caixa com o mouse, passe o mouse sobre ela e clique no **x** do canto:
+
+![Botão x para excluir uma caixa](img/21-excluir-caixa.png)
+
+Dentro de campos de texto, os atalhos funcionam no próprio texto. Com o painel **Entender esta
+linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pronta para colar no Excel.
 
 ---
 
@@ -314,19 +336,22 @@ contador**, e não uma conclusão. A mesma explicação vale para PIS e COFINS.
 | Aumentar a altura da tabela | Arraste a borda de cima da tabela |
 | Entender uma linha | Clique na linha (abre o painel **Entender esta linha**) |
 | Copiar um valor | Duplo clique na célula |
+| Copiar a linha inteira | Clique na linha e use **Ctrl+C** |
 
 ---
 
 ## 10. Explorador SPED: o arquivo do Fisco em árvore
 
-O **SPED Fiscal (EFD ICMS/IPI)** e o **SPED Contribuições (EFD-Contribuições)** são arquivos de texto mensais, com milhares de linhas no formato
+O **SPED Fiscal (EFD ICMS/IPI)**, o **SPED Contribuições (EFD-Contribuições)**, a **ECD** (contabilidade)
+e a **ECF** (IRPJ e CSLL) são arquivos de texto, com milhares de linhas no formato
 `|C100|1|0|...|`. Cada linha é um **registro**, e os registros se organizam como um livro: **blocos**
 (capítulos), **registros pai** (seções) e **registros filho** (parágrafos). Uma nota fiscal (C100), por
 exemplo, tem logo abaixo dela os seus itens (C170) e os seus resumos por imposto (C190).
 
 Abra pelo **Menu → Explorador SPED (árvore)** ou pelo botão **Abrir no Explorador** da caixa SPED. Ele
 começa com um **arquivo de exemplo fictício** que tem 3 problemas plantados de propósito, para você
-aprender a encontrá-los. Use **Abrir meu arquivo .txt** para explorar o seu.
+aprender a encontrá-los. Use **Abrir meu arquivo .txt** para explorar o seu: o Fiscow reconhece
+sozinho qual das quatro escriturações ele é.
 
 > 🔒 O Explorador é **somente leitura**: o arquivo original nunca é alterado.
 
@@ -389,10 +414,22 @@ Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da n
 
 ## 11. Guias SPED: registros, regras e alíquotas
 
-A aba **Guias SPED**, no topo da tela, é um livro de consulta sobre o SPED Fiscal e o SPED
-Contribuições. Tudo vem do **Guia Prático oficial** publicado no Portal SPED (sped.rfb.gov.br), e as
+A aba **Guias SPED**, no topo da tela, é um livro de consulta sobre as **seis escriturações do
+SPED**. Tudo vem dos **guias e manuais oficiais** publicados no Portal SPED (gov.br/sped), e as
 regras que você vê ali são **as mesmas que rodam** no Explorador SPED e nas caixas do Estúdio.
-Escolha o SPED no seletor da esquerda e navegue pelas quatro partes:
+
+| Escrituração | O que é | Documento oficial |
+|---|---|---|
+| **EFD ICMS/IPI** (SPED Fiscal) | Notas, apuração do ICMS e do IPI e estoque, todo mês | Guia Prático |
+| **EFD-Contribuições** | PIS e COFINS, todo mês | Guia Prático |
+| **ECD** | A contabilidade completa (plano de contas, Livro Diário, demonstrações), uma vez por ano | Manual de Orientação do Leiaute |
+| **ECF** | Apuração do IRPJ e da CSLL (e-Lalur, e-Lacs), uma vez por ano | Manual de Orientação do Leiaute |
+| **EFD-Reinf** | Retenções na fonte e outras informações, evento por evento | Manual de Orientação do Usuário |
+| **e-Financeira** | Movimentações financeiras e previdência privada, informadas por bancos e seguradoras | Manual, Anexos II a IV |
+
+As quatro primeiras são arquivos de texto com **registros**; a EFD-Reinf e a e-Financeira são
+enviadas em XML, por **eventos** (grupos de informações com seus campos). Escolha a escrituração no
+seletor da esquerda e navegue pelas partes:
 
 | Parte | O que mostra |
 |---|---|
@@ -400,10 +437,15 @@ Escolha o SPED no seletor da esquerda e navegue pelas quatro partes:
 | **Registros e campos** | Cada registro do arquivo com a explicação de cada campo, os valores permitidos e o pai e os filhos dele. |
 | **Regras de validação** | O que o Fiscow confere na estrutura e no conteúdo, agrupado em temas. |
 | **Alíquotas e conferências** | As taxas usadas pela caixa **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
+| **Versões e atualizações** | Qual versão de cada guia está em uso, com o link para a fonte, e o botão para atualizar. |
 
 ![Guias SPED: visão geral](img/12-guias-visao-geral.png)
 
 *A visão geral do SPED Fiscal: o arquivo explicado como um livro e os blocos (capítulos).*
+
+![Guias SPED: visão geral da ECF](img/19-guias-ecf.png)
+
+*A ECF, com os blocos com os nomes oficiais do manual. No alto, o documento e a versão usados.*
 
 ### Editando as regras de validação
 
@@ -437,6 +479,26 @@ do Fiscow.
 
 > ⚖️ Toda regra continua com **dispositivo legal** e **vigência**. Ao mudar uma alíquota, atualize
 > também a base legal para o Dossiê citar a norma certa.
+
+### Versões e atualização dos guias
+
+Os órgãos publicam versões novas dos guias de tempos em tempos. Em **Versões e atualizações** você
+vê a versão em uso de cada um e se ela veio com o Fiscow ou foi atualizada por você.
+
+1. Clique em **Verificar atualizações**: o Fiscow consulta o Portal SPED e mostra, para cada
+   escrituração, se está **em dia** ou se há uma **versão nova**.
+2. Clique em **Atualizar** (todas) ou no **Atualizar** de uma linha. Uma **barra de progresso** mostra
+   cada etapa: consultar, baixar o documento oficial, ler registros e regras e conferir o resultado.
+3. Pronto: a versão nova passa a valer nas próximas análises.
+
+![Versões dos guias](img/18-guias-versoes.png)
+
+*Todas as escriturações em dia com o Portal SPED.*
+
+> 🔒 A consulta e o download só acontecem quando você clica, direto do site oficial (gov.br), sem
+> enviar nenhum dado seu. Se o documento novo vier num formato que o Fiscow não consegue ler bem, a
+> atualização é recusada e a versão atual continua valendo. **Restaurar** volta ao guia que veio com
+> o Fiscow.
 
 ---
 
@@ -483,14 +545,29 @@ O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 1. Execute um fluxo que tenha a caixa **Gerar relatório**.
 2. Clique em **Dossiê** na barra superior.
 3. Confira a prévia, que segue o tema claro ou escuro escolhido.
-4. Salve em **HTML** (abre em qualquer navegador, ideal para enviar) ou em **Markdown** (texto, ideal
-   para versionar ou editar).
+4. Clique em **Baixar PDF** para guardar ou enviar, ou salve em **HTML** (abre em qualquer navegador)
+   ou em **Markdown** (texto, ideal para versionar ou editar).
 
 O Dossiê traz: o resumo em linguagem simples, os números de cada etapa, o check-up de integridade, a
 memória de cálculo das regras com base legal, a trilha de exclusões e as oportunidades do perfil.
 Ele também traz a **rota de tratamento** (de onde vieram os dados, com a impressão digital SHA-256
 de cada arquivo, e o que cada caixa fez), as **tabelas tratadas** salvas no Data Lake e um
 **glossário** com os termos usados na análise, para quem não é da área.
+
+Logo no começo, três **indicadores visuais** resumem a análise:
+
+- **Resultado das conferências:** quantos itens conferem e quantos têm divergência, e o imposto da
+  nota ao lado do imposto esperado pela lei;
+- **Onde está a diferença:** a diferença somada por regra; à direita do zero, imposto a mais na nota
+  (possível crédito); à esquerda, a menos (possível débito);
+- **Caminho dos dados:** quanto do que entrou em cada etapa seguiu adiante.
+
+![Indicadores visuais do Dossiê](img/20-dossie-graficos.png)
+
+*Todo número dos gráficos também aparece escrito, inclusive no PDF.*
+
+> ℹ️ O PDF é gerado no seu computador pelo Microsoft Edge (que já vem no Windows), sem internet. Se
+> o Edge não estiver disponível, salve em HTML e use **Imprimir → Salvar como PDF** no navegador.
 
 > 🔒 O Dossiê contém **dados fiscais confidenciais**. Compartilhe apenas com quem tem autorização.
 
@@ -615,6 +692,11 @@ procura no glossário completo. Os principais:
 | **EFD-Contribuições** | O SPED Contribuições: arquivo mensal em que a empresa informa à Receita Federal as bases e os valores de PIS e COFINS. |
 | **PIS / COFINS** | Contribuições federais sobre a receita. No Lucro Real (não cumulativo) as alíquotas básicas são 1,65% e 7,6%; no Lucro Presumido (cumulativo), 0,65% e 3%. |
 | **Guia Prático** | O manual oficial de cada SPED, publicado no Portal SPED, com os registros, campos e regras de preenchimento. |
+| **ECD** | Escrituração Contábil Digital: a contabilidade da empresa (plano de contas, Livro Diário e demonstrações), entregue uma vez por ano. |
+| **ECF** | Escrituração Contábil Fiscal: a apuração anual do IRPJ e da CSLL, com o e-Lalur e o e-Lacs. |
+| **EFD-Reinf** | Escrituração das retenções na fonte (INSS, IR, CSLL, PIS, COFINS) e de outras informações fiscais, enviada evento a evento. |
+| **e-Financeira** | Declaração das instituições financeiras sobre saldos e movimentações dos clientes e planos de previdência privada. |
+| **Evento** | Nas escriturações enviadas em XML (EFD-Reinf, e-Financeira), cada envio de informação: um cadastro, uma retenção, um fechamento. |
 | **Registro** | Uma linha do arquivo SPED, identificada por um código como C100 (nota), C170 (item) ou C190 (resumo). |
 | **Bloco** | Um capítulo do arquivo SPED que agrupa registros do mesmo assunto (C = notas, E = apuração...). |
 | **Nível hierárquico** | A "profundidade" do registro na árvore: o pai de uma linha é a linha anterior mais próxima com nível menor. |

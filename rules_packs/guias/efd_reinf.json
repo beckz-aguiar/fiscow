@@ -1,0 +1,1501 @@
+{
+ "sped": "efd_reinf",
+ "formato": "eventos",
+ "fonte": "Portal SPED — gov.br/sped",
+ "url_fonte": "https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-reinf/manuais-e-documentos-tecnicos/manual-da-efd-reinf-versao-2-1-2-1.pdf",
+ "documento": "reinf_usuario_2.1.2.1.pdf",
+ "versao_guia": "2.1.2.1",
+ "sha256_pdf": "563e771cf0b48dec156c44bc3582a469c8a7203b2e415a89da7bba1ee27f5977",
+ "extraido_em": "2026-11-30",
+ "blocos": {},
+ "registros": [
+  {
+   "codigo": "R-1000",
+   "titulo": "Informações do contribuinte",
+   "descricao": "É aquele pelo qual são fornecidas pelo sujeito passivo, suas informações de identificação e de enquadramentos para fins tributários necessários ao preenchimento e validação dos demais eventos da EFD-Reinf, inclusive para apuração de retenções e das contribuições sociais previdenciárias devidas. Este é o primeiro evento que deve ser transmitido pelo sujeito passivo.",
+   "validacao_registro": "Quem está obrigado: o sujeito passivo obrigado a adotar a EFD-Reinf, quando iniciar a utilização da escrituração e toda vez que ocorra alguma alteração nas informações relacionadas aos campos envolvidos nesse evento. Prazo de envio: a informação a ser prestada deve ser enviada antes de qualquer outro evento da EFD-Reinf e pode ser alterada no decorrer do tempo, desde que não ultrapasse o dia quinze do mês subsequente aos fatos geradores a que se refere. Pré-requisito: este é o primeiro evento a ser transmitido pelo sujeito passivo.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. Nesse evento serão discriminadas as informações que influenciam na apuração correta das contribuições sociais previdenciárias e eventuais acréscimos legais, como a classificação tributária do sujeito passivo, acordos internacionais para isenção de multa, situação da empresa (normal, extinção, fusão, cisão ou incorporação), dentre outras. 2. Cadastro do sujeito passivo 2.1. O cadastro do sujeito passivo guarda as informações de forma histórica, não podendo haver informações diferentes para o mesmo evento e período de validade. Havendo necessidade de alteração nos dados previamente informados através deste evento, faz-se necessário informar a data do fim de validade da informação anterior e enviar novo evento com a data de registro da nova informação. 3. Classificação tributária 3.1. Os códigos da classificação tributária, que permitem saber quais espécies de contribuições sociais previdenciárias são devidas para cada tipo de sujeito passivo, são os discriminados na Tabela 08 do anexo I do leiaute da EFD-Reinf. 4. Opção pela contribuição previdenciária sobre a receita bruta - CPRB 4.1. O sujeito passivo cuja classificação tributária seja igual a “02 - Empresa enquadrada no regime de tributação Simples Nacional com tributação previdenciária não substituída”, “03 - Empresa enquadrada no regime de tributação Simples Nacional com tributação previdenciária substituída e não substituída” ou “99 - pessoas jurídicas em geral” deve informar se optou pela apuração da contribuição previdenciária sobre a receita bruta – CPRB, nos termos dos arts. 7º a 9º da Lei nº 12.546, de 2011 e alterações, preenchendo o campo {indDesoneracao} = [1]. 5. Escrituração contábil digital (ECD) 5.1. A empresa pode informar se adota a escrituração contábil na forma da Escrituração Contábil Digital – ECD, pelo campo {indEscrituracao}, conforme o respectivo leiaute, hipótese que permitirá a substituição da escrituração em papel. 6. Envio pelos órgãos Públicos (OP) 6.1 Quando o contribuinte for um órgão público, a forma de envio do evento R-1000 deve seguir as regras previstas no item 14 do Capítulo I deste Manual. 7. Série R-4000 7.1 O reenvio do evento R-1000 na versão 2.1.2 deve ser realizado necessariamente pelos contribuintes obrigados ao preenchimento dos campos {indUniao}, {dtTransfFinsLucr} e {dtObito}, especialmente aqueles cuja natureza jurídica seja igual ao determinado na validação do campo {indUniao} como de preenchimento obrigatório. Estão nessa situação os contribuintes enquadrados nos seguintes códigos de natureza jurídica: 101-5,104-0,107-4,110- 4, 113-9, 116-3, 121-0, 122-8, 125-2, 126-0, 128-7, 131-7, 201-1, 203-8.",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "indDesoneracao",
+     "descricao": "7º a 9º da Lei nº 12.546, de 2011 e alterações, preenchendo o campo {indDesoneracao} = [1].",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "indEscrituracao",
+     "descricao": "A empresa pode informar se adota a escrituração contábil na forma da Escrituração Contábil Digital – ECD, pelo campo {indEscrituracao}, conforme o respectivo leiaute, hipótese que permitirá a substituição da escrituração em papel.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "indUniao",
+     "descricao": "Série R-4000 7.1 O reenvio do evento R-1000 na versão 2.1.2 deve ser realizado necessariamente pelos contribuintes obrigados ao preenchimento dos campos {indUniao}, {dtTransfFinsLucr} e {dtObito}, especialmente aqueles cuja natureza jurídica seja igual ao determinado na validação do campo {indUniao} como de preenchimento obrigatório.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "dtTransfFinsLucr",
+     "descricao": "Série R-4000 7.1 O reenvio do evento R-1000 na versão 2.1.2 deve ser realizado necessariamente pelos contribuintes obrigados ao preenchimento dos campos {indUniao}, {dtTransfFinsLucr} e {dtObito}, especialmente aqueles cuja natureza jurídica seja igual ao determinado na validação do campo {indUniao} como de preenchimento obrigatório.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "dtObito",
+     "descricao": "Série R-4000 7.1 O reenvio do evento R-1000 na versão 2.1.2 deve ser realizado necessariamente pelos contribuintes obrigados ao preenchimento dos campos {indUniao}, {dtTransfFinsLucr} e {dtObito}, especialmente aqueles cuja natureza jurídica seja igual ao determinado na validação do campo {indUniao} como de preenchimento obrigatório.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-1050",
+   "titulo": "Tabela de entidades ligadas",
+   "descricao": "É aquele pelo qual se realiza a inclusão, alteração ou exclusão de entidades ligadas ao contribuinte declarante, que sejam fundos ou clubes de investimentos ou sociedades em conta de participação.",
+   "validacao_registro": "Quem está obrigado: o sujeito passivo que pagar ou creditar rendimentos provenientes de: a) sociedade em conta de participação da qual seja o sócio ostensivo; b) fundos ou clubes de investimentos por ele administrados. Prazo de envio: antes do envio de eventos periódicos R-4010 ou R-4020 se o rendimento pago ou creditado for relativo à sociedade em conta de participação, fundo ou clube de investimento administrado pelo contribuinte declarante. Pré-requisito: o envio do evento “R-1000 – Informações do contribuinte”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assunto gerais 1.1. No caso de entidades administradoras de fundos ou clubes de investimentos, ao pagar ou creditar rendimentos provenientes desses fundos/clubes, deverá informar um evento periódico (R-4010 ou R-4020), referenciando no campo específico ({nrInscFciScp}) do evento periódico, de qual fundo ou clube foi originado o pagamento ou crédito, o qual deve estar previamente cadastrado através deste evento de tabela; 1.2. Pagamentos ou créditos por sociedades em conta de participação efetuados pelo contribuinte declarante, que deve ser o sócio ostensivo do empreendimento, devem ser informados através de um evento periódico (R-4010 ou R-4020), referenciando no campo específico ({nrInscFciScp}) do evento periódico, o número de inscrição no CNPJ da sociedade, o qual deve estar previamente cadastrado através deste evento de tabela. 1.3. Fundos encerrados ou transferidos para outro administrador não precisam ter quaisquer de suas tabelas (R-1000, R-1050 ou R-1070) excluídas ou encerradas. Aplica-se a estes casos, o disposto no item “Empresa baixada” deste manual.",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "nrInscFciScp",
+     "descricao": "No caso de entidades administradoras de fundos ou clubes de investimentos, ao pagar ou creditar rendimentos provenientes desses fundos/clubes, deverá informar um evento periódico (R-4010 ou R-4020), referenciando no campo específico ({nrInscFciScp}) do evento periódico, de qual fundo ou clube foi originado o pagamento ou crédito, o qual deve estar previamente cadastrado através deste evento de tabela;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-1070",
+   "titulo": "Tabela de processos administrativos/judiciais",
+   "descricao": "É aquele pelo qual se realiza a inclusão, alteração ou exclusão de processos judiciais e administrativos que influenciam no cumprimento das obrigações previdenciárias. As informações consolidadas nesta tabela são utilizadas para validação de outros eventos da EFD- Reinf e influenciam no cálculo dos tributos devidos.",
+   "validacao_registro": "Quem está obrigado: o sujeito passivo beneficiário de decisão em processo administrativo/judicial, que tenha influência na apuração das contribuições sociais previdenciárias ou da retenção prevista no art. 31 da Lei nº 8.212, de 1991 pela EFD-Reinf, ou ainda, quando houver alteração da decisão durante o andamento do processo. Prazo de envio: antes do envio de qualquer evento periódico no qual os dados do processo sejam necessários. Pré-requisito: o envio do evento “R-1000 – Informações do contribuinte”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assunto gerais 1.1. O sujeito passivo deve atribuir, caso haja em um mesmo processo administrativo ou judicial duas ou mais matérias contestadas e com decisões distintas para cada uma, um código indicativo de suspensão {codSusp} para cada matéria. 2. Indicativo de suspensão da exigibilidade do crédito previdenciário 2.1. Os indicativos de suspensão da exigibilidade que detalham as espécies de decisão, associadas ao tipo de processo ({tpProc} = [1] para processo administrativo e {tpProc} = [2] para processo judicial) e que devem ser informados por meio da EFD-Reinf são os seguintes: tpProc Indicativo Descrição 2 01 Liminar em mandado de segurança 2 02 Depósito judicial do montante integral 1 03 Depósito administrativo do montante integral 2 04 Antecipação de tutela 2 05 Liminar em medida cautelar 2 08 Sentença em mandado de segurança favorável ao contribuinte 2 09 Sentença em ação ordinária favorável ao contribuinte e confirmada pelo TRF; 2 10 Acórdão do TRF favorável ao contribuinte 2 11 Acórdão do STJ em recurso especial favorável ao contribuinte 2 12 Acórdão do STF em recurso extraordinário favorável ao contribuinte 2 13 Sentença 1ª instância não transitada em julgado com efeito suspensivo 1 ou 2 90 Decisão definitiva (transitada em julgado) a favor do contribuinte 1 ou 2 92 Sem suspensão da exigibilidade 3. Implicações na apuração das contribuições sociais previdenciárias devidas 3.1. Com relação às implicações dos processos judiciais e administrativos no cálculo das contribuições previdenciárias abrangidas pela EFD-Reinf, vale destacar o que segue: a) Os indicativos judiciais/administrativos ainda não transitados em julgado ({indSusp} diferente de [90]) não alteram o valor calculado dos tributos, apenas ensejam a suspensão de sua exigibilidade. Nesse caso, prevalece o valor calculado sem o processo, devendo a empresa informar o valor devido e o discutido judicial/administrativamente como “suspenso” nos campos próprios dos eventos da EFD-Reinf e vincular a contribuição devida à suspensão, se desejar, na Declaração de Débitos e Créditos Tributários Federais Previdenciários e de Outras Entidades e Fundos (DCTFWeb), conforme exposto no manual da DCTFWeb; e b) O indicativo de suspensão “90”, relativo aos processos judiciais e administrativos, permite à empresa a redução no cálculo dos tributos devidos, já que se trata de uma decisão judicial da qual não cabe mais nenhum recurso. 4. Implicações na apuração das retenções na fonte 4.1. Com relação às retenções na fonte de IR, CSLL, Cofins e Pis/Pasep não há qualquer reflexo nos valores informados a serem ser recolhidos pelo contribuinte. Destaca-se que, diferentemente das contribuições sociais mencionadas no item anterior, não há por parte da Receita Federal, realização de cálculos de tributos sobre bases de cálculo informadas. Portanto, considera-se como valores a serem recolhidos, aqueles informados pelos próprios contribuintes em campos como “Valor do IR”, “Valor da retenção da Contribuição Social sobre Lucro Líquido – CSLL”, “Valor da retenção relativa a Cofins”, “Valor da retenção do PIS/PASEP” ou “Valor da retenção de IR, CSLL, Cofins e/ou PIS/Pasep de forma agregada”. Observar que os valores agregados informados pelas empresas em geral não contêm o IR e os informados por órgãos da administração pública federal, o contém. No entanto, o contribuinte deve prestar as informações de processos que justificam a não realização de retenção de tributos em situações que, em tese, deveriam ser realizadas. Exemplo: o pagamento por uma prestação de serviços, deveria haver, em tese, retenção de imposto de renda, no entanto, o prestador de serviços apresenta decisão judicial que o dispensa de sofrer a retenção. O contribuinte declarante, nesse caso, não efetua a retenção, mas informa o valor que deixou de ser retido no evento respectivo, (R-4010, por exemplo) e informa também o respectivo processo. 4. Parte autora dos processos 4.1. Podem ser cadastrados neste evento os processos judiciais de autoria do próprio sujeito passivo obrigado ou de terceiros, desde que afetem a exigibilidade dos tributos abrangidos pela EFD-Reinf. 5. Atualizações nos dados dos processos 5.1. Durante o andamento dos processos judiciais e administrativos: a) Caso a decisão do processo judicial ou administrativo, inicialmente informada pelos indicativos de decisão 01 a 13, transite em julgado ou se torne definitiva, com decisão final favorável ao contribuinte, a empresa deve alterar este evento, informando essa nova situação, pelo preenchimento do indicativo “90”, a partir da competência em que a decisão se tornou definitiva; b) Caso a decisão do processo judicial ou administrativo, inicialmente informada pelos indicativos de decisão 01 a 13, transite em julgado ou se torne definitiva, com decisão final desfavorável ao contribuinte, a empresa deve, simultaneamente: b.1) enviar novo evento R-1070, informando o fim da validade do processo, a partir da competência em que foi dada a decisão final; b.2) reenviar os eventos que, porventura, tenham implicações relacionadas ao processo judicial/administrativo, agora sem a existência do processo em pauta; b.3) regularizar espontaneamente o pagamento das contribuições contidas na decisão que se tornou definitiva, nos prazos e de acordo com a legislação tributária de regência. 5.2. No caso de uma decisão que altere o indicativo de suspensão de exigibilidade já encaminhado, o contribuinte deve informar o novo indicativo, utilizando o grupo {inclusao}. 5.3. Em caso de extinção do processo, o sujeito passivo deve utilizar o grupo alteração, preenchendo o início e o fim da validade, por meio dos campos {iniValid} e {fimValid}, respectivamente. 6. Divergência entre a data da decisão e a data de início dos seus efeitos 6.1 A data da decisão judicial/administrativa pode não coincidir com a data do início da vigência dos seus efeitos. É o que ocorre, por exemplo, quando uma decisão judicial prolatada no mês de maio produz efeitos financeiros ",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "codSusp",
+     "descricao": "O sujeito passivo deve atribuir, caso haja em um mesmo processo administrativo ou judicial duas ou mais matérias contestadas e com decisões distintas para cada uma, um código indicativo de suspensão {codSusp} para cada matéria.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "tpProc",
+     "descricao": "Os indicativos de suspensão da exigibilidade que detalham as espécies de decisão, associadas ao tipo de processo ({tpProc} = [1] para processo administrativo e {tpProc} = [2] para processo judicial) e que devem ser informados por meio da EFD-Reinf são os seguintes: tpProc Indicativo Descrição 2 01 Liminar em mandado de segurança 2 02 Depósito judicial do montante integral 1 03 Depósito administrativo do montante integral 2 04 Antecipação de tutela 2 05 Liminar em medida cautelar 2 08 Sentença em mandado de segurança favorável ao contribuinte 2 09 Sentença em ação ordinária favorável ao contrib",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "indSusp",
+     "descricao": "Com relação às implicações dos processos judiciais e administrativos no cálculo das contribuições previdenciárias abrangidas pela EFD-Reinf, vale destacar o que segue: a) Os indicativos judiciais/administrativos ainda não transitados em julgado ({indSusp} diferente de [90]) não alteram o valor calculado dos tributos, apenas ensejam a suspensão de sua exigibilidade.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "inclusao",
+     "descricao": "No caso de uma decisão que altere o indicativo de suspensão de exigibilidade já encaminhado, o contribuinte deve informar o novo indicativo, utilizando o grupo {inclusao}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "iniValid",
+     "descricao": "Em caso de extinção do processo, o sujeito passivo deve utilizar o grupo alteração, preenchendo o início e o fim da validade, por meio dos campos {iniValid} e {fimValid}, respectivamente.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "fimValid",
+     "descricao": "Em caso de extinção do processo, o sujeito passivo deve utilizar o grupo alteração, preenchendo o início e o fim da validade, por meio dos campos {iniValid} e {fimValid}, respectivamente.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "dtDecisao",
+     "descricao": "Nesse caso, tais datas devem ser informadas da seguinte forma: a data da decisão, preenchendo o campo {dtDecisao}, a data de início dos efeitos da decisão, no campo {iniValid}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "indDeposito",
+     "descricao": "Na hipótese de haver depósito do montante integral, suspendendo a exigibilidade do crédito de contribuição previdenciária, o processo deve ser informado neste evento e preenchido o campo {indDeposito}, obrigatoriamente, com [S].",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "idVara",
+     "descricao": "Para o preenchimento das informações relativas à vara judicial, pelos campos {idVara} e “{ufVara} do grupo {dadosProcJud}, devem ser considerados os dados da vara da instância originária (vara de distribuição).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "ufVara",
+     "descricao": "Para o preenchimento das informações relativas à vara judicial, pelos campos {idVara} e “{ufVara} do grupo {dadosProcJud}, devem ser considerados os dados da vara da instância originária (vara de distribuição).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "dadosProcJud",
+     "descricao": "Para o preenchimento das informações relativas à vara judicial, pelos campos {idVara} e “{ufVara} do grupo {dadosProcJud}, devem ser considerados os dados da vara da instância originária (vara de distribuição).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2010",
+   "titulo": "Retenção de contribuição previdenciária - serviços tomados",
+   "descricao": "É aquele pelo qual são enviadas as informações relativas aos serviços contratados mediante cessão de mão de obra ou empreitada, com as correspondentes informações sobre as retenções previdenciárias, nos termos do art. 31 da Lei nº 8.212, de 1991 e do art. 7º, §6º da Lei nº 12.546, de 2011, este quando o sujeito passivo for optante pela contribuição previdenciária sobre a receita bruta – CPRB.",
+   "validacao_registro": "Quem está obrigado: as pessoas jurídicas tomadoras de serviços executados mediante cessão de mão de obra ou empreitada, constantes na Tabela 06 do Anexo I dos leiautes da EFD-Reinf6, inclusive em regime de trabalho temporário. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte à emissão da nota fiscal ou fatura ou antes do envio do evento R-2099 - Fechamento dos eventos da série R-2000, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 - Informações do contribuinte”. Informações Adicionais: 1. Obrigado como pessoa física 1. A pessoa física contratante de obra de construção civil, realizada por empreitada total, cuja inscrição no Cadastro Nacional de Obras - CNO tenha sido efetuada por empresa construtora, poderá, opcionalmente, efetuar a retenção prevista no art. 31 da Lei nº 8.212, de 1991, sobre o valor bruto da nota fiscal ou fatura de prestação de serviço para elidir-se da responsabilidade solidária. Caso a retenção seja realizada pela pessoa física, ela se torna obrigada a enviar este evento. 2. Informações comportadas por cada evento 2.1. A empresa tomadora de serviços encaminhará um evento para cada um dos seus estabelecimentos e respectivo prestador, contendo as informações dos serviços realizados no período de apuração. Exemplo contendo 3 eventos: 6 Esses serviços são os listados nos §§2º e 3º do art. 219 do Regulamento da Previdência Social – RPS, aprovado pelo Decreto nº 3.048, de 1999. Identificação do sujeito passivo Evento Identificação do estabelecimento/obra do tomador Identificação do prestador CNPJ Tomador 1 CNPJ/CNO/obra 1 CNPJ Prestador 1 NF 1 NF 2 2 CNPJ/CNO/obra 1 CNPJ Prestador 2 NF 1 3 CNPJ/CNO/obra 2 CNPJ Prestador 1 NF 1 4. Identificação do estabelecimento do sujeito passivo 4.1. No grupo “identificação do estabelecimento/obra” deste evento, deve ser informado o tomador dos serviços prestados. No caso de",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "vlrRetencao",
+     "descricao": "No entanto, o sistema aceita qualquer valor de retenção, desde que não exceda 11% sobre o valor da base cálculo informado no campo {vlrRetencao}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "vlrServicos15",
+     "descricao": "No caso de serviços prestados com exposição a agentes nocivos que permitam a concessão de aposentadoria especial após 15, 20 ou 25 anos de efetiva exposição, nos termos da legislação de regência, deve ser informada, nos campos {vlrServicos15}, {vlrServicos20} e/ou {vlrServicos25}, a base de cálculo da retenção relativa a tais serviços7.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrServicos20",
+     "descricao": "No caso de serviços prestados com exposição a agentes nocivos que permitam a concessão de aposentadoria especial após 15, 20 ou 25 anos de efetiva exposição, nos termos da legislação de regência, deve ser informada, nos campos {vlrServicos15}, {vlrServicos20} e/ou {vlrServicos25}, a base de cálculo da retenção relativa a tais serviços7.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "vlrServicos25",
+     "descricao": "No caso de serviços prestados com exposição a agentes nocivos que permitam a concessão de aposentadoria especial após 15, 20 ou 25 anos de efetiva exposição, nos termos da legislação de regência, deve ser informada, nos campos {vlrServicos15}, {vlrServicos20} e/ou {vlrServicos25}, a base de cálculo da retenção relativa a tais serviços7.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "série",
+     "descricao": "Informações da nota fiscal 9.1 No campo {série} do grupo de notas fiscais deverá ser informado o número da série da nota fiscal/fatura ou o recibo provisório de serviços.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "dtEmissaoNF",
+     "descricao": "9.2 O campo {dtEmissaoNF} deve ser preenchido com uma data compreendida no período de apuração informado no campo {perApur}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "perApur",
+     "descricao": "9.2 O campo {dtEmissaoNF} deve ser preenchido com uma data compreendida no período de apuração informado no campo {perApur}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "indCPRB",
+     "descricao": "A empresa tomadora deve informar se a prestadora de serviços é optante pelo regime da contribuição previdenciária sobre a receita bruta (CPRB), preenchendo o do campo {indCPRB}, a fim de possibilitar a apuração correta da retenção, que não usará o percentual de 11%, mas sim, o de 3,5%.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "idePrestServ",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "nfs",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "serie",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 12,
+     "nome": "numDocto",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 13,
+     "nome": "vlrBruto",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 14,
+     "nome": "obs",
+     "descricao": "Contratação de serviços prestados por empresas reunidas em consórcio 11.1 No caso de contratação de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço tenha sido emitida em nome do consórcio e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), este evento deverá ser enviado, preenchendo os dados da nota fiscal, conforme abaixo: a) Caso o contratante/tomador opte por efetuar a retenção previdenciária em nome do consórcio, deverá preencher o grupo {idePrestServ}, com os dados do consórcio e os campos do gr",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 15,
+     "nome": "infoProcRetPr",
+     "descricao": "(**) O total dos valores dos serviços prestados por segurados cuja atividade permita concessão de aposentadoria especial será: R$150,00 x 4% = R$6,00 R$160,00 x 3% = R$4,80 R$170,00 x 2% = R$3,40 (***) O número do processo da decisão judicial deve ser informado neste evento, no grupo {infoProcRetPr} e no evento \"Tabela de processos administrativos/judiciais\" (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 16,
+     "nome": "infoProcRetAd",
+     "descricao": "(****) o número do processo da decisão judicial deve ser informado neste evento, no grupo {infoProcRetAd} e no evento \"tabela de processos administrativos/judiciais\" (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2020",
+   "titulo": "Retenção de contribuição previdenciária – serviços prestados",
+   "descricao": "É aquele pelo qual são enviadas as informações referentes à prestação de serviços realizada mediante cessão de mão de obra, empreitada ou subempreitada, contendo as informações relativas aos tomadores dos serviços, com as correspondentes informações sobre as retenções previdenciárias destacadas no documento fiscal.",
+   "validacao_registro": "Quem está obrigado: os sujeitos passivos que prestam serviços constantes na Tabela 0611 do Anexo I dos leiautes da EFD-Reinf, sujeitos à retenção de 11% ou 3,5%, no caso da atividade ser sujeita à contribuição previdenciária sobre a receita bruta - CPRB, conforme previsto na legislação pertinente. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte à emissão da nota fiscal ou fatura ou antes do envio do evento R-2099 - Fechamento dos eventos da série R-2000, o que ocorrer primeiro. Antecipa-se o prazo de envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 - Informações do contribuinte” e, quando houver processos, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Informações comportadas por cada evento 1.1. A empresa prestadora de serviços encaminhará um evento para cada estabelecimento e respectivo tomador. Exemplo contendo 3 eventos: Identificação do sujeito passivo Evento Identificação do estabelecimento prestador Identificação do tomador/obra 9 Conforme reza o art. 393 da IN RFB nº 971, de 2009. 10 Conforme prevê o §3º, do art. 13 da Lei Complementar nº 123, de 2006. 11 Esses serviços são os listados nos §§2º e 3º do art. 219 do Regulamento da previdência Social – RPS, aprovado pelo Decreto nº 3.048, de 1999. CNPJ da Prestadora 1 CNPJ filial 1 CNPJ/CNO Tomador 1 NF 1 NF 2 2 CNPJ filial 1 CNPJ/CNO Tomador 2 NF 1 3 CNPJ filial 2 CNPJ Tomador 1 NF 1 2. Informações prestadas por cada estabelecimento prestador 2.1. No grupo “identificação do estabelecimento prestador” ({ideEstabPrest}) deste evento deve ser informado o CNPJ do estabelecimento do contribuinte declarante que prestou os serviços, podendo ser o estabelecimento matriz ou uma filial. No grupo “identificação do tomador” ({ideTomador}), informar deve(m) ser informado(s) o(s) estabelecimento(s) do tomador dos serviços pelo CNPJ ou, no caso de serviços prestados por empreitada parcial ou subempreitada, o CNO, bem como as respectivas notas fiscais emitidas. 3. Serviços prestados com exposição a agentes nocivos 3.1. No caso de serviços prestados em ambiente com agentes nocivos à saúde do trabalhador, cuja atividade enseje concessão de aposentadoria especial, deve ser informada a base de cálculo da retenção relativa aos serviços prestados em condições especiais nos campos {vlrServicos15}, {vlrServicos20} ou {vlrServicos25}, a depender do agente nocivo a que ele esteja exposto. 4. Prestadora de serviços amparada por decisão judicial contrária a retenção 4.1. Caso a prestadora possua decisão/sentença judicial determinando a suspensão da retenção da contribuição previdenciária (11% ou 3,5% e adicionais decorrentes de serviços prestados com exposição a agentes nocivos) ou depósito judicial das contribuições previdenciárias incidentes sobre o valor dos serviços contidos na nota fiscal/fatura emitidas pelo prestador de serviços, o respectivo processo judicial deve ser previamente cadastrado no evento “R-1070 - Tabela de processos administrativos/judiciais” e indicado neste evento. 5. Possibilidade de adotar percentuais de retenção distintos da legislação 5.1. Conforme legislação vigente, se o serviço prestado for sujeito à contribuição previdenciária sobre a receita bruta - (CPRB), a retenção deve ser de 3,5% e, caso contrário, a retenção deve ser de 11%. No entanto, para atender situações em que o contratante faz retenção em valor correspondente a um percentual diverso, o sistema aceita qualquer valor de retenção, desde que não exceda 11% sobre o valor da base cálculo informado no campo {vlrBaseRet}. 6. Serviços prestados por empresas reunidas em consórcio 6.1. No caso de serviços prestados por empresas reunidas em consórcio, cuja nota fiscal do serviço seja emitida em nome do consórcio constituído na forma dos arts. 278 e 279 da Lei nº 6.404, de 1976, e este tenha optado por registrar, na nota fiscal, a participação de cada consorciada (prestadora de serviços), o consórcio ou as empresas consorciadas, conforme o caso, deverão enviar este evento, preenchendo os dados da nota fiscal, conforme abaixo: a) Evento enviado pelo consórcio, que sofreu a retenção em seu próprio CNPJ (vide item 10.1, do evento R-2010). Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento. b) Evento enviado por cada consorciada prestadora dos serviços, caso as retenções e os respectivos recolhimentos tenham sido realizados em nome de cada consorciada, nos termos dos incisos V e VI, do § 2º, do artigo 112 da IN RFB 971, de 2009 (vide item 10.2 do evento R-2010) e da Solução de Consulta Cosit nº 308, de 26 de dezembro de 2018, publicada no DOU em 2 de janeiro de 2019. Campos Preencher com {nrInscEstabPrest} CNPJ da empresa consorciada {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor proporcional da consorciada {vlrBaseRet} Valor da base de cálculo da retenção da contribuição previdenciária individualizada por consorciada. {obs} O nome e o CNPJ do consórcio que integra. Nessa situação, em que cada consorciada sofre sua retenção individualmente, o consórcio não deverá informar este evento R-2020. 7. Exemplo 7.1. Uma empresa prestadora de serviço de cessão de mão de obra ou empreitada deverá informar, conforme o caso, os seguintes valores, de uma hipotética nota fiscal de serviço prestado (igual ao do evento R-2010), conforme exemplo a seguir: Quadro 1 Campo Nome Dados da nota fiscal/fatura ou do recibo provisório de serviço - RPS serie Número de série 12345 numDocto Número 1234567891 dtEmissaoNF Data de emissão 2018-01-01 vlrBruto Valor bruto R$1.000,00 Quadro 2 Campo Nome do campo Dados do serviço prestado tpServico Tipo do serviço conforme Tabela 06 do anexo I dos leiautes da EFD-REINF 100000003 (Construção Civil) vlrBaseRet Valor da base de cálculo da retenção R$880,00 (1.000,00 – 120,00*) vlrRetencao Valor da retenção R$30,80 (R$880,00 x 3,5%) vlrRetSub Valor da retenção destacada na nota fiscal relativo aos serviços subcontratados R$10,00 vlrNRetPrinc Valor da retenção principal que deixou de ser efetuada pelo contratante, decorrente de uma decisão judicial R$20,00 vlrServicos15 Valor dos serviços prestados por segurados em condições especiais, cuja atividade permita concessão de aposentadoria especial após 15, 20 e 25 anos de exposição R$150,00 vlrServicos20 R$160,00 vlrServicos25 R$170,00 vlrAdicional Valor do adicional de retenção sobre serviços prestados que ensejam concessão de aposentador",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "ideEstabPrest",
+     "descricao": "No grupo “identificação do estabelecimento prestador” ({ideEstabPrest}) deste evento deve ser informado o CNPJ do estabelecimento do contribuinte declarante que prestou os serviços, podendo ser o estabelecimento matriz ou uma filial.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "ideTomador",
+     "descricao": "No grupo “identificação do tomador” ({ideTomador}), informar deve(m) ser informado(s) o(s) estabelecimento(s) do tomador dos serviços pelo CNPJ ou, no caso de serviços prestados por empreitada parcial ou subempreitada, o CNO, bem como as respectivas notas fiscais emitidas.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrServicos15",
+     "descricao": "No caso de serviços prestados em ambiente com agentes nocivos à saúde do trabalhador, cuja atividade enseje concessão de aposentadoria especial, deve ser informada a base de cálculo da retenção relativa aos serviços prestados em condições especiais nos campos {vlrServicos15}, {vlrServicos20} ou {vlrServicos25}, a depender do agente nocivo a que ele esteja exposto.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "vlrServicos20",
+     "descricao": "No caso de serviços prestados em ambiente com agentes nocivos à saúde do trabalhador, cuja atividade enseje concessão de aposentadoria especial, deve ser informada a base de cálculo da retenção relativa aos serviços prestados em condições especiais nos campos {vlrServicos15}, {vlrServicos20} ou {vlrServicos25}, a depender do agente nocivo a que ele esteja exposto.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "vlrServicos25",
+     "descricao": "No caso de serviços prestados em ambiente com agentes nocivos à saúde do trabalhador, cuja atividade enseje concessão de aposentadoria especial, deve ser informada a base de cálculo da retenção relativa aos serviços prestados em condições especiais nos campos {vlrServicos15}, {vlrServicos20} ou {vlrServicos25}, a depender do agente nocivo a que ele esteja exposto.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "vlrBaseRet",
+     "descricao": "No entanto, para atender situações em que o contratante faz retenção em valor correspondente a um percentual diverso, o sistema aceita qualquer valor de retenção, desde que não exceda 11% sobre o valor da base cálculo informado no campo {vlrBaseRet}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "nrInscEstabPrest",
+     "descricao": "Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "serie",
+     "descricao": "Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "numDocto",
+     "descricao": "Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "dtEmissaoNF",
+     "descricao": "Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "vlrBruto",
+     "descricao": "Campos Preencher com {nrInscEstabPrest} CNPJ do consórcio {serie}, {numDocto}, {dtEmissaoNF} Dados da NF emitida pelo consórcio {vlrBruto} Valor bruto da NF emitida pelo consórcio Nesse caso, como foi o consórcio que sofreu a retenção, mesmo que a NF registre a participação de cada uma das empresas consorciadas, estas não devem enviar este evento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 12,
+     "nome": "obs",
+     "descricao": "{obs} O nome e o CNPJ do consórcio que integra.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 13,
+     "nome": "infoProcRetPr",
+     "descricao": "(**) O total dos valores dos serviços prestados por segurados cuja atividade permita concessão de aposentadoria especial será: R$150,00 x 4% = R$6,00 R$160,00 x 3% = R$4,80 R$170,00 x 2% = R$3,40 (***) O número do processo da decisão judicial deve ser informado neste evento, no grupo {infoProcRetPr} e no evento \"Tabela de Processos Administrativos/Judiciais\" (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 14,
+     "nome": "infoProcRetAd",
+     "descricao": "(****) o número do processo da decisão judicial deve ser informado neste evento, no grupo {infoProcRetAd} e no evento \"Tabela de Processos Administrativos/Judiciais\" (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2030",
+   "titulo": "Recursos recebidos por associação desportiva",
+   "descricao": "É aquele pelo qual são enviadas as informações relativas aos recursos recebidos a título de patrocínio, licenciamento de uso de marcas e símbolos, publicidade, propaganda e transmissão de espetáculos desportivos por associação desportiva que mantém equipe de futebol profissional.",
+   "validacao_registro": "Quem está obrigado: Associação desportiva que mantém equipe de futebol profissional, quando receber recursos a título de patrocínio, licenciamento de uso de marcas e símbolos, publicidade, propaganda e transmissão de espetáculos desportivos. Pré-requisitos: Evento “R-1000 - Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”. Prazo de envio: Este evento deve ser enviado até o dia 15 do mês seguinte ao do mês em que auferir receita a título de patrocínio, de licenciamento de uso de marcas e símbolos, de publicidade, de propaganda e de transmissão de espetáculos desportivos ou antes do envio do evento “R-2099 - Fechamento dos eventos da série R-2000”, o que ocorrer primeiro. Antecipa- se o prazo de envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. As informações prestadas neste evento referem-se à contribuição patronal a cargo das associações desportivas que mantém equipe de futebol profissional, calculada sobre a receita auferida decorrente de patrocínio, licenciamento de uso de marcas e símbolos, publicidade, propaganda e transmissão de espetáculos desportivos, cuja obrigação de reter e recolher é da empresa que repassa os recursos, em substituição àquelas incidentes sobre a remuneração dos 13 A Instrução Normativa vigente que disciplina essa matéria é a IN RFB nº 971, de 2009. segurados empregados e trabalhadores avulsos da associação, destinadas à previdência social e ao financiamento do benefício previsto nos arts. 57 e 58 da Lei nº 8.213, de 24 de julho de 1991, e daqueles concedidos em razão do grau de incidência de incapacidade laborativa decorrente dos riscos ambientais do trabalho (GILRAT)14. 2. Conceito de associação desportiva que mantém equipe de futebol profissional 2.1. Considera-se associação desportiva, para efeito de informação neste evento, aquela que mantém equipe de futebol profissional filiada à federação de futebol do respectivo Estado e que seja organizada na forma da Lei nº 9.615, de 1998, ainda que mantenha outras modalidades desportivas15. Caso a associação desportiva não atenda esses requisitos, os recursos recebidos não devem ser informados neste evento, uma vez que não haverá substituição das contribuições previdenciárias, sendo a tributação dessa associação desportiva feita com base na folha de pagamento. 3. Conteúdo do evento 3.1. Neste evento deverá ser informado 1 (um) evento para cada estabelecimento da associação desportiva que mantém equipe de futebol profissional. Em cada um desses eventos será informado o estabelecimento beneficiário, o valor bruto total dos recursos recebidos e retidos por empresa que tenha repassado os recursos e o valor bruto recebido e retido por tipo de repasse. O valor da retenção deve corresponder a 5% do valor bruto recebido, conforme exemplo a seguir: Estabelecimentos da associação desportiva beneficiária XX Detalhamento dos recursos recebidos pelos estabelecimentos da associação de cada empresa que repassou recursos (A, B e C) Detalhamento dos recursos recebidos por “tipo de repasse” de cada empresa A, B e C CNPJ XX01 {nrInscEstab} CNPJ A{cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 30.000,00 Valor total retido {vlrTotalRet} = 1.500,00 Tipo de repasse: 1 - Patrocínio. Valor bruto = 20.000,00 Valor da retenção = 1.000,00 (5%) Tipo de repasse: 3 - Publicidade. Valor bruto = 10.000,00 14 Essas contribuições previdenciárias a cargo da empresa que são substituídas encontram-se previstas no art. 22, incisos I e II da Lei nº 8.212, de 1991. 15 Conforme prevê o art. 248, I da IN RFB nº 971, de 2009. Valor da retenção = 500,00 (5%) CNPJ B {cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 40.000,00 Valor total retido {vlrTotalRet} = 2.000,00 Tipo de repasse: 4 - Propaganda. Valor bruto = 40.000,00 Valor da retenção = 2.000,00 (5%) CNPJ XX02 {nrInscEstab} CNPJ C {cnpjOrigRecurso} Valor total recebido {vlrTotalRec} = 150.000,00 Valor total retido {vlrTotalRet} = 7.500,00 Tipo de repasse: 2 - Licenciamento de marcas e símbolo. Valor bruto = 50.000,00 Valor da retenção = 2.500,00 (5%) Tipo de repasse: 5 – Transmissão de espetáculos. Valor bruto = 100.000,00 Valor da retenção = 5.000,00 (5%) 4. Contribuições sociais não substituídas 4.1. As informações necessárias à apuração das contribuições previdenciárias de responsabilidade da associação desportiva, não abrangidas pela contribuição substitutiva declarada nesta escrituração, quais sejam, as contribuições previdenciárias retidas dos segurados empregados, trabalhadores avulsos e contribuintes individuais, a contribuição previdenciária patronal incidente sobre a remuneração dos contribuintes individuais e as contribuições sociais destinadas a outras entidades e fundos, devem ser informadas em eventos próprios do eSocial. 5. Sociedade empresária que mantém equipe de futebol profissional 5.1. Em se tratando de associação desportiva organizada segundo um dos tipos regulados nos arts. 1.039 a 1.092 da Lei nº 10.406, de 2002 (Código Civil), que exerça outras atividades, a substituição das contribuições sobre a folha de pagamentos só abrange as remunerações dos segurados empregados vinculados às atividades diretamente ligadas à manutenção e à administração da equipe de futebol. Em relação às demais atividades, a entidade desportiva deverá prestar informação na forma das empresas em geral16, por meio dos eventos pertinentes do eSocial. 6. Entidade patrocinadora ou licenciada domiciliada no exterior 6.1. Nos termos da Solução de Consulta nº 255 – Cosit, de 17 de dezembro de 2018, caso a entidade patrocinadora ou licenciada não efetue a retenção da fonte em face de ser pessoa jurídica domiciliada no exterior que não está sujeita à inscrição perante o Cadastro Nacional de Pessoa Jurídica - CNPJ, à associação desportiva que mantém equipe de futebol profissional, como sujeito passivo da obrigação tributária, cabe o dever de providenciar o recolhimento da contribuição previdenciária de 5% (cinco por cento) sobre os valores recebidos decorrentes de qualquer forma de patrocínio ou do licenciamento de uso de marcas e símbolos, tempo em que deverá usar seus próprios dados para o recolhimento. Assim, ao informar que a empresa que repassou os recursos é domiciliada no exterior e não sujeita à inscrição no CNPJ no campo <recEmprExt> e o respectivo nome em <nmEmprExt> no evento R-2030, o campo com o CNPJ da origem do recurso <cnpjOrigRecurso> deverá ficar sem preenchimento e o valor da retenção dos recursos recebidos informado no campo <vlrTotalRet> será enviado à DCTFWeb para recolhimento.",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "nrInscEstab",
+     "descricao": "O valor da retenção deve corresponder a 5% do valor bruto recebido, conforme exemplo a seguir: Estabelecimentos da associação desportiva beneficiária XX Detalhamento dos recursos recebidos pelos estabelecimentos da associação de cada empresa que repassou recursos (A, B e C) Detalhamento dos recursos recebidos por “tipo de repasse” de cada empresa A, B e C CNPJ XX01 {nrInscEstab} CNPJ A{cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 30.000,00 Valor total retido {vlrTotalRet} = 1.500,00 Tipo de repasse: 1 - Patrocínio.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "cnpjOrigRecurso",
+     "descricao": "O valor da retenção deve corresponder a 5% do valor bruto recebido, conforme exemplo a seguir: Estabelecimentos da associação desportiva beneficiária XX Detalhamento dos recursos recebidos pelos estabelecimentos da associação de cada empresa que repassou recursos (A, B e C) Detalhamento dos recursos recebidos por “tipo de repasse” de cada empresa A, B e C CNPJ XX01 {nrInscEstab} CNPJ A{cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 30.000,00 Valor total retido {vlrTotalRet} = 1.500,00 Tipo de repasse: 1 - Patrocínio.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrTotlRec",
+     "descricao": "O valor da retenção deve corresponder a 5% do valor bruto recebido, conforme exemplo a seguir: Estabelecimentos da associação desportiva beneficiária XX Detalhamento dos recursos recebidos pelos estabelecimentos da associação de cada empresa que repassou recursos (A, B e C) Detalhamento dos recursos recebidos por “tipo de repasse” de cada empresa A, B e C CNPJ XX01 {nrInscEstab} CNPJ A{cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 30.000,00 Valor total retido {vlrTotalRet} = 1.500,00 Tipo de repasse: 1 - Patrocínio.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "vlrTotalRet",
+     "descricao": "O valor da retenção deve corresponder a 5% do valor bruto recebido, conforme exemplo a seguir: Estabelecimentos da associação desportiva beneficiária XX Detalhamento dos recursos recebidos pelos estabelecimentos da associação de cada empresa que repassou recursos (A, B e C) Detalhamento dos recursos recebidos por “tipo de repasse” de cada empresa A, B e C CNPJ XX01 {nrInscEstab} CNPJ A{cnpjOrigRecurso} Valor total recebido {vlrTotlRec} = 30.000,00 Valor total retido {vlrTotalRet} = 1.500,00 Tipo de repasse: 1 - Patrocínio.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "vlrTotalRec",
+     "descricao": "Valor bruto = 40.000,00 Valor da retenção = 2.000,00 (5%) CNPJ XX02 {nrInscEstab} CNPJ C {cnpjOrigRecurso} Valor total recebido {vlrTotalRec} = 150.000,00 Valor total retido {vlrTotalRet} = 7.500,00 Tipo de repasse: 2 - Licenciamento de marcas e símbolo.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2040",
+   "titulo": "Recursos repassados para associação desportiva",
+   "descricao": "É aquele pelo qual são enviadas as informações relativas aos recursos repassados a título de patrocínio, licenciamento de uso de marcas e símbolos, publicidade, propaganda e transmissão de espetáculos desportivos para associação desportiva que mantém equipe de futebol profissional.",
+   "validacao_registro": "Quem está obrigado: Empresa que repassar os recursos descritos acima para associação desportiva que mantém equipe de futebol profissional. Prazo de envio: Este evento deve ser enviado até o dia 15 do mês seguinte ao do mês do patrocínio, do licenciamento de uso de marcas e símbolos, da publicidade, da propaganda e da transmissão de espetáculos desportivos, ou antes, do envio do evento “R-2099 - Fechamento de 16 Conforme preconiza o art. 22, §§ 11 e 11-A da Lei nº 8.212, de 1991. eventos da série R-2000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: Evento “R-1000 - Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Conceito de associação desportiva que mantém equipe de futebol profissional 1.1. Considera-se associação desportiva, para efeito de informação neste evento, aquela que mantém equipe de futebol profissional filiada à federação de futebol do respectivo Estado e que seja organizada na forma da Lei n 9.615/98, ainda que mantenha outras modalidades desportivas. 1.2. Caso a associação desportiva não atenda aos requisitos descritos acima, os recursos repassados não devem ser informados, uma vez que não haverá substituição das contribuições previdenciárias, sendo a tributação dessa associação desportiva feita com base na folha de pagamento. 2. Conteúdo do evento 2.1. Não é permitido o envio de mais de um evento no mesmo período de apuração pelo mesmo estabelecimento, que efetuou o repasse de recursos a associação desportiva que mantém equipe de futebol profissional, sendo que para cada tipo de repasse e para cada entidade desportiva beneficiada será prestada uma informação pela empresa repassadora. 2.2. Deve ser informado 1 (um) evento, por estabelecimento da empresa que repassou valores para associação desportiva que mantém equipe de futebol profissional a título de patrocínio, licenciamento de uso de marcas e símbolos, publicidade, propaganda, transmissão de espetáculos desportivos. Neste evento, informa-se o tipo de repasse, o valor bruto dos recursos repassados e o valor da retenção feito pelo estabelecimento repassador, que deve corresponder a 5% do valor bruto já informado, a título de contribuição previdenciária. Exemplo: Empresa que repassou recursos (CNPJ - XX) Eventos Estabelecimento da empresa que repassou recursos Detalhamento dos repasses efetuados pelos estabelecimentos patrocinadores para cada associação desportiva beneficiária (A, B e C) Detalhamento dos recursos repassados por “tipo de repasse” a associações desportivas A, B e C 1 CNPJ XX01 CNPJ A Valor total repassado = 30.000,00 Valor total retido = 1.500,00 Tipo de repasse: Patrocínio. Valor bruto = 20.000,00 Valor da retenção = 1.000,00 (5%) Tipo de repasse: Publicidade. Valor bruto = 10.000,00 Valor da retenção = 500,00 (5%) CNPJ B Valor total repassado = 40.000,00 Valor total retido = 2.000,00 Tipo de repasse: Propaganda. Valor bruto = 40.000,00 Valor da retenção = 2.000,00 (5%) 2 CNPJ XX02 CNPJ C Valor total repassado = 50.000,00 Valor total retido = 2.500,00 Tipo de repasse: Licenciamento de marcas e símbolo. Valor bruto = 50.000,00 Valor da retenção = 2.500,00 (5%)",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-2050",
+   "titulo": "Comercialização da produção p/ produtor rural PJ/agroindústria",
+   "descricao": "É aquele pelo qual são enviadas as informações relativas à comercialização da produção rural ou agroindustrial, quando o produtor rural pessoa jurídica e a agroindústria estão sujeitos à contribuição previdenciária substitutiva sobre a receita bruta, proveniente da comercialização da produção rural nos termos do art. 25, §7º da Lei nº 8.870, de 15 de abril de 1994, na redação dada pelas Leis nº 10.256, de 9 de julho de 2001 e nº 13.606, de 09 de janeiro de 2018; e do art. 22-A da Lei nº 8.212, de 24 de julho de 1991, inserido pela Lei nº 10.256, de 9 de julho de 2001, respectivamente.",
+   "validacao_registro": "Quem está obrigado: O produtor rural pessoa jurídica e a agroindústria quando sujeitos à contribuição previdenciária substitutiva sobre a receita bruta proveniente da comercialização da produção rural, inclusive: a) Os produtores rurais pessoas jurídicas que não desenvolvam outra atividade econômica autônoma, quer seja comercial, industrial ou de serviços. b) As agroindústrias submetidas ao regime substitutivo do pagamento das contribuições sobre a comercialização da produção rural. O evento não se aplica, portanto, às agroindústrias de piscicultura, carcinicultura, suinocultura e avicultura. c) Na comercialização da produção rural no âmbito do Programa de Aquisição de Alimentos – PAA, instituído pelo art. 19 da Lei nº 10.696, de 2003, cuja responsabilidade pelo recolhimento das contribuições previdenciárias é de responsabilidade do executor do programa, à conta do PAA. O evento deve ser informado ainda17: c) na dação em pagamento, na permuta, no ressarcimento, na indenização ou na compensação feita com produtos rurais pelo produtor rural. d) no arremate de produção rural em leilões e praças, exceto se os produtos não integrarem a base de cálculo das contribuições como, por exemplo, arrematação de produtos rurais de origem mineral. e) na comercialização da produção rural de pessoa jurídica com adquirente domiciliado no exterior (exportação)18. f) na destinação, para fins diversos daqueles que asseguram a isenção, de produto originariamente adquirido com isenção, tais como o descarte, a industrialização, a revenda, dentre outros. g) na comercialização de produto rural vegetal ou animal originariamente isento de contribuição com adquirente que não tenha como objetivo econômico atividade condicionante da isenção. h) em qualquer crédito ou pagamento efetuado pela cooperativa aos cooperados, representando complementação de preço do produto rural, incluindo-se, dentre outros, as sobras, os retornos, as bonificações e os incentivos próprios ou governamentais. Prazo de envi",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. As informações deste evento devem ser consolidadas e enviadas em arquivo único para cada estabelecimento, agrupando por tipo de comercialização. 2. Situações em que este evento não deve ser informado 2.1. Pelo produtor rural pessoa jurídica que tenha outra atividade econômica autônoma, quer seja comercial, industrial ou de serviços, no mesmo ou em estabelecimento distinto, independentemente de qual seja a atividade preponderante, pois neste caso não se aplica o regime substitutivo do pagamento das contribuições com base na comercialização da produção rural, ficando obrigado a contribuir sobre a folha de pagamento de todos os segurados e de todas as atividades e estabelecimentos; 2.2. Por empresas optantes pelo Simples Nacional, pois a essas não se aplica o regime substitutivo do pagamento das contribuições sobre a comercialização da produção rural. 2.3. Pela agroindústria que comercialize apenas produção rural de terceiros, pois, neste caso, não há substituição da contribuição previdenciária, ficando obrigada a contribuir sobre a folha de pagamento de todos os segurados e de todas as atividades e estabelecimentos. 2.4. Pelo produtor rural pessoa jurídica que optar por contribuir sobre a folha de pagamento (conforme o art. 25, § 7º, da Lei nº 8.870/94, alterado pela Lei 13.606/18). Nesse caso, não deverá informar este evento R-2050 - Comercialização da Produção por Produtor Rural PJ/Agroindústria - na EFD-Reinf, nas competências em que estiver a contribuir pela folha de pagamento. 3. Contratos de venda para entrega futura 3.1. A informação deste evento, nos contratos de venda para entrega futura, que exigem cláusula suspensiva, deve ocorrer na competência da realização do fato gerador das contribuições, que se dará na data de emissão da respectiva nota fiscal, independentemente da realização de antecipações de pagamento. 4. Produtor rural pessoa jurídica 4.1. No caso de produtor rural pessoa jurídica, o evento deve apresentar o valor da receita bruta obtida com as operações de venda da produção rural própria e dos subprodutos e resíduos, se houver. 4.2. Caso o produtor rural pessoa jurídica preste serviços a terceiros em condições que não caracterizem atividade econômica autônoma, mantém-se a substituição contributiva, exceto quanto aos empregados que laboram na prestação de serviços a terceiros. 4.3. Considera-se atividade econômica autônoma19 aquela que não constitui parte de atividade econômica mais abrangente ou fase de processo produtivo mais complexo, e que seja exercida mediante estrutura operacional definida, em um ou mais estabelecimentos. 4.4 A substituição abrange também a folha de pagamento dos segurados empregados a serviço em escritório mantido pelo produtor rural exclusivamente para a administração da atividade rural e os contratados pelo consórcio simplificado de produtores rurais para suas atividades administrativas20. 4.5. Conforme o art. 25 da Lei nº 8.870/94, alterado pela Lei 13.606/18, a alíquota de contribuição para o produtor rural pessoa jurídica é de 1,7%. Para que a EFD-Reinf faça os cálculos corretamente, deve ser informado no evento R-1000, a classificação tributária código “07 – Produtor rural pessoa jurídica”. 4.6. Em função da nova redação dada ao art. 25, § 7º, da Lei nº 8.870/94, pela Lei nº 13.606, de 2018, o empregador pessoa jurídica poderá optar por contribuir com base na receita bruta da comercialização da sua produção rural ou na forma dos incisos I e II do caput do art. 22 da Lei no 8.212, de 24 de julho de 1991, manifestando sua opção mediante o pagamento da 19 Conceito previsto no inciso XXII, do art. 165 da IN RFB nº 971, de 2009. 20 Como reza o art. 175, §1º, III, “a” e “b” da IN RFB nº 971, de 2009. contribuição incidente sobre a folha de salários relativa a janeiro de cada ano, ou à primeira competência subsequente ao início da atividade rural, e será irretratável para todo o ano- calendário. Dessa forma, o produtor rural pessoa jurídica que optar por contribuir com base na folha de pagamento não deverá enviar este evento na EFD-Reinf. A tributação com base na folha de pagamento ocorrerá no eSocial. 5. Contratos de parceria de produção rural 5.1. Na parceria de produção rural integrada, o fato gerador ocorre quando da destinação dos respectivos quinhões e será determinado em função da categoria de cada parceiro. Será considerada como produção própria a parte da produção que na partilha couber ao parceiro outorgante. 5.2. Parceria de produção rural integrada é o contrato realizado entre produtores rurais, pessoa física com pessoa jurídica ou pessoa jurídica com pessoa jurídica, onde uma das partes, o parceiro outorgante, entrega à outra, parceiro outorgado, os produtos rurais e os recursos necessários visando torná-los prontos para a industrialização ou comercialização e assim retornar ao outorgante, sendo o resultado partilhado nos termos do contrato. 6. Agroindústria 6.1. No caso das agroindústrias submetidas ao regime substitutivo do pagamento das contribuições sobre a comercialização da produção rural, o evento deve apresentar o valor da receita bruta proveniente da comercialização da produção rural própria ou da produção rural própria e da produção rural adquirida de terceiros, industrializada ou não, acrescida da proveniente de outra (s) atividade (s) econômica (s) autônoma (s), se houver. Quando a agroindústria possuir outra atividade econômica autônoma, seja no mesmo ou em outro estabelecimento, a base de cálculo é o valor da receita bruta decorrente da comercialização de todas as atividades, exceto a da prestação de serviços a terceiros, a qual está sujeita às contribuições sobre a folha de salários. 7. Imunidade das receitas decorrentes de exportação 7.1. São imunes à incidência de contribuições sociais as receitas de exportação de produtos rurais, em decorrência da disposição contida no inciso I do § 2º do art. 149 da Constituição Federal, exceto a contribuição para o SENAR21. 8. Comercialização destinada a e",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "vlrCPSusp",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "vlrRatSuspSusp",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrSenarSusp",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "infoProc",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "tpProc",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "nrProc",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "vlrRecBruta",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "tipoCom",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "indCom",
+     "descricao": "Informações sobre a suspensão da exigibilidade do crédito 10.1 Devem ser informados nos campos {vlrCPSusp}, {vlrRatSuspSusp} e {vlrSenarSusp}, do grupo {infoProc}, os valores de contribuição com exigibilidade suspensa autorizada no processo ({tpProc} e {nrProc}) referentes à base de cálculo informada em {vlrRecBruta} grupo {tipoCom} vinculados ao respectivo {indCom} grupo {tipoCom}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "vlrRatSusp",
+     "descricao": "b) A soma dos valores informados em {vlrRatSusp} não pode ser superior a 0,1% de {vlrRecBruta};",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2055",
+   "titulo": "Aquisição de produção rural",
+   "descricao": "É aquele pelo qual são enviadas as informações relativas a aquisição de produção rural de origem animal ou vegetal decorrente de responsabilidade tributária por substituição, nos termos da legislação pertinente.",
+   "validacao_registro": "Quem está obrigado: a) a empresa adquirente, consumidora ou consignatária ou a cooperativa quando adquire ou recebe em consignação produtos rurais de pessoa física ou de segurado especial, independentemente dessas operações terem sido realizadas diretamente com o produtor ou com intermediário pessoa física, ainda que a produção rural adquirida seja isenta; b) pessoa física não produtora rural que adquire produção de produtor rural pessoa física ou de segurado especial para venda, no varejo, a consumidor final pessoa física, ainda que a produção rural adquirida seja isenta; e c) entidade executora do Programa de Aquisição de Alimentos (PAA) quando efetuar a aquisição de produtos rurais no âmbito do PAA, de produtor rural pessoa física ou pessoa jurídica, ainda que a produção rural adquirida seja isenta. Prazo de envio: Este evento deve ser enviado até o dia 15 do mês seguinte ou antes do envio do evento “R-2099 Fechamento dos eventos da série R-2000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: Envio do evento R-1000 - Informações do contribuinte e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 - Tabela de processos administrativos/judiciais”. Informações Adicionais: 1. Obrigatoriedade da informação, independentemente da retenção de contribuição previdenciária. 1.1. Toda a aquisição de produção rural, realizada por qualquer dos obrigados acima, deve ser informada, independentemente de haver a retenção de contribuição previdenciária. É o caso do produtor rural que é optante22 pela contribuição previdenciária incidente sobre a folha de pagamento, nos termos dos incisos I e II do art., 22 da Lei nº 8.212, de 1991. 1.2. O adquirente deve declarar o regime de tributação previdenciária do produtor rural da seguinte forma: a) caso o produtor rural seja optante pela tributação sobre a folha de pagame",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "indOpcCP",
+     "descricao": "O adquirente deve declarar o regime de tributação previdenciária do produtor rural da seguinte forma: a) caso o produtor rural seja optante pela tributação sobre a folha de pagamento – deve preencher o campo “{indOpcCP} com o valor “S”;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "detAquis",
+     "descricao": "Informação do grupo “{detAquis} – Detalhamento das aquisições de produção rural” e o recolhimento ao SENAR.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrBruto",
+     "descricao": "- o campo {vlrBruto} com o valor bruto da comercialização da produção rural;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "vlrCPDescPR",
+     "descricao": "- o campo {vlrCPDescPR} com valor zero;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "vlrRatDescPR",
+     "descricao": "- o campo {vlrRatDescPR} com valor zero;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "vlrSenarDesc",
+     "descricao": "e - o campo {vlrSenarDesc} com o valor real a ser recolhido.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "nrInscProd",
+     "descricao": "A identificação do produtor rural ocorre no campo “{nrInscProd} – número de inscrição do produtor no CPF ou no CNPJ”.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "tpInscAdq",
+     "descricao": "A identificação do adquirente de produto rural ocorre no campo “{tpInscAdq} – tipo de inscrição do estabelecimento adquirente da produção”, pode ser informada com um CNPJ ou CAEPF.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "ideContri",
+     "descricao": "Exemplo: Uma empresa (supermercado) fez diversas aquisições de produção rural, em 2 dos seus estabelecimentos, no mesmo mês de julho/XX, de 2 produtores rurais pessoas físicas, conforme quadro ilustrativo abaixo: Identificação da empresa {ideContri} Identificação do estabelecimen to da empresa {ideEstabAdq uir} Identificação do produtor rural pessoa física {ideProdutor} Detalhamento da aquisição de produção rural {detAquis} Eventos (Haverá 3 eventos) Indicativo da Aquisição {indAquis} Valor de cada aquisição* (R$) Valor bruto {vlrBruto} R$ CNPJ da Fonte Pagadora (8 posições) CNPJ 1 (14 posiçõe",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "ideProdutor",
+     "descricao": "Exemplo: Uma empresa (supermercado) fez diversas aquisições de produção rural, em 2 dos seus estabelecimentos, no mesmo mês de julho/XX, de 2 produtores rurais pessoas físicas, conforme quadro ilustrativo abaixo: Identificação da empresa {ideContri} Identificação do estabelecimen to da empresa {ideEstabAdq uir} Identificação do produtor rural pessoa física {ideProdutor} Detalhamento da aquisição de produção rural {detAquis} Eventos (Haverá 3 eventos) Indicativo da Aquisição {indAquis} Valor de cada aquisição* (R$) Valor bruto {vlrBruto} R$ CNPJ da Fonte Pagadora (8 posições) CNPJ 1 (14 posiçõe",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "indAquis",
+     "descricao": "Exemplo: Uma empresa (supermercado) fez diversas aquisições de produção rural, em 2 dos seus estabelecimentos, no mesmo mês de julho/XX, de 2 produtores rurais pessoas físicas, conforme quadro ilustrativo abaixo: Identificação da empresa {ideContri} Identificação do estabelecimen to da empresa {ideEstabAdq uir} Identificação do produtor rural pessoa física {ideProdutor} Detalhamento da aquisição de produção rural {detAquis} Eventos (Haverá 3 eventos) Indicativo da Aquisição {indAquis} Valor de cada aquisição* (R$) Valor bruto {vlrBruto} R$ CNPJ da Fonte Pagadora (8 posições) CNPJ 1 (14 posiçõe",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 12,
+     "nome": "perApur",
+     "descricao": "O evento S-1250 do eSocial poderá ser transmitido apenas com {perApur} igual ou anterior a 06/2021 e somente até o dia 20/07/2021.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 13,
+     "nome": "indExcApur1250",
+     "descricao": "b) O procedimento de exclusão de informações do movimento encaminhado à DCTFWeb, mencionado no item “a1” é feito pelo evento S-1299, preenchendo-se o campo {indExcApur1250} conforme instruções contidas no “Manual de Orientação do eSocial”.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 14,
+     "nome": "indRetif",
+     "descricao": "c) Retificações de informações que tenham sido enviadas ao ambiente nacional do eSocial, devem ser feitas por meio da EFD-Reinf, (após exclusão das informações que estão no eSocial, conforme descrito acima), como um evento novo (R-2055), com {indRetif}=[1].",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 15,
+     "nome": "retifS1250",
+     "descricao": "h) O campo {retifS1250} será retirado do leiaute R-2055 a partir da próxima versão a ser publicada.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2060",
+   "titulo": "Contribuição previdenciária sobre a receita bruta – CPRB",
+   "descricao": "É aquele pelo qual são prestadas as informações necessárias para a apuração da contribuição previdenciária sobre a receita bruta (CPRB), instituída pela Medida Provisória nº 540, de 2011, posteriormente convertida na Lei nº 12.546, de 2011 e alterações.",
+   "validacao_registro": "Quem está obrigado: a empresa que desenvolva as atividades econômicas relacionadas nos arts. 7º e 8º (exceto o inciso VIII) ou que fabrique os produtos classificados na Tipi, listados no art. 8º, inciso VIII, todos da Lei nº 12.546, de 2011 e realize a opção pelo recolhimento da contribuição previdenciária sobre a receita bruta – CPRB, em substituição às contribuições sociais previdenciárias incidentes sobre a folha de pagamento, previstas no art. 22, incisos I e III da Lei nº 8.212, de 1991. Os órgãos públicos não devem enviar esse evento. Prazo de envio: Este evento deve ser enviado até o dia 15 do mês seguinte ou antes do envio do evento “R-2099 Fechamento dos eventos da série R-2000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: Envio do evento “R-1000 - Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. A empresa encaminhará apenas um evento por período de apuração, para cada estabelecimento/obra que auferiu receita decorrente do exercício de atividade, prestação de serviços ou fabricação de produtos sujeitos à desoneração, contendo as informações relacionadas às receitas brutas pertinentes, quais sejam, o valor da receita bruta da atividade, os valores excluídos e os adicionadas nos termos da legislação aplicável, o valor da base de cálculo da CPRB e o valor eventualmente suspenso por determinação judicial. 1.2. No campo “Valor da receita bruta total do estabelecimento no período – {vlrRecBrutaTotal}” deverá ser informada a receita bruta total de todas as atividades exercidas, serviços prestados e produtos fabricados por estabelecimento e por obra de construção civil, sujeitos ou não à CPRB. A receita bruta das atividades exercidas, serviços prestados e produtos fabricados, não sujeitos à desoneração, só deverá ser informada nas situações previstas no item a seguir. 1.3. Para cada estabelecimento, a empresa deverá informar, de acordo com a Tabela 09, o código de cada atividade exercida, produto fabricado ou serviço prestado, sujeito à CPRB. Se uma empresa tem 05 estabelecimentos e somente 03 têm receitas sujeitas à incidência da CPRB, apenas as informações desses 03 estabelecimentos devem ser enviadas. ideContri/nrInsc Empresa - CNPJ nrInscEstab ESTAB 01 (CNPJ) ESTAB 02 (CNPJ) ESTAB 03 (CNPJ) 1.4. O campo “Valor total da receita da atividade – {vlrRecBrutaAtiv}” deverá ser preenchido com o valor da receita bruta obtida em cada atividade, serviço ou produto sujeito à CPRB e deve corresponder ao somatório dos valores constantes das notas fiscais emitidas, e não poderá ser superior à receita bruta total do estabelecimento. 2. Quando parte das receitas da empresa não está desonerada 2.1. Caso a empresa exerça outras atividades, preste serviço ou fabrique outros produtos não sujeitos à desoneração e, o somatório das receitas obtidas com estas atividades, serviços ou fabricação desses itens for igual ou inferior a 5% da receita bruta total, a CPRB incidirá também sobre esta receita e, no campo “Código correspondente à atividade comercial, produto ou serviço” – {codAtivEcon}”, será informado o código genérico, do grupo IV da Tabela 09, Anexo I dos leiautes da EFD-Reinf, disponibilizado no sítio do SPED, correspondente à alíquota aplicada sobre a receita bruta da atividade, serviço ou produto desonerado, conforme exemplo abaixo: Receita bruta Valor % (***) codAtivEcon Alíquota Receita bruta desonerada 300.000 96,77% 50040000(*) 2,5% Receita Bruta Não Desonerada 10.000 3,23% 99990025 (**) 2,5% Receita Bruta Total 310.000 (*) Código da atividade econômica desonerada conforme Tabela 09; (**) Código da atividade econômica não desonerada conforme Tabela 09 Grupo IV; (***) Esse percentual (%) é obtido levando-se em consideração a receita bruta de todos os estabelecimentos da empresa, exceto no caso de obras de construção civil cuja matrícula seja de responsabilidade de empresas construtoras, enquadradas nos CNAE abrangidos pela desoneração, em que a apuração é realizada por obra, considerando o período em que foram matriculadas e poderão estar sujeitas ou não à desoneração. 2.2. Na ocorrência de a receita bruta das atividades, prestação de serviços ou fabricação de produtos não desonerados, ultrapassar a 5% da receita bruta total, a empresa, em relação a esta receita, estará sujeita a tributação proporcional pela folha de pagamento e esta não será declarada na EFD-Reinf, mas no eSocial, cujo percentual de proporcionalidade será informado no campo {percRedContrib}, por meio do evento S-1280 do eSocial. Receita bruta (RB) Valor Percentual Receita Bruta Desonerada 300.000 85,71% Receita Bruta Não Desonerada 50.000 14,29% Receita Bruta Total 350.000 % de proporcionalidade {percRedContrib}= RB não desonerada = 50.000 = 0,1429 RB Total 350.000 3. Na falta de receita sujeita à CPRB 3.1. No período de apuração em que não houver receitas relativas às atividades, prestação de serviços ou fabricação de produtos desonerados, não há o que declarar neste evento. 4. Os ajustes da base de cálculo da CPRB 4.1. As exclusões legais da receita bruta devem ser informadas no campo “Valor total das exclusões da receita bruta - “{vlrExcRecBruta}” e não podem ultrapassar a receita bruta total do estabelecimento declarante. Caso não haja exclusões, nesse campo deve ser informado o valor 0 (zero). Do mesmo modo, as adições legais devem ser informadas no campo “{vlrAdicRecBruta}” e, caso não existam, informe no referido campo o valor 0 (zero). 4.2. As exclusões e adições da receita bruta informadas devem corresponder aos códigos descritos nos campos “tipo de ajuste - {tpAjuste}” e “código de ajuste – {codAjuste}”. 4.3. Os ajustes de acréscimos informados no campo “código de ajuste – {codAjuste}”= “3 - Adição de valores diferidos em período (s) anterior (es) ”, referem-se a valores excluídos em competências anteriores, conforme a legislação de regência. 4.4. O sujeito passivo deve informar no campo “Valor da Base de Cálculo da contribuição previdenciária sobre a receita bruta – {vlrBcCPRB}”, o valor da receita bruta total do estabelecimento declarante, ajustada pelas exclusões e adições legais. Exemplo: ideContri nrInsc Empresa CNPJ nrInscEstab ESTAB 01 (CNPJ) ESTAB 02 (CNPJ) ESTAB 03 (CNPJ) vlrRecBrutaTotal vlrCPApurTotal vlrCPRBSuspTotal 60.000,00 1.025,00 100.000,00 1.500,00 200.000,00 4.250,00 CodAtivEcon 85171810 85078000 85049090 85049040 vlrRecBrutaAtiv 20.000,00 40.000,00 100.000,00 200.000,00 vlrExcRecBruta (-) 5.000,00 (*) 20.000,00 50.000,00 50.000,00 vlrAdicRecBruta (+) 2.000,00 (**) 4.000,00 10.000,00 20.00000 vlrBcCPRB () 17.000,00 24.000,00 60.000,00 170.000,00 vlrCPRBapur 425,00 600,00 1.500,00 4.250,00 Detalhamento dos ajustes - exclusões e adições – referente ao {CodAtivEcon}=85171810 Descrição Exclusões (*) Adições (**) tpAjuste (redução =0 / acréscimo = 1) 0 0 1 codAjuste (1 a 11) 4 E",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "vlrRecBrutaTotal",
+     "descricao": "No campo “Valor da receita bruta total do estabelecimento no período – {vlrRecBrutaTotal}” deverá ser informada a receita bruta total de todas as atividades exercidas, serviços prestados e produtos fabricados por estabelecimento e por obra de construção civil, sujeitos ou não à CPRB.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "vlrRecBrutaAtiv",
+     "descricao": "O campo “Valor total da receita da atividade – {vlrRecBrutaAtiv}” deverá ser preenchido com o valor da receita bruta obtida em cada atividade, serviço ou produto sujeito à CPRB e deve corresponder ao somatório dos valores constantes das notas fiscais emitidas, e não poderá ser superior à receita bruta total do estabelecimento.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "codAtivEcon",
+     "descricao": "Caso a empresa exerça outras atividades, preste serviço ou fabrique outros produtos não sujeitos à desoneração e, o somatório das receitas obtidas com estas atividades, serviços ou fabricação desses itens for igual ou inferior a 5% da receita bruta total, a CPRB incidirá também sobre esta receita e, no campo “Código correspondente à atividade comercial, produto ou serviço” – {codAtivEcon}”, será informado o código genérico, do grupo IV da Tabela 09, Anexo I dos leiautes da EFD-Reinf, disponibilizado no sítio do SPED, correspondente à alíquota aplicada sobre a receita bruta da atividade, serviç",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "percRedContrib",
+     "descricao": "Na ocorrência de a receita bruta das atividades, prestação de serviços ou fabricação de produtos não desonerados, ultrapassar a 5% da receita bruta total, a empresa, em relação a esta receita, estará sujeita a tributação proporcional pela folha de pagamento e esta não será declarada na EFD-Reinf, mas no eSocial, cujo percentual de proporcionalidade será informado no campo {percRedContrib}, por meio do evento S-1280 do eSocial.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "vlrExcRecBruta",
+     "descricao": "As exclusões legais da receita bruta devem ser informadas no campo “Valor total das exclusões da receita bruta - “{vlrExcRecBruta}” e não podem ultrapassar a receita bruta total do estabelecimento declarante.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "vlrAdicRecBruta",
+     "descricao": "Do mesmo modo, as adições legais devem ser informadas no campo “{vlrAdicRecBruta}” e, caso não existam, informe no referido campo o valor 0 (zero).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "tpAjuste",
+     "descricao": "As exclusões e adições da receita bruta informadas devem corresponder aos códigos descritos nos campos “tipo de ajuste - {tpAjuste}” e “código de ajuste – {codAjuste}”.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "codAjuste",
+     "descricao": "As exclusões e adições da receita bruta informadas devem corresponder aos códigos descritos nos campos “tipo de ajuste - {tpAjuste}” e “código de ajuste – {codAjuste}”.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "vlrBcCPRB",
+     "descricao": "O sujeito passivo deve informar no campo “Valor da Base de Cálculo da contribuição previdenciária sobre a receita bruta – {vlrBcCPRB}”, o valor da receita bruta total do estabelecimento declarante, ajustada pelas exclusões e adições legais.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "CodAtivEcon",
+     "descricao": "Exemplo: ideContri nrInsc Empresa CNPJ nrInscEstab ESTAB 01 (CNPJ) ESTAB 02 (CNPJ) ESTAB 03 (CNPJ) vlrRecBrutaTotal vlrCPApurTotal vlrCPRBSuspTotal 60.000,00 1.025,00 100.000,00 1.500,00 200.000,00 4.250,00 CodAtivEcon 85171810 85078000 85049090 85049040 vlrRecBrutaAtiv 20.000,00 40.000,00 100.000,00 200.000,00 vlrExcRecBruta (-) 5.000,00 (*) 20.000,00 50.000,00 50.000,00 vlrAdicRecBruta (+) 2.000,00 (**) 4.000,00 10.000,00 20.00000 vlrBcCPRB () 17.000,00 24.000,00 60.000,00 170.000,00 vlrCPRBapur 425,00 600,00 1.500,00 4.250,00 Detalhamento dos ajustes - exclusões e adições – referente ao {Co",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "vlrCPRBSusp",
+     "descricao": "Existindo processo administrativo ou judicial que implique a suspensão da exigibilidade da contribuição previdenciária sobre a receita bruta, deverá ser informado no campo “Valor da contribuição previdenciária com exigibilidade suspensa – {vlrCPRBSusp}” o valor da contribuição previdenciária não exigível, bem como, no campo “número do processo administrativo/judicial – {nrProc}”, o número do processo, previamente cadastrado na Tabela de processos administrativos/judiciais (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 12,
+     "nome": "nrProc",
+     "descricao": "Existindo processo administrativo ou judicial que implique a suspensão da exigibilidade da contribuição previdenciária sobre a receita bruta, deverá ser informado no campo “Valor da contribuição previdenciária com exigibilidade suspensa – {vlrCPRBSusp}” o valor da contribuição previdenciária não exigível, bem como, no campo “número do processo administrativo/judicial – {nrProc}”, o número do processo, previamente cadastrado na Tabela de processos administrativos/judiciais (R-1070).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-2098",
+   "titulo": "Reabertura dos eventos da série R-2000",
+   "descricao": "É aquele pelo qual se reabre o movimento de um período já encerrado, possibilitando o envio de retificações, de exclusões ou de novos eventos periódicos.",
+   "validacao_registro": "Quem está obrigado: todos os sujeitos passivos que, após o envio do evento “R-2099 - Fechamento dos eventos da série R-2000”, para o período de apuração em questão, necessitem retificar ou excluir informações enviadas ou ainda, encaminhar novos eventos relativos à mesma competência. Prazo de envio: a reabertura de movimento fechado poderá ser realizada a qualquer tempo. Pré-requisitos: evento “R-2099 Fechamento dos eventos da série R-2000”. O evento somente pode ser enviado em relação a um período de apuração que já esteja encerrado.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. O envio deste evento torna necessário um novo fechamento (mediante o envio do evento “R-2099 - Fechamento dos eventos da série R-2000”), após as modificações que motivaram a reabertura. 1.2. Este evento não pode ser retificado, nem excluído. Caso existam informações incorretas, após a empresa ter fechado o movimento, deve-se enviar outro evento de reabertura. 1.3. A retificação, exclusão ou o envio do evento “S-3010 - Receita de espetáculos desportivos” dispensa o envio deste evento de reabertura.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-2099",
+   "titulo": "Fechamento dos eventos da série R-2000",
+   "descricao": "É aquele pelo qual se informa o encerramento da transmissão dos eventos periódicos da série R-2000 na EFD-Reinf em determinado período de apuração, momento em que, todas as informações prestadas relativas aos eventos periódicos dessa série são consolidadas.",
+   "validacao_registro": "Quem está obrigado: todos os sujeitos passivos que devem transmitir os eventos R-2010 a R- 2060, no mês de referência. Prazo de envio: deve ser transmitido até o dia 15 do mês subsequente ao mês de referência informado no evento, antecipando-se o vencimento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: R-1000 ou envio do evento “R-2098 - Reabertura dos eventos da série R-2000”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. O processamento dos lotes enviados é realizado de forma assíncrona e paralelizada. Sendo assim, não é recomendável enviar o lote que contenha o evento de fechamento R-2099 simultaneamente com eventos periódicos da série R-2000 do mesmo período de apuração, pois não há garantia da ordem em que os lotes serão processados. Recomenda-se que os eventos de fechamento sejam enviados somente após a conferência do resultado do processamento dos eventos periódicos do mesmo período de apuração. Este procedimento traz maior segurança de que as informações do mês transmitidas sejam corretamente processadas pelo sistema EFD- Reinf e a apuração dos tributos a serem recolhidos possa ser realizada de forma acertada. 1.2. Após o fechamento, eventuais retificações, exclusões e/ou inclusões de informações só serão permitidas após o envio do evento “R- 2098 - Reabertura dos eventos da série R-2000”. 1.3. Havendo incorreções nos valores informados na EFD-Reinf e que resultem em apuração de tributos em valores incorretos, os ajustes devem ser feitos exclusivamente no ambiente dessa escrituração. Não há possibilidade de alteração dos valores dos débitos e créditos previdenciários declarados na DCTFWeb. Sendo assim, para correção, o movimento deverá ser reaberto, por meio do envio do evento R-2098 na EFD-Reinf, corrigida a informação no evento em que houve erro e novamente fechado, por meio do envio do evento R-2099. 2. Retorno do evento totalizador R-9011 2.1. Após o processamento com sucesso deste evento, o sujeito passivo receberá, por meio dos eventos totalizadores, o somatório das bases de cálculo e das contribuições previdenciárias devidas, ocorrendo a integração com a Declaração de Débitos e Créditos Tributários Federais Previdenciários e de Outras Entidades e Fundos (DCTFWeb). Cabe destacar que para efeito de apuração dos valores tributados são consideradas duas casas decimais sem arredondamentos. O truncamento é realizado em todos os cálculos dos eventos totalizadores.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-3010",
+   "titulo": "Receita de espetáculos desportivos",
+   "descricao": "É aquele pelo qual são prestadas as informações relativas às receitas provenientes dos espetáculos desportivos realizados no território nacional quando pelo menos um dos participantes do espetáculo esteja vinculado a uma associação desportiva que mantém equipe de futebol profissional23. As informações prestadas nesse evento referem-se à contribuição social previdenciária patronal a cargo das associações desportivas, calculada sobre a receita decorrente dos espetáculos desportivos em que participem, em substituição às contribuições incidentes sobre a remuneração dos seus segurados empregados, destinadas à previdência social e ao financiamento do benefício previsto nos arts. 57 e 58 da Lei nº 8.213, de 24 de julho de 1991, e daqueles concedidos em razão do grau de incidência de incapacidade laborativa decorrente dos riscos ambientais do trabalho - GILRAT.",
+   "validacao_registro": "Quem está obrigado: a entidade promotora do espetáculo desportivo, como a federação, a confederação ou a liga desportiva responsável pela organização do evento. Prazo de envio: o prazo máximo para o envio das informações e respectivo pagamento da contribuição previdenciária sobre a receita bruta dos espetáculos desportivos é de até 2 dias úteis após a realização do evento24. Pré-requisitos: evento “R-1000 Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. A entidade responsável pelo espetáculo desportivo só prestará as informações relativas aos ingressos confeccionados e a renda auferida, se, pelo menos uma das associações participantes mantiver equipe de futebol profissional e for filiada à federação de futebol do respectivo Estado, ainda que mantenha outras modalidades desportivas. Caso contrário, não haverá substituição das contribuições, sendo a tributação feita com base na folha de pagamento. 1.2. Para cada boletim financeiro relativo ao evento desportivo realizado são prestadas as seguintes informações de forma individualizada: a) Tipo de ingresso vendido (arquibancada, 23 Conforme delineado no art. 252, I da IN RFB nº 971, de 2009. 24 Prazo excepcional que diverge dos demais eventos e se encontra previsto no §7º do art. 22 da Lei nº 8.212, de 1991, cujo vencimento será prorrogado para o primeiro dia útil subsequente, quando não houver expediente bancário no segundo dia útil após o evento. geral, cadeiras ou camarote); e b) Tipo de receita (transmissão, propaganda, publicidade, sorteio ou outros tipos); 1.3. Nas informações relativas à identificação das associações desportivas participantes deve ser preenchido apenas o número do CNPJ, exceto se o clube visitante for estrangeiro, situação em que é obrigatório o preenchimento apenas do nome. 1.4. Os ingressos colocados à venda devem corresponder à quantidade constante em documento fiscal. O número de ingressos vendidos, acrescido dos devolvidos, deverá ser igual ao de ingressos colocados à venda. 2. Registro das contribuições previdenciárias retidas dos contribuintes individuais 2.1. A entidade promotora que remunerar contribuintes individuais prestadores de serviços na realização do espetáculo desportivo, como árbitros e seus auxiliares, delegados, fiscais, a mão- de-obra utilizada na realização do exame antidoping e quadro móvel é a responsável por reter e recolher as contribuições incidentes sobre a remuneração, que devem ser informadas no eSocial. 2.2. As informações relativas aos demais contribuintes individuais, que fazem parte do quadro móvel do espetáculo, cuja contratação seja de responsabilidade da associação desportiva e não da entidade promotora, devem ser informados por aquela, no eSocial. 2. Base de cálculo da contribuição previdenciária substitutiva 2.1. A receita bruta, base para o cálculo das contribuições substitutivas, deve corresponder ao valor total arrecadado com a venda dos ingressos e das outras receitas auferidas no espetáculo, como recebimento de doações, sorteios, bingos, shows, sem qualquer dedução25. 3. Eventos da série R-4000 Os eventos da série R-4000 devem ser utilizados pelo contribuinte para prestar suas informações relativas a retenções na fonte de imposto sobre a renda e proventos renda, CSLL, Pis/Pasep e Cofins. cujos principais objetivos são a alimentação da DCTFWeb e dos sistemas de malha fiscal da Receita Federal. 25 Conforme prevê o art. 249, §2º, I da IN RFB nº 971, de 2009. No Anexo I deste manual é apresentada uma tabela com códigos de receita que serão gerados pela EFD-Reinf e que serão exportados para a DCTFWeb. Para definição de um código de receita, levam-se em conta as seguintes informações, as quais estão presentes na tabela do Anexo I: a) o código da natureza do rendimento; b) país da remessa do pagamento; c) se o rendimento é relativo ao ano calendário ou se refere a rendimentos recebidos acumuladamente. 3.1. Independência dos eventos da série R-2000 e R-4000 As informações prestadas nos eventos da série R-4000 (R-4010, R-4020, R-4040 e R-4080) são independentes das informações prestadas nos eventos da série R-2000 (R-2010 a R-2060). Portanto, as informações relativas à contratação dos serviços e as respectivas retenções de contribuição previdenciária devem ser prestadas através dos eventos da série R-2000 no período de apuração a que se referir e, por outro lado, as informações de pagamentos/créditos e respectivas retenções (se houver) de imposto sobre a renda e proventos, CSLL, Pis/Pasep, Cofins ou Agregado, devem ser prestadas através dos eventos da série R-4000 no período correspondente ao pagamento ou crédito. Por conta dessa independência entre as duas séries de eventos periódicos, podem ocorrer situações em que uma mesma operação possa gerar informações em algum dos eventos da série R-2000 em um determinado período de apuração e possa gerar também informações em algum dos eventos da série R-4000 no mesmo ou em outro período de apuração. Como as leis e demais atos normativos que tratam de cada uma das situações são diferentes e independentes, as informações exigidas em cada um dos eventos também são diferentes e independentes e devem ser prestadas de forma integral tal como previsto nos leiautes para cada um dos eventos. Exemplo: A Cia Delta contrata serviços de segurança e limpeza da Empresa ABC e emite uma nota fiscal no valor de R$ 10.000,00 e retém contribuição previdenciária à alíquota de 11% e imposto de renda à alíquota de 1%. Eventos a serem enviados pela Cia Delta: a) R-2010, informando a contratação do serviço e a respectiva retenção de contribuição previdenciária, que no caso é de R$ 1.100,00. b) R-4020, informando o pagamento ou crédito do serviço e a respectiva retenção de imposto de renda, que no caso é de R$ 100,00. Note-se nesse exemplo, que o evento R-2010 deve ser enviado no período de apuração correspondente à data de emissão da nota fiscal e o evento R-4020 deve ser enviado no período de apuração correspondente ao pagamento ou crédito ao fornecedor dos serviços. 3.2. Pequenos valores Não há limite de valores para que uma determinada informação de pagamento ou crédito seja obrigatória na EFD-Reinf. Assim, mesmo que um pagamento ou crédito tenha a retenção dispensada por ser inferior a R$ 10,00 ou ainda, se houver retenção em valor inferior a R$ 10,00 a informação deve ser prestada na EFD-Reinf no mesmo mês da ocorrência do fato gerador. Caso a retenção esteja dispensada por ser inferio",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-4010",
+   "titulo": "Pagamentos/créditos a beneficiário pessoa física",
+   "descricao": "É aquele pelo qual são enviadas as informações referentes a pagamento, crédito, entrega, emprego ou remessa efetuado por fonte pagadora pessoa física ou jurídica a beneficiário pessoa física, mesmo sem retenção de imposto de renda, nos casos previstos na legislação. Tem duplo objetivo: alimentar a DCTFWeb com informações dos tributos a serem recolhidos e alimentar os sistemas de malha fiscal da pessoa física na Receita Federal do Brasil.",
+   "validacao_registro": "Quem está obrigado: As pessoas físicas e jurídicas conceituadas como fonte pagadora de rendimentos a pessoas físicas nos termos da legislação vigente, com exceção dos rendimentos decorrentes de relação de trabalho, quando liquidados diretamente pelo empregador, os quais devem ser informados no eSocial. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte ou antes do fechamento dos eventos periódicos da série R-4000 por meio do evento “R-4099 Fechamento/reabertura dos eventos da série R-4000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 Informações do contribuinte” e os seguintes eventos de tabelas, quando aplicável: a) R-1050 – Se houver pagamento/crédito relativo a rendimentos oriundos de sociedade em conta de participação, fundos ou clubes de investimentos administrados pelo contribuinte declarante. b) R-1070 – Tabela de processos administrativos/judiciais, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Organização das informações por estabelecimento A critério do contribuinte declarante pessoa jurídica, a informação prestada nesse evento pode ser centralizada no estabelecimento matriz ou distribuída por cada um de seus estabelecimentos, da forma como mais lhe convier. A opção de distribuir a informação desse evento por estabelecimento tem por objetivo facilitar a prestação das informações por empresas que possuem descentralização administrativa entre seus estabelecimentos ou mesmo aquelas empresas que possuem mais de um profissional responsável por sua escrituração contábil, cada um cuidando de parte de seus estabelecimentos. Dessa forma, é possível prestar suas informações de forma centralizada na matriz ou a partir de suas unidades descentralizadas ou de contadores diferentes. Para a pessoa física, aplica-se o mesmo procedimento descrito no parágrafo anterior em relação a seus números de inscrição no Cadastro de Atividade Econômica da Pessoa Física (CAEPF), que, na estrutura organizacional deste evento equivalem a estabelecimentos. Dessa forma, o contribuinte declarante pessoa física poderá prestar as informações deste evento de forma centralizada em seu CPF ou distribuídas por cada um de seus CAEPF. 2. Quebra das informações por arquivo Como regra geral, os rendimentos pagos ou creditados a um determinado beneficiário devem ser informados em um único arquivo xml, detalhando-se cada um dos pagamentos ou créditos efetuados. Há, no entanto, duas exceções a essa regra: a) Prestação das informações de forma descentralizada por estabelecimento; e b) Utilização do campo {ideEvtAdic} No primeiro caso, se o contribuinte presta suas informações de forma centralizada na matriz, todos os pagamentos e/ou créditos a uma determinada pessoa física, devem ser consolidados num único arquivo xml a ser transmitido para a EFD-Reinf. Por outro lado, se o contribuinte presta suas informações distribuindo-as por estabelecimentos, todos os pagamentos e/ou créditos a uma determinada pessoa física por um determinado estabelecimento, devem ser consolidados num arquivo xml do estabelecimento gerador da informação. Como exemplos, considere que uma empresa precisa informar pagamentos a duas pessoas físicas (João da Silva e Maria de Souza), que prestaram serviços na matriz e em duas de suas filiais, conforme demonstrado no quadro a seguir. PF beneficiária Estabelecimento que contratou Valor dos serviços João da Silva Matriz 2.000,00 João da Silva Filial São Paulo 4.000,00 Maria de Souza Matriz 1.500,00 Maria de Souza Filial São Paulo 2.000,00 Maria de Souza Filial Brasília 3.000,00 Se o contribuinte opta por prestar suas informações de forma centralizada na matriz, deverá gerar dois arquivos, sendo um para João da Silva e outro para Maria de Souza. No arquivo a ser gerado para João da Silva, devem constar os dois pagamentos que totalizam R$ 6.000,00 e no arquivo destinado às informações da Maria de Souza, devem constar os três pagamentos que totalizam R$ 6.500,00. Por outro lado, se o contribuinte opta por prestar suas informações por estabelecimento, deve organizar seus arquivos da seguinte forma: Matriz: Dois arquivos, sendo um com informações do pagamento efetuado a João da Silva no valor de R$ 2.000,00 e outro arquivo com informações do pagamento efetuado a Maria de Souza no valor de R$ 1.500,00. Filial São Paulo: Dois arquivos, sendo um com informações do pagamento efetuado a João da Silva no valor de R$ 4.000,00 e outro arquivo com informações do pagamento efetuado a Maria de Souza no valor de R$ 2.000,00. Filial Brasília: Um arquivo com informações do pagamento efetuado a Maria de Souza no valor de R$ 3.000,00. No segundo caso, ou seja, com a utilização do campo {ideEvtAdic}, o contribuinte pode enviar mais de um arquivo para um mesmo beneficiário num mesmo estabelecimento. Para tanto, o contribuinte deve atribuir valores a este campo livremente, com números e caracteres que o identifiquem em conjunto com o campo cpfBenef, de forma única. Por exemplo, o contribuinte precisa enviar dois arquivos para um mesmo beneficiário, cujo CPF é 000.000.000-00. No quadro abaixo, são apresentadas sugestões de preenchimento para os dois arquivos: Descrição CPF do beneficiário ideEvtAdic * Arquivo 1 000.000.000-00 Arquivo 2 000.000.000-00 ABC * Note-se que, caso o campo {ideEvtAdic} do arquivo 2 não fosse preenchido, o evento seria recusado. Numa eventual retificação do arquivo 1 o campo {ideEvtAdic} deve ficar em branco e, numa retificação do arquivo 2, deve ser preenchido com “ABC”. Observações importantes: a) Recomenda-se que, sempre que possível, o contribuinte envie apenas um arquivo para cada beneficiário em um mesmo estabelecimento, de forma a tornar o gerenciamento das informações por beneficiário muito mais fácil, principalmente nos casos em que é necessária retificação ou exclusão de informações. Neste caso, recomenda-se ainda o não preenchimento do campo {ideEvtAdic}. b) O envio de mais de um evento para um mesmo beneficiário em um mesmo estabelecimento, pode ser bastante útil em situações em que seja necessário enviar informações recebidas de terceiros, as quais o contribuinte declarante não possui em seus sistemas informatizados, como por exemplo, informações relativas a Juros sobre Capital Próprio em que o agente financeiro repassa ao contribuinte declarante as informações que devem ser prestadas. Cabe ressaltar que o contribuinte declarante é o único responsável pelas informações prestadas. 3. Prazos de recolhimento de tributos x escrituração fiscal mensal A periodicidade de envio dos eventos da série R-4000 é sempre mensal e relativa a um mês cheio, mesmo nos casos em que haja informações de rendimentos cujos tributos tenham vencimento com periodicidades diferentes (diário, decendial ou quinzenal). Para esses casos, como o vencimento do tributo é anterior à escrituração na EFD-Reinf, será possível emitir os documentos de arrecadação de forma independente, utilizando o sistema SicalcWeb. Maiores detalhes ",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "ideEvtAdic",
+     "descricao": "e b) Utilização do campo {ideEvtAdic} No primeiro caso, se o contribuinte presta suas informações de forma centralizada na matriz, todos os pagamentos e/ou créditos a uma determinada pessoa física, devem ser consolidados num único arquivo xml a ser transmitido para a EFD-Reinf.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "vlrRendBruto",
+     "descricao": "Valores de bases e retenções Devem ser informados nesse evento, os valores do rendimento bruto, rendimento tributável e não tributável e as retenções na fonte, conforme segue: a) valor do rendimento bruto ({vlrRendBruto}), que corresponde ao valor total do rendimento pago ou creditado ao beneficiário antes das retenções na fonte e incluindo os rendimentos não tributáveis ou isentos.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrRendTrib",
+     "descricao": "b) valor do rendimento tributável ({vlrRendTrib}), correspondente ao valor sujeito à tributação do imposto de renda a ser retido.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "rendIsento",
+     "descricao": "c) Os rendimentos isentos de tributação, tal como definidos na legislação, não devem ser incluídos no valor do rendimento tributável, mas apenas no grupo destinado a informações de rendimentos isentos ({rendIsento});",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "detDed",
+     "descricao": "Deduções do rendimento tributável Os valores utilizados como dedução da base tributável do imposto de renda devem ser informados no grupo de informações relativo às deduções ({detDed}), de acordo com os tipos de deduções previstos na legislação, quais sejam: a) valores descontados do rendimento pago ou creditado a título de previdência oficial, previdência complementar e/ou pensão alimentícia;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "descRendimento",
+     "descricao": "Neste caso, o contribuinte deverá fazer um breve descritivo no rendimento pago com isenção no campo destinado a tal fim ({descRendimento}).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 7,
+     "nome": "ideDep",
+     "descricao": "Dependentes do beneficiário Os dependentes do beneficiário que derem causa a alguma dedução do rendimento tributável ou que sejam dependentes em plano privado coletivo empresarial de assistência à saúde, devem ser listados no grupo de informações denominado ({ideDep} – Identificação dos dependentes do beneficiário), com as seguintes informações: a) CPF do dependente;",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 8,
+     "nome": "ideOpSaude",
+     "descricao": "c) A lista dos dependentes informada pelo contribuinte no grupo {ideDep} por si só, não significa que será aproveitada automaticamente como dedução em qualquer das três hipóteses mencionadas nos itens b1, b2 e b3, ou seja, para que sejam informadas corretamente, essas deduções devem ser feitas nos grupos de detalhamento das deduções ({detDed}) para os dois primeiros casos e no grupo de informações de saúde ({ideOpSaude} e respectivos subgrupos e campos).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 9,
+     "nome": "vlrIR",
+     "descricao": "4 Considerando que Distribuição de Lucros não é tributado nos termos da legislação vigente, os campos {vlrRendTrib} e {vlrIR} não são informados.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 10,
+     "nome": "descRRA",
+     "descricao": "O contribuinte poderá fazer uma breve descrição dos RRA no campo {descRRA} para facilitar o entendimento ou a razão do pagamento efetuado.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 11,
+     "nome": "infoProcRet",
+     "descricao": "Processos e depósitos judiciais visando a não retenção de tributos Havendo processos judiciais que justifiquem a não retenção de tributos relacionados a este evento, o contribuinte declarante deverá informá-lo(s) no grupo de informações destinado a tal fim ({infoProcRet}), com o detalhamento a seguir: a) tipo de processo (administrativo ou judicial) e respectivo número.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-4020",
+   "titulo": "Pagamentos/créditos a beneficiário pessoa jurídica",
+   "descricao": "É aquele pelo qual são enviadas as informações referentes a pagamento, crédito, entrega, emprego ou remessa efetuado por fonte pagadora pessoa física ou jurídica a beneficiário pessoa jurídica, mesmo sem retenção de imposto de renda, nos casos previstos na legislação. Tem duplo objetivo: alimentar a DCTFWeb com informações dos valores de tributos a serem recolhidos e alimentar os sistemas de malha fiscal da pessoa jurídica na Receita Federal do Brasil.",
+   "validacao_registro": "Quem está obrigado: As pessoas físicas e jurídicas conceituadas como fonte pagadora de rendimentos a pessoas jurídicas nos termos da legislação vigente. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte ou antes do fechamento dos eventos periódicos da série R-4000 por meio do evento “R-4099 Fechamento/reabertura dos eventos da série R-4000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 Informações do contribuinte” e os seguintes eventos de tabelas, quando aplicável: a) R-1050 – Se houver pagamento/crédito relativo a rendimentos oriundos de sociedade em conta de participação, fundos ou clubes de investimentos administrados pelo contribuinte declarante. b) R-1070 – Tabela de processos administrativos/judiciais, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Informações relativas ao contribuinte declarante O disposto no item “Organização das informações por estabelecimento” do capítulo destinado ao evento R-4010, também se aplica a este evento. 2. Quebra das informações por arquivo Como regra geral, os rendimentos pagos ou creditados a um determinado beneficiário devem ser informados em um único arquivo xml, detalhando-se cada um dos pagamentos ou créditos efetuados. Há, no entanto, duas exceções a essa regra: a) Prestação das informações de forma descentralizada por estabelecimento; e b) Utilização do campo {ideEvtAdic} No primeiro caso, se o contribuinte presta suas informações de forma centralizada na matriz, todos os pagamentos e/ou créditos a um determinado beneficiário, devem ser consolidados num único arquivo xml a ser transmitido para a EFD-Reinf. Por outro lado, se o contribuinte presta suas informações distribuindo-as por estabelecimentos, os pagamentos e/ou créditos a um determinado beneficiário devem ser consolidados em um arquivo para cada estabelecimento que tenha informações a serem prestadas. No segundo caso, ou seja, com a utilização do campo {ideEvtAdic}, o contribuinte pode enviar mais de um arquivo para um mesmo beneficiário num mesmo estabelecimento. Para tanto, o contribuinte deve atribuir valores a este campo livremente, com números e caracteres que o identifiquem em conjunto com o campo cpfBenef, de forma única. Vide exemplos relacionados a esse assunto, no capítulo destinado ao evento R-4010. Observações importantes: a) Recomenda-se que, sempre que possível, o contribuinte envie apenas um arquivo para cada beneficiário em um mesmo estabelecimento, de forma a tornar o gerenciamento das informações por beneficiário muito mais fácil, principalmente nos casos em que é necessária retificação ou exclusão de informações. b) O envio de mais de um evento para um mesmo beneficiário em um mesmo estabelecimento, pode ser bastante útil em situações em que seja necessário enviar informações recebidas de terceiros, as quais o contribuinte declarante não possui em seus sistemas informatizados, como por exemplo, informações relativas a Juros sobre Capital Próprio em que o agente financeiro repassa ao contribuinte declarante, as informações que devem ser prestadas. Cabe ressaltar que o contribuinte declarante é o único responsável pelas informações prestadas. 3. Natureza jurídica do contribuinte declarante A natureza jurídica do declarante só deve ser informada nesse evento caso esteja desatualizada nas bases do CNPJ na Receita Federal. Em geral, a natureza jurídica do declarante não é alterada e, portanto, este campo normalmente não deverá ser preenchido. No entanto, em alguns casos, pode ocorrer uma alteração na natureza jurídica, sendo essa a única situação em que essa informação deve ser inserida nesse evento e, apenas enquanto o cadastro não é atualizado na Receita Federal. É importante que o contribuinte mantenha seu cadastro atualizado junto ao CNPJ dentro dos prazos estabelecidos na legislação vigente. 4. Prazos de recolhimento de tributos x escrituração fiscal mensal A prazo de envio dos eventos da série R-4000 é sempre mensal, ou seja, sempre relativa a um mês cheio, mesmo nos casos em que haja informações de rendimentos cujos tributos tenham vencimento diário, decendial ou quinzenal. 5. Informações gerais relativas ao beneficiário 5.1 Identificação do beneficiário do rendimento A identificação do beneficiário do rendimento, em geral, ocorre pelo número de inscrição no CNPJ e, pelo nome, apenas nos casos de contribuintes domiciliados no exterior, não sujeitos a cadastro no CNPJ. 6. Informações gerais relativas ao rendimento a) natureza do rendimento deve ser informada conforme Tabela 01 anexa aos Leiautes da EFD- Reinf. Essa informação, em conjunto com as demais que devem ser prestadas nesse evento, caso haja retenções de imposto de renda a ser recolhido, vai definir o código de receita, a periodicidade para recolhimento (mensal, quinzenal, decendial ou diário) e a data de vencimento para recolhimento. Ao final do capítulo destinado a este evento (R-4010), é disponibilizada uma Tabela de Naturezas de Rendimento x Códigos de Receita aplicável ao evento R-4020. b) data do fato gerador; c) indicativo da origem do rendimento, quando de sociedade em conta de participação ou fundo/clube de investimento, devendo ser informado também o CNPJ correspondente, que deve ser previamente cadastrado através do evento R-1050 – Tabela de entidades ligadas; d) indicativo de rendimento oriundo de decisão judicial; e) país de residência para fins fiscais do beneficiário do rendimento, desde que não seja Brasil. Se o país de residência para fins fiscais do beneficiário do rendimento for o Brasil, este campo não deve ser informado; f) Nos casos em que o pagamento ou crédito é efetuado em parcelas, deve-se considerar como valor bruto, o valor da parcela que está sendo paga ou creditada. Por exemplo, se uma nota fiscal é emitida em valor de R$ 10.000,00, cujo pagamento será realizado em duas parcelas de R$ 5.000,00, o valor bruto deve considerar o fato gerador da retenção do tributo a que se refere. Isto é, se o crédito é o fato gerador da retenção do tributo (ex. IR), o valor a ser considerado no valor bruto será R$ 10.000,00. Por outro lado, se o pagamento é o fator gerador da retenção do tributo (ex. PIS, COFINS e CSLL), o valor bruto será R$ 5.000,00 em cada uma das duas parcelas. Não se deve esquecer de informar também os valores das respectivas bases de cálculo e retenções. 7. Valores de bases e retenções Devem ser informados nesse evento, os valores dos tributos abaixo relacionados, bem como as respectivas bases de cálculo: a) imposto de renda; b) Contribuição Social sobre Lucro Líquido (CSLL); c) Cofins; d) Pis/Pasep; e) Agregado, que compreende os tributos elencados nos itens anteriores consolidados em um único valor, no todo ou em parte, nos casos de agregação permitidos na legislação. Observar que os valores agregados informados pelas ",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "ideEvtAdic",
+     "descricao": "e b) Utilização do campo {ideEvtAdic} No primeiro caso, se o contribuinte presta suas informações de forma centralizada na matriz, todos os pagamentos e/ou créditos a um determinado beneficiário, devem ser consolidados num único arquivo xml a ser transmitido para a EFD-Reinf.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "infoProcRet",
+     "descricao": "Processos e depósitos judiciais visando a não retenção de tributos Havendo processos judiciais que justifiquem a não retenção de tributos relacionados a este evento, o contribuinte declarante deverá informá-lo(s) no grupo de informações destinado a tal fim ({infoProcRet}), com o detalhamento a seguir: a) tipo de processo (administrativo ou judicial) e respectivo número.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-4040",
+   "titulo": "Pagamentos/créditos a beneficiários não identificados",
+   "descricao": "Aquele pelo qual são enviadas informações de rendimentos pagos a beneficiário não identificado. Inclui neste conceito: • recursos entregues a terceiros ou a sócios, acionistas ou titular, contabilizados ou não, quando não for comprovada a operação ou sua causa. • pagamentos efetuados pela pessoa jurídica no caso de não identificação dos beneficiários das despesas a título de remuneração indireta. • créditos registrados na escrituração contábil da pessoa jurídica relativos a juros sobre o capital próprio, quando sua contrapartida à conta de passivo exigível for representativa de direito de crédito de sócios e/ou acionistas não identificados no momento do registro contábil.",
+   "validacao_registro": "Quem está obrigado: As pessoas jurídicas conceituadas como fonte pagadora de rendimentos nos termos da legislação vigente. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte ou antes do fechamento dos eventos periódicos da série R-4000 por meio do evento “R-4099 Fechamento/reabertura dos eventos da série R-4000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Informações relativas ao contribuinte declarante O disposto no item “Organização das informações por estabelecimento” do capítulo destinado ao evento R-4010, também se aplica a este evento. Também se aplica a este evento, o disposto no item “Quebra das informações por arquivo” do capítulo destinado ao evento R-4020. 2. Prazos de recolhimento de tributos x escrituração fiscal mensal O prazo de envio dos eventos da série R-4000 é sempre mensal, ou seja, sempre relativa a um mês cheio, mesmo nos casos em que haja informações de rendimentos cujos tributos tenham vencimento diário, decendial ou quinzenal. 3. Envio do evento A fonte pagadora encaminhará 1 (um) evento em um determinado período de apuração (mês). Este evento deverá conter apenas 1 (uma) informação de pagamento(s) por dia. Assim, caso haja mais de 1 pagamento num mesmo dia para diferentes beneficiários não identificados, os valores deverão ser somados. 4. Base de cálculo Para as naturezas de rendimento [19001] e [19009], o rendimento será considerado líquido, cabendo o reajustamento da base de cálculo, conforme RIR/2018, Decreto 9580/2018, arts. 679, § 2º, 730 e 731. Dessa forma, para calcular a base de cálculo, o contribuinte deverá dividir o valor líquido do pagamento por 0,65 (vide o exemplo no item abaixo). Para a natureza de rendimento [12052], será o valor do crédito em conta contábil do passivo exigível que represente direitos de sócios e/ou acionistas não identificados no momento do registro contábil. 5. Quando não utilizar este evento Quando estiver identificada a causa ou a operação, bem como o beneficiário do rendimento, aplicar-se-á a tributação inerente, de acordo com a natureza de rendimento informada, não cabendo, portanto, a utilização deste evento, mas sim o evento R-4010, se o beneficiário for uma pessoa física ou o R-4020, se o beneficiário for uma pessoa jurídica. 6. Código de natureza de rendimento – CNR – campo {natRend} Essas importâncias pagas pelas pessoas jurídicas a beneficiários não identificados correspondem exclusivamente aos códigos de natureza de rendimento – CNR: 12052, 19001 e 19002. 6.1) Código de natureza de rendimento – CNR 12052: O CNR 12052 deve ser utilizado para informar valores de juros sobre o capital próprio registrados contabilmente em contas do passivo exigível representativas de créditos de sócios e/ou acionistas não identificados no momento do registro contábil. Para essa natureza de rendimento, o campo {dtEscrCont} também deve ser preenchido com a respectiva data da escrituração contábil. Ao enviar esse código pelo R-4040 e com o fechamento do período de apuração, a DCTFWeb receberá o valor da retenção efetuada. No(s) mês(es) que ocorrer(em) os pagamentos aos beneficiários, o contribuinte deverá enviar os eventos R-4010 e/ou R-4020, utilizando-se do mesmo CNR (12052), identificando os respectivos beneficiários e referenciando o campo {dtEscrCont} desses eventos com a mesma data informada no evento R-4040. Uma vez que o recolhimento da retenção ocorreu com o envio pelo R-4040, os eventos R-4010 e R-4020 enviados com o CNR 12052 não gerarão valores de retenção para a DCTFWeb, tendo como finalidade apenas a identificação dos beneficiários não realizada no momento da informação prestada através do evento R-4040. Ressalte-se que havendo simultaneidade do registro contábil com a identificação dos beneficiários de juros sobre o capital próprio, deve-se enviar unicamente os eventos R-4010 e/ou R-4020, utilizando-se o CNR 12016 – Juros sobre o Capital Próprio, ou seja, o evento R- 4040 não deve ser enviado e o CNR 12052 não deve ser utilizado, visto que os beneficiários estão identificados no momento do registro contábil. Com o envio do CNR 12016 pelos eventos R-4010 e/ou R-4020, a integração com a DCTFWeb ocorre normalmente, para a qual são enviados os valores das retenções efetuadas. 6.2) Código de natureza de rendimento – CNR – 19001: O CNR 19001 refere-se a pagamentos efetuados pelas pessoas jurídicas a título de remuneração indireta a beneficiário não identificado. Possuem, portanto, natureza de rendimentos do trabalho. 6.3) Código de natureza de rendimento – CNR – 19009: O CNR 19009 refere-se a pagamentos efetuados pelas pessoas jurídicas a beneficiário não identificado, desde que não tenha natureza de rendimentos do trabalho. 7. Preenchimento dos campos de valores No campo {vlrLiq} – valor líquido do pagamento – deverá ser preenchido com o valor pago a beneficiário(s) não identificado(s). No campo {vlrBaseIR}, se a natureza de rendimento informada em {natRend} for igual a [19001] ou [19009], deve corresponder a ({vlrLiq} / 0,65), ou seja, {vlrBaseIR} = {vlrLiq}/0,65. Se o valor informado corresponde a crédito de sócios e/ou acionistas não identificados no momento do registro contábil, deve corresponder ao valor lançado contabilmente. No campo {vlrIR} – informa-se o valor do imposto de renda retido na fonte. Exemplos aplicados às naturezas de rendimento [19001] e [19009]: houve o pagamento de R$ 10.000,00 a beneficiário(s) não identificado(s). O valor reajustado (base de cálculo) deve ser calculado dividindo-se o valor pago pela alíquota, ou seja, R$ 10.000,00 / 0,65 = R$15.384,61 E o valor do imposto de renda será o valor reajustado (a base de cálculo) encontrada multiplicada por 35%. R$15.384,61 x 35% = R$ 5.384,61 Perceba que, o valor reajustado é o valor bruto sobre o qual deve incidir a alíquota de 35%. Subtraindo o valor do valor reajustado pelo imposto de renda, teremos como resultado, consequentemente, o valor líquido do pagamento. Nesse exemplo temos os seguintes valores: • R$15.384,61 de valor reajustado, que corresponde à base de cálculo; • R$ 5.384,61 relativo ao imposto de renda; • R$ 10.000,00 correspondente ao valor líquido pago ao beneficiário. Dessa forma, neste exemplo hipotético, o preenchimento do evento deverá ser: {vlrLiq} = R$ 10.000,00 {vlrBaseIR} = R$15.384,61 {vlrIR} = R$ 5.384,61. 8. Processos e depósitos judiciais visando a não retenção de tributos Caso ",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "natRend",
+     "descricao": "Código de natureza de rendimento – CNR – campo {natRend} Essas importâncias pagas pelas pessoas jurídicas a beneficiários não identificados correspondem exclusivamente aos códigos de natureza de rendimento – CNR: 12052, 19001 e 19002.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "dtEscrCont",
+     "descricao": "Para essa natureza de rendimento, o campo {dtEscrCont} também deve ser preenchido com a respectiva data da escrituração contábil.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 3,
+     "nome": "vlrLiq",
+     "descricao": "Preenchimento dos campos de valores No campo {vlrLiq} – valor líquido do pagamento – deverá ser preenchido com o valor pago a beneficiário(s) não identificado(s).",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 4,
+     "nome": "vlrBaseIR",
+     "descricao": "No campo {vlrBaseIR}, se a natureza de rendimento informada em {natRend} for igual a [19001] ou [19009], deve corresponder a ({vlrLiq} / 0,65), ou seja, {vlrBaseIR} = {vlrLiq}/0,65.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 5,
+     "nome": "vlrIR",
+     "descricao": "No campo {vlrIR} – informa-se o valor do imposto de renda retido na fonte.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 6,
+     "nome": "infoProcRet",
+     "descricao": "Processos e depósitos judiciais visando a não retenção de tributos Caso a empresa possua processo administrativo ou judicial, com decisão/sentença favorável, relativos a não retenção de tributos ou depósito judicial, devem ser informados, no grupo {infoProcRet}, os dados relativos ao processo administrativo ou judicial.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-4080",
+   "titulo": "Retenção no recebimento",
+   "descricao": "Aquele pelo qual são enviadas informações de rendimentos cuja retenção e recolhimento do imposto de renda são feitos pela própria empresa prestadora dos serviços, procedimento mais conhecida como auto retenção.",
+   "validacao_registro": "Quem está obrigado: a empresa prestadora dos serviços sujeitos a auto retenção, conforme definido na legislação vigente, assim resumidos: I - Pessoas jurídicas que receberem de outras pessoas jurídicas importâncias a título de comissões e corretagens relativas a: a) colocação ou negociação de títulos de renda fixa; b) operações realizadas em Bolsas de Valores e em Bolsas de Mercadorias; c) distribuição de emissão de valores mobiliários, quando a pessoa jurídica atuar como agente da companhia emissora; d) operações de câmbio; e) vendas de passagens, excursões ou viagens; f) administração de cartões de crédito; g) prestação de serviços de distribuição de refeições pelo sistema de refeições-convênio; h) prestação de serviço de administração de convênios; e II - Pelas agências de propaganda, por ordem e conta do anunciante. Prazo de envio: este evento deve ser enviado até o dia 15 do mês seguinte ou antes do fechamento dos eventos periódicos da série R-4000 por meio do evento “R-4099 Fechamento/reabertura dos eventos da série R-4000”, o que ocorrer primeiro. Antecipa-se o envio deste evento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: evento “R-1000 Informações do contribuinte” e, quando houver processo(s) relacionado(s) a não retenção de tributos por meio deste evento, o envio do correspondente evento “R-1070 – Tabela de processos administrativos/judiciais”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Natureza de rendimentos Os códigos de natureza de rendimento a serem utilizados neste evento são apenas os do grupo 20 da Tabela 01 – Natureza de rendimentos, do anexo I dos leiautes da EFD-Reinf. O beneficiário (prestador dos serviços) deverá informar este evento, com as informações de retenção de imposto de renda. Por outro lado, o contratante dos serviços deverá informar o evento R-4020, utilizando os mesmos códigos do grupo 20 da Tabela 01. Ressalta-se que, com este procedimento, não serão cobrados valores de retenção de tributos da contratante dos serviços. 2. Tomador x prestador dos serviços Este evento é para utilização exclusiva pela empresa prestadora dos serviços e, em nenhuma hipótese, deve ser utilizado pela empresa contratante. Por seu turno, a empresa contratante dos serviços deve enviar o evento R-4020, utilizando um dos códigos de natureza de rendimento, do grupo 20 da Tabela 01. 3. Comissões e corretagens e agências de publicidade 2.1 No caso de pagamento de comissões e corretagens não incluídas no rol das letras “a” a “h”, no item “quem está obrigado”, a retenção e, consequentemente, o recolhimento do imposto de renda caberá à fonte pagadora, devendo ser informado, exclusivamente pela fonte pagadora, através do evento R-4020 – Pagamentos/créditos a beneficiário pessoa jurídica. 2.2 No caso de pagamento a agências de propaganda e de comissões e corretagens incluídas no rol das letras “a” a “h”, no item “quem está obrigado”, caberá ao beneficiário (prestador dos serviços) a auto retenção (como assim é comumente conhecida) e os dados do pagamento e da respectiva retenção do imposto de renda devem ser informados pelo próprio beneficiário através do evento R-4080. A fonte pagadora, por seu turno, envia o evento R-4020, utilizando os mesmos códigos de natureza de rendimento, com informações do rendimento pago e das retenções de imposto de renda. Nesse caso, como os valores retidos não são recolhidos pela fonte pagadora, não são enviados para a DCTFWeb.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-4099",
+   "titulo": "Fechamento/reabertura dos eventos da série R-4000",
+   "descricao": "É aquele pelo qual se informa o encerramento ou reabertura (se o movimento estiver fechado) da transmissão dos eventos periódicos da série R-4000 na EFD- Reinf em determinado período de apuração. No momento do fechamento, todas as informações prestadas relativas aos eventos periódicos dessa série são consolidadas e encaminhadas para a DCTFWeb.",
+   "validacao_registro": "Quem está obrigado: todos os sujeitos passivos que devem transmitir os eventos R-4010 a R- 4080, no mês de referência. Prazo de envio: deve ser transmitido até o dia 15 do mês subsequente ao mês de referência informado no evento, antecipando-se o vencimento para o dia útil imediatamente anterior quando não houver expediente bancário. Pré-requisitos: R-1000 e o envio de pelo menos um evento periódico da série R-4000 (R-4010 a R-4080).",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. O evento R-4099 deve ser utilizado tanto para fechamento dos eventos da série R-4000 como também para reabertura, caso o movimento esteja fechado. O indicativo de fechamento ou reabertura do movimento é definido pelo campo {fechRet}, cujos valores são: 0-Fechamento ou 1-Reabertura. 1.2. O processamento dos lotes enviados é realizado de forma assíncrona e paralelizada. Sendo assim, não é recomendável enviar o lote que contenha os eventos de fechamento R-4099 simultaneamente com eventos periódicos da série R-4000 do mesmo período de apuração, pois não há garantia da ordem em que os lotes serão processados. Recomenda-se que os eventos de fechamento sejam enviados somente após a conferência do resultado do processamento dos eventos periódicos do mesmo período de apuração. Este procedimento traz maior segurança de que as informações do mês transmitidas sejam corretamente processadas pelos servidores da EFD-Reinf e a apuração dos tributos a serem recolhidos possa ser realizada de forma acertada. Essa recomendação também se aplica aos eventos de reabertura de movimento das séries R- 2000 e R-4000. 1.3. Após o fechamento, eventuais retificações, exclusões e inclusões de informações só serão permitidas após o envio deste mesmo evento (R- 4099), com o campo {fechRet} indicando reabertura. 1.4. Havendo incorreções nos valores de retenções na fonte informados na EFD-Reinf e que resultem em apuração de tributos em valores incorretos, os ajustes devem ser feitos exclusivamente no ambiente dessa escrituração, reenviando-se os eventos da série R-4000 que estejam com incorreções. Não há possibilidade de alteração dos valores dos débitos e créditos previdenciários declarados na DCTFWeb. Sendo assim, para correção, o movimento deverá ser reaberto, conforme instruções nos itens anteriores, corrigida a informação no evento em que houve erro e novamente fechado, por meio do envio do evento R-4099. 2. Retorno do evento totalizador R-9015 2.1. Após o processamento com sucesso deste evento (R-4099) com indicativo de fechamento, o sujeito passivo receberá, por meio do evento totalizador R-9015, o somatório dos valores que devem ser recolhidos aos cofres públicos. A Declaração de Débitos e Créditos Tributários Federais Previdenciários e de Outras Entidades e Fundos (DCTFWeb) também é alimentada com as informações do totalizador. Cabe destacar que para efeito de apuração dos valores tributados são consideradas duas casas decimais sem arredondamentos. O truncamento é realizado em todos os cálculos dos eventos totalizadores.",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "fechRet",
+     "descricao": "O indicativo de fechamento ou reabertura do movimento é definido pelo campo {fechRet}, cujos valores são: 0-Fechamento ou 1-Reabertura.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-9000",
+   "titulo": "Exclusão de eventos",
+   "descricao": "É aquele por meio do qual se torna sem efeito um evento periódico enviado anteriormente. Deve ser utilizado para excluir eventos enviados indevidamente.",
+   "validacao_registro": "Quem está obrigado: O sujeito passivo quando necessitar tornar sem efeito um determinado evento enviado anteriormente. Prazo de envio: Sempre que necessária a exclusão de algum evento enviado indevidamente. Pré-requisitos: Envio anterior do evento a ser excluído e, no caso dos eventos periódicos das séries R-2000 ou R-4000, o movimento do período de apuração em aberto.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Assuntos gerais 1.1. A exclusão implica a perda dos efeitos jurídicos relativos ao cumprimento da obrigação de prestar informações dentro dos prazos estabelecidos. 1.2. Não é possível excluir nenhum dos eventos periódicos da série R-2000 relativos a período de apuração encerrado, ou seja, para o qual haja evento “R-2099 – Fechamento dos eventos da série R-2000” válido, antes do envio do evento de reabertura respectivo “R-2098 – Reabertura dos eventos da série R-2000 - para o período de apuração. 1.3. Também não é possível excluir nenhum dos eventos periódicos da série R-4000 relativos a período de apuração encerrado, ou seja, para o qual haja evento “R-4099 – Fechamento/reabertura dos eventos da série R-4000” com indicativo de fechamento, antes do envio do respectivo evento de reabertura. Note-se que um mesmo evento (R-4099 – Fechamento/reabertura dos eventos da série R-4000) é utilizado tanto para fechamento como para reabertura de movimento dos eventos da série R-4000. O indicativo de fechamento ou reabertura é que define o objetivo do evento enviado. 1.4. Este evento não se aplica para exclusão de eventos de tabela, que seguem as regras constantes nos leiautes respectivos. 2. Identificação da informação a excluir: uso do número do recibo de entrega. 2.1. Para a exclusão de um evento deve-se informar o número de seu recibo de entrega. O campo {nrRecEvt} indicado no recibo deve corresponder a um evento válido transmitido pelo sujeito passivo ao ambiente nacional da EFD-Reinf, e o tipo do evento deve ser o mesmo indicado no campo {tpEvento}. Considera-se evento válido, aquele que não tenha sido excluído através do evento “Exclusão de eventos” (R-9000) 3. Procedimento após a exclusão 3.1. Após a exclusão de um evento, o sujeito passivo poderá reenviar um novo evento do mesmo tipo e mesmo período de apuração do evento excluído, adotando-se as regras previstas no presente manual. 5. Eventos Totalizadores",
+   "campos": [
+    {
+     "posicao": 1,
+     "nome": "nrRecEvt",
+     "descricao": "O campo {nrRecEvt} indicado no recibo deve corresponder a um evento válido transmitido pelo sujeito passivo ao ambiente nacional da EFD-Reinf, e o tipo do evento deve ser o mesmo indicado no campo {tpEvento}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    },
+    {
+     "posicao": 2,
+     "nome": "tpEvento",
+     "descricao": "O campo {nrRecEvt} indicado no recibo deve corresponder a um evento válido transmitido pelo sujeito passivo ao ambiente nacional da EFD-Reinf, e o tipo do evento deve ser o mesmo indicado no campo {tpEvento}.",
+     "tipo": null,
+     "tamanho": null,
+     "decimais": null,
+     "obrig_entrada": null,
+     "obrig_saida": null,
+     "regras_texto": ""
+    }
+   ],
+   "regras": []
+  },
+  {
+   "codigo": "R-9001",
+   "titulo": "Informações de bases e tributos por evento",
+   "descricao": "Consiste no arquivo gerado pelo ambiente nacional da EFD-Reinf e retornado ao sujeito passivo, para cada um dos eventos periódicos da série R-2000 e o evento R-3010 transmitidos pelo sujeito passivo, com informações totalizadas de valores de bases de cálculo e respectivos tributos calculados pelo sistema com base nas informações prestadas pelo sujeito passivo nos eventos periódicos, funcionando também como recibo de entrega dos mesmos.",
+   "validacao_registro": "Quem está obrigado: por ser um evento de retorno, todo sujeito passivo que enviar um evento periódico das séries R-2000 e R-3000 receberá este evento automaticamente. Prazo de envio: por ser um evento de retorno, será gerado automaticamente logo em seguida ao evento periódico que lhe der origem. Pré-requisito: eventos periódicos da série R-2000, exceto o evento R-2030 e o R-3010.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Totalização das retenções de contribuição previdenciária sobre serviços tomados 1.1. No retorno do evento R-2010 são apresentados ao sujeito passivo: 1) CNPJ do prestador de serviço; 2) Valor total da base de cálculo da retenção; 3) Valor da retenção por código de receita; 4) Valor da retenção que deixou de ser realizada em decorrência de processo judicial. Os códigos de receita relativos aos tributos gerados e enviados à DCTFWeb são os seguintes: 116201 – Retenção de que trata o art. 31 da Lei 8.212/91 114106 – Adicional de retenção de que trata o art. 31 da Lei 8.212/91 2. Totalização das retenções de contribuição previdenciária sobre serviços prestados 2.1. No retorno do evento R-2020 são apresentados ao sujeito passivo: 1) CNPJ do tomador de serviço; 2) Valor total da base de cálculo da retenção; 3) Valor da retenção efetuada pelo tomador; 4) Valor da retenção que deixou de ser efetuada em decorrência de processo judicial. Os valores desses créditos tributários são enviados à DCTFWeb para aproveitamento e dedução dos débitos apurados pelo sujeito passivo em suas escriturações previdenciárias. 3. Totalização da contribuição previdenciária sobre recursos repassados a associação desportiva que mantém equipe de futebol profissional 3.1. No retorno dos eventos R-2030 e R-2040 são apresentados ao sujeito passivo: 1) CNPJ da associação desportiva (R-2040) ou nome da empresa domiciliada no exterior (R- 2030); 2) Valor bruto dos recursos repassados; 3) Valor da contribuição por código de receita; 4) Valor da contribuição que deixou de ser realizada em decorrência de processo judicial. O código de receita relativos aos tributos gerados e enviados à DCTFWeb é o 115102. 4. Totalização da contribuição previdenciária sobre a comercialização da produção rural 4.1. No retorno do evento R-2050 são apresentados ao sujeito passivo: 1) Código de receita; 2) Valor da contribuição previdenciária consolidado por código de receita; 3) Valor da contribuição com exigibilidade suspensa consolidado por código de receita. Os códigos de receita utilizados relativos aos tributos gerados e enviados à DCTFWeb são os seguintes: 165701 – Contribuição previdenciária - pessoa jurídica 165702 – Contribuição Previdenciária - pessoa jurídica agroindústria 164605 – Contribuição GILRAT de pessoa jurídica 164606 – Contribuição GILRAT de pessoa jurídica – agroindústria 121302 – Contribuição para o SENAR – pessoa jurídica 121304 – Contribuição para o SENAR – pessoa jurídica agroindústria 5. Totalização da contribuição previdenciária sobre a aquisição da produção rural 5.1. No retorno do evento R-2055 são apresentados ao sujeito passivo: 1) Código de Receita 2) Valor da Contribuição por Código de Receita 3) Valor da Contribuição com exigibilidade suspensa por Código de Receita. Os códigos de receita utilizados para envio dos débitos à DCTFWeb são os seguintes: 1656-01 – Contribuição Previdenciária – Adquirente Pessoa Jurídica 1656-02 – Contribuição Previdenciária - Adquirente Pessoa Física 1656-03 – Contribuição Previdenciária - Adquirente Entidade do PAA 1656-04 – Contribuição Previdenciária de Pessoa Jurídica - Adquirente Entidade do PAA 1646-03 – Contribuição GILRAT – Adquirente Pessoa Jurídica 1646-04 – Contribuição GILRAT - Adquirente Pessoa Física 1646-07 – Contribuição GILRAT - Adquirente Entidade do PAA 1646-08 – Contribuição GILRAT de Pessoa Jurídica - Adquirente Entidade do PAA 1213-06 – Contribuição para o Senar – Adquirente Pessoa Jurídica 1213-07 – Contribuição para o Senar – Adquirente Pessoa Física 6. Totalização da contribuição previdenciária sobre a receita bruta - CPRB 6.1. No retorno do evento R-2060 são apresentados ao sujeito passivo: 1) Código de receita; 2) Valor da contribuição por código de receita; 3) Valor da contribuição com exigibilidade suspensa consolidado por código de receita. Os códigos de receita utilizados para envio dos débitos à DCTFWeb são os seguintes: 2991-01 – Contribuição previdenciária sobre a receita bruta – Art. 8º; 2985-01 – Contribuição previdenciária sobre a receita bruta – Art. 7º; 2985-04 – Contribuição previdenciária sobre a receita bruta – CEI até 30/11/2015; 2985-06 – Contribuição previdenciária sobre a receita bruta – CEI a partir de 01/12/2015. 7. Totalização da contribuição previdenciária sobre a receita de espetáculos desportivos 7.1. No retorno do evento R-3010 são apresentados ao sujeito passivo: 1) Código de receita; 2) Valor da receita total dos eventos desportivos; 3) Valor da contribuição por código de receita; 4) Valor da contribuição com exigibilidade suspensa por código de receita. O código de receita utilizado para envio dos débitos à DCTFWeb é o 115101. 8. Outras considerações 8.1. No retorno do evento de fechamento - R-2099: a) É apresentado ao sujeito passivo o “número do protocolo” e a mensagem “em processamento”. b) Após o envio do evento de fechamento R-2099 pelo web service, o sujeito passivo deve utilizar o número de protocolo recebido para “buscar” o evento totalizador R-9011. A “busca” deve ser feita por software da empresa que gera eventos para a EFD-Reinf.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-9005",
+   "titulo": "Bases e tributos – retenções na fonte",
+   "descricao": "Consiste no arquivo gerado pelo ambiente nacional da EFD-Reinf e retornado ao sujeito passivo, para cada um dos eventos periódicos da série R-4000 transmitidos pelo sujeito passivo, com informações totalizadas de valores de bases de cálculo e respectivos tributos com base nas informações prestadas pelo sujeito passivo, funcionando também como recibo de entrega dos respectivos eventos.",
+   "validacao_registro": "Quem está obrigado: por ser um evento de retorno, todo sujeito passivo que enviar um evento periódico da série R-4000 receberá este evento automaticamente. Prazo de envio: por ser um evento de retorno, será gerado automaticamente logo em seguida ao evento periódico que lhe der origem. Pré-requisito: eventos periódicos da série R-4000.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. Totalização das retenções de tributos 1.1. No retorno de qualquer evento da série R-4000 são apresentados ao sujeito passivo: 1) Número de inscrição do beneficiário no CNPJ ou CPF ou ainda, nome, caso seja um contribuinte não sujeito à inscrição no CNPJ ou CPF; 2) Valor da base de cálculo; 3) Valor da base de cálculo do tributo que deixou de ser retido em decorrência de processo judicial; 4) Código da natureza de rendimento; 5) Código de receita; 6) Valor do tributo retido de acordo com o que foi informado pelo contribuinte; 7) Valor da retenção calculada pela RFB com as informações prestadas pelo contribuinte e de acordo com a legislação vigente; 8) Valor do tributo que deixou de ser retido em decorrência de processo judicial, de acordo com o que foi informado pelo contribuinte; 9) Valor do tributo que deixou de ser retido em decorrência de processo judicial, calculado pela RFB com as informações prestadas pelo contribuinte e de acordo com a legislação vigente; Observações: a) os cálculos de tributos efetuados pela RFB de acordo com as normas vigentes não serão feitos por ora, (itens “5” e “7”, acima). Assim, a alimentação da DCTFWeb e que valerão para recolhimento dos tributos serão os constantes dos itens “6” e “8”, acima. Os códigos de receita relativos aos tributos gerados e enviados à DCTFWeb são os constantes no anexo I deste manual.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-9011",
+   "titulo": "Informações de bases e tributos consolidadas por período de",
+   "descricao": "Consiste no arquivo gerado pelo ambiente nacional da EFD-Reinf e retornado ao sujeito passivo, após o envio pelo sujeito passivo, do evento “Fechamento dos eventos da série R-2000” (R-2099), com informações totalizadas de débitos e créditos tributários apurados, consolidados no período de apuração para a empresa como um todo. Trata- se de um somatório dos valores apurados nos eventos R-9001 gerados no período de apuração após fechamento com sucesso.",
+   "validacao_registro": "Quem está obrigado: por ser um evento de retorno, todo sujeito passivo que enviar o evento R-2099, receberá este evento automaticamente. Prazo de envio: por ser um evento de retorno, será gerado automaticamente logo em seguida ao evento de Fechamento dos eventos da série R-2000 (R-2099). Pré-requisito: evento “R-2099- Fechamento dos eventos da série R-2000”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. EFD-Reinf e DCTFWeb 1.1. Haverá apenas um evento R-9011 para cada período de apuração. Havendo retificações em eventos da série R-2000 e posterior reenvio de fechamento do movimento pelo R-2099, o evento R-9011 retornado substitui os gerados anteriormente. O recebimento do evento R-9011 pelo contribuinte sinaliza que houve envio, pela EFD-Reinf, dos débitos e créditos tributários apurados, para a DCTFWeb, no ambiente da Secretaria Especial da Receita Federal do Brasil. 2. Reabertura de movimento e geração de novo R-9011 2.2. Caso a empresa reabra um movimento da série R-2000, faça alterações nos eventos enviados ou inclua novos eventos e realize novo fechamento, será gerado um novo evento R- 9011 com as informações atualizadas a cada novo fechamento, repetindo-se o descrito no item anterior. 3. Importância da busca do evento totalizador Se o sujeito passivo conclui a transmissão de todos os eventos periódicos, incluindo o fechamento dos mesmos (R-2099), é importante que se busque o evento totalizador R-9011, pois somente com o recebimento deste totalizador tem-se a convicção necessária de que o processo foi concluído, incluindo a alimentação da DCTFWeb com os valores apurados na EFD-Reinf. Caso haja inconsistências, ao invés de receber o evento totalizador R-9011, o sujeito passivo receberá uma mensagem de erro, na qual será possível verificar o(s) motivo(s) do(s) erro(s) e ajustar o que for necessário. 4. Fechamento do evento R-3010 4.1 Há que se destacar que no evento R-9011 não há a totalização das contribuições apuradas no evento R-3010, pois este tem periodicidade diversa e o seu fechamento ocorre automaticamente a cada envio, diretamente no evento R-9001.",
+   "campos": [],
+   "regras": []
+  },
+  {
+   "codigo": "R-9015",
+   "titulo": "Consolidação das retenções na fonte",
+   "descricao": "Consiste no arquivo gerado pelo ambiente nacional da EFD-Reinf e retornado ao sujeito passivo, após o envio do evento “Fechamento/reabertura dos eventos da série R-4000” (R-4099) com indicativo de “Fechamento”, contendo informações totalizadas de débitos e créditos tributários apurados, consolidados no período de apuração para a empresa. Trata-se de um somatório dos valores apurados nos eventos R-9005 gerados no período de apuração após fechamento com sucesso.",
+   "validacao_registro": "Quem está obrigado: por ser um evento de retorno, todo sujeito passivo que enviar o evento R-4099, receberá este evento automaticamente. Prazo de envio: por ser um evento de retorno, será gerado automaticamente logo em seguida ao evento de Fechamento dos eventos da série R-4000 (R-4099). Pré-requisito: evento “R-4099- Fechamento/reabertura dos eventos da série R-4000”.",
+   "nivel": null,
+   "ocorrencia": "",
+   "orientacoes": "1. EFD-Reinf e DCTFWeb 1.1. Haverá apenas um evento R-9015 para cada evento de fechamento do período de apuração. O retorno com sucesso do evento de fechamento e geração do respectivo evento totalizador R- 9015 resulta no envio pela EFD-Reinf, dos débitos e créditos tributários apurados para a DCTFWeb. 1.2. A DCTFWeb é pré-preenchida com as informações dos totalizadores R-9011, R-9015 e 9001, sendo este último, especificamente para as informações prestadas através do evento R- 3010. Cabe ao contribuinte acessar a DCTFWeb e transmiti-la, seguindo as orientações contidas em seu manual. 2. Reabertura de movimento e novo R-9015 2.1. Caso a empresa reabra um movimento fechado e faça alterações nos eventos, será necessário que realize novo fechamento para que seja gerado um novo evento R-9015 com as informações atualizadas para envio à DCTFWeb. A cada novo fechamento, repete-se o descrito no item anterior. 3. Importância da busca do evento totalizador Se o sujeito passivo conclui a transmissão de todos os eventos periódicos da série R-4000, incluindo o fechamento dos mesmos (R-4099), é importante que se busque o evento totalizador R-9015, pois somente com o recebimento deste totalizador tem-se a convicção necessária de que o processo foi concluído, incluindo a alimentação da DCTFWeb com os valores apurados na EFD-Reinf. Caso haja inconsistências, ao invés de receber o evento totalizador R-9015, o sujeito passivo receberá uma mensagem de erro, na qual será possível verificar o(s) motivo(s) do(s) erro(s) e ajustar o que for necessário. Anexo I – Tabela de natureza de rendimentos x código de receita Observação 1: algumas naturezas de rendimento, como por exemplo 12001 - Lucro e Dividendo, constam na tabela 01 do anexo I dos leiautes mas não aparecem nessa tabela porque seus pagamentos e créditos não estão sujeitos à retenção e portanto, não geram código de receita para a DCTFWeb. Nesses casos, os respectivos campos de valores de retenção (vlrIR, vlrAgreg, vlrCSLL, vlrCofins ou vlrPP) não devem ser preenchidos. Observação 2: algumas naturezas de rendimento, como por exemplo 20001 - Rendimento de Serviços de propaganda e publicidade no evento R-4020, constam nessa tabela com código de receita em branco porque embora tenham campos de retenção informados (vlrIR), seus valores não devem gerar código de receita para a DCTFWeb. Nesse exemplo, o recolhimento dessa natureza de rendimento ocorre apenas no evento R-4080, quando informado pelo próprio beneficiário. Evento R-4010 Cód. da natureza do rendimento Descrição da natureza de rendimento Tributação no exterior Tributo Código de receita Período de apuração 10001 Rendimento decorrente do trabalho com vínculo empregatício N IRPF 056114 Mensal 10001 Rendimento decorrente do trabalho com vínculo empregatício N RRA 188902 Mensal 10001 Rendimento decorrente do trabalho com vínculo empregatício S IRPF 047304 Diário 10002 Rendimento decorrente do trabalho sem vínculo empregatício N IRPF 058807 Mensal 10002 Rendimento decorrente do trabalho sem vínculo empregatício N RRA 188902 Mensal 10002 Rendimento decorrente do trabalho sem vínculo empregatício S IRPF 047304 Diário 10003 Rendimento decorrente do trabalho pago a trabalhador avulso N IRPF 058807 Mensal 10003 Rendimento decorrente do trabalho pago a trabalhador avulso N RRA 188902 Mensal 10003 Rendimento decorrente do trabalho pago a trabalhador avulso S IRPF 047304 Diário 10004 Participação nos lucros ou resultados (PLR) N IRPF 356202 Mensal 10004 Participação nos lucros ou resultados (PLR) N RRA 188902 Mensal 10004 Participação nos lucros ou resultados (PLR) S IRPF 047304 Diário 10005 Benefício de Regime Próprio de Previdência Social N IRPF 353302 Mensal 10005 Benefício de Regime Próprio de Previdência Social N RRA 188902 Mensal 10005 Benefício de Regime Próprio de Previdência Social S IRPF 047304 Diário 10006 Benefício do Regime Geral de Previdência Social N IRPF 353302 Mensal 10006 Benefício do Regime Geral de Previdência Social N RRA 188902 Mensal 10006 Benefício do Regime Geral de Previdência Social S IRPF 047304 Diário 10007 Rendimentos relativos a prestação de serviços de Transporte Rodoviário Internacional de Carga, Auferidos por Transportador S IRPF 061001 Mensal Autônomo Pessoa Física, Residente na República do Paraguai, considerado como Sociedade Unipessoal nesse País 10008 Honorários advocatícios de sucumbência recebidos pelos advogados e procuradores públicos de que trata o art. 27 da Lei nº 13.327 N IRPF 520001 Mensal 10008 Honorários advocatícios de sucumbência recebidos pelos advogados e procuradores públicos de que trata o art. 27 da Lei nº 13.327 N RRA 188902 Mensal 10008 Honorários advocatícios de sucumbência recebidos pelos advogados e procuradores públicos de que trata o art. 27 da Lei nº 13.327 S IRPF 047304 Diário 11001 Decorrente de Decisão da Justiça do Trabalho N IRPF 593606 Mensal 11001 Decorrente de Decisão da Justiça do Trabalho N RRA 188902 Mensal 11001 Decorrente de Decisão da Justiça do Trabalho S IRPF 047304 Diário 11002 Decorrente de Decisão da Justiça Federal N IRPF 592806 Mensal 11002 Decorrente de Decisão da Justiça Federal N RRA 188902 Mensal 11002 Decorrente de Decisão da Justiça Federal S IRPF 047304 Diário 11003 Decorrente de Decisão da Justiça dos Estados/Distrito Federal N IRPF 189501 Mensal 11003 Decorrente de Decisão da Justiça dos Estados/Distrito Federal N RRA 188902 Mensal 11003 Decorrente de Decisão da Justiça dos Estados/Distrito Federal S IRPF 047304 Diário 11004 Decisão Judicial – Responsabilidade Civil - juros e indenizações por lucros cessantes, inclusive astreinte N IRPF 520406 Mensal 11004 Decisão Judicial – Responsabilidade Civil - juros e indenizações por lucros cessantes, inclusive astreinte N RRA 188902 Mensal 11004 Decisão Judicial – Responsabilidade Civil - juros e indenizações por lucros cessantes, inclusive astreinte S IRPF 047304 Diário 11005 Decisão Judicial – Importâncias pagas a título de indenizações por danos morais, decorrentes de sentença",
+   "campos": [],
+   "regras": []
+  }
+ ]
+}

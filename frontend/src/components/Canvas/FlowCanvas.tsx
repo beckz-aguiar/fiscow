@@ -74,10 +74,11 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
             definition: def,
             summary: summaries[def.id],
             onDoubleClickNode,
+            onRemoveNode,
           },
         };
       }),
-    [graph.nodes, summaries, selectedNodeId, onDoubleClickNode, measuredDims],
+    [graph.nodes, summaries, selectedNodeId, onDoubleClickNode, onRemoveNode, measuredDims],
   );
 
   const edges = useMemo<Edge[]>(

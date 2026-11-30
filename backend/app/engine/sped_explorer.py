@@ -41,9 +41,9 @@ from app.parsers.sped_layout import (
     parse_decimal,
     render_label,
 )
-from app.rules.guias import effective_rules, rules_fingerprint
+from app.rules.guias import effective_rules, guia_fingerprint, rules_fingerprint
 
-SCHEMA_VERSION = "4"
+SCHEMA_VERSION = "5"
 SAFE_SPED_ID_RE = re.compile(r"^sped_[a-f0-9]{16}$")
 
 # Plural amigável dos registros mais comuns para o "Mapa do arquivo"
@@ -126,7 +126,9 @@ def _block_summaries(stats: SpedParseStats, layout: SpedLayout) -> list[SpedBloc
         regs = [
             (reg, qtd)
             for reg, qtd in stats.reg_counts.items()
-            if reg.startswith(bloco) and not reg.endswith("001") and not reg.endswith("990")
+            if reg.startswith(bloco)
+            and not reg.endswith("001")
+            and not reg.endswith("990")
             and reg not in {"0000", "9999"}
         ]
         regs.sort(key=lambda item: (_level_of(layout, item[0]), item[0]))
@@ -329,9 +331,12 @@ class SpedExplorer:
             if match:
                 sql = "SELECT linha, reg, raw FROM nodes WHERE linha = ? LIMIT ?"
                 params: list[Any] = [int(match.group(1)), limit]
-            elif re.fullmatch(r"[0-9A-Za-z]\d{3}", text) and conn.execute(
-                "SELECT 1 FROM nodes WHERE reg = ? LIMIT 1", [text.upper()]
-            ).fetchone():
+            elif (
+                re.fullmatch(r"[0-9A-Za-z]\d{3}", text)
+                and conn.execute(
+                    "SELECT 1 FROM nodes WHERE reg = ? LIMIT 1", [text.upper()]
+                ).fetchone()
+            ):
                 sql = "SELECT linha, reg, raw FROM nodes WHERE reg = ? ORDER BY linha LIMIT ?"
                 params = [text.upper(), limit]
             else:
@@ -377,17 +382,32 @@ class SpedExplorer:
         if parent_reg:
             parent_layout = self.layout.register(parent_reg)
             if parent_layout and parent_layout.campos:
-                keep = {"CHV_NFE", "NUM_DOC", "DT_DOC", "IND_OPER", "COD_PART", "COD_SIT",
-                        "DT_INI", "DT_FIN", "DT_INV", "CHV_CTE"}
+                keep = {
+                    "CHV_NFE",
+                    "NUM_DOC",
+                    "DT_DOC",
+                    "IND_OPER",
+                    "COD_PART",
+                    "COD_SIT",
+                    "DT_INI",
+                    "DT_FIN",
+                    "DT_INV",
+                    "CHV_CTE",
+                }
                 parent_fields = [f for f in parent_layout.campos if f.nome in keep]
                 df = _expand_fields(
-                    df, "raw_pai", parent_layout.campos, prefix=f"{parent_reg.lower()}_",
+                    df,
+                    "raw_pai",
+                    parent_layout.campos,
+                    prefix=f"{parent_reg.lower()}_",
                     only={f.nome for f in parent_fields},
                 )
         df = df.with_columns(pl.lit(arquivo).alias("arquivo")).drop(["raw", "raw_pai", "reg_pai"])
-        excluded = df.filter(pl.col("motivo").is_not_null()).rename(
-            {"motivo": "motivo_exclusao"}
-        ).with_columns(pl.lit(f"SPED_{reg}").alias("regra_id"))
+        excluded = (
+            df.filter(pl.col("motivo").is_not_null())
+            .rename({"motivo": "motivo_exclusao"})
+            .with_columns(pl.lit(f"SPED_{reg}").alias("regra_id"))
+        )
         approved = df.filter(pl.col("motivo").is_null()).drop("motivo")
         return approved, excluded
 
@@ -408,19 +428,29 @@ def _expand_fields(
         name = f"{prefix}{field.nome}"
         if field.tipo == "dinheiro":
             exprs.append(
-                value.str.replace_all(r"\.", "").str.replace(",", ".")
-                .cast(pl.Decimal(precision=18, scale=2), strict=False).alias(name)
+                value.str.replace_all(r"\.", "")
+                .str.replace(",", ".")
+                .cast(pl.Decimal(precision=18, scale=2), strict=False)
+                .alias(name)
             )
         elif field.tipo in {"decimal", "percentual"}:
-            exprs.append(
-                value.str.replace(",", ".").cast(pl.Float64, strict=False).alias(name)
-            )
+            exprs.append(value.str.replace(",", ".").cast(pl.Float64, strict=False).alias(name))
         elif field.tipo == "data":
             exprs.append(
                 pl.when(value.str.len_chars() == 8)
-                .then(pl.concat_str([value.str.slice(4, 4), pl.lit("-"), value.str.slice(2, 2),
-                                     pl.lit("-"), value.str.slice(0, 2)]))
-                .otherwise(value).alias(name)
+                .then(
+                    pl.concat_str(
+                        [
+                            value.str.slice(4, 4),
+                            pl.lit("-"),
+                            value.str.slice(2, 2),
+                            pl.lit("-"),
+                            value.str.slice(0, 2),
+                        ]
+                    )
+                )
+                .otherwise(value)
+                .alias(name)
             )
         else:
             exprs.append(value.alias(name))
@@ -436,7 +466,7 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
     rules = effective_rules(kind)
     # O id muda quando as regras editadas mudam: o resultado em cache nunca fica desatualizado
     fingerprint = hashlib.sha256(
-        f"{sha}:{kind}:{rules_fingerprint(kind)}:{SCHEMA_VERSION}".encode()
+        f"{sha}:{kind}:{rules_fingerprint(kind)}:{guia_fingerprint(kind)}:{SCHEMA_VERSION}".encode()
     ).hexdigest()
     sped_id = f"sped_{fingerprint[:16]}"
     db_path = _db_path(sped_id, base_dir)
@@ -469,8 +499,13 @@ def open_sped_file(path: Path, base_dir: Path | None = None) -> SpedFileSummary:
             frame = pl.DataFrame(
                 batch,
                 schema={
-                    "linha": pl.Int64, "reg": pl.Utf8, "nivel": pl.Int32, "linha_pai": pl.Int64,
-                    "bloco": pl.Utf8, "raw": pl.Utf8, "mapeado": pl.Boolean,
+                    "linha": pl.Int64,
+                    "reg": pl.Utf8,
+                    "nivel": pl.Int32,
+                    "linha_pai": pl.Int64,
+                    "bloco": pl.Utf8,
+                    "raw": pl.Utf8,
+                    "mapeado": pl.Boolean,
                 },
             )
             conn.register("_batch", frame.to_arrow())

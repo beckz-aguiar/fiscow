@@ -6,6 +6,34 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.1.md).
+
+### Adicionado
+- Guias SPED das **seis escriturações** (Spec 0007): EFD ICMS/IPI, EFD-Contribuições, ECD, ECF,
+  EFD-Reinf e e-Financeira, extraídos dos documentos oficiais mais recentes do Portal SPED.
+- Versão de cada guia visível na aba (documento, versão, fonte e origem) e **atualização pelo Portal
+  SPED** com um clique e barra de progresso (só por ação do usuário, só gov.br, validada e
+  restaurável). Emenda 1.1.0 da Constituição (Art. II §7).
+- Arquivos da ECD e da ECF reconhecidos e abertos no Explorador SPED.
+- Dossiê com **indicadores visuais** (conferências, diferença por regra, caminho dos dados) e
+  **download em PDF**, gerado localmente pelo Edge, sem rede.
+- Atalhos de teclado: Ctrl+Z/Ctrl+Y, Ctrl+C/X/V, Ctrl+D, Ctrl+S, Esc e Delete; botões
+  Desfazer/Refazer; Ctrl+C copia a linha da tabela; "x" para excluir uma caixa ao passar o mouse.
+- Verbetes novos no glossário: ECD, ECF, EFD-Reinf, e-Financeira e evento.
+
+### Alterado
+- Guia Prático da EFD ICMS/IPI atualizado de 3.2.2 para **3.2.4** (campos novos como IND_BENEFICIO).
+- Modo Especialista mostra o **nome oficial** das colunas (tag do XML da NF-e, campo do Guia do SPED).
+- Nova **Vaquinha** e novo logo/ícone, só com a paleta da marca e contorno contínuo; "Precisa de
+  ajuda?" em balão de fala.
+- Extrator dos guias passou para o backend (`app.guias_extract`); `pypdf` virou dependência.
+
+### Corrigido
+- Botão **Escolher XMLs** não abria o seletor no aplicativo instalado (filtro de arquivo recusado
+  pelo pywebview); falhas do diálogo agora aparecem na tela.
+
 ## [0.2.0] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.0.md).

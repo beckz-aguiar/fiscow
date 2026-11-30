@@ -90,9 +90,16 @@ describe('textos por modo (Spec 0003, H1)', () => {
     }
   });
 
-  it('colunas: nome amigável no Essencial, código no Especialista', () => {
+  it('colunas: nome amigável no Essencial, nome oficial do documento no Especialista', () => {
     expect(columnTitle('v_bc_icms', 'essencial')).toBe('Base de cálculo');
-    expect(columnTitle('v_bc_icms', 'especialista')).toBe('v_bc_icms');
+    // NF-e: tag do XML conforme o Manual de Orientação do Contribuinte
+    expect(columnTitle('v_bc_icms', 'especialista')).toBe('ICMS.vBC');
+    expect(columnTitle('chave_nfe', 'especialista')).toBe('chNFe');
+    // SPED: nome do campo no Guia Prático; campo do registro pai com o código do registro
+    expect(columnTitle('VL_DOC', 'especialista')).toBe('VL_DOC');
+    expect(columnTitle('c100_NUM_DOC', 'especialista')).toBe('C100.NUM_DOC');
+    // Coluna calculada pelo Fiscow: mesmo padrão em maiúsculas
+    expect(columnTitle('valor_esperado', 'especialista')).toBe('VALOR_ESPERADO');
   });
 });
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fiscow-backend"
-version = "0.2.0"
+version = "0.2.1"
 description = "Engine determinística de Tax Analytics em Polars + DuckDB para o Fiscow"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -15,6 +15,7 @@ dependencies = [
     "polars>=2.0,<3",
     "pyarrow>=17.0.0,<30",
     "pydantic>=2.9.0,<3",
+    "pypdf>=7.0,<8",
     "python-multipart>=0.0.12",
     "pyyaml>=6.0.2,<7",
     "uvicorn[standard]>=0.32.0,<1",
@@ -56,6 +57,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "app/reporting/dossier.py" = ["E501"]
+"app/reporting/charts.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"

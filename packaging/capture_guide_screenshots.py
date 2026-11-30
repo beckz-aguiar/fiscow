@@ -148,11 +148,52 @@ with sync_playwright() as p:
         page.goto(BASE)
         page.wait_for_selector("text=Executar fluxo")
         page.wait_for_timeout(600)
-        page.screenshot(path=str(OUT / "16-vaquinha-sentada.png"), clip={"x": 1240, "y": 700, "width": 200, "height": 200})
+        # Ao passar o mouse, o balão "Precisa de ajuda?" aparece
+        page.get_by_role("button", name=re.compile("Vaquinha Guia")).hover()
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(OUT / "16-vaquinha-sentada.png"), clip={"x": 1100, "y": 640, "width": 340, "height": 260})
         page.get_by_role("button", name=re.compile("Vaquinha Guia")).click()
         page.wait_for_timeout(900)
         shot(page, "17-vaquinha-ajuda")
         ctx.close()
+
+    if MODE in {"all", "versoes"}:
+        page = new_page(browser)
+        page.get_by_role("tab", name="Guias SPED").click()
+        page.get_by_role("button", name=re.compile("Versões e atualizações")).click()
+        page.get_by_role("button", name="Verificar atualizações").click()
+        page.wait_for_selector("text=em dia", timeout=60000)
+        page.wait_for_timeout(500)
+        shot(page, "18-guias-versoes")
+        page.get_by_role("combobox").first.select_option("ecf")
+        page.get_by_role("button", name=re.compile("Visão geral")).click()
+        page.wait_for_timeout(800)
+        shot(page, "19-guias-ecf")
+        page.context.close()
+
+    if MODE in {"all", "dossie"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_role("button", name="Dossiê", exact=True).click()
+        page.wait_for_selector("iframe[title='Prévia do Dossiê Fiscal']")
+        page.wait_for_timeout(1500)
+        frame = page.frame_locator("iframe[title='Prévia do Dossiê Fiscal']")
+        frame.locator("text=Resultado das conferências").scroll_into_view_if_needed()
+        page.wait_for_timeout(400)
+        shot(page, "20-dossie-graficos")
+        page.context.close()
+
+    if MODE in {"all", "atalhos"}:
+        page = new_page(browser)
+        node = page.locator(".react-flow__node").nth(1)
+        node.hover()
+        page.wait_for_timeout(300)
+        box = node.bounding_box()
+        page.screenshot(
+            path=str(OUT / "21-excluir-caixa.png"),
+            clip={"x": box["x"] - 40, "y": box["y"] - 40, "width": box["width"] + 80, "height": box["height"] + 70},
+        )
+        page.context.close()
 
     if MODE in {"all", "sped"}:
         page = new_page(browser)

@@ -182,10 +182,14 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       return;
     }
     setUploadMsg(null);
-    const result = await api.select_xml_folder();
-    if (!result.cancelled && result.path) {
-      setSourceDir(result.path);
-      setUploadMsg(`Pasta selecionada (${result.xml_count ?? 0} XMLs encontrados).`);
+    try {
+      const result = await api.select_xml_folder();
+      if (!result.cancelled && result.path) {
+        setSourceDir(result.path);
+        setUploadMsg(`Pasta selecionada (${result.xml_count ?? 0} XMLs encontrados).`);
+      }
+    } catch (err) {
+      setUploadMsg(`Não foi possível abrir o seletor de pastas: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -202,6 +206,8 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
         } else if (res.error) {
           setUploadMsg(res.error);
         }
+      } catch (err) {
+        setUploadMsg(`Não foi possível abrir o seletor de arquivos: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
         setUploading(false);
       }

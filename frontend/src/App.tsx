@@ -12,8 +12,10 @@ import {
   Menu,
   Moon,
   Play,
+  Redo2,
   Sparkles,
   Sun,
+  Undo2,
 } from 'lucide-react';
 import { FlowCanvas } from './components/Canvas/FlowCanvas';
 import { NodePalette } from './components/Canvas/NodePalette';
@@ -27,6 +29,8 @@ import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage } from './features/guias/GuiasPage';
+import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
+import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
 import { PrivacyBadge } from './features/privacy/PrivacyBadge';
@@ -198,6 +202,8 @@ export const App: React.FC = () => {
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [trailsOpen, setTrailsOpen] = useState(false);
+  const history = useGraphHistory(graph, setGraph);
+  const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
   const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
     open: false,
@@ -547,6 +553,9 @@ export const App: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleSaveFlowRef = useRef(handleSaveFlow);
+  handleSaveFlowRef.current = handleSaveFlow;
+
   const applyLoadedFlowJson = (rawText: string) => {
     try {
       const parsed = JSON.parse(rawText) as GraphDefinition;
@@ -580,6 +589,57 @@ export const App: React.FC = () => {
     }
     flowFileInputRef.current?.click();
   };
+
+  // Atalhos de teclado do Estúdio (Spec 0007, H6). Em campos de texto valem os atalhos do campo.
+  const anyModalOpen = dossierModalOpen || companyModalOpen || lakeModalOpen || trailsOpen;
+  useEffect(() => {
+    if (activeTab !== 'estudio') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (anyModalOpen || isTextInput(e.target)) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      const temTextoSelecionado = Boolean(window.getSelection()?.toString());
+      if (mod && key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        history.undo();
+      } else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        history.redo();
+      } else if (mod && (key === 'c' || key === 'x') && selectedNodeId && graph && !temTextoSelecionado) {
+        const clip = copyNodes(graph, [selectedNodeId]);
+        if (!clip) return;
+        e.preventDefault();
+        clipboardRef.current = { clip, pastes: 0 };
+        if (key === 'x') {
+          setGraph(removeNodes(graph, [selectedNodeId]));
+          setSelectedNodeId(null);
+          setStatusNotice('Caixa recortada. Ctrl+V cola.');
+        } else {
+          setStatusNotice('Caixa copiada. Ctrl+V cola.');
+        }
+      } else if (mod && key === 'v' && clipboardRef.current && graph) {
+        e.preventDefault();
+        clipboardRef.current.pastes += 1;
+        const res = pasteNodes(graph, clipboardRef.current.clip, clipboardRef.current.pastes);
+        setGraph(res.graph);
+        setSelectedNodeId(res.created[0] ?? null);
+      } else if (mod && key === 'd' && selectedNodeId && graph) {
+        const clip = copyNodes(graph, [selectedNodeId]);
+        if (!clip) return;
+        e.preventDefault();
+        const res = pasteNodes(graph, clip);
+        setGraph(res.graph);
+        setSelectedNodeId(res.created[0] ?? null);
+      } else if (mod && key === 's') {
+        e.preventDefault();
+        void handleSaveFlowRef.current();
+      } else if (e.key === 'Escape' && selectedNodeId) {
+        setSelectedNodeId(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeTab, anyModalOpen, graph, history, selectedNodeId]);
 
   const selectedNode = graph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
   const activeProfile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
@@ -811,6 +871,30 @@ export const App: React.FC = () => {
               className="min-w-[140px] max-w-[320px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
             />
           )}
+          {graph && activeTab === 'estudio' && (
+            <div className="flex items-center" role="group" aria-label="Histórico de edição">
+              <button
+                type="button"
+                onClick={history.undo}
+                disabled={!history.canUndo}
+                title="Desfazer (Ctrl+Z)"
+                aria-label="Desfazer"
+                className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={history.redo}
+                disabled={!history.canRedo}
+                title="Refazer (Ctrl+Y)"
+                aria-label="Refazer"
+                className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           {statusNotice && (
             <span className="hidden truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted xl:inline-block">
@@ -1016,6 +1100,9 @@ export const App: React.FC = () => {
         dossier={dossier}
         loadingTheme={recompilingDossier}
         onClose={() => setDossierModalOpen(false)}
+        onRequestPdf={
+          runId ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title) : undefined
+        }
       />
     </div>
   );

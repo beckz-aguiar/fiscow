@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Code2, Download, Eye, X } from 'lucide-react';
+import { Code2, Download, Eye, FileDown, Loader2, X } from 'lucide-react';
 import type { DossierResult } from '../../types/fiscow';
 
 interface DossierModalProps {
@@ -7,6 +7,17 @@ interface DossierModalProps {
   dossier: DossierResult | null;
   loadingTheme?: boolean;
   onClose: () => void;
+  /** Gera o PDF do Dossiê (no backend, a partir da execução). */
+  onRequestPdf?: () => Promise<Blob>;
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '');
+    reader.onerror = () => reject(reader.error ?? new Error('Falha ao ler o PDF.'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 export const DossierModal: React.FC<DossierModalProps> = ({
@@ -14,9 +25,11 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   dossier,
   loadingTheme = false,
   onClose,
+  onRequestPdf,
 }) => {
   const [viewMode, setViewMode] = useState<'html' | 'markdown'>('html');
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   if (!open || !dossier) return null;
 
@@ -38,6 +51,32 @@ export const DossierModal: React.FC<DossierModalProps> = ({
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportPdf = async () => {
+    if (!onRequestPdf) return;
+    setSaveNotice(null);
+    setPdfBusy(true);
+    try {
+      const blob = await onRequestPdf();
+      const filename = `dossie-${dossier.run_id}.pdf`;
+      const desktopApi = window.pywebview?.api;
+      if (desktopApi?.save_binary_file) {
+        const res = await desktopApi.save_binary_file(filename, await blobToBase64(blob), 'pdf');
+        if (res.saved && res.path) setSaveNotice(`Salvo em: ${res.path}`);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setSaveNotice(err instanceof Error ? err.message : 'Não foi possível gerar o PDF.');
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   return (
@@ -80,10 +119,22 @@ export const DossierModal: React.FC<DossierModalProps> = ({
               </button>
             </div>
 
+            {onRequestPdf && (
+              <button
+                type="button"
+                onClick={() => void exportPdf()}
+                disabled={pdfBusy || loadingTheme}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-60"
+              >
+                {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+                {pdfBusy ? 'Gerando PDF...' : 'Baixar PDF'}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => void exportFile(dossier.html, `dossie-${dossier.run_id}.html`, 'html')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-secondary hover:border-brand-primary"
             >
               <Download className="h-3.5 w-3.5" />
               Salvar HTML

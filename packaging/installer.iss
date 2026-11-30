@@ -2,7 +2,7 @@
 ; Inspirado na estrutura de empacotamento do projeto Desata.
 
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.2.1"
 #endif
 #ifndef AppName
   #define AppName "Fiscow"

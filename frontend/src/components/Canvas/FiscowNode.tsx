@@ -12,6 +12,7 @@ import {
   Layers,
   Scale,
   StickyNote,
+  X,
 } from 'lucide-react';
 import type {
   FilterCondition,
@@ -27,7 +28,26 @@ export interface FiscowFlowNodeData extends Record<string, unknown> {
   definition: NodeDefinition;
   summary?: NodeExecutionSummary;
   onDoubleClickNode?: (nodeId: string) => void;
+  /** Excluir só esta caixa (botão "x" que aparece ao passar o mouse). */
+  onRemoveNode?: (nodeId: string) => void;
 }
+
+/** Botão "x" no canto da caixa: aparece ao passar o mouse ou ao focar com o teclado. */
+const RemoveButton: React.FC<{ label: string; onRemove: () => void }> = ({ label, onRemove }) => (
+  <button
+    type="button"
+    onClick={(e) => {
+      e.stopPropagation();
+      onRemove();
+    }}
+    onDoubleClick={(e) => e.stopPropagation()}
+    aria-label={`Excluir a caixa "${label}"`}
+    title="Excluir esta caixa"
+    className="nodrag nopan absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-brand-border bg-brand-surface text-brand-muted opacity-0 shadow-card transition hover:border-status-excluded hover:bg-status-excluded hover:text-white focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-status-excluded/50 group-hover:opacity-100"
+  >
+    <X className="h-3 w-3" aria-hidden />
+  </button>
+);
 
 const NODE_STYLE: Record<
   NodeType,
@@ -126,7 +146,8 @@ function getCompactSubtitle(definition: NodeDefinition): string {
 
 export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const nodeData = data as FiscowFlowNodeData;
-  const { definition, summary, onDoubleClickNode } = nodeData;
+  const { definition, summary, onDoubleClickNode, onRemoveNode } = nodeData;
+  const remove = onRemoveNode ? () => onRemoveNode(definition.id) : null;
   const { mode, isEssencial } = useMode();
   const updateNodeInternals = useUpdateNodeInternals();
   // A frase de resultado muda a altura da caixa: o React Flow precisa remedir as conexões
@@ -138,12 +159,13 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
     return (
       <div
         onDoubleClick={() => onDoubleClickNode?.(definition.id)}
-        className={`w-[200px] rounded-lg border px-3 py-2.5 shadow-card transition-all ${
+        className={`group relative w-[200px] rounded-lg border px-3 py-2.5 shadow-card transition-all ${
           selected
             ? 'border-status-warning ring-2 ring-status-warning/40'
             : 'border-status-warning/40 hover:border-status-warning'
         } bg-status-warning-bg`}
       >
+        {remove && <RemoveButton label={definition.label || 'Nota'} onRemove={remove} />}
         <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-status-warning">
           <StickyNote className="h-3 w-3" />
           <span className="truncate">{definition.label || 'Nota'}</span>
@@ -184,6 +206,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
             : 'border-brand-border hover:border-brand-accent/70'
         }`}
       >
+        {remove && <RemoveButton label={definition.label} onRemove={remove} />}
         {definition.type !== 'ingest_nfe_xml' && definition.type !== 'ingest_sped' && (
           <Handle
             type="target"
