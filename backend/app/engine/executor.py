@@ -904,7 +904,21 @@ def build_default_example_graph() -> GraphDefinition:
                     fonte="Fiscow Reporting Engine",
                 ),
                 config={"title": "Dossiê de Revisão de ICMS — Saídas NF-e"},
-                position=NodePosition(x=800, y=130),
+                position=NodePosition(x=800, y=60),
+            ),
+            NodeDefinition(
+                id="tabela_tratada",
+                type="lake_publish",
+                label="Tabela tratada no Lake",
+                descricao_simples=(
+                    "Grava os itens conferidos no Data Lake (Parquet) com a rota de tratamento: "
+                    "de onde vieram os dados e o que foi feito em cada passo."
+                ),
+                config={
+                    "table_name": "icms_saidas_conferido",
+                    "descricao": "Itens de venda autorizados com ICMS conferido pela regra legal",
+                },
+                position=NodePosition(x=800, y=230),
             ),
         ],
         edges=[
@@ -913,5 +927,6 @@ def build_default_example_graph() -> GraphDefinition:
                 id="e2", source="filtro_vendas_autorizadas", target="regra_icms_aliquotas"
             ),
             EdgeDefinition(id="e3", source="regra_icms_aliquotas", target="dossie_auditoria"),
+            EdgeDefinition(id="e4", source="regra_icms_aliquotas", target="tabela_tratada"),
         ],
     )

@@ -18,6 +18,7 @@ from app.domain.models import (
     NodeExecutionSummary,
 )
 from app.engine.store import DuckDBAuditStore
+from app.reporting.didactic import DIDACTIC_CSS, didactic_html, didactic_markdown
 from app.rules.opportunities import (
     FEATURE_LABELS,
     REGIME_LABELS,
@@ -100,6 +101,12 @@ def _fmt_pct(value: Any) -> str:
     except (TypeError, ValueError):
         return "0,00%"
     return f"{num:.2f}%".replace(".", ",")
+
+
+def _rate_text(rule: Any) -> str:
+    if getattr(rule, "aliquota_do_campo", None):
+        return f"a informada no próprio item ({rule.aliquota_do_campo})"
+    return _fmt_pct(rule.aliquota_esperada)
 
 
 def compile_dossier(
@@ -245,6 +252,7 @@ def compile_dossier(
             md_lines.append(f"- **{issue.titulo}:** {issue.descricao}")
         md_lines.append("")
 
+    md_lines.extend(didactic_markdown(graph, run_id, generated_at, execution_order, summaries))
     markdown_text = "\n".join(md_lines)
 
     # 2. HTML Minimalista, Executivo e 100% Adaptável à Tela (CSS Variables only)
@@ -423,7 +431,7 @@ def compile_dossier(
             legal_items.append(
                 "<div class='legal-row'>"
                 f"<strong>{html.escape(rule.titulo)}</strong>"
-                f"<span class='sub'>{html.escape(rule.dispositivo_legal)} · Alíquota de referência: {html.escape(_fmt_pct(rule.aliquota_esperada))}</span>"
+                f"<span class='sub'>{html.escape(rule.dispositivo_legal)} · Alíquota de referência: {html.escape(_rate_text(rule))}</span>"
                 "</div>"
             )
     legal_html = (
@@ -632,6 +640,7 @@ def compile_dossier(
       font-size: 11.5px;
       color: var(--brand-text-muted);
     }}
+    {DIDACTIC_CSS}
   </style>
 </head>
 <body>
@@ -670,6 +679,8 @@ def compile_dossier(
         </table>
       </div>
     </section>
+
+    {didactic_html(graph, run_id, generated_at, execution_order, summaries)}
 
     {excl_html}
     {dq_html}

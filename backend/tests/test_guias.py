@@ -191,3 +191,15 @@ def test_guias_api(monkeypatch: pytest.MonkeyPatch) -> None:
     pis["regras"][0]["aliquota_esperada"] = 1.65
     assert client.put("/api/rules-packs/outro", json=pis).status_code == 400
     assert client.delete("/api/rules-packs/pis_nao_cumulativo").json() == {"restaurado": True}
+
+
+def test_dossier_has_route_treated_table_and_glossary(tmp_path: Path) -> None:
+    from app.engine.executor import build_default_example_graph
+
+    result = executor.execute_graph(build_default_example_graph(), runs_dir=tmp_path)
+    assert result.dossier is not None
+    md, page = result.dossier.markdown, result.dossier.html
+    assert "## Rota de tratamento" in md and "SHA-256" in md
+    assert "## Tabelas tratadas no Data Lake" in md and "icms_saidas_conferido" in md
+    assert "## Glossário" in md and "**CFOP:**" in md
+    assert "Rota de Tratamento" in page and "class='glossary'" in page

@@ -63,6 +63,11 @@ SPED_EXAMPLE_CONTRIB_FILE = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",
 )
+GLOSSARY_FILE = _first_existing(
+    REPO_ROOT / "content" / "glossario.json",
+    REPO_ROOT / "frontend" / "src" / "content" / "glossario.json",
+    BACKEND_ROOT / "content" / "glossario.json",
+)
 DEFAULT_FIXTURES_DIR = _first_existing(
     REPO_ROOT / "fixtures" / "nfe",
     BACKEND_ROOT / "fixtures" / "nfe",

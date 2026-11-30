@@ -39,6 +39,7 @@ def test_cancelled_note_stops_at_filter_with_reason(run: tuple[object, str]) -> 
         ("filtro_vendas_autorizadas", "separado"),
         ("regra_icms_aliquotas", "nao_chegou"),
         ("dossie_auditoria", "nao_chegou"),
+        ("tabela_tratada", "nao_chegou"),
     ]
     assert "cancelada" in body["passos"][1]["motivo"].lower()
     assert body["origem"]["arquivo"].endswith(".xml")

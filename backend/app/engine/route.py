@@ -95,7 +95,7 @@ def _describe_config(node_type: str, config: dict[str, Any], metrics: dict[str, 
         for raw in config.get("conditions", []) or []:
             cond = FilterCondition.model_validate(raw)
             valor = ", ".join(map(str, cond.valor)) if isinstance(cond.valor, list) else cond.valor
-            texto = f"Mantém {cond.campo} {OPERATOR_TEXT.get(cond.operador, cond.operador)}"
+            texto = f"Mantém quando {cond.campo} {OPERATOR_TEXT.get(cond.operador, cond.operador)}"
             if cond.operador not in {"is_null", "not_null"}:
                 texto += f" {valor}"
             lines.append(texto)

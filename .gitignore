@@ -37,3 +37,9 @@ Thumbs.db
 .coverage
 coverage.xml
 htmlcov/
+
+# Dados do usuário em desenvolvimento (USER_DATA_ROOT = backend/)
+backend/datalake/
+backend/uploads/
+backend/rules_overrides/
+backend/rules_packs_usuario/
