@@ -32,3 +32,8 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Cobertura de testes
+.coverage
+coverage.xml
+htmlcov/

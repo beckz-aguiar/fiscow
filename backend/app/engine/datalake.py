@@ -9,8 +9,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-import duckdb
 import polars as pl
+import pyarrow.dataset as pa_ds
 
 from app.config import resolve_lake_dir
 from app.domain.models import (
@@ -19,6 +19,8 @@ from app.domain.models import (
     RunLakeQueryResponse,
     SavedQuery,
 )
+from app.engine.privacy import mask_personal_columns, to_display_row
+from app.engine.sql_sandbox import query_rows
 from app.engine.store import DuckDBAuditStore
 
 SAFE_IDENT_RE = re.compile(r"[^a-zA-Z0-9_]")
@@ -74,7 +76,8 @@ def publish_node_table_to_lake(
     safe_name = _sanitize_identifier(table_name, fallback=f"{node_id}_{kind}")
 
     with DuckDBAuditStore(run_db_path) as store:
-        df: pl.DataFrame = store.read_node_table(node_id, kind=kind)
+        # Tabelas publicadas no Lake podem ser compartilhadas: dados pessoais saem mascarados
+        df: pl.DataFrame = mask_personal_columns(store.read_node_table(node_id, kind=kind))
 
     parquet_path = lake_root / "tables" / f"{safe_name}.parquet"
     df.write_parquet(parquet_path)
@@ -233,26 +236,19 @@ def execute_lake_sql(
     tables_dir = lake_root / "tables"
 
     start = time.perf_counter()
-    conn = duckdb.connect(":memory:")
-    try:
-        for parquet_file in sorted(tables_dir.glob("*.parquet"), key=lambda p: p.stem.lower()):
-            safe_view = _sanitize_identifier(parquet_file.stem, fallback="tabela")
-            escaped_path = str(parquet_file).replace("'", "''")
-            conn.execute(
-                f'CREATE OR REPLACE VIEW "{safe_view}" AS '
-                f"SELECT * FROM read_parquet('{escaped_path}')"
-            )
+    # As tabelas do Lake são lidas pelo PyArrow (lazy) e registradas no sandbox: o DuckDB
+    # nunca recebe caminhos de arquivo e não consegue ler/gravar nada no disco (Spec 0001).
+    datasets: dict[str, pa_ds.Dataset] = {}
+    for parquet_file in sorted(tables_dir.glob("*.parquet"), key=lambda p: p.stem.lower()):
+        safe_view = _sanitize_identifier(parquet_file.stem, fallback="tabela")
+        datasets[safe_view] = pa_ds.dataset(str(parquet_file), format="parquet")
 
-        cursor = conn.execute(f"SELECT * FROM ({validated_sql}) AS _fiscow_q LIMIT ?", [limit + 1])
-        columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        raw_rows = cursor.fetchall()
-    finally:
-        conn.close()
+    columns, raw_rows = query_rows(validated_sql, datasets, limit=limit + 1)
 
     truncated = len(raw_rows) > limit
     display_rows = raw_rows[:limit]
     rows: list[dict[str, Any]] = [
-        dict(zip(columns, row, strict=False)) for row in display_rows
+        to_display_row(columns, row) for row in display_rows
     ]
     duration_ms = round((time.perf_counter() - start) * 1000, 2)
 

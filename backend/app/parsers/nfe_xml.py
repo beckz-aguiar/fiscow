@@ -4,12 +4,23 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 import polars as pl
+from defusedxml import DefusedXmlException
+from defusedxml import ElementTree as SafeET
 
 from app.domain.models import DataQualityIssue, DataQualityReport
+from app.domain.privacy import mask_cpf
+
+#: Tamanho máximo de um XML de NF-e aceito na ingestão (arquivos reais raramente passam de 2 MB).
+MAX_XML_FILE_BYTES = 25 * 1024 * 1024
+
+#: Valores monetários usam decimal de precisão fixa (Constituição Art. I §5).
+MONEY = pl.Decimal(precision=18, scale=2)
+_CENT = Decimal("0.01")
 
 NFE_SCHEMA: dict[str, pl.DataType] = {
     "arquivo": pl.String(),
@@ -19,9 +30,11 @@ NFE_SCHEMA: dict[str, pl.DataType] = {
     "data_emissao": pl.String(),
     "uf_emit": pl.String(),
     "cnpj_emit": pl.String(),
+    "cpf_emit": pl.String(),
     "razao_emit": pl.String(),
     "uf_dest": pl.String(),
     "cnpj_dest": pl.String(),
+    "cpf_dest": pl.String(),
     "razao_dest": pl.String(),
     "status_nfe": pl.String(),
     "c_stat": pl.String(),
@@ -31,12 +44,12 @@ NFE_SCHEMA: dict[str, pl.DataType] = {
     "ncm": pl.String(),
     "cfop": pl.String(),
     "cst_icms": pl.String(),
-    "v_prod": pl.Float64(),
-    "v_bc_icms": pl.Float64(),
+    "v_prod": MONEY,
+    "v_bc_icms": MONEY,
     "p_icms": pl.Float64(),
-    "v_icms": pl.Float64(),
-    "v_prod_cabecalho": pl.Float64(),
-    "v_nf_cabecalho": pl.Float64(),
+    "v_icms": MONEY,
+    "v_prod_cabecalho": MONEY,
+    "v_nf_cabecalho": MONEY,
 }
 
 EXCLUDED_NFE_SCHEMA: dict[str, pl.DataType] = {
@@ -103,6 +116,16 @@ def _to_float(value: str) -> float:
         return 0.0
 
 
+def _to_money(value: str) -> Decimal:
+    """Converte texto monetário do XML em Decimal exato com 2 casas (sem passar por float)."""
+    if not value:
+        return Decimal("0.00")
+    try:
+        return Decimal(value.strip().replace(",", ".")).quantize(_CENT)
+    except (InvalidOperation, ValueError):
+        return Decimal("0.00")
+
+
 def _to_int(value: str) -> int:
     if not value:
         return 0
@@ -122,23 +145,30 @@ def _classify_status(c_stat: str) -> str:
     return f"STATUS_{c_stat}"
 
 
-def _extract_icms_fields(imposto_el: ET.Element | None) -> tuple[str, float, float, float]:
+def _extract_icms_fields(
+    imposto_el: ET.Element | None,
+) -> tuple[str, Decimal, float, Decimal]:
     """Extrai CST/CSOSN, base de cálculo, alíquota e valor de ICMS independente do grupo ICMSxx."""
     icms_el = _find_child(imposto_el, "ICMS")
     if icms_el is None or len(icms_el) == 0:
-        return ("", 0.0, 0.0, 0.0)
+        return ("", Decimal("0.00"), 0.0, Decimal("0.00"))
 
     icms_group = icms_el[0]
     cst = _text(icms_group, "CST") or _text(icms_group, "CSOSN")
-    v_bc = _to_float(_text(icms_group, "vBC"))
+    v_bc = _to_money(_text(icms_group, "vBC"))
     p_icms = _to_float(_text(icms_group, "pICMS"))
-    v_icms = _to_float(_text(icms_group, "vICMS"))
+    v_icms = _to_money(_text(icms_group, "vICMS"))
     return (cst, v_bc, p_icms, v_icms)
 
 
 def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
     """Extrai todos os itens de um arquivo XML de NF-e em dicionários planos."""
-    tree = ET.parse(xml_path)
+    if xml_path.stat().st_size > MAX_XML_FILE_BYTES:
+        raise ValueError(
+            f"Arquivo maior que o limite de {MAX_XML_FILE_BYTES // (1024 * 1024)} MB para NF-e."
+        )
+    # defusedxml bloqueia DTD, entidades externas e expansão de entidades ("billion laughs")
+    tree = SafeET.parse(xml_path, forbid_dtd=True)
     root = tree.getroot()
 
     inf_nfe = _find_descendant(root, "infNFe")
@@ -168,15 +198,18 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
     data_emissao = dh_emi[:10] if len(dh_emi) >= 10 else dh_emi
 
     uf_emit = _text(ender_emit, "UF").upper()
-    cnpj_emit = _text(emit, "CNPJ") or _text(emit, "CPF")
+    # CPF (pessoa física) é dado pessoal e fica em coluna própria, nunca misturado ao CNPJ
+    cnpj_emit = _text(emit, "CNPJ")
+    cpf_emit = _text(emit, "CPF")
     razao_emit = _text(emit, "xNome")
 
     uf_dest = _text(ender_dest, "UF").upper()
-    cnpj_dest = _text(dest, "CNPJ") or _text(dest, "CPF")
+    cnpj_dest = _text(dest, "CNPJ")
+    cpf_dest = _text(dest, "CPF")
     razao_dest = _text(dest, "xNome")
 
-    v_prod_cabecalho = _to_float(_text(icms_tot, "vProd"))
-    v_nf_cabecalho = _to_float(_text(icms_tot, "vNF"))
+    v_prod_cabecalho = _to_money(_text(icms_tot, "vProd"))
+    v_nf_cabecalho = _to_money(_text(icms_tot, "vNF"))
 
     rows: list[dict[str, Any]] = []
     for det in _find_children(inf_nfe, "det"):
@@ -194,9 +227,11 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
                 "data_emissao": data_emissao,
                 "uf_emit": uf_emit,
                 "cnpj_emit": cnpj_emit,
+                "cpf_emit": cpf_emit,
                 "razao_emit": razao_emit,
                 "uf_dest": uf_dest,
                 "cnpj_dest": cnpj_dest,
+                "cpf_dest": cpf_dest,
                 "razao_dest": razao_dest,
                 "status_nfe": status_nfe,
                 "c_stat": c_stat,
@@ -206,7 +241,7 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
                 "ncm": _text(prod, "NCM"),
                 "cfop": _text(prod, "CFOP"),
                 "cst_icms": cst_icms,
-                "v_prod": _to_float(_text(prod, "vProd")),
+                "v_prod": _to_money(_text(prod, "vProd")),
                 "v_bc_icms": v_bc_icms,
                 "p_icms": p_icms,
                 "v_icms": v_icms,
@@ -231,6 +266,20 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
         try:
             file_rows = parse_single_nfe_xml(xml_path)
             all_rows.extend(file_rows)
+        except DefusedXmlException:
+            issues.append(
+                DataQualityIssue(
+                    severidade="error",
+                    codigo="XML_UNSAFE",
+                    titulo="XML inválido ou inseguro",
+                    descricao=(
+                        f"O arquivo '{xml_path.name}' contém construções XML não permitidas "
+                        "(DTD ou entidades) e foi ignorado por segurança. NF-e legítimas "
+                        "não usam esses recursos."
+                    ),
+                    arquivo=xml_path.name,
+                )
+            )
         except Exception as exc:  # noqa: BLE001
             issues.append(
                 DataQualityIssue(
@@ -346,14 +395,13 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
     # 3. Check-up de divergência entre soma dos itens (vProd) e total do cabeçalho
     header_check = (
         approved_df.group_by(["chave_nfe", "arquivo", "numero_nf", "v_prod_cabecalho"])
-        .agg(pl.col("v_prod").sum().round(2).alias("soma_itens_v_prod"))
+        .agg(pl.col("v_prod").sum().alias("soma_itens_v_prod"))
         .with_columns(
             (pl.col("v_prod_cabecalho") - pl.col("soma_itens_v_prod"))
             .abs()
-            .round(2)
             .alias("diferenca_abs")
         )
-        .filter(pl.col("diferenca_abs") > 0.02)
+        .filter(pl.col("diferenca_abs") > pl.lit(Decimal("0.02"), dtype=MONEY))
         .sort("chave_nfe")
     )
     for row in header_check.iter_rows(named=True):
@@ -370,22 +418,31 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
                 chave_nfe=row["chave_nfe"],
                 arquivo=row["arquivo"],
                 detalhes={
-                    "v_prod_cabecalho": row["v_prod_cabecalho"],
-                    "soma_itens_v_prod": row["soma_itens_v_prod"],
-                    "diferenca_abs": row["diferenca_abs"],
+                    "v_prod_cabecalho": float(row["v_prod_cabecalho"]),
+                    "soma_itens_v_prod": float(row["soma_itens_v_prod"]),
+                    "diferenca_abs": float(row["diferenca_abs"]),
                 },
             )
         )
 
     # 4. Check-up de lacunas de numeração por emitente e série
     seq_df = (
-        approved_df.select(["cnpj_emit", "serie", "numero_nf"])
+        approved_df.select(
+            pl.when(pl.col("cnpj_emit") != "")
+            .then(pl.col("cnpj_emit"))
+            .otherwise(pl.col("cpf_emit"))
+            .alias("doc_emit"),
+            "serie",
+            "numero_nf",
+        )
         .unique()
-        .sort(["cnpj_emit", "serie", "numero_nf"])
+        .sort(["doc_emit", "serie", "numero_nf"])
     )
     grouped_nums: dict[tuple[str, str], list[int]] = {}
     for row in seq_df.iter_rows(named=True):
-        key = (str(row["cnpj_emit"]), str(row["serie"]))
+        doc = str(row["doc_emit"] or "")
+        doc_label = str(mask_cpf(doc)) if len(doc) == 11 else doc
+        key = (doc_label, str(row["serie"]))
         grouped_nums.setdefault(key, []).append(int(row["numero_nf"]))
 
     for (cnpj_emit, serie), nums in sorted(grouped_nums.items()):

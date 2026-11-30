@@ -14,7 +14,7 @@ from build_guide import build_guide
 from make_icon import generate_all_brand_assets
 
 APP_NAME = "Fiscow"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -108,10 +108,16 @@ def copy_runtime_assets(app_dir: Path) -> None:
         shutil.rmtree(rules_target)
     shutil.copytree(REPO_ROOT / "rules_packs", rules_target)
 
-    fixtures_target = app_dir / "fixtures" / "nfe"
-    if fixtures_target.exists():
-        shutil.rmtree(fixtures_target)
-    shutil.copytree(BACKEND_DIR / "tests" / "fixtures" / "nfe", fixtures_target)
+    layouts_target = app_dir / "layouts"
+    if layouts_target.exists():
+        shutil.rmtree(layouts_target)
+    shutil.copytree(REPO_ROOT / "layouts", layouts_target)
+
+    for kind in ("nfe", "sped"):
+        fixtures_target = app_dir / "fixtures" / kind
+        if fixtures_target.exists():
+            shutil.rmtree(fixtures_target)
+        shutil.copytree(BACKEND_DIR / "tests" / "fixtures" / kind, fixtures_target)
 
 
 def build_portable_zip(app_dir: Path) -> Path:

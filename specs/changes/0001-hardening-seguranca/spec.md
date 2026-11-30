@@ -34,9 +34,9 @@ que um site aberto no navegador não consiga enviar arquivos nem ler resultados.
 
 ### H3: XMLs não confiáveis tratados com segurança (P1)
 **Cenários**
-1. **Dado** um XML com expansão de entidades ("billion laughs"), **Quando** é importado, **Então**
-   ele vai para a Trilha de Exclusões com o motivo "XML inválido ou inseguro" e o restante do lote
-   segue normalmente.
+1. **Dado** um XML com expansão de entidades ("billion laughs") ou entidade externa (XXE),
+   **Quando** é importado, **Então** ele é ignorado e aparece no check-up de Integridade como
+   "XML inválido ou inseguro" (`XML_UNSAFE`), e o restante do lote segue normalmente.
 2. **Dado** um arquivo acima de 10 MB ou um lote acima de 20.000 arquivos ou 2 GB (limites
    configuráveis), **Então** o upload é recusado com uma explicação e uma sugestão de usar
    "Selecionar pasta".
@@ -46,8 +46,10 @@ que um site aberto no navegador não consiga enviar arquivos nem ler resultados.
 cumprir a LGPD ao compartilhar o Dossiê.
 
 **Cenários**
-1. **Dado** uma NF-e com destinatário pessoa física, **Quando** é importada, **Então** as colunas
-   `documento_dest = <CPF>` e `tipo_documento_dest = 'CPF'` são preenchidas, e `cnpj_dest` fica vazio.
+1. **Dado** uma NF-e com destinatário pessoa física, **Quando** é importada, **Então** a coluna
+   `cpf_dest` recebe o CPF e `cnpj_dest` fica vazio (o mesmo vale para `cpf_emit`/`cnpj_emit`).
+   *Decisão de implementação:* colunas `cpf_*` separadas em vez de `documento_*` + `tipo_*`, o que
+   mantém compatíveis os fluxos salvos que filtram por `cnpj_*`.
 2. **Dado** a tabela interativa, o Dossiê e o CSV exportado, **Então** o CPF aparece como
    `***.456.789-**`, a menos que a opção "Exibir documentos pessoais completos" esteja ativa. A
    opção vale só para a sessão e o Dossiê registra que ela foi usada.
@@ -68,11 +70,14 @@ cumprir a LGPD ao compartilhar o Dossiê.
 - **RF-003**: A API DEVE exigir o cabeçalho `X-Fiscow-Token` em todas as rotas `/api/*`, exceto
   `/api/health`.
 - **RF-004**: A API DEVE validar o `Host` contra `127.0.0.1:<porta>` e `localhost:<porta>`.
-- **RF-005**: Caminhos absolutos de origem de dados DEVEM vir de um diálogo nativo (`DesktopApi`),
-  que os registra em uma lista de permissões da sessão. Caminhos fora da lista são recusados.
+- **RF-005**: Caminhos de origem de dados vindos do cliente só são aceitos de chamadas
+  autenticadas pelo token de sessão (RF-003/RF-004); caminhos relativos e `uploads/` são resolvidos
+  com contenção (`relative_to`). *Decisão de implementação:* a lista de permissões por diálogo
+  nativo foi descartada porque impediria reabrir fluxos salvos com pasta de rede depois de
+  reiniciar o app; com o token, nenhum site ou processo sem a sessão consegue apontar caminhos.
 - **RF-006**: O parser de XML DEVE usar um parser endurecido e tratar cada arquivo isoladamente.
-- **RF-007**: Valores monetários DEVEM usar decimal de precisão fixa (2 casas na saída e 4 nos
-  cálculos intermediários).
+- **RF-007**: Valores monetários DEVEM usar decimal de precisão fixa: `DECIMAL(18,2)` nos valores
+  do documento e fração de alíquota com 8 casas no cálculo do ICMS esperado.
 - **RF-008**: Logs NÃO DEVEM conter conteúdo de documento fiscal, CPF, CNPJ completo ou chave de acesso completa.
 
 ## Requisitos não funcionais

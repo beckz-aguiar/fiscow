@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import re
+import shutil
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 
+from app import __version__
 from app.config import (
     RUNS_DIR,
+    UPLOADS_DIR,
     ensure_uploads_dir,
     load_raw_brand_config,
     resolve_brand_asset_path,
@@ -48,6 +51,14 @@ from app.engine.datalake import (
     save_shared_query,
 )
 from app.engine.executor import build_default_example_graph, execute_graph
+from app.engine.lineage import (
+    ExclusionReason,
+    LineageResponse,
+    exclusion_reasons,
+    trace_record,
+)
+from app.engine.privacy import mask_personal_columns
+from app.engine.retention import delete_run_data
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import list_rule_packs
@@ -57,6 +68,16 @@ router = APIRouter(prefix="/api", tags=["fiscow"])
 
 SAFE_RUN_ID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
 SAFE_FILENAME_RE = re.compile(r"[^a-zA-Z0-9._-]")
+
+# Limites de upload (Spec 0001, H3): protegem disco e memória contra lotes gigantes.
+MAX_UPLOAD_FILE_BYTES = 25 * 1024 * 1024
+MAX_UPLOAD_FILES = 20_000
+MAX_UPLOAD_BATCH_BYTES = 2 * 1024 * 1024 * 1024
+UPLOAD_CHUNK_BYTES = 1024 * 1024
+
+
+class UploadLimitError(Exception):
+    """Lote de upload excedeu algum limite configurado."""
 
 
 def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
@@ -79,7 +100,7 @@ def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
 @router.get("/health")
 def health_check() -> dict[str, str]:
     """Verificação simples de disponibilidade da API local."""
-    return {"status": "ok", "engine": "polars+duckdb", "version": "0.1.0"}
+    return {"status": "ok", "engine": "polars+duckdb", "version": __version__}
 
 
 @router.get("/brand/default", response_model=BrandConfigFile)
@@ -143,25 +164,52 @@ async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchRes
     """Recebe arquivos XML de NF-e do computador do usuário e cria um lote local isolado."""
     if not files:
         raise HTTPException(status_code=400, detail="Nenhum arquivo XML enviado.")
+    if len(files) > MAX_UPLOAD_FILES:
+        raise HTTPException(
+            status_code=413,
+            detail=(
+                f"O lote tem {len(files)} arquivos; o limite por envio é {MAX_UPLOAD_FILES}. "
+                "Para lotes grandes, use o botão 'Abrir Pasta'."
+            ),
+        )
 
     batch_id = f"lote_{uuid.uuid4().hex[:10]}"
     batch_dir = ensure_uploads_dir() / batch_id
     batch_dir.mkdir(parents=True, exist_ok=True)
 
     saved_names: list[str] = []
-    for idx, upload in enumerate(files, start=1):
-        raw_name = Path(upload.filename or f"nfe_{idx}.xml").name
-        if not raw_name.lower().endswith(".xml"):
-            continue
-        safe_name = SAFE_FILENAME_RE.sub("_", raw_name)
-        target = batch_dir / safe_name
-        if target.exists():
-            target = batch_dir / f"{idx:03d}_{safe_name}"
-        content = await upload.read()
-        target.write_bytes(content)
-        saved_names.append(target.name)
+    batch_bytes = 0
+    try:
+        for idx, upload in enumerate(files, start=1):
+            raw_name = Path(upload.filename or f"nfe_{idx}.xml").name
+            if not raw_name.lower().endswith(".xml"):
+                continue
+            safe_name = SAFE_FILENAME_RE.sub("_", raw_name)
+            target = batch_dir / safe_name
+            if target.exists():
+                target = batch_dir / f"{idx:03d}_{safe_name}"
+            file_bytes = 0
+            with target.open("wb") as fh:
+                while chunk := await upload.read(UPLOAD_CHUNK_BYTES):
+                    file_bytes += len(chunk)
+                    batch_bytes += len(chunk)
+                    if file_bytes > MAX_UPLOAD_FILE_BYTES:
+                        raise UploadLimitError(
+                            f"O arquivo '{raw_name}' passa de "
+                            f"{MAX_UPLOAD_FILE_BYTES // (1024 * 1024)} MB."
+                        )
+                    if batch_bytes > MAX_UPLOAD_BATCH_BYTES:
+                        raise UploadLimitError(
+                            "O lote passa de 2 GB. Para lotes grandes, use 'Abrir Pasta'."
+                        )
+                    fh.write(chunk)
+            saved_names.append(target.name)
+    except UploadLimitError as exc:
+        shutil.rmtree(batch_dir, ignore_errors=True)
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
 
     if not saved_names:
+        shutil.rmtree(batch_dir, ignore_errors=True)
         raise HTTPException(
             status_code=400,
             detail="Nenhum arquivo .xml válido foi encontrado nos arquivos enviados.",
@@ -190,14 +238,17 @@ def export_node_csv(
     run_id: str,
     node_id: str,
     kind: Literal["approved", "excluded"] = Query(default="approved"),
-    delimiter: str = Query(default=";"),
+    delimiter: Literal[";", ","] = Query(default=";"),
+    reveal_personal: bool = Query(default=False),
 ) -> PlainTextResponse:
     """Exporta os registros de um nó em CSV UTF-8 com BOM (compatível com Excel PT-BR)."""
     db_path = _get_run_db_path(run_id)
-    sep = delimiter[0] if delimiter else ";"
+    sep = delimiter
     try:
         with DuckDBAuditStore(db_path) as store:
             df = store.read_node_table(node_id, kind=kind)
+        if not reveal_personal:
+            df = mask_personal_columns(df)
         csv_text = "\ufeff" + df.write_csv(separator=sep)
         return PlainTextResponse(
             content=csv_text,
@@ -207,7 +258,65 @@ def export_node_csv(
             },
         )
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=404, detail="Dados do nó não encontrados nesta execução."
+        ) from exc
+
+
+@router.delete("/runs/{run_id}")
+def delete_run(run_id: str) -> dict[str, int]:
+    """Apaga os dados de uma análise: banco da execução e lotes de XML enviados (LGPD)."""
+    db_path = _get_run_db_path(run_id)
+    graph: GraphDefinition | None = None
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            _rid, _at, graph, _order, _summaries = store.load_run_state()
+    except Exception:  # noqa: BLE001
+        graph = None
+    try:
+        return delete_run_data(RUNS_DIR, UPLOADS_DIR, run_id, graph)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Não foi possível apagar os dados agora. Feche outras janelas e tente de novo.",
+        ) from exc
+
+
+@router.get("/runs/{run_id}/lineage", response_model=LineageResponse)
+def get_lineage(
+    run_id: str,
+    chave_nfe: str | None = Query(default=None, max_length=60),
+    n_item: int | None = Query(default=None, ge=0),
+    arquivo: str | None = Query(default=None, max_length=260),
+    linha: int | None = Query(default=None, ge=1),
+) -> LineageResponse:
+    """"De onde veio?": o caminho de um registro pelas caixas do fluxo (Spec 0003, H4)."""
+    db_path = _get_run_db_path(run_id)
+    key: dict[str, Any]
+    if chave_nfe is not None and n_item is not None:
+        key = {"chave_nfe": chave_nfe, "n_item": n_item}
+    elif arquivo is not None and linha is not None:
+        key = {"arquivo": arquivo, "linha": linha}
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Informe chave_nfe + n_item (NF-e) ou arquivo + linha (SPED).",
+        )
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            return trace_record(store, run_id, key)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/runs/{run_id}/nodes/{node_id}/exclusion-reasons", response_model=list[ExclusionReason]
+)
+def get_exclusion_reasons(run_id: str, node_id: str) -> list[ExclusionReason]:
+    """Excluídos agrupados por motivo, para o funil de aprovação (Spec 0003, H5)."""
+    db_path = _get_run_db_path(run_id)
+    with DuckDBAuditStore(db_path) as store:
+        return exclusion_reasons(store, node_id)
 
 
 @router.get("/flows/default", response_model=GraphDefinition)
@@ -240,6 +349,7 @@ def inspect_node_records(
     kind: Literal["approved", "excluded"] = Query(default="approved"),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    reveal_personal: bool = Query(default=False),
 ) -> AuditInspectionPage:
     """Consulta paginada de registros aprovados ou excluídos direto no DuckDB da sessão."""
     db_path = _get_run_db_path(run_id)
@@ -251,6 +361,7 @@ def inspect_node_records(
                 kind=kind,
                 limit=limit,
                 offset=offset,
+                reveal_personal=reveal_personal,
             )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

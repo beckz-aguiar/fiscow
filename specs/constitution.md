@@ -1,6 +1,6 @@
 # Constituição do Fiscow
 
-> **Versão 1.0.0** · Ratificada em 2026-11-29
+> **Versão 1.0.1** · Ratificada em 2026-11-29 · Emenda 1.0.1 (PATCH): local do glossário
 >
 > Este documento reúne os princípios **inegociáveis** do Fiscow. Toda spec, plano, tarefa, PR e
 > revisão de código é avaliada contra ele (o *Constitution Check*). Quando houver conflito entre
@@ -134,7 +134,7 @@ desktop com API local) e os guias de requisitos mínimos do PPSI/gov.br.
 1. **Duas audiências, uma verdade:** a interface atende o especialista (auditor/contador) e o leigo
    que quer aprender. A camada simples **explica** a técnica e não a esconde nem a contradiz.
 2. **Todo termo técnico** (CFOP, CST, NCM, C170, ST, DIFAL, crédito...) tem uma definição em
-   linguagem simples no **glossário central** (`content/glossario.yaml`), acessível com o mouse
+   linguagem simples no **glossário central** (`frontend/src/content/glossario.json`), acessível com o mouse
    ou o foco, e com link para a fonte oficial.
 3. **Divulgação progressiva:** primeiro o resumo em linguagem natural ("3 notas canceladas foram
    separadas"), depois o número e por fim o detalhe técnico (tabela, SQL, registro bruto).

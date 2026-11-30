@@ -1,0 +1,507 @@
+# Leiaute declarativo da EFD ICMS/IPI para o Fiscow (Spec 0002 · Constituição Art. IV §3).
+#
+# Fonte: Guia Prático da EFD ICMS/IPI, publicado no Portal SPED da Receita Federal
+# (http://sped.rfb.gov.br). Os níveis hierárquicos e os campos abaixo seguem a seção de
+# registros do Guia. Campos de registros não detalhados aqui são exibidos como "Campo N".
+#
+# Como manter: ao sair uma nova versão do Guia, revise níveis/campos e incremente `versao`.
+# Nunca confie só neste arquivo para validação oficial: o PVA da Receita é a referência final.
+
+layout_id: efd_icms_ipi
+nome: "EFD ICMS/IPI (SPED Fiscal)"
+versao: "2026.1"
+fonte: "Guia Prático da EFD ICMS/IPI — Portal SPED (sped.rfb.gov.br)"
+cod_ver_suportados: ["014", "015", "016", "017", "018", "019", "020"]
+
+blocos:
+  "0": { nome: "Abertura e cadastros", descricao: "Identifica a empresa e o período e traz os cadastros usados no arquivo: participantes (clientes e fornecedores), unidades e produtos." }
+  "B": { nome: "ISS (Distrito Federal)", descricao: "Escrituração e apuração do ISS, usada apenas por contribuintes do Distrito Federal." }
+  "C": { nome: "Notas fiscais de mercadorias", descricao: "Documentos fiscais de compra e venda de mercadorias (NF-e, NFC-e, nota modelo 1) com seus itens e resumos de ICMS/IPI." }
+  "D": { nome: "Documentos de serviços de transporte e comunicação", descricao: "Conhecimentos de transporte (CT-e) e documentos de comunicação e telecomunicação." }
+  "E": { nome: "Apuração do ICMS e do IPI", descricao: "Cálculo do imposto do período: débitos, créditos, ajustes e o valor a recolher ou o saldo credor." }
+  "G": { nome: "Crédito de ICMS do ativo (CIAP)", descricao: "Controle do crédito de ICMS na compra de bens do ativo imobilizado, apropriado em parcelas." }
+  "H": { nome: "Inventário físico", descricao: "Estoque da empresa em uma data (normalmente 31/12), item a item." }
+  "K": { nome: "Produção e estoque", descricao: "Controle da produção e do estoque escriturado (Livro de Registro de Controle da Produção e do Estoque)." }
+  "1": { nome: "Outras informações", descricao: "Informações complementares exigidas conforme a atividade da empresa." }
+  "9": { nome: "Controle e encerramento", descricao: "Totalizadores do arquivo: quantas linhas de cada registro existem. Serve para conferir a integridade." }
+
+valores:
+  IND_OPER: { "0": "Entrada", "1": "Saída" }
+  IND_EMIT: { "0": "Emissão própria", "1": "Emissão de terceiros" }
+  COD_SIT:
+    "00": "Documento regular"
+    "01": "Documento regular escriturado fora do prazo"
+    "02": "Documento cancelado"
+    "03": "Documento cancelado escriturado fora do prazo"
+    "04": "Documento denegado"
+    "05": "Numeração inutilizada"
+    "06": "Documento complementar"
+    "07": "Documento complementar escriturado fora do prazo"
+    "08": "Documento emitido com base em regime especial"
+  COD_FIN: { "0": "Arquivo original", "1": "Arquivo substituto (retificador)" }
+  IND_PERFIL: { "A": "Perfil A", "B": "Perfil B", "C": "Perfil C" }
+  IND_ATIV: { "0": "Industrial ou equiparado", "1": "Outras atividades" }
+  IND_MOV: { "0": "Bloco com dados", "1": "Bloco sem dados" }
+  IND_PGTO: { "0": "À vista", "1": "A prazo", "2": "Outros" }
+  IND_FRT:
+    "0": "Frete por conta do remetente (CIF)"
+    "1": "Frete por conta do destinatário (FOB)"
+    "2": "Frete por conta de terceiros"
+    "3": "Transporte próprio do remetente"
+    "4": "Transporte próprio do destinatário"
+    "9": "Sem frete"
+  COD_MOD:
+    "01": "Nota Fiscal modelo 1/1A"
+    "55": "NF-e"
+    "65": "NFC-e"
+    "57": "CT-e"
+    "67": "CT-e OS"
+  TIPO_ITEM:
+    "00": "Mercadoria para revenda"
+    "01": "Matéria-prima"
+    "02": "Embalagem"
+    "03": "Produto em processo"
+    "04": "Produto acabado"
+    "05": "Subproduto"
+    "06": "Produto intermediário"
+    "07": "Material de uso e consumo"
+    "08": "Ativo imobilizado"
+    "09": "Serviços"
+    "10": "Outros insumos"
+    "99": "Outras"
+  IND_MOV_ITEM: { "0": "Houve movimentação física", "1": "Sem movimentação física" }
+  IND_PROP:
+    "0": "Item de propriedade da empresa em seu poder"
+    "1": "Item da empresa em poder de terceiros"
+    "2": "Item de terceiros em poder da empresa"
+
+registros:
+  # ── Bloco 0 ───────────────────────────────────────────────────────────────
+  - codigo: "0000"
+    nivel: 0
+    nome: "Abertura do arquivo"
+    descricao: "Capa do arquivo: identifica a empresa, o período e a finalidade da entrega."
+    rotulo: "Arquivo de {NOME} · {DT_INI} a {DT_FIN}"
+    campos:
+      - { nome: COD_VER, titulo: "Versão do leiaute", explicacao: "Código da versão do Guia Prático usada para gerar o arquivo." }
+      - { nome: COD_FIN, titulo: "Finalidade", explicacao: "Se é o arquivo original do mês ou um substituto que corrige o anterior.", valores: COD_FIN }
+      - { nome: DT_INI, titulo: "Início do período", tipo: data }
+      - { nome: DT_FIN, titulo: "Fim do período", tipo: data }
+      - { nome: NOME, titulo: "Razão social", explicacao: "Nome empresarial da empresa que entrega o arquivo." }
+      - { nome: CNPJ, titulo: "CNPJ" }
+      - { nome: CPF, titulo: "CPF", pessoal: true, explicacao: "Preenchido apenas quando o contribuinte é pessoa física (ex.: produtor rural)." }
+      - { nome: UF, titulo: "UF" }
+      - { nome: IE, titulo: "Inscrição estadual" }
+      - { nome: COD_MUN, titulo: "Município (código IBGE)" }
+      - { nome: IM, titulo: "Inscrição municipal" }
+      - { nome: SUFRAMA, titulo: "Inscrição na SUFRAMA" }
+      - { nome: IND_PERFIL, titulo: "Perfil de apresentação", explicacao: "Define o nível de detalhe exigido pelo estado (A é o mais detalhado).", valores: IND_PERFIL }
+      - { nome: IND_ATIV, titulo: "Tipo de atividade", valores: IND_ATIV }
+  - { codigo: "0001", nivel: 1, nome: "Abertura do Bloco 0", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "0002"
+    nivel: 2
+    nome: "Classificação do estabelecimento industrial"
+    descricao: "Classifica o estabelecimento industrial ou equiparado."
+    campos: [{ nome: CLAS_ESTAB_IND, titulo: "Classificação" }]
+  - codigo: "0005"
+    nivel: 2
+    nome: "Dados complementares da empresa"
+    descricao: "Nome fantasia, endereço e contatos."
+    rotulo: "{FANTASIA}"
+    campos:
+      - { nome: FANTASIA, titulo: "Nome fantasia" }
+      - { nome: CEP, titulo: "CEP" }
+      - { nome: END, titulo: "Logradouro" }
+      - { nome: NUM, titulo: "Número" }
+      - { nome: COMPL, titulo: "Complemento" }
+      - { nome: BAIRRO, titulo: "Bairro" }
+      - { nome: FONE, titulo: "Telefone" }
+      - { nome: FAX, titulo: "Fax" }
+      - { nome: EMAIL, titulo: "E-mail" }
+  - { codigo: "0015", nivel: 2, nome: "Contribuinte substituto em outra UF", descricao: "Inscrições estaduais como substituto tributário em outros estados." }
+  - codigo: "0100"
+    nivel: 2
+    nome: "Contabilista"
+    descricao: "Profissional de contabilidade responsável pela escrituração."
+    rotulo: "{NOME}"
+    campos:
+      - { nome: NOME, titulo: "Nome do contabilista" }
+      - { nome: CPF, titulo: "CPF", pessoal: true }
+      - { nome: CRC, titulo: "Registro no CRC" }
+      - { nome: CNPJ, titulo: "CNPJ do escritório" }
+      - { nome: CEP, titulo: "CEP" }
+      - { nome: END, titulo: "Logradouro" }
+      - { nome: NUM, titulo: "Número" }
+      - { nome: COMPL, titulo: "Complemento" }
+      - { nome: BAIRRO, titulo: "Bairro" }
+      - { nome: FONE, titulo: "Telefone" }
+      - { nome: FAX, titulo: "Fax" }
+      - { nome: EMAIL, titulo: "E-mail" }
+      - { nome: COD_MUN, titulo: "Município (código IBGE)" }
+  - codigo: "0150"
+    nivel: 2
+    nome: "Participante"
+    descricao: "Cadastro de um cliente ou fornecedor citado nos documentos do arquivo."
+    rotulo: "{COD_PART} · {NOME}"
+    campos:
+      - { nome: COD_PART, titulo: "Código do participante", explicacao: "Código interno usado nas notas (campo COD_PART do C100) para apontar para este cadastro." }
+      - { nome: NOME, titulo: "Nome" }
+      - { nome: COD_PAIS, titulo: "País (código BACEN)" }
+      - { nome: CNPJ, titulo: "CNPJ" }
+      - { nome: CPF, titulo: "CPF", pessoal: true }
+      - { nome: IE, titulo: "Inscrição estadual" }
+      - { nome: COD_MUN, titulo: "Município (código IBGE)" }
+      - { nome: SUFRAMA, titulo: "Inscrição na SUFRAMA" }
+      - { nome: END, titulo: "Logradouro" }
+      - { nome: NUM, titulo: "Número" }
+      - { nome: COMPL, titulo: "Complemento" }
+      - { nome: BAIRRO, titulo: "Bairro" }
+  - { codigo: "0175", nivel: 3, nome: "Alteração do cadastro do participante", descricao: "Histórico de alterações cadastrais do participante." }
+  - codigo: "0190"
+    nivel: 2
+    nome: "Unidade de medida"
+    descricao: "Unidades usadas nos itens (UN, KG, CX...)."
+    rotulo: "{UNID} · {DESCR}"
+    campos:
+      - { nome: UNID, titulo: "Unidade" }
+      - { nome: DESCR, titulo: "Descrição" }
+  - codigo: "0200"
+    nivel: 2
+    nome: "Produto ou serviço"
+    descricao: "Cadastro de um item citado nas notas ou no inventário."
+    rotulo: "{COD_ITEM} · {DESCR_ITEM}"
+    campos:
+      - { nome: COD_ITEM, titulo: "Código do item" }
+      - { nome: DESCR_ITEM, titulo: "Descrição" }
+      - { nome: COD_BARRA, titulo: "Código de barras (GTIN)" }
+      - { nome: COD_ANT_ITEM, titulo: "Código anterior do item" }
+      - { nome: UNID_INV, titulo: "Unidade de estoque" }
+      - { nome: TIPO_ITEM, titulo: "Tipo do item", explicacao: "Classifica o uso do item na empresa (revenda, matéria-prima, uso e consumo...). Afeta o direito a crédito.", valores: TIPO_ITEM }
+      - { nome: COD_NCM, titulo: "NCM", explicacao: "Classificação fiscal do produto (8 dígitos) na Nomenclatura Comum do Mercosul." }
+      - { nome: EX_IPI, titulo: "Exceção da TIPI" }
+      - { nome: COD_GEN, titulo: "Gênero do item" }
+      - { nome: COD_LST, titulo: "Serviço (LC 116/2003)" }
+      - { nome: ALIQ_ICMS, titulo: "Alíquota de ICMS", tipo: percentual }
+      - { nome: CEST, titulo: "CEST", explicacao: "Código Especificador da Substituição Tributária." }
+  - { codigo: "0205", nivel: 3, nome: "Alteração do item", descricao: "Histórico de alterações de descrição ou código do item." }
+  - { codigo: "0206", nivel: 3, nome: "Código de produto ANP", descricao: "Código do combustível conforme tabela da ANP." }
+  - { codigo: "0210", nivel: 3, nome: "Consumo específico padronizado", descricao: "Insumos consumidos na produção do item." }
+  - { codigo: "0220", nivel: 3, nome: "Fatores de conversão de unidades", descricao: "Como converter outras unidades na unidade de estoque." }
+  - { codigo: "0221", nivel: 3, nome: "Correlação entre códigos de itens", descricao: "Correlação do item com códigos de fornecedores." }
+  - { codigo: "0300", nivel: 2, nome: "Bem do ativo imobilizado", descricao: "Cadastro de bens usados no CIAP (Bloco G)." }
+  - { codigo: "0305", nivel: 3, nome: "Utilização do bem", descricao: "Centro de custo e vida útil do bem." }
+  - { codigo: "0400", nivel: 2, nome: "Natureza da operação", descricao: "Tabela de naturezas de operação usadas nos documentos." }
+  - { codigo: "0450", nivel: 2, nome: "Informação complementar", descricao: "Textos padronizados citados nos documentos." }
+  - { codigo: "0460", nivel: 2, nome: "Observação do lançamento fiscal", descricao: "Observações citadas nos ajustes de documentos." }
+  - { codigo: "0500", nivel: 2, nome: "Plano de contas contábeis", descricao: "Contas contábeis citadas nos registros." }
+  - { codigo: "0600", nivel: 2, nome: "Centro de custos", descricao: "Centros de custos citados nos registros." }
+  - { codigo: "0990", nivel: 1, nome: "Encerramento do Bloco 0", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_0, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Bloco B ───────────────────────────────────────────────────────────────
+  - { codigo: "B001", nivel: 1, nome: "Abertura do Bloco B", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_DAD, titulo: "Movimento", valores: IND_MOV }] }
+  - { codigo: "B990", nivel: 1, nome: "Encerramento do Bloco B", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_B, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Bloco C ───────────────────────────────────────────────────────────────
+  - { codigo: "C001", nivel: 1, nome: "Abertura do Bloco C", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "C100"
+    nivel: 2
+    nome: "Nota fiscal"
+    descricao: "Uma nota fiscal de mercadorias (NF-e, NFC-e ou modelo 1). Seus filhos detalham itens (C170) e resumos de imposto (C190)."
+    rotulo: "Nota {NUM_DOC} · {IND_OPER} · {VL_DOC}"
+    campos:
+      - { nome: IND_OPER, titulo: "Entrada ou saída", valores: IND_OPER }
+      - { nome: IND_EMIT, titulo: "Quem emitiu", valores: IND_EMIT }
+      - { nome: COD_PART, titulo: "Participante", explicacao: "Código do cliente/fornecedor; o cadastro completo está no registro 0150 com o mesmo código." }
+      - { nome: COD_MOD, titulo: "Modelo do documento", valores: COD_MOD }
+      - { nome: COD_SIT, titulo: "Situação do documento", explicacao: "Se a nota é regular, cancelada, denegada, complementar etc.", valores: COD_SIT }
+      - { nome: SER, titulo: "Série" }
+      - { nome: NUM_DOC, titulo: "Número da nota" }
+      - { nome: CHV_NFE, titulo: "Chave de acesso", explicacao: "Código de 44 dígitos que identifica a NF-e no país; permite localizar o XML." }
+      - { nome: DT_DOC, titulo: "Data de emissão", tipo: data }
+      - { nome: DT_E_S, titulo: "Data de entrada/saída", tipo: data }
+      - { nome: VL_DOC, titulo: "Valor total da nota", tipo: dinheiro }
+      - { nome: IND_PGTO, titulo: "Forma de pagamento", valores: IND_PGTO }
+      - { nome: VL_DESC, titulo: "Desconto", tipo: dinheiro }
+      - { nome: VL_ABAT_NT, titulo: "Abatimento não tributado", tipo: dinheiro }
+      - { nome: VL_MERC, titulo: "Valor das mercadorias", tipo: dinheiro }
+      - { nome: IND_FRT, titulo: "Responsável pelo frete", valores: IND_FRT }
+      - { nome: VL_FRT, titulo: "Frete", tipo: dinheiro }
+      - { nome: VL_SEG, titulo: "Seguro", tipo: dinheiro }
+      - { nome: VL_OUT_DA, titulo: "Outras despesas acessórias", tipo: dinheiro }
+      - { nome: VL_BC_ICMS, titulo: "Base de cálculo do ICMS", tipo: dinheiro, explicacao: "Valor sobre o qual a alíquota de ICMS é aplicada." }
+      - { nome: VL_ICMS, titulo: "ICMS", tipo: dinheiro }
+      - { nome: VL_BC_ICMS_ST, titulo: "Base de cálculo do ICMS-ST", tipo: dinheiro }
+      - { nome: VL_ICMS_ST, titulo: "ICMS retido por substituição (ST)", tipo: dinheiro }
+      - { nome: VL_IPI, titulo: "IPI", tipo: dinheiro }
+      - { nome: VL_PIS, titulo: "PIS", tipo: dinheiro }
+      - { nome: VL_COFINS, titulo: "COFINS", tipo: dinheiro }
+      - { nome: VL_PIS_ST, titulo: "PIS retido por ST", tipo: dinheiro }
+      - { nome: VL_COFINS_ST, titulo: "COFINS retida por ST", tipo: dinheiro }
+  - { codigo: "C101", nivel: 3, nome: "Partilha do ICMS (DIFAL/FCP) em venda a consumidor de outra UF", descricao: "Valores do diferencial de alíquotas e do Fundo de Combate à Pobreza." }
+  - { codigo: "C105", nivel: 3, nome: "Operações com ICMS-ST para outra UF", descricao: "UF de destino de operações com substituição tributária." }
+  - { codigo: "C110", nivel: 3, nome: "Informação complementar da nota", descricao: "Texto complementar citado na nota (tabela 0450)." }
+  - { codigo: "C111", nivel: 4, nome: "Processo referenciado", descricao: "Processo judicial ou administrativo citado na nota." }
+  - { codigo: "C112", nivel: 4, nome: "Documento de arrecadação referenciado", descricao: "Guia de recolhimento citada na nota." }
+  - { codigo: "C113", nivel: 4, nome: "Documento fiscal referenciado", descricao: "Outra nota citada por esta (ex.: devolução)." }
+  - { codigo: "C114", nivel: 4, nome: "Cupom fiscal referenciado", descricao: "Cupom fiscal citado na nota." }
+  - { codigo: "C115", nivel: 4, nome: "Local de coleta/entrega", descricao: "Endereço de retirada ou entrega diferente do participante." }
+  - { codigo: "C116", nivel: 4, nome: "CF-e SAT referenciado", descricao: "Cupom SAT citado na nota." }
+  - { codigo: "C120", nivel: 3, nome: "Importação", descricao: "Dados da declaração de importação." }
+  - { codigo: "C130", nivel: 3, nome: "ISSQN, IRRF e previdência", descricao: "Valores de ISS e retenções da nota." }
+  - { codigo: "C140", nivel: 3, nome: "Fatura", descricao: "Dados da fatura da nota." }
+  - { codigo: "C141", nivel: 4, nome: "Vencimento da fatura", descricao: "Parcelas e vencimentos." }
+  - { codigo: "C160", nivel: 3, nome: "Volumes transportados", descricao: "Veículo e volumes." }
+  - { codigo: "C165", nivel: 3, nome: "Operações com combustíveis", descricao: "Dados de transporte de combustíveis." }
+  - codigo: "C170"
+    nivel: 3
+    nome: "Item da nota"
+    descricao: "Um produto da nota fiscal com quantidade, valor e impostos do item."
+    pais: ["C100"]
+    rotulo: "Item {NUM_ITEM} · {COD_ITEM} · {VL_ITEM}"
+    campos:
+      - { nome: NUM_ITEM, titulo: "Número do item" }
+      - { nome: COD_ITEM, titulo: "Código do produto", explicacao: "Código interno do produto; o cadastro completo está no registro 0200." }
+      - { nome: DESCR_COMPL, titulo: "Descrição complementar" }
+      - { nome: QTD, titulo: "Quantidade", tipo: decimal }
+      - { nome: UNID, titulo: "Unidade" }
+      - { nome: VL_ITEM, titulo: "Valor do item", tipo: dinheiro }
+      - { nome: VL_DESC, titulo: "Desconto", tipo: dinheiro }
+      - { nome: IND_MOV, titulo: "Movimentação física", valores: IND_MOV_ITEM }
+      - { nome: CST_ICMS, titulo: "CST do ICMS", explicacao: "Código de Situação Tributária: origem da mercadoria + como o ICMS incide (tributado, isento, ST...)." }
+      - { nome: CFOP, titulo: "CFOP", explicacao: "Código Fiscal de Operações e Prestações: o tipo da operação (compra, venda, devolução...). Começa com 1/2/3 nas entradas e 5/6/7 nas saídas." }
+      - { nome: COD_NAT, titulo: "Natureza da operação" }
+      - { nome: VL_BC_ICMS, titulo: "Base de cálculo do ICMS", tipo: dinheiro }
+      - { nome: ALIQ_ICMS, titulo: "Alíquota do ICMS", tipo: percentual }
+      - { nome: VL_ICMS, titulo: "ICMS", tipo: dinheiro }
+      - { nome: VL_BC_ICMS_ST, titulo: "Base de cálculo do ICMS-ST", tipo: dinheiro }
+      - { nome: ALIQ_ST, titulo: "Alíquota do ICMS-ST", tipo: percentual }
+      - { nome: VL_ICMS_ST, titulo: "ICMS-ST", tipo: dinheiro }
+      - { nome: IND_APUR, titulo: "Período de apuração do IPI" }
+      - { nome: CST_IPI, titulo: "CST do IPI" }
+      - { nome: COD_ENQ, titulo: "Enquadramento do IPI" }
+      - { nome: VL_BC_IPI, titulo: "Base de cálculo do IPI", tipo: dinheiro }
+      - { nome: ALIQ_IPI, titulo: "Alíquota do IPI", tipo: percentual }
+      - { nome: VL_IPI, titulo: "IPI", tipo: dinheiro }
+      - { nome: CST_PIS, titulo: "CST do PIS" }
+      - { nome: VL_BC_PIS, titulo: "Base de cálculo do PIS", tipo: dinheiro }
+      - { nome: ALIQ_PIS_PERC, titulo: "Alíquota do PIS (%)", tipo: percentual, explicacao: "No Guia Prático o campo se chama ALIQ_PIS (em percentual)." }
+      - { nome: QUANT_BC_PIS, titulo: "Quantidade-base do PIS", tipo: decimal }
+      - { nome: ALIQ_PIS_REAIS, titulo: "Alíquota do PIS (R$)", tipo: decimal, explicacao: "No Guia Prático o campo se chama ALIQ_PIS (em reais)." }
+      - { nome: VL_PIS, titulo: "PIS", tipo: dinheiro }
+      - { nome: CST_COFINS, titulo: "CST da COFINS" }
+      - { nome: VL_BC_COFINS, titulo: "Base de cálculo da COFINS", tipo: dinheiro }
+      - { nome: ALIQ_COFINS_PERC, titulo: "Alíquota da COFINS (%)", tipo: percentual, explicacao: "No Guia Prático o campo se chama ALIQ_COFINS (em percentual)." }
+      - { nome: QUANT_BC_COFINS, titulo: "Quantidade-base da COFINS", tipo: decimal }
+      - { nome: ALIQ_COFINS_REAIS, titulo: "Alíquota da COFINS (R$)", tipo: decimal, explicacao: "No Guia Prático o campo se chama ALIQ_COFINS (em reais)." }
+      - { nome: VL_COFINS, titulo: "COFINS", tipo: dinheiro }
+      - { nome: COD_CTA, titulo: "Conta contábil" }
+      - { nome: VL_ABAT_NT, titulo: "Abatimento não tributado", tipo: dinheiro }
+  - { codigo: "C171", nivel: 4, nome: "Armazenamento de combustíveis", descricao: "Tanque de armazenamento do combustível do item." }
+  - { codigo: "C172", nivel: 4, nome: "ISSQN do item", descricao: "ISS sobre serviço do item." }
+  - { codigo: "C173", nivel: 4, nome: "Medicamentos", descricao: "Lote e validade de medicamentos." }
+  - { codigo: "C174", nivel: 4, nome: "Armas de fogo", descricao: "Dados de armas de fogo." }
+  - { codigo: "C175", nivel: 4, nome: "Veículos novos", descricao: "Dados de veículos novos." }
+  - { codigo: "C176", nivel: 4, nome: "Ressarcimento de ICMS-ST", descricao: "Dados para ressarcimento de ICMS retido." }
+  - { codigo: "C177", nivel: 4, nome: "Informação adicional do item", descricao: "Complemento específico do item." }
+  - { codigo: "C178", nivel: 4, nome: "Produtos sujeitos ao IPI por pauta", descricao: "Classe de enquadramento do IPI." }
+  - { codigo: "C179", nivel: 4, nome: "ICMS-ST complementar", descricao: "Informações complementares de ST." }
+  - { codigo: "C180", nivel: 4, nome: "Informações de ST na entrada", descricao: "Dados de ST para controle e ressarcimento." }
+  - { codigo: "C181", nivel: 4, nome: "Informações de ST na devolução", descricao: "Dados de ST na devolução de saídas." }
+  - { codigo: "C185", nivel: 3, nome: "Informações de ST na saída", descricao: "Dados de ST para controle e ressarcimento." }
+  - { codigo: "C186", nivel: 3, nome: "Informações de ST na devolução de entradas", descricao: "Dados de ST para controle e ressarcimento." }
+  - codigo: "C190"
+    nivel: 3
+    nome: "Resumo da nota por CST, CFOP e alíquota"
+    descricao: "Totaliza os itens da nota agrupando por situação tributária, tipo de operação e alíquota. É a partir dele que o ICMS entra na apuração."
+    pais: ["C100"]
+    rotulo: "Resumo {CST_ICMS} · CFOP {CFOP} · {ALIQ_ICMS} · {VL_OPR}"
+    campos:
+      - { nome: CST_ICMS, titulo: "CST do ICMS" }
+      - { nome: CFOP, titulo: "CFOP" }
+      - { nome: ALIQ_ICMS, titulo: "Alíquota do ICMS", tipo: percentual }
+      - { nome: VL_OPR, titulo: "Valor da operação", tipo: dinheiro, explicacao: "Soma dos itens deste grupo, incluindo frete, seguro, despesas, ST e IPI. A soma de todos os C190 deve bater com o valor total da nota (VL_DOC do C100)." }
+      - { nome: VL_BC_ICMS, titulo: "Base de cálculo do ICMS", tipo: dinheiro }
+      - { nome: VL_ICMS, titulo: "ICMS", tipo: dinheiro }
+      - { nome: VL_BC_ICMS_ST, titulo: "Base de cálculo do ICMS-ST", tipo: dinheiro }
+      - { nome: VL_ICMS_ST, titulo: "ICMS-ST", tipo: dinheiro }
+      - { nome: VL_RED_BC, titulo: "Redução da base de cálculo", tipo: dinheiro }
+      - { nome: VL_IPI, titulo: "IPI", tipo: dinheiro }
+      - { nome: COD_OBS, titulo: "Observação (0460)" }
+  - { codigo: "C191", nivel: 4, nome: "Fundo de Combate à Pobreza (ST)", descricao: "FCP retido por substituição tributária." }
+  - { codigo: "C195", nivel: 3, nome: "Observação do lançamento", descricao: "Observação que justifica um ajuste do documento." }
+  - { codigo: "C197", nivel: 4, nome: "Ajuste do documento", descricao: "Ajuste de ICMS lançado a partir do documento." }
+  - { codigo: "C300", nivel: 2, nome: "Resumo diário de notas de venda a consumidor", descricao: "Notas modelo 2 consolidadas por dia." }
+  - { codigo: "C400", nivel: 2, nome: "Equipamento ECF", descricao: "Emissor de cupom fiscal." }
+  - { codigo: "C405", nivel: 3, nome: "Redução Z", descricao: "Fechamento diário do ECF." }
+  - { codigo: "C500", nivel: 2, nome: "Nota de energia elétrica, água ou gás", descricao: "Contas de consumo de energia, água canalizada e gás." }
+  - { codigo: "C590", nivel: 3, nome: "Resumo da nota de energia/água/gás", descricao: "Totalização por CST, CFOP e alíquota." }
+  - { codigo: "C800", nivel: 2, nome: "Cupom Fiscal Eletrônico (SAT)", descricao: "CF-e SAT." }
+  - { codigo: "C850", nivel: 3, nome: "Resumo do CF-e SAT", descricao: "Totalização por CST, CFOP e alíquota." }
+  - { codigo: "C990", nivel: 1, nome: "Encerramento do Bloco C", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_C, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Bloco D ───────────────────────────────────────────────────────────────
+  - { codigo: "D001", nivel: 1, nome: "Abertura do Bloco D", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "D100"
+    nivel: 2
+    nome: "Conhecimento de transporte (CT-e)"
+    descricao: "Documento de um serviço de transporte de cargas."
+    rotulo: "CT-e {NUM_DOC} · {IND_OPER} · {VL_DOC}"
+    campos:
+      - { nome: IND_OPER, titulo: "Aquisição ou prestação", valores: IND_OPER }
+      - { nome: IND_EMIT, titulo: "Quem emitiu", valores: IND_EMIT }
+      - { nome: COD_PART, titulo: "Participante" }
+      - { nome: COD_MOD, titulo: "Modelo do documento", valores: COD_MOD }
+      - { nome: COD_SIT, titulo: "Situação do documento", valores: COD_SIT }
+      - { nome: SER, titulo: "Série" }
+      - { nome: SUB, titulo: "Subsérie" }
+      - { nome: NUM_DOC, titulo: "Número" }
+      - { nome: CHV_CTE, titulo: "Chave do CT-e" }
+      - { nome: DT_DOC, titulo: "Data de emissão", tipo: data }
+      - { nome: DT_A_P, titulo: "Data da aquisição/prestação", tipo: data }
+      - { nome: TP_CTE, titulo: "Tipo do CT-e" }
+      - { nome: CHV_CTE_REF, titulo: "Chave do CT-e de referência" }
+      - { nome: VL_DOC, titulo: "Valor do documento", tipo: dinheiro }
+      - { nome: VL_DESC, titulo: "Desconto", tipo: dinheiro }
+      - { nome: IND_FRT, titulo: "Responsável pelo frete", valores: IND_FRT }
+      - { nome: VL_SERV, titulo: "Valor do serviço", tipo: dinheiro }
+      - { nome: VL_BC_ICMS, titulo: "Base de cálculo do ICMS", tipo: dinheiro }
+      - { nome: VL_ICMS, titulo: "ICMS", tipo: dinheiro }
+      - { nome: VL_NT, titulo: "Valor não tributado", tipo: dinheiro }
+      - { nome: COD_INF, titulo: "Informação complementar (0450)" }
+      - { nome: COD_CTA, titulo: "Conta contábil" }
+      - { nome: COD_MUN_ORIG, titulo: "Município de origem" }
+      - { nome: COD_MUN_DEST, titulo: "Município de destino" }
+  - codigo: "D190"
+    nivel: 3
+    nome: "Resumo do CT-e por CST, CFOP e alíquota"
+    descricao: "Totalização do conhecimento de transporte."
+    pais: ["D100"]
+    rotulo: "Resumo {CST_ICMS} · CFOP {CFOP} · {VL_OPR}"
+    campos:
+      - { nome: CST_ICMS, titulo: "CST do ICMS" }
+      - { nome: CFOP, titulo: "CFOP" }
+      - { nome: ALIQ_ICMS, titulo: "Alíquota do ICMS", tipo: percentual }
+      - { nome: VL_OPR, titulo: "Valor da operação", tipo: dinheiro }
+      - { nome: VL_BC_ICMS, titulo: "Base de cálculo do ICMS", tipo: dinheiro }
+      - { nome: VL_ICMS, titulo: "ICMS", tipo: dinheiro }
+      - { nome: VL_RED_BC, titulo: "Redução da base de cálculo", tipo: dinheiro }
+      - { nome: COD_OBS, titulo: "Observação (0460)" }
+  - { codigo: "D500", nivel: 2, nome: "Nota de serviço de comunicação/telecomunicação", descricao: "Documentos de serviços de comunicação." }
+  - { codigo: "D590", nivel: 3, nome: "Resumo do documento de comunicação", descricao: "Totalização por CST, CFOP e alíquota." }
+  - { codigo: "D990", nivel: 1, nome: "Encerramento do Bloco D", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_D, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Bloco E ───────────────────────────────────────────────────────────────
+  - { codigo: "E001", nivel: 1, nome: "Abertura do Bloco E", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "E100"
+    nivel: 2
+    nome: "Período da apuração do ICMS"
+    descricao: "Abre a apuração do ICMS próprio do período."
+    rotulo: "Apuração de {DT_INI} a {DT_FIN}"
+    campos:
+      - { nome: DT_INI, titulo: "Início", tipo: data }
+      - { nome: DT_FIN, titulo: "Fim", tipo: data }
+  - codigo: "E110"
+    nivel: 3
+    nome: "Apuração do ICMS próprio"
+    descricao: "O cálculo do ICMS do mês: débitos das saídas menos créditos das entradas, com ajustes, resultando no valor a recolher ou no saldo credor."
+    pais: ["E100"]
+    rotulo: "ICMS a recolher {VL_ICMS_RECOLHER} · saldo credor {VL_SLD_CREDOR_TRANSPORTAR}"
+    campos:
+      - { nome: VL_TOT_DEBITOS, titulo: "Total de débitos (saídas)", tipo: dinheiro, explicacao: "ICMS das saídas e prestações com débito do imposto." }
+      - { nome: VL_AJ_DEBITOS, titulo: "Ajustes a débito (documentos)", tipo: dinheiro }
+      - { nome: VL_TOT_AJ_DEBITOS, titulo: "Ajustes a débito (apuração)", tipo: dinheiro }
+      - { nome: VL_ESTORNOS_CRED, titulo: "Estornos de crédito", tipo: dinheiro }
+      - { nome: VL_TOT_CREDITOS, titulo: "Total de créditos (entradas)", tipo: dinheiro, explicacao: "ICMS das entradas com direito a crédito." }
+      - { nome: VL_AJ_CREDITOS, titulo: "Ajustes a crédito (documentos)", tipo: dinheiro }
+      - { nome: VL_TOT_AJ_CREDITOS, titulo: "Ajustes a crédito (apuração)", tipo: dinheiro }
+      - { nome: VL_ESTORNOS_DEB, titulo: "Estornos de débito", tipo: dinheiro }
+      - { nome: VL_SLD_CREDOR_ANT, titulo: "Saldo credor do período anterior", tipo: dinheiro }
+      - { nome: VL_SLD_APURADO, titulo: "Saldo devedor apurado", tipo: dinheiro }
+      - { nome: VL_TOT_DED, titulo: "Deduções", tipo: dinheiro }
+      - { nome: VL_ICMS_RECOLHER, titulo: "ICMS a recolher", tipo: dinheiro }
+      - { nome: VL_SLD_CREDOR_TRANSPORTAR, titulo: "Saldo credor para o próximo período", tipo: dinheiro }
+      - { nome: DEB_ESP, titulo: "Débitos especiais", tipo: dinheiro }
+  - { codigo: "E111", nivel: 4, nome: "Ajuste da apuração do ICMS", descricao: "Ajuste, benefício ou incentivo lançado na apuração." }
+  - { codigo: "E112", nivel: 5, nome: "Informação adicional do ajuste", descricao: "Documento de arrecadação ou processo do ajuste." }
+  - { codigo: "E113", nivel: 5, nome: "Documento fiscal do ajuste", descricao: "Documentos que geraram o ajuste." }
+  - { codigo: "E115", nivel: 4, nome: "Informação adicional da apuração", descricao: "Valores declaratórios exigidos pela UF." }
+  - { codigo: "E116", nivel: 4, nome: "Obrigação de ICMS a recolher", descricao: "Guia, código de receita e vencimento do ICMS a pagar." }
+  - { codigo: "E200", nivel: 2, nome: "Período da apuração do ICMS-ST", descricao: "Abre a apuração da substituição tributária por UF." }
+  - { codigo: "E210", nivel: 3, nome: "Apuração do ICMS-ST", descricao: "Cálculo do ICMS retido por substituição tributária." }
+  - { codigo: "E220", nivel: 4, nome: "Ajuste da apuração do ICMS-ST", descricao: "Ajustes da apuração da ST." }
+  - { codigo: "E250", nivel: 4, nome: "Obrigação de ICMS-ST a recolher", descricao: "Guia da ST a pagar." }
+  - { codigo: "E300", nivel: 2, nome: "Período da apuração do DIFAL/FCP", descricao: "Abre a apuração do diferencial de alíquotas por UF." }
+  - { codigo: "E310", nivel: 3, nome: "Apuração do DIFAL/FCP", descricao: "Cálculo do diferencial de alíquotas e do FCP." }
+  - { codigo: "E316", nivel: 4, nome: "Obrigação do DIFAL/FCP a recolher", descricao: "Guia do DIFAL/FCP a pagar." }
+  - { codigo: "E500", nivel: 2, nome: "Período da apuração do IPI", descricao: "Abre a apuração do IPI." }
+  - { codigo: "E510", nivel: 3, nome: "Consolidação por CFOP e CST do IPI", descricao: "Valores do IPI agrupados." }
+  - { codigo: "E520", nivel: 3, nome: "Apuração do IPI", descricao: "Débitos, créditos e saldo do IPI." }
+  - { codigo: "E530", nivel: 4, nome: "Ajuste da apuração do IPI", descricao: "Ajustes do IPI." }
+  - { codigo: "E990", nivel: 1, nome: "Encerramento do Bloco E", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_E, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Blocos G, H, K e 1 ────────────────────────────────────────────────────
+  - { codigo: "G001", nivel: 1, nome: "Abertura do Bloco G", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - { codigo: "G110", nivel: 2, nome: "Crédito de ICMS do ativo (CIAP)", descricao: "Cálculo da parcela de crédito do período." }
+  - { codigo: "G125", nivel: 3, nome: "Movimentação do bem", descricao: "Entradas, saídas e parcelas de cada bem." }
+  - { codigo: "G990", nivel: 1, nome: "Encerramento do Bloco G", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_G, titulo: "Linhas do bloco", tipo: inteiro }] }
+  - { codigo: "H001", nivel: 1, nome: "Abertura do Bloco H", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "H005"
+    nivel: 2
+    nome: "Totais do inventário"
+    descricao: "Data e valor total do estoque inventariado."
+    rotulo: "Inventário de {DT_INV} · {VL_INV}"
+    campos:
+      - { nome: DT_INV, titulo: "Data do inventário", tipo: data }
+      - { nome: VL_INV, titulo: "Valor total do estoque", tipo: dinheiro }
+      - { nome: MOT_INV, titulo: "Motivo do inventário" }
+  - codigo: "H010"
+    nivel: 3
+    nome: "Item do inventário"
+    descricao: "Quantidade e valor de um produto em estoque."
+    pais: ["H005"]
+    rotulo: "{COD_ITEM} · {QTD} {UNID} · {VL_ITEM}"
+    campos:
+      - { nome: COD_ITEM, titulo: "Código do produto" }
+      - { nome: UNID, titulo: "Unidade" }
+      - { nome: QTD, titulo: "Quantidade", tipo: decimal }
+      - { nome: VL_UNIT, titulo: "Valor unitário", tipo: decimal }
+      - { nome: VL_ITEM, titulo: "Valor do item", tipo: dinheiro }
+      - { nome: IND_PROP, titulo: "Posse do item", valores: IND_PROP }
+      - { nome: COD_PART, titulo: "Participante (quando em poder de terceiros)" }
+      - { nome: TXT_COMPL, titulo: "Descrição complementar" }
+      - { nome: COD_CTA, titulo: "Conta contábil" }
+      - { nome: VL_ITEM_IR, titulo: "Valor para o Imposto de Renda", tipo: dinheiro }
+  - { codigo: "H020", nivel: 4, nome: "Informação complementar do inventário", descricao: "Base e ICMS do item inventariado." }
+  - { codigo: "H990", nivel: 1, nome: "Encerramento do Bloco H", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_H, titulo: "Linhas do bloco", tipo: inteiro }] }
+  - { codigo: "K001", nivel: 1, nome: "Abertura do Bloco K", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - { codigo: "K010", nivel: 2, nome: "Tipo de leiaute do Bloco K", descricao: "Informa o leiaute adotado (simplificado, restrito ou completo)." }
+  - { codigo: "K100", nivel: 2, nome: "Período do Bloco K", descricao: "Período de apuração da produção e do estoque." }
+  - { codigo: "K200", nivel: 3, nome: "Estoque escriturado", descricao: "Saldo de estoque por item na data final." }
+  - { codigo: "K230", nivel: 3, nome: "Itens produzidos", descricao: "Ordens de produção e quantidades produzidas." }
+  - { codigo: "K235", nivel: 4, nome: "Insumos consumidos", descricao: "Insumos consumidos na produção." }
+  - { codigo: "K990", nivel: 1, nome: "Encerramento do Bloco K", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_K, titulo: "Linhas do bloco", tipo: inteiro }] }
+  - { codigo: "1001", nivel: 1, nome: "Abertura do Bloco 1", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - { codigo: "1010", nivel: 2, nome: "Obrigatoriedade de registros do Bloco 1", descricao: "Perguntas que indicam quais registros do Bloco 1 a empresa precisa informar." }
+  - { codigo: "1100", nivel: 2, nome: "Registro de exportação", descricao: "Documentos de exportação." }
+  - { codigo: "1400", nivel: 2, nome: "Valores agregados (índice de participação dos municípios)", descricao: "Informações para o cálculo do repasse de ICMS aos municípios." }
+  - { codigo: "1600", nivel: 2, nome: "Vendas com cartão", descricao: "Total de operações com cartão de crédito/débito." }
+  - { codigo: "1601", nivel: 2, nome: "Operações com instrumentos de pagamento eletrônico", descricao: "Valores recebidos por meios de pagamento eletrônicos." }
+  - { codigo: "1990", nivel: 1, nome: "Encerramento do Bloco 1", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_1, titulo: "Linhas do bloco", tipo: inteiro }] }
+
+  # ── Bloco 9 ───────────────────────────────────────────────────────────────
+  - { codigo: "9001", nivel: 1, nome: "Abertura do Bloco 9", descricao: "Indica se o bloco tem dados.", campos: [{ nome: IND_MOV, titulo: "Movimento", valores: IND_MOV }] }
+  - codigo: "9900"
+    nivel: 2
+    nome: "Contagem de um registro"
+    descricao: "Declara quantas linhas de um tipo de registro existem no arquivo. O Fiscow confere essa contagem."
+    rotulo: "{REG_BLC}: {QTD_REG_BLC} linha(s) declarada(s)"
+    campos:
+      - { nome: REG_BLC, titulo: "Registro contado" }
+      - { nome: QTD_REG_BLC, titulo: "Quantidade declarada", tipo: inteiro }
+  - { codigo: "9990", nivel: 1, nome: "Encerramento do Bloco 9", descricao: "Quantidade de linhas do bloco.", campos: [{ nome: QTD_LIN_9, titulo: "Linhas do bloco", tipo: inteiro }] }
+  - codigo: "9999"
+    nivel: 0
+    nome: "Encerramento do arquivo"
+    descricao: "Última linha: declara o total de linhas do arquivo."
+    rotulo: "Fim do arquivo · {QTD_LIN} linhas declaradas"
+    campos: [{ nome: QTD_LIN, titulo: "Total de linhas do arquivo", tipo: inteiro }]

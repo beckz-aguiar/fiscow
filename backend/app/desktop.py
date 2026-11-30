@@ -18,15 +18,19 @@ from typing import Any
 
 import uvicorn
 
+from app import __version__
 from app.config import (
+    RUNS_DIR,
+    UPLOADS_DIR,
     ensure_uploads_dir,
     load_raw_brand_config,
     user_data_dir,
 )
+from app.engine.retention import purge_expired_data, retention_days_from_env
 from app.main import app
 
 PREFERRED_PORT = 47615
-APP_VERSION = "0.1.0"
+APP_VERSION = __version__
 log = logging.getLogger("fiscow.desktop")
 
 
@@ -211,6 +215,17 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
     """Inicia servidor FastAPI em thread + janela nativa pywebview (ou modo headless para teste)."""
     data_dir = user_data_dir()
     _setup_logging(data_dir)
+    try:
+        purge = purge_expired_data(RUNS_DIR, UPLOADS_DIR, retention_days_from_env())
+        if purge.runs_removed or purge.uploads_removed:
+            # Apenas contagens: logs nunca recebem conteúdo fiscal (Constituição Art. II §5)
+            log.info(
+                "Retenção: %d execução(ões) e %d lote(s) antigos removidos.",
+                purge.runs_removed,
+                purge.uploads_removed,
+            )
+    except OSError:
+        log.warning("Não foi possível aplicar a política de retenção nesta inicialização.")
     cfg = load_raw_brand_config()
     app_name = str(cfg.get("appName", "Fiscow"))
 

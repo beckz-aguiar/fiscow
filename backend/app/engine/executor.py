@@ -5,11 +5,12 @@ from __future__ import annotations
 import time
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import polars as pl
 
-from app.config import ensure_runs_dir, resolve_data_directory
+from app.config import ensure_runs_dir, resolve_data_directory, resolve_sped_source
 from app.domain.models import (
     BrandTheme,
     CompanyProfile,
@@ -26,6 +27,8 @@ from app.domain.models import (
 )
 from app.engine.dag import GraphValidationError, topological_sort_graph
 from app.engine.datalake import validate_readonly_sql
+from app.engine.sped_explorer import SpedExplorer, open_sped_file
+from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.reporting.dossier import compile_dossier
@@ -141,6 +144,42 @@ def _execute_ingest_nfe(
     )
 
 
+def _execute_ingest_sped(
+    node: NodeDefinition,
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    """Caixa "Importar SPED": entrega a tabela de um registro (ex.: C170) com campos nomeados.
+
+    Registros com alerta estrutural (ex.: item sem nota) vão para a Trilha de Exclusões.
+    """
+    start = time.perf_counter()
+    source = str(node.config.get("source_path", "exemplo"))
+    registro = str(node.config.get("registro", "C170")).strip().upper()
+    summary = open_sped_file(resolve_sped_source(source))
+    approved_df, excluded_df = SpedExplorer(summary.sped_id).register_table(registro)
+    store.save_node_tables(node.id, approved_df, excluded_df)
+
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=approved_df.height + excluded_df.height,
+        approved_count=approved_df.height,
+        excluded_count=excluded_df.height,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics={
+            "arquivo": summary.arquivo,
+            "registro": registro,
+            "sped_id": summary.sped_id,
+            "empresa": summary.empresa,
+            "periodo": f"{summary.periodo_inicio} a {summary.periodo_fim}",
+            "alertas_estruturais_arquivo": summary.total_alertas,
+        },
+    )
+
+
 def _execute_audit_filter(
     node: NodeDefinition,
     parent_ids: list[str],
@@ -241,8 +280,8 @@ def _execute_legal_rule_apply(
         "regra_titulo": pl.String(),
         "dispositivo_legal": pl.String(),
         "aliquota_esperada": pl.Float64(),
-        "icms_esperado": pl.Float64(),
-        "diferenca_icms": pl.Float64(),
+        "icms_esperado": pl.Decimal(precision=18, scale=2),
+        "diferenca_icms": pl.Decimal(precision=18, scale=2),
         "situacao_fiscal": pl.String(),
     }
     excluded_schema: dict[str, pl.DataType] = {
@@ -296,7 +335,16 @@ def _execute_legal_rule_apply(
                 pl.lit(rule.titulo).alias("regra_titulo"),
                 pl.lit(rule.dispositivo_legal).alias("dispositivo_legal"),
                 pl.lit(float(rule.aliquota_esperada)).alias("aliquota_esperada"),
-                pl.lit(float(rule.tolerancia_valor)).alias("_tolerancia_valor"),
+                # Fração da alíquota e tolerância em Decimal: o ICMS esperado é calculado
+                # com aritmética decimal exata (Constituição Art. I §5)
+                pl.lit(
+                    Decimal(str(rule.aliquota_esperada)) / Decimal(100),
+                    dtype=pl.Decimal(precision=12, scale=8),
+                ).alias("_aliquota_fracao"),
+                pl.lit(
+                    Decimal(str(rule.tolerancia_valor)),
+                    dtype=pl.Decimal(precision=18, scale=2),
+                ).alias("_tolerancia_valor"),
             )
             matched_frames.append(matched_enriched)
             remaining_df = remaining_df.filter(~rule_expr)
@@ -309,22 +357,25 @@ def _execute_legal_rule_apply(
         try:
             approved_df = store.query_sql_to_polars(
                 f"""
+                WITH calc AS (
+                    SELECT
+                        *,
+                        CAST(
+                            ROUND(v_bc_icms * _aliquota_fracao, 2) AS DECIMAL(18, 2)
+                        ) AS icms_esperado
+                    FROM "{tmp_view}"
+                )
                 SELECT
-                    * EXCLUDE (_tolerancia_valor),
-                    ROUND(v_bc_icms * aliquota_esperada / 100.0, 2) AS icms_esperado,
-                    ROUND(
-                        v_icms - ROUND(v_bc_icms * aliquota_esperada / 100.0, 2), 2
-                    ) AS diferenca_icms,
+                    * EXCLUDE (_tolerancia_valor, _aliquota_fracao),
+                    CAST(v_icms - icms_esperado AS DECIMAL(18, 2)) AS diferenca_icms,
                     CASE
-                        WHEN ABS(
-                            v_icms - ROUND(v_bc_icms * aliquota_esperada / 100.0, 2)
-                        ) <= _tolerancia_valor
+                        WHEN ABS(v_icms - icms_esperado) <= _tolerancia_valor
                             THEN 'CONFORME'
-                        WHEN v_icms > ROUND(v_bc_icms * aliquota_esperada / 100.0, 2)
+                        WHEN v_icms > icms_esperado
                             THEN 'DIVERGENTE_A_MAIOR'
                         ELSE 'DIVERGENTE_A_MENOR'
                     END AS situacao_fiscal
-                FROM "{tmp_view}"
+                FROM calc
                 ORDER BY chave_nfe, n_item
                 """
             )
@@ -422,9 +473,20 @@ def _execute_group_aggregate(
         )
 
     agg_exprs: list[pl.Expr] = [pl.len().alias("qtd_registros")]
-    for num_col in ("v_prod", "v_bc_icms", "v_icms", "icms_esperado", "diferenca_icms"):
-        if num_col in input_df.columns:
-            agg_exprs.append(pl.col(num_col).sum().round(2).alias(f"total_{num_col}"))
+    # Soma colunas monetárias da NF-e (v_*) e do SPED (VL_*), além dos cálculos das regras
+    money_cols = [
+        col
+        for col, dtype in input_df.schema.items()
+        if col not in group_cols
+        and dtype.is_numeric()
+        and not col.endswith("_cabecalho")  # total da nota repetido em cada item
+        and (
+            col.startswith(("v_", "VL_"))
+            or col in {"icms_esperado", "diferenca_icms"}
+        )
+    ]
+    for num_col in money_cols:
+        agg_exprs.append(pl.col(num_col).sum().round(2).alias(f"total_{num_col}"))
 
     grouped_df = input_df.group_by(group_cols).agg(agg_exprs).sort(group_cols)
     store.save_node_tables(node.id, grouped_df, empty_excluded)
@@ -459,11 +521,8 @@ def _execute_sql_transform(
         pl.lit("").cast(pl.Utf8).alias("regra_id"),
     )
 
-    store.conn.register("input", input_df.to_arrow())
-    try:
-        result_df = store.query_sql_to_polars(validated_sql)
-    finally:
-        store.conn.unregister("input")
+    # SQL do usuário roda em conexão isolada e travada, nunca na conexão da sessão (Spec 0001)
+    result_df = query_to_polars(validated_sql, {"input": input_df.to_arrow()})
 
     store.save_node_tables(node.id, result_df, empty_excluded)
     duration_ms = round((time.perf_counter() - start) * 1000, 2)
@@ -584,6 +643,8 @@ def execute_graph(
             parent_ids = parents_map[node.id]
             if node.type == "ingest_nfe_xml":
                 summary = _execute_ingest_nfe(node, store)
+            elif node.type == "ingest_sped":
+                summary = _execute_ingest_sped(node, store)
             elif node.type == "audit_filter":
                 summary = _execute_audit_filter(node, parent_ids, store)
             elif node.type == "legal_rule_apply":

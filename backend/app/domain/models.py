@@ -25,6 +25,7 @@ OperatorType = Literal[
 
 NodeType = Literal[
     "ingest_nfe_xml",
+    "ingest_sped",
     "audit_filter",
     "legal_rule_apply",
     "group_aggregate",

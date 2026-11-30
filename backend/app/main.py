@@ -2,42 +2,55 @@
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import __version__
 from app.api.routes import router
+from app.api.sped_routes import router as sped_router
+from app.api.sped_routes import uploads_router as sped_uploads_router
 from app.config import FRONTEND_DIST_DIR
+from app.security import TOKEN_HEADER, LocalApiGuardMiddleware, generate_session_token
 
 
 def create_app() -> FastAPI:
     """Factory da aplicação FastAPI para desenvolvimento, testes e executável desktop."""
     application = FastAPI(
         title="Fiscow API",
-        version="0.1.0",
+        version=__version__,
         description=(
             "API local do Fiscow — Tax Analytics brasileiro open source, 100% determinístico, "
             "baseado em Polars + DuckDB e marca white-label modular."
         ),
     )
 
-    application.add_middleware(
-        CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:4173",
-            "http://127.0.0.1:4173",
-            "http://localhost:8000",
-            "http://127.0.0.1:8000",
-        ],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    session_token = generate_session_token()
+    application.state.session_token = session_token
+
+    # O frontend é servido na mesma origem (build) ou via proxy do Vite (dev), então CORS
+    # não é necessário. Só é habilitado explicitamente em desenvolvimento (FISCOW_DEV=1).
+    if os.environ.get("FISCOW_DEV") == "1":
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "DELETE"],
+            allow_headers=["Content-Type", TOKEN_HEADER],
+        )
+    application.add_middleware(LocalApiGuardMiddleware, session_token=session_token)
+
+    @application.get("/api/session", include_in_schema=False)
+    def get_session() -> dict[str, str]:
+        """Entrega o token da sessão à própria interface (protegido por Host/Origin)."""
+        return {"token": session_token, "header": TOKEN_HEADER}
 
     application.include_router(router)
+    application.include_router(sped_router)
+    application.include_router(sped_uploads_router)
 
     # Quando o build de produção do frontend existe (ex.: Fiscow.exe), serve a UI diretamente
     if FRONTEND_DIST_DIR.is_dir() and (FRONTEND_DIST_DIR / "index.html").is_file():

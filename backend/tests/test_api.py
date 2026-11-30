@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-
 from app.api import routes
-from app.main import create_app
+from tests.conftest import make_client
 
 
 def test_api_end_to_end_flow(tmp_path: Path, monkeypatch: object) -> None:
@@ -16,7 +14,7 @@ def test_api_end_to_end_flow(tmp_path: Path, monkeypatch: object) -> None:
 
     monkeypatch.setattr(executor, "ensure_runs_dir", lambda _=None: tmp_path)  # type: ignore[attr-defined]
 
-    client = TestClient(create_app())
+    client = make_client()
 
     health = client.get("/api/health")
     assert health.status_code == 200
@@ -103,7 +101,7 @@ def test_api_upload_and_inspect_sources(tmp_path: Path, monkeypatch: object) -> 
 
     monkeypatch.setattr(cfg_mod, "UPLOADS_DIR", tmp_path)  # type: ignore[attr-defined]
 
-    client = TestClient(create_app())
+    client = make_client()
 
     inspect_default = client.get("/api/sources/inspect", params={"source_dir": "fixtures/nfe"})
     assert inspect_default.status_code == 200
@@ -140,7 +138,7 @@ def test_api_datalake_publish_and_shared_queries(tmp_path: Path, monkeypatch: ob
 
     monkeypatch.setattr(executor, "ensure_runs_dir", lambda _=None: runs_dir)  # type: ignore[attr-defined]
 
-    client = TestClient(create_app())
+    client = make_client()
     default_graph = client.get("/api/flows/default").json()
     run_res = client.post("/api/flows/run", json={"graph": default_graph})
     assert run_res.status_code == 200
@@ -223,7 +221,7 @@ def test_api_detect_profile_and_extra_nodes(tmp_path: Path, monkeypatch: object)
 
     monkeypatch.setattr(executor, "ensure_runs_dir", lambda _=None: runs_dir)  # type: ignore[attr-defined]
 
-    client = TestClient(create_app())
+    client = make_client()
 
     detect_res = client.post("/api/profile/detect", json={"source_dir": "fixtures/nfe"})
     assert detect_res.status_code == 200
@@ -280,7 +278,7 @@ def test_api_detect_profile_and_extra_nodes(tmp_path: Path, monkeypatch: object)
 
 
 def test_api_rejects_cyclic_graph() -> None:
-    client = TestClient(create_app())
+    client = make_client()
     bad_graph = {
         "graph_id": "bad",
         "name": "Ciclo",

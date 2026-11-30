@@ -5,7 +5,15 @@ import type {
   DetectProfileResponse,
   DirectoryInspectResponse,
   DossierResult,
+  ExclusionReason,
   GraphDefinition,
+  LineageResponse,
+  SpedAlert,
+  SpedFileSummary,
+  SpedRecordDetail,
+  SpedSearchResult,
+  SpedTreePage,
+  SpedUploadResponse,
   LakeCatalogResponse,
   LakeTableInfo,
   LegalRulePack,
@@ -15,14 +23,41 @@ import type {
   UploadBatchResponse,
 } from '../types/fiscow';
 
+// Token de sessão da API local (Spec 0001, H2): obtido uma vez e enviado em toda chamada.
+const TOKEN_HEADER = 'X-Fiscow-Token';
+let sessionTokenPromise: Promise<string> | null = null;
+
+function getSessionToken(): Promise<string> {
+  if (!sessionTokenPromise) {
+    sessionTokenPromise = fetch('/api/session')
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Não foi possível iniciar a sessão local do Fiscow.');
+        const body = (await res.json()) as { token: string };
+        return body.token;
+      })
+      .catch((err: unknown) => {
+        sessionTokenPromise = null;
+        throw err;
+      });
+  }
+  return sessionTokenPromise;
+}
+
+async function authFetch(url: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers ?? {});
+  headers.set(TOKEN_HEADER, await getSessionToken());
+  const response = await fetch(url, { ...init, headers });
+  if (response.status !== 401) return response;
+  // Backend reiniciado (novo token): renova e tenta uma única vez.
+  sessionTokenPromise = null;
+  headers.set(TOKEN_HEADER, await getSessionToken());
+  return fetch(url, { ...init, headers });
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-    ...init,
-  });
+  const headers = new Headers(init?.headers ?? {});
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const response = await authFetch(url, { ...init, headers });
 
   if (!response.ok) {
     let detail = `Erro HTTP ${response.status}`;
@@ -55,7 +90,7 @@ export const fiscowApi = {
     Array.from(files).forEach((file) => {
       form.append('files', file, file.name);
     });
-    const response = await fetch('/api/uploads/nfe', {
+    const response = await authFetch('/api/uploads/nfe', {
       method: 'POST',
       body: form,
     });
@@ -84,9 +119,74 @@ export const fiscowApi = {
     kind: 'approved' | 'excluded',
     limit = 100,
     offset = 0,
+    revealPersonal = false,
   ) =>
     requestJson<AuditInspectionPage>(
-      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/records?kind=${kind}&limit=${limit}&offset=${offset}`,
+      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/records?kind=${kind}&limit=${limit}&offset=${offset}&reveal_personal=${revealPersonal}`,
+    ),
+
+  getLineage: (runId: string, key: Record<string, string | number>) => {
+    const params = new URLSearchParams(
+      Object.entries(key).map(([k, v]) => [k, String(v)] as [string, string]),
+    );
+    return requestJson<LineageResponse>(
+      `/api/runs/${encodeURIComponent(runId)}/lineage?${params.toString()}`,
+    );
+  },
+
+  getExclusionReasons: (runId: string, nodeId: string) =>
+    requestJson<ExclusionReason[]>(
+      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/exclusion-reasons`,
+    ),
+
+  // ── Explorador SPED ──
+  uploadSped: async (file: File): Promise<SpedUploadResponse> => {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const response = await authFetch('/api/uploads/sped', { method: 'POST', body: form });
+    if (!response.ok) {
+      let detail = `Erro HTTP ${response.status}`;
+      try {
+        const errBody = (await response.json()) as { detail?: string };
+        if (errBody.detail) detail = errBody.detail;
+      } catch {
+        // mantém padrão
+      }
+      throw new Error(detail);
+    }
+    return (await response.json()) as SpedUploadResponse;
+  },
+
+  openSped: (sourcePath: string) =>
+    requestJson<SpedFileSummary>('/api/sped/open', {
+      method: 'POST',
+      body: JSON.stringify({ source_path: sourcePath }),
+    }),
+
+  getSpedChildren: (spedId: string, parent: number | null, offset = 0, limit = 200) =>
+    requestJson<SpedTreePage>(
+      `/api/sped/${encodeURIComponent(spedId)}/nodes?offset=${offset}&limit=${limit}${
+        parent === null ? '' : `&parent=${parent}`
+      }`,
+    ),
+
+  getSpedRecord: (spedId: string, linha: number, revealPersonal = false) =>
+    requestJson<SpedRecordDetail>(
+      `/api/sped/${encodeURIComponent(spedId)}/records/${linha}?reveal_personal=${revealPersonal}`,
+    ),
+
+  getSpedAlerts: (spedId: string) =>
+    requestJson<SpedAlert[]>(`/api/sped/${encodeURIComponent(spedId)}/alerts`),
+
+  searchSped: (spedId: string, query: string) =>
+    requestJson<SpedSearchResult>(
+      `/api/sped/${encodeURIComponent(spedId)}/search?q=${encodeURIComponent(query)}`,
+    ),
+
+  deleteRunData: (runId: string) =>
+    requestJson<{ runs_removed: number; upload_batches_removed: number }>(
+      `/api/runs/${encodeURIComponent(runId)}`,
+      { method: 'DELETE' },
     ),
 
   compileDossierWithTheme: (runId: string, brandTheme: BrandTheme, title?: string) =>
@@ -164,9 +264,10 @@ export const fiscowApi = {
     nodeId: string,
     kind: 'approved' | 'excluded' = 'approved',
     delimiter = ';',
+    revealPersonal = false,
   ): Promise<string> => {
-    const res = await fetch(
-      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/export-csv?kind=${kind}&delimiter=${encodeURIComponent(delimiter)}`,
+    const res = await authFetch(
+      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/export-csv?kind=${kind}&delimiter=${encodeURIComponent(delimiter)}&reveal_personal=${revealPersonal}`,
     );
     if (!res.ok) throw new Error(`Erro ao exportar CSV (HTTP ${res.status})`);
     return res.text();

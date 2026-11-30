@@ -57,8 +57,10 @@ composição da nota.
 
 ### H4: Ver problemas estruturais na árvore (P2)
 **Cenários**
-1. **Dado** um C170 sem C100 antes dele no bloco, **Então** ele aparece sob o nó virtual
-   "Registros órfãos" com o selo ⚠ e a explicação "Este item não está ligado a nenhuma nota".
+1. **Dado** um C170 sem C100 antes dele no bloco, **Então** ele aparece sob o pai real (ex.: C001)
+   com o selo ⚠ e a explicação "Este item não está ligado a nenhuma nota".
+   *Decisão de implementação:* manter o registro na posição real em vez de um nó virtual, porque
+   isso mostra ao usuário onde a linha está de fato no arquivo.
 2. **Dado** um 9900 que declara `C170 = 100`, mas o arquivo tem 98 linhas C170, **Então** o mapa e o
    nó 9900 mostram a divergência.
 3. **Dado** um C100 cuja soma dos C190 (`VL_OPR`) difere de `VL_DOC` em mais de R$ 0,01, **Então**
@@ -88,6 +90,9 @@ composição da nota.
 ## Requisitos não funcionais
 - **RNF-001**: Arquivo de 1 GB processado em menos de 60 s em uma máquina de referência (8 GB de RAM,
   SSD), com pico de memória abaixo de 1,5 GB.
+  *Medido na v0.1.1:* 1 milhão de linhas (123 MB) abre em 12,5 s, o que projeta cerca de 100 s por GB.
+  A navegação (filhos, Ficha e busca) fica entre 56 e 82 ms. **Meta ainda não atingida.** O próximo
+  passo é fazer o split dos campos de forma vetorizada (Polars) em vez de linha a linha em Python.
 - **RNF-002**: A árvore é acessível por teclado e leitor de tela (`role="tree"`, `aria-expanded`,
   `aria-level`).
 - **RNF-003**: Testes property-based garantem que nenhuma entrada malformada trava o parser.
