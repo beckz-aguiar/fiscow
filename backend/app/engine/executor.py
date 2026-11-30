@@ -473,9 +473,20 @@ def _execute_group_aggregate(
         )
 
     agg_exprs: list[pl.Expr] = [pl.len().alias("qtd_registros")]
-    for num_col in ("v_prod", "v_bc_icms", "v_icms", "icms_esperado", "diferenca_icms"):
-        if num_col in input_df.columns:
-            agg_exprs.append(pl.col(num_col).sum().round(2).alias(f"total_{num_col}"))
+    # Soma colunas monetárias da NF-e (v_*) e do SPED (VL_*), além dos cálculos das regras
+    money_cols = [
+        col
+        for col, dtype in input_df.schema.items()
+        if col not in group_cols
+        and dtype.is_numeric()
+        and not col.endswith("_cabecalho")  # total da nota repetido em cada item
+        and (
+            col.startswith(("v_", "VL_"))
+            or col in {"icms_esperado", "diferenca_icms"}
+        )
+    ]
+    for num_col in money_cols:
+        agg_exprs.append(pl.col(num_col).sum().round(2).alias(f"total_{num_col}"))
 
     grouped_df = input_df.group_by(group_cols).agg(agg_exprs).sort(group_cols)
     store.save_node_tables(node.id, grouped_df, empty_excluded)

@@ -42,7 +42,7 @@ from app.parsers.sped_layout import (
     render_label,
 )
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 SAFE_SPED_ID_RE = re.compile(r"^sped_[a-f0-9]{16}$")
 
 # Plural amigável dos registros mais comuns para o "Mapa do arquivo"
@@ -60,6 +60,7 @@ PLURALS: dict[str, tuple[str, str]] = {
     "E116": ("guia de ICMS a recolher", "guias de ICMS a recolher"),
     "H010": ("item no inventário", "itens no inventário"),
     "9900": ("contagem de registro", "contagens de registros"),
+    "1010": ("questionário de obrigatoriedade", "questionários de obrigatoriedade"),
 }
 
 
@@ -192,11 +193,20 @@ class SpedExplorer:
             linha_pai=int(row[3]) if row[3] is not None else None,
             nome=register.nome if register else "Registro não descrito no leiaute",
             # Rótulo gerado sob demanda: só para as linhas que a interface vai mostrar
-            rotulo=render_label(register, raw[1:-1].split("|")[1:], self.layout),
+            rotulo=self._label(reg, register, raw),
             filhos=int(row[5]),
             alertas=int(row[6]),
             alertas_abaixo=int(row[7]),
         )
+
+    def _label(self, reg: str, register: Any, raw: str) -> str:
+        """Rótulo legível; aberturas/encerramentos de bloco dizem do que o bloco trata."""
+        bloco = self.layout.blocos.get(reg[:1])
+        if bloco is not None and len(reg) == 4 and reg[1:] == "001":
+            return f"Bloco {reg[:1]}: {bloco.nome}"
+        if bloco is not None and len(reg) == 4 and reg[1:] == "990":
+            return f"Fim do bloco {reg[:1]}"
+        return render_label(register, raw[1:-1].split("|")[1:], self.layout)
 
     _NODE_COLS = "linha, reg, nivel, linha_pai, raw, filhos, alertas, alertas_abaixo"
 
@@ -332,10 +342,7 @@ class SpedExplorer:
                 SpedSearchHit(
                     linha=int(r[0]),
                     reg=str(r[1]),
-                    rotulo=render_label(
-                        self.layout.register(str(r[1])), str(r[2])[1:-1].split("|")[1:],
-                        self.layout,
-                    ),
+                    rotulo=self._label(str(r[1]), self.layout.register(str(r[1])), str(r[2])),
                     caminho=[n.linha for n in self._path(conn, int(r[0]))],
                 )
                 for r in rows

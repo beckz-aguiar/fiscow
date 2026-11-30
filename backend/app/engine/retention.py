@@ -60,8 +60,9 @@ def purge_expired_data(
 
     runs_removed = 0
     if runs_dir.is_dir():
-        for db_file in runs_dir.glob("*.duckdb"):
-            if _older_than(db_file, cutoff) and _remove_run_files(runs_dir, db_file.stem):
+        # Inclui subpastas (ex.: runs/sped/ com os arquivos SPED processados)
+        for db_file in runs_dir.rglob("*.duckdb"):
+            if _older_than(db_file, cutoff) and _remove_run_files(db_file.parent, db_file.stem):
                 runs_removed += 1
 
     uploads_removed = 0

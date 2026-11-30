@@ -102,9 +102,15 @@ def test_retention_purges_only_old_data(tmp_path: Path) -> None:
     os.utime(old, (forty_days_ago, forty_days_ago))
     os.utime(uploads / "lote_velho", (forty_days_ago, forty_days_ago))
 
+    (runs / "sped").mkdir()
+    old_sped = runs / "sped" / "sped_0123456789abcdef.duckdb"
+    old_sped.write_bytes(b"x")
+    os.utime(old_sped, (forty_days_ago, forty_days_ago))
+
     report = purge_expired_data(runs, uploads, max_age_days=30)
 
-    assert (report.runs_removed, report.uploads_removed) == (1, 1)
+    assert (report.runs_removed, report.uploads_removed) == (2, 1)
+    assert not old_sped.exists()
     assert not old.exists() and new.exists()
     assert not (uploads / "lote_velho").exists() and (uploads / "lote_novo").exists()
     assert purge_expired_data(runs, uploads, max_age_days=0).runs_removed == 0

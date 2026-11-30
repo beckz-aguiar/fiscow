@@ -1,4 +1,4 @@
-# Lock de dependências do backend (gerado de um ambiente testado).
+# Lock de dependências do backend (gerado de um ambiente Windows testado).
 # Uso: pip install -c backend/requirements-lock.txt -e "backend[dev,desktop]"
 # Atualizar: pip list --format=freeze --exclude-editable > backend/requirements-lock.txt
 altgraph==0.17.5
@@ -15,6 +15,7 @@ charset-normalizer==3.5.3
 click==8.5.1
 clr_loader==0.3.1
 colorama==0.4.6
+coverage==7.18.0
 cyclonedx-python-lib==11.13.0
 defusedxml==0.7.1
 duckdb==2.0.1
@@ -59,6 +60,7 @@ pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.10
 pyparsing==3.3.3
 pytest==9.2.0
+pytest-cov==7.1.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
 pythonnet==3.2.1
