@@ -665,37 +665,6 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          {/* Abas principais: Estúdio (canvas) e Guias SPED */}
-          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
-            {(
-              [
-                { id: 'estudio', label: 'Estúdio' },
-                { id: 'guias', label: 'Guias SPED' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  // Regras e alíquotas podem ter sido editadas nos Guias
-                  if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
-                }}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
-                  activeTab === tab.id
-                    ? 'bg-brand-primary/10 text-brand-primary'
-                    : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          <span className="h-4 w-px bg-brand-border" />
-
           {/* Menu Agrupado */}
           <div className="relative" ref={menuContainerRef}>
             <button
@@ -847,6 +816,37 @@ export const App: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Abas principais, na ordem: Menu → Guias SPED → Estúdio (Spec 0008, H6) */}
+          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
+            {(
+              [
+                { id: 'guias', label: 'Guias SPED' },
+                { id: 'estudio', label: 'Estúdio' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  // Regras e alíquotas podem ter sido editadas nos Guias
+                  if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
+                }}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+                  activeTab === tab.id
+                    ? 'bg-brand-primary/10 text-brand-primary'
+                    : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          <span className="h-4 w-px bg-brand-border" />
 
           <input
             ref={flowFileInputRef}
