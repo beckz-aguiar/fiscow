@@ -31,13 +31,13 @@ function withNotes(graph: GraphDefinition, notes: string[]): GraphDefinition {
   const flowNodes = graph.nodes.filter((n) => n.type !== 'note');
   const extra = notes.map((text, idx) => {
     const anchor = flowNodes[idx];
-    return note(
-      `nota_passo_${idx + 1}`,
-      `Passo ${idx + 1}`,
-      text,
-      anchor ? anchor.position.x - 8 : 60 + idx * 250,
-      (anchor ? anchor.position.y : 130) + 110,
+    const x = anchor ? anchor.position.x - 8 : 60 + idx * 250;
+    const y = (anchor ? anchor.position.y : 130) + 110;
+    // Se outra caixa ocupa o espaço logo abaixo, a nota vai para cima da caixa
+    const blocked = flowNodes.some(
+      (n) => n !== anchor && Math.abs(n.position.x - x) < 200 && n.position.y > y - 40 && n.position.y < y + 150,
     );
+    return note(`nota_passo_${idx + 1}`, `Passo ${idx + 1}`, text, x, blocked && anchor ? anchor.position.y - 130 : y);
   });
   return { ...graph, nodes: [...graph.nodes, ...extra] };
 }
@@ -48,7 +48,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
     titulo: 'Conferir alíquotas de ICMS',
     resumo: 'Confere se o ICMS de cada item das notas bate com a alíquota prevista em lei.',
     paraQuem: 'Quem quer saber se está pagando imposto a mais ou a menos.',
-    passos: ['Trazer notas', 'Separar vendas autorizadas', 'Conferir impostos', 'Relatório'],
+    passos: ['Trazer notas', 'Separar vendas autorizadas', 'Conferir impostos', 'Dossiê', 'Tabela tratada'],
     build: (_profile, defaultGraph) => {
       if (!defaultGraph) throw new Error('Fluxo de exemplo indisponível.');
       return withNotes(
@@ -57,7 +57,8 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
           'Lê as notas fiscais (XML) e faz um check-up: duplicadas, canceladas e totais que não batem.',
           'Separa só as vendas autorizadas. O que ficar de fora aparece na aba "Excluídos" com o motivo.',
           'Compara o ICMS de cada item com a alíquota da lei e calcula a diferença em reais.',
-          'Monta o relatório final, com a base legal de cada conferência.',
+          'Monta o Dossiê: a rota de tratamento, a base legal de cada conferência e um glossário.',
+          'Salva o resultado como tabela tratada no Data Lake, com a rota de tratamento ao lado.',
         ],
       );
     },
@@ -177,6 +178,71 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
           'Use o arquivo de exemplo ou envie o seu .txt no painel da direita. O botão "Abrir no Explorador" mostra a árvore completa.',
           'Soma o valor das operações (VL_OPR) e do ICMS por CFOP: 1xxx/2xxx são entradas, 5xxx/6xxx são saídas.',
           'A planilha sai pronta para o Excel.',
+        ],
+      ),
+  },
+  {
+    id: 'conferir_pis_cofins',
+    titulo: 'Conferir PIS e COFINS no SPED Contribuições',
+    resumo: 'Confere as alíquotas básicas de PIS (1,65%) e COFINS (7,6%) de cada item da EFD-Contribuições.',
+    paraQuem: 'Empresas do Lucro Real que querem revisar o PIS e a COFINS declarados.',
+    passos: ['Trazer SPED Contribuições', 'Conferir PIS', 'Conferir COFINS', 'Tabela tratada'],
+    build: (profile) =>
+      withNotes(
+        {
+          graph_id: `trilha_pis_cofins_${Date.now().toString(36)}`,
+          name: 'Conferir PIS e COFINS (EFD-Contribuições)',
+          description: 'Confere os itens C170 contra as alíquotas básicas do regime não cumulativo.',
+          company_profile: profile,
+          nodes: [
+            {
+              id: 'sped_contrib',
+              type: 'ingest_sped',
+              label: 'SPED Contribuições (itens C170)',
+              descricao_simples: 'Lê a EFD-Contribuições e entrega os itens das notas (C170).',
+              base_legal: { dispositivo_legal: 'Guia Prático da EFD-Contribuições' },
+              config: { source_path: 'exemplo_contribuicoes', registro: 'C170' },
+              position: { x: 60, y: 130 },
+            },
+            {
+              id: 'conferir_pis',
+              type: 'legal_rule_apply',
+              label: 'Conferir PIS (1,65%)',
+              descricao_simples: 'Compara o PIS de cada item com a alíquota básica.',
+              base_legal: { dispositivo_legal: 'Lei nº 10.637/2002, art. 2º' },
+              config: { rule_pack: 'pis_nao_cumulativo' },
+              position: { x: 330, y: 130 },
+            },
+            {
+              id: 'conferir_cofins',
+              type: 'legal_rule_apply',
+              label: 'Conferir COFINS (7,6%)',
+              descricao_simples: 'Compara a COFINS de cada item com a alíquota básica.',
+              base_legal: { dispositivo_legal: 'Lei nº 10.833/2003, art. 2º' },
+              config: { rule_pack: 'cofins_nao_cumulativo' },
+              position: { x: 600, y: 130 },
+            },
+            {
+              id: 'tabela_pis',
+              type: 'lake_publish',
+              label: 'Tabela tratada do PIS',
+              descricao_simples: 'Salva a conferência do PIS no Data Lake, com a rota de tratamento.',
+              base_legal: { dispositivo_legal: '' },
+              config: { table_name: 'pis_conferido', descricao: 'Itens C170 com o PIS conferido.' },
+              position: { x: 870, y: 130 },
+            },
+          ],
+          edges: [
+            { id: 'e1', source: 'sped_contrib', target: 'conferir_pis' },
+            { id: 'e2', source: 'sped_contrib', target: 'conferir_cofins' },
+            { id: 'e3', source: 'conferir_pis', target: 'tabela_pis' },
+          ],
+        },
+        [
+          'Use o arquivo de exemplo ou envie a sua EFD-Contribuições (.txt) no painel da direita.',
+          'Itens com CST 01 devem ter PIS = base × 1,65%. Clique numa linha da tabela para ver o cálculo.',
+          'O mesmo para a COFINS, com 7,6%. As regras e as alíquotas ficam na aba Guias SPED.',
+          'A conferência do PIS vira uma tabela tratada no Data Lake, com a rota de tratamento.',
         ],
       ),
   },
