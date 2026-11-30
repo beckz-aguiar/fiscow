@@ -33,38 +33,31 @@ Requisitos: Windows 10/11 64 bits com Microsoft Edge WebView2 (já incluso no Wi
 
 ## O que é o Fiscow?
 
-O **Fiscow** é um aplicativo desktop visual para construir, executar, compartilhar e documentar trilhas de revisão tributária no Brasil. Todas as transformações usam álgebra relacional e SQL puro sobre **Polars** e **DuckDB**, garantindo reprodutibilidade absoluta e rastreabilidade linha a linha.
+O **Fiscow** é um aplicativo desktop visual para construir, executar, compartilhar e documentar trilhas de revisão tributária no Brasil. Todas as transformações usam álgebra relacional e SQL puro sobre **Polars** e **DuckDB**, garantindo reprodutibilidade absoluta e rastreabilidade linha a linha. Nada de IA, rede ou aleatoriedade no caminho de cálculo.
 
-### Principais Recursos (v0.1)
+### Principais recursos (v0.2.3)
 
-- **Estúdio Visual em Blocos (8 Caixas):**
-  1. **Importar XML NF-e (`ingest_nfe_xml`):** Lê pastas locais ou arquivos `.xml` enviados por drag-and-drop e executa **Data Quality Fiscal** automático na entrada (duplicidades de chave, notas canceladas/denegadas, divergência entre cabeçalho e itens e lacunas de sequência numérica).
-  2. **Filtro Auditável (`audit_filter`):** Construtor visual de condições que separa registros aprovados e grava os descartados na **Trilha de Exclusões** com `motivo_exclusao`.
-  3. **Regra Fiscal YAML (`legal_rule_apply`):** Aplica pacotes declarativos versionados (`rules_packs/`) com vigência e fundamentação legal, calculando divergências item a item por chave NF-e.
-  4. **Agrupar / Totalizar (`group_aggregate`):** Agrupa e soma valores fiscais por CFOP, UF, NCM, CST ou situação fiscal sem precisar escrever SQL.
-  5. **Consulta SQL (`sql_transform`):** Transformação determinística em SQL DuckDB somente-leitura (`SELECT ... FROM input`) sobre os dados da caixa anterior.
-  6. **Exportar CSV (`export_csv`):** Gera planilhas CSV (UTF-8 com BOM e separador `;` ou `,`) prontas para abrir no Excel em Português.
-  7. **Dossiê Executivo (`dossier_export`):** Compila relatório minimalista, adaptável à tela e voltado ao usuário final/cliente em **HTML autocontido** e **Markdown**.
-  8. **Anotação (`note`):** Bloco estilo nota no canvas para documentar premissas e observações da revisão.
-- **Data Lake Local / Compartilhável (Apache Parquet + Queries SQL):**
-  - Publique o resultado de qualquer caixa em `tables/*.parquet` com 1 clique.
-  - Salve e compartilhe consultas SQL DuckDB somente-leitura em `queries/*.query.json` (ou exporte/importe arquivos `.query.json`).
-  - Aponte a **Pasta do Lake** para uma pasta compartilhada da empresa (rede interna, OneDrive ou SharePoint) para que toda a equipe acesse as mesmas tabelas e queries.
+- **Estúdio visual com Ferramentas:** monte o fluxo ligando ferramentas no canvas. A barra **Ferramentas** organiza tudo por categoria (recolhíveis), com busca ("Buscar ferramenta...") e dicas ao passar o mouse.
+  - **Entrada de dados:** *Notas fiscais (XML)* com **check-up de integridade** automático (duplicidades, canceladas/denegadas, divergência entre cabeçalho e itens, lacunas de numeração); *Arquivo SPED* (EFD ICMS/IPI e EFD-Contribuições, reconhecidos sozinhos), que entrega a tabela de um registro; *Banco de dados* (**SQLite**, somente leitura).
+  - **Preparação:** *Selecionar colunas* (manter, remover, reordenar, renomear e trocar tipo sem perder valores) e *Limpeza de dados* (espaços, maiúsculas, substituições, vazios, linhas vazias e duplicadas; o que sai vai para os Excluídos com o motivo).
+  - **Organização:** *Filtro* auditável, com condições **E/OU** e operadores conforme o tipo da coluna; *Ordenar* por vários critérios.
+  - **Fórmulas:** *Fórmula* no estilo de planilha em português (`SE([v_prod] > 1000; "Alto"; "Normal")`), com analisador próprio, sem `eval`; *Consulta SQL* DuckDB somente leitura (modo Especialista, em sandbox).
+  - **Análise:** *Agregação* com agrupamento livre e cálculos configuráveis (soma, contagem, média, mínimo, máximo) ou os totais padrão das notas; *Ranking* geral ou por grupo, com o tratamento de empates à escolha.
+  - **Conferência fiscal:** *Conferir impostos* com pacotes declarativos e editáveis ([`rules_packs/`](rules_packs/)) de ICMS, PIS e COFINS, cada regra com dispositivo legal, vigência e fonte.
+  - **Saída e relatórios:** *Tabela tratada* no Data Lake (com a rota de tratamento), *Planilha CSV* pronta para o Excel em português e *Dossiê*.
+  - **Configuração padronizada:** cada ferramenta mostra as colunas reais que chegam a ela, edita num rascunho com **Aplicar/Cancelar**, valida antes de gravar sem perder a configuração válida e exibe o selo **Configurar** quando falta algo.
+- **Vários fluxos em guias:** abra quantos fluxos quiser no Estúdio; cada guia guarda o próprio grafo, resultados, Dossiê e desfazer. Atalhos de teclado (Ctrl+Z/Y, Ctrl+C/X/V, Ctrl+D, Ctrl+S, Delete).
+- **Trilha de auditoria:** nada é apagado em silêncio. Cada etapa grava **Resultantes** e **Excluídos** (com `motivo_exclusao`), o funil mostra quanto seguiu e por quê, e o painel **Entender esta linha** mostra de onde o registro veio e como o imposto foi calculado.
+- **Explorador SPED:** abre arquivos da EFD ICMS/IPI, EFD-Contribuições, ECD e ECF com mapa do arquivo, árvore pai → filho, ficha do registro, busca e validações estruturais.
 - **Guias SPED (consulta didática):**
-  - As seis escriturações (EFD ICMS/IPI, EFD-Contribuições, ECD, ECF, EFD-Reinf e e-Financeira) explicadas a partir dos guias e manuais oficiais: registros e campos, regras de validação editáveis, alíquotas usadas em "Conferir impostos" e versões com atualização pelo Portal SPED.
+  - As seis escriturações (EFD ICMS/IPI, EFD-Contribuições, ECD, ECF, EFD-Reinf e e-Financeira) explicadas a partir dos guias e manuais oficiais: registros e campos, regras de validação editáveis, alíquotas usadas em "Conferir impostos" e versões com atualização pelo Portal SPED (só por ação do usuário, só gov.br).
   - **Reforma Tributária:** o IVA dual (CBS e IBS), o Imposto Seletivo, as novas siglas (RTC, CGIBS, CST IBS/CBS, cClassTrib, split payment...), a linha do tempo de 2026 a 2033, o que muda a partir de 2027 nas notas fiscais e no SPED e o que ainda está em definição. Cada item traz a base legal (EC 132/2023, LC 214/2025, LC 227/2026), a situação ("Em vigor", "Previsto em lei" ou "Pendente") e a data de revisão. É só consulta: nada entra no caminho de cálculo. O conteúdo fica em [`frontend/src/content/reforma.ts`](frontend/src/content/reforma.ts).
-- **Perfil Fiscal da Empresa Auditada (Híbrido: Auto-detecção + Revisão):**
-  - Pré-preenche automaticamente dados objetivos a partir dos XMLs (Razão Social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST e sugestão de ramo) e permite ao auditor complementar regime tributário e características internas (como consumo de **materiais intermediários**, energia elétrica industrial e frete sobre insumos).
-  - Cruza o perfil com o catálogo público declarativo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para incluir oportunidades e guias práticos no Dossiê.
-- **Interface Limpa e Ajustável:**
-  - Barra superior enxuta com **Menu agrupado**, alternância **Claro / Escuro**, **Executar fluxo** e **Dossiê**.
-  - **Painel lateral direito redimensionável** (arraste pela borda esquerda) e **MiniMap interativo** para navegar em fluxos maiores.
-- **Tabela Interativa de Auditoria:**
-  - Filtro por coluna ao passar o mouse (com busca e seleção múltipla estilo planilha), colunas redimensionáveis arrastando a borda, ordenação por clique, busca global em tempo real, seleção de linhas, altura ajustável e cópia de célula com duplo clique.
-- **Vaquinha Guia Interativa (habilitável/desabilitável):**
-  - Assistente de documentação local (sem IA) no canto inferior direito com caixa de diálogo navegável por tópicos e busca de dúvidas, podendo ser ocultada ou reativada pelo menu.
-- **Aplicativo Desktop Nativo para Windows (Portable e Instalável):**
-  - Janela nativa via `pywebview` (Edge WebView2, sem abrir navegador nem janela de console), com tema escuro em **grafite orgânico** confortável aos olhos (alternável para Modo Claro — sincronizado também no Dossiê) e diálogos nativos do Windows.
+- **Dossiê Executivo:** relatório em **HTML**, **Markdown** e **PDF** (gerado localmente) com indicadores visuais, memória de cálculo, rota de tratamento, tabelas tratadas, glossário e oportunidades; você escolhe quais das 11 seções entram.
+- **Data Lake local ou compartilhado (Parquet + consultas SQL):** publique qualquer resultado em `tables/*.parquet` com a rota de tratamento ao lado, salve consultas em `queries/*.query.json` e aponte a **Pasta do Lake** para uma pasta da equipe (rede, OneDrive ou SharePoint).
+- **Perfil fiscal da empresa:** pré-preenchido a partir dos XMLs (razão social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST, sugestão de ramo) e complementado pelo auditor; cruzado com o catálogo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para sugerir oportunidades no Dossiê.
+- **Interface em duas camadas:** modo **Essencial** (linguagem simples, frase explicando o resultado de cada etapa) e modo **Especialista** (códigos, nomes oficiais dos campos e Consulta SQL), glossário integrado com fontes, trilhas prontas e a **Vaquinha Guia** com ajuda navegável e busca (sem IA).
+- **Privacidade e segurança:** roda **só no seu computador**; CPF mascarado nas saídas (LGPD), "Apagar dados desta análise", retenção automática de 30 dias, API local com token de sessão, XML via `defusedxml` e SQL do usuário em sandbox do DuckDB.
+- **Aplicativo desktop nativo para Windows (portátil e instalável):** janela via `pywebview` (Edge WebView2, sem navegador nem console), tela de inicialização, temas **Claro** e **Escuro** (também no Dossiê) e diálogos nativos do Windows.
 
 ---
 
@@ -74,10 +67,10 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
 ┌──────────────────────────────────────────────────────────────────────┐
 │           Janela Desktop Nativa (pywebview / Edge WebView2)          │
 │  ┌────────┐  ┌──────────────────────────┐  ┌──────────────────────┐  │
-│  │ Paleta │  │ Canvas React Flow        │  │ Inspetor da Caixa    │  │
-│  │ 8 Bloc.│  │ (Caixas compactas +      │  │ Upload/Pasta XML,    │  │
-│  │        │  │  conexões minimalistas)  │  │ Filtros, YAML, SQL,  │  │
-│  │        │  ├──────────────────────────┤  │ Agrupar, CSV         │  │
+│  │Ferram. │  │ Canvas React Flow        │  │ Configuração da      │  │
+│  │por cat.│  │ (ferramentas +           │  │ ferramenta: colunas, │  │
+│  │+ busca │  │  guias de fluxo)         │  │ parâmetros, Aplicar/ │  │
+│  │        │  ├──────────────────────────┤  │ Cancelar, validação  │  │
 │  │        │  │ Tabela Interativa        │  └──────────────────────┘  │
 │  │        │  │ (Resize · Sort · Busca)  │  [Data Lake] [Perfil Emp.] │
 │  └────────┘  └──────────────────────────┘                            │
@@ -136,7 +129,7 @@ fiscow/
     └── src/
         ├── theme/                              # ThemeProvider (CSS Variables + Modo Escuro Grafite / Claro)
         ├── components/
-        │   ├── Canvas/                         # React Flow, nós compactos, MiniMap e paleta de 8 caixas
+        │   ├── Canvas/                         # React Flow, nós compactos, MiniMap e barra Ferramentas
         │   ├── Inspector/                      # Configurador redimensionável + Tabela Interativa (filtros por coluna)
         │   ├── DataLake/                       # Estúdio Data Lake Parquet + Queries compartilháveis
         │   ├── CompanyProfile/                 # Perfil fiscal da empresa (ícones por ramo + auto-detecção)
