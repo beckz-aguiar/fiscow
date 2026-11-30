@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import { searchGlossary } from '../../content/glossary';
-import { Vaquinha, VaquinhaCabeca } from '../../features/mascot/Vaquinha';
 
 interface GuideTopic {
   id: string;
@@ -153,6 +152,12 @@ interface CowGuideProps {
   onOpenLake: () => void;
 }
 
+/** Estados da Vaquinha Guia (artes oficiais em public/brand, derivadas por packaging/make_icon.py). */
+export const VAQUINHA_IMG = {
+  aguardando: '/brand/vaquinha_sentada.png',
+  ajudando: '/brand/vaquinha_ajudando.png',
+} as const;
+
 export const CowGuide: React.FC<CowGuideProps> = ({
   enabled,
   bottomOffsetClass,
@@ -162,6 +167,10 @@ export const CowGuide: React.FC<CowGuideProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [standing, setStanding] = useState(false);
+  const closeGuide = () => {
+    setOpen(false);
+    setStanding(false);
+  };
   const reducedMotion =
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
@@ -205,7 +214,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
           {/* Topo da caixa */}
           <div className="flex items-center justify-between border-b border-brand-border bg-brand-background px-3.5 py-2.5">
             <div className="flex items-center gap-2">
-              <VaquinhaCabeca size={28} />
+              <img src="/brand/logo_icon.png" alt="" aria-hidden width={28} height={28} className="h-7 w-7 object-contain" />
               <div>
                 <div className="text-xs font-bold text-brand-secondary">Guia do Fiscow</div>
                 <div className="text-[10px] text-brand-muted">
@@ -216,7 +225,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
 
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closeGuide}
               title="Fechar diálogo"
               className="rounded-md p-1 text-brand-muted hover:bg-brand-surface hover:text-brand-text"
             >
@@ -321,7 +330,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
                     onClick={() => {
                       if (activeTopic.action?.kind === 'profile') onOpenProfile();
                       if (activeTopic.action?.kind === 'lake') onOpenLake();
-                      setOpen(false);
+                      closeGuide();
                     }}
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
                   >
@@ -364,7 +373,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
             <button
               type="button"
               onClick={() => {
-                setOpen(false);
+                closeGuide();
                 onDisable();
               }}
               className="inline-flex items-center gap-1 font-semibold text-brand-muted hover:text-status-excluded"
@@ -381,8 +390,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
         type="button"
         onClick={() => {
           if (open) {
-            setOpen(false);
-            setStanding(false);
+            closeGuide();
             return;
           }
           setStanding(true);
@@ -394,20 +402,23 @@ export const CowGuide: React.FC<CowGuideProps> = ({
         className="group relative flex flex-col items-end rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
       >
         {!open && (
-          /* Balão de fala: sai da boca da vaquinha, com a "ponta" apontando para ela */
+          /* Balão de fala (Spec 0008, H2): superfície limpa, borda fina, sombra suave no marrom da marca */
           <span
             aria-hidden
-            className="pointer-events-none absolute bottom-[78%] right-[72%] origin-bottom-right scale-75 opacity-0 transition duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute bottom-[74%] right-[70%] origin-bottom-right translate-y-1 scale-95 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
           >
-            <span className="relative block whitespace-nowrap rounded-2xl rounded-br-md border-2 border-brand-secondary bg-brand-surface px-3.5 py-2 text-left shadow-lg">
-              <span className="block text-[13px] font-extrabold leading-tight text-brand-secondary">
-                Precisa de ajuda?
+            <span className="relative flex items-center gap-2.5 whitespace-nowrap rounded-2xl border border-brand-border bg-brand-surface py-2.5 pl-3 pr-4 text-left shadow-[0_10px_28px_-10px_rgba(58,34,20,0.45)]">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-brand-primary ring-4 ring-brand-primary/15" />
+              <span>
+                <span className="block text-[13px] font-bold leading-tight tracking-tight text-brand-secondary">
+                  Precisa de ajuda?
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-tight text-brand-muted">
+                  Clique na vaquinha
+                </span>
               </span>
-              <span className="block text-[11px] font-medium leading-tight text-brand-muted">
-                Clique em mim! 🐄
-              </span>
-              {/* Ponta do balão */}
-              <span className="absolute -bottom-[9px] right-3 h-4 w-4 rotate-45 border-b-2 border-r-2 border-brand-secondary bg-brand-surface" />
+              {/* Ponta do balão, apontando para a vaquinha */}
+              <span className="absolute -bottom-[5px] right-5 h-2.5 w-2.5 rotate-45 border-b border-r border-brand-border bg-brand-surface" />
             </span>
           </span>
         )}
@@ -415,7 +426,14 @@ export const CowGuide: React.FC<CowGuideProps> = ({
           key={standing ? 'em_pe' : 'sentada'}
           className="block origin-bottom drop-shadow-md motion-safe:animate-[vaquinha-levanta_260ms_ease-out]"
         >
-          <Vaquinha pose={standing ? 'em_pe' : 'sentada'} size={standing ? 78 : 92} />
+          <img
+            src={standing ? VAQUINHA_IMG.ajudando : VAQUINHA_IMG.aguardando}
+            alt=""
+            aria-hidden
+            data-estado={standing ? 'ajudando' : 'aguardando'}
+            draggable={false}
+            className={standing ? 'h-[104px] w-auto select-none' : 'h-[96px] w-auto select-none'}
+          />
         </span>
       </button>
     </div>
