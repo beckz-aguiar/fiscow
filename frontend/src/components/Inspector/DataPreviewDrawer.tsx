@@ -22,6 +22,7 @@ import { Term } from '../Glossary/Term';
 import { columnTitle, SITUACAO_TEXT } from '../../content/labels';
 import { glossaryForColumn } from '../../content/glossary';
 import { ApprovalFunnel } from '../../features/funnel/ApprovalFunnel';
+import { isTextInput } from '../../features/editor/useGraphHistory';
 import { RowInsightPanel, rowIsExplainable } from '../../features/insight/RowInsightPanel';
 import { useMode } from '../../features/mode/ModeContext';
 import { fiscowApi } from '../../services/api';
@@ -352,6 +353,29 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   const selectedRow =
     selectedRowIdx !== null ? (processedRows[selectedRowIdx] as Record<string, unknown> | undefined) ?? null : null;
   const explainable = page ? page.rows.some((r) => rowIsExplainable(r)) : false;
+
+  // Ctrl+C com o painel da linha aberto copia a linha inteira (com os títulos), pronta para o Excel.
+  // Escuta na fase de captura para ter prioridade sobre o "copiar caixa" do canvas.
+  useEffect(() => {
+    if (!open || !insightOpen || !selectedRow) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'c') return;
+      if (isTextInput(e.target) || window.getSelection()?.toString()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const header = orderedCols.map((c) => columnTitle(c, mode)).join('\t');
+      const values = orderedCols.map((c) => String(selectedRow[c] ?? '')).join('\t');
+      void navigator.clipboard
+        ?.writeText(`${header}\n${values}`)
+        .then(() => {
+          setCopiedNotice('Linha copiada (cole no Excel com Ctrl+V).');
+          window.setTimeout(() => setCopiedNotice(null), 2200);
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, insightOpen, selectedRow, orderedCols, mode]);
 
   const handleHeaderClick = (col: string) => {
     if (sortCol !== col) {

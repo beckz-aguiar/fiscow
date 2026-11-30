@@ -98,6 +98,19 @@ const GUIDE_TOPICS: GuideTopic[] = [
     tip: 'Arraste uma bolinha da borda direita de uma caixa até a esquerda da próxima para conectá-las.',
   },
   {
+    id: 'atalhos',
+    title: 'Atalhos de teclado',
+    summary: 'Desfazer, copiar, colar e excluir caixas sem tirar a mão do teclado.',
+    steps: [
+      'Ctrl+Z desfaz a última mudança no fluxo; Ctrl+Y (ou Ctrl+Shift+Z) refaz.',
+      'Com uma caixa selecionada: Ctrl+C copia, Ctrl+X recorta, Ctrl+V cola e Ctrl+D duplica.',
+      'Delete exclui a caixa selecionada. Ou passe o mouse na caixa e clique no "x" do canto.',
+      'Ctrl+S salva o fluxo e Esc tira a seleção.',
+      'Com o painel "Entender esta linha" aberto, Ctrl+C copia a linha inteira para colar no Excel.',
+    ],
+    tip: 'Dentro de campos de texto, os atalhos funcionam no próprio texto, como em qualquer programa.',
+  },
+  {
     id: 'tabela',
     title: 'Filtros e Interação na Tabela',
     summary: 'Explore, filtre, ordene e redimensione a tabela inferior.',
