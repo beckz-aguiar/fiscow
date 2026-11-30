@@ -91,6 +91,20 @@ def _error_box(title: str, message: str) -> None:
         print(f"[{title}] {message}", file=sys.stderr)
 
 
+#: Filtros dos diálogos nativos. O pywebview só aceita "Descrição (*.ext;*.ext2)" com letras,
+#: números e espaços na descrição: hífen ou parênteses extras fazem o diálogo falhar em silêncio.
+FILE_FILTERS: dict[str, tuple[str, ...]] = {
+    "xml": ("Notas fiscais em XML (*.xml)",),
+    "html": ("Dossiê HTML (*.html)",),
+    "md": ("Dossiê Markdown (*.md)",),
+    "pdf": ("Dossiê PDF (*.pdf)",),
+    "csv": ("Planilha CSV (*.csv)",),
+    "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
+    "query": ("Consulta Data Lake (*.query.json;*.json)",),
+    "todos": ("Todos os arquivos (*.*)",),
+}
+
+
 class DesktopApi:
     """Ponte nativa segura exposta ao frontend em window.pywebview.api."""
 
@@ -130,7 +144,7 @@ class DesktopApi:
         result = self._window.create_file_dialog(
             webview.FileDialog.OPEN,
             allow_multiple=True,
-            file_types=("Arquivos XML NF-e (*.xml)",),
+            file_types=FILE_FILTERS["xml"],
         )
         if not result:
             return {"cancelled": True}
@@ -172,17 +186,10 @@ class DesktopApi:
             return {"saved": False}
         import webview
 
-        filters_map = {
-            "html": ("Dossiê HTML (*.html)",),
-            "md": ("Dossiê Markdown (*.md)",),
-            "csv": ("Planilha CSV (*.csv)",),
-            "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
-            "query": ("Consulta Data Lake (*.query.json;*.json)",),
-        }
         result = self._window.create_file_dialog(
             webview.FileDialog.SAVE,
             save_filename=default_filename,
-            file_types=filters_map.get(kind, ("Todos os arquivos (*.*)",)),
+            file_types=FILE_FILTERS.get(kind, FILE_FILTERS["todos"]),
         )
         if not result:
             return {"saved": False}
@@ -199,7 +206,7 @@ class DesktopApi:
         result = self._window.create_file_dialog(
             webview.FileDialog.OPEN,
             allow_multiple=False,
-            file_types=("Fluxo Fiscow (*.fiscow.json;*.json)",),
+            file_types=FILE_FILTERS["json"],
         )
         if not result:
             return {"cancelled": True}
