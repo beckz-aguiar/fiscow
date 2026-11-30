@@ -151,7 +151,7 @@ with sync_playwright() as p:
         # Ao passar o mouse, o balão "Precisa de ajuda?" aparece
         page.get_by_role("button", name=re.compile("Vaquinha Guia")).hover()
         page.wait_for_timeout(500)
-        page.screenshot(path=str(OUT / "16-vaquinha-sentada.png"), clip={"x": 1100, "y": 640, "width": 340, "height": 260})
+        page.screenshot(path=str(OUT / "16-vaquinha-sentada.png"), clip={"x": 1090, "y": 640, "width": 350, "height": 260})
         page.get_by_role("button", name=re.compile("Vaquinha Guia")).click()
         page.wait_for_timeout(900)
         shot(page, "17-vaquinha-ajuda")
@@ -193,6 +193,47 @@ with sync_playwright() as p:
             path=str(OUT / "21-excluir-caixa.png"),
             clip={"x": box["x"] - 40, "y": box["y"] - 40, "width": box["width"] + 80, "height": box["height"] + 70},
         )
+        page.context.close()
+
+    if MODE in {"all", "abas"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_role("button", name="Novo fluxo").click()
+        page.get_by_label("Nome do fluxo atual").fill("Conferência PIS e COFINS")
+        page.get_by_role("button", name="Separar").first.click()
+        page.wait_for_timeout(500)
+        shot(page, "22-varios-fluxos")
+        page.context.close()
+
+    if MODE in {"all", "banco"}:
+        import sqlite3
+        import tempfile
+
+        db_path = Path(tempfile.mkdtemp(prefix="fiscow_guia_")) / "erp_exemplo.db"
+        with sqlite3.connect(db_path) as conn:  # dados fictícios, só para a captura
+            conn.execute("CREATE TABLE notas_emitidas (numero INTEGER, cfop TEXT, valor REAL)")
+            conn.executemany(
+                "INSERT INTO notas_emitidas VALUES (?, ?, ?)",
+                [(1001, "5102", 1500.0), (1002, "6102", 820.5), (1003, "5949", 90.0)],
+            )
+        page = new_page(browser)
+        page.locator(".react-flow__node").first.click()
+        page.get_by_role("radio", name="Banco de dados").click()
+        page.get_by_label("Caminho do arquivo do banco SQLite").fill(str(db_path))
+        page.get_by_role("button", name="Conectar").click()
+        page.wait_for_selector("text=Conectado a")
+        page.wait_for_timeout(400)
+        shot(page, "23-banco-de-dados")
+        page.context.close()
+
+    if MODE in {"all", "conteudo"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_role("button", name="Dossiê", exact=True).click()
+        page.wait_for_selector("iframe[title='Prévia do Dossiê Fiscal']")
+        page.get_by_role("button", name="Conteúdo").click()
+        page.wait_for_timeout(500)
+        shot(page, "24-dossie-conteudo")
         page.context.close()
 
     if MODE in {"all", "sped"}:

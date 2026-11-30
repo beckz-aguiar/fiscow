@@ -1,6 +1,6 @@
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.2.1 · **Aplica-se a:** Fiscow 0.2.1 para Windows
+**Versão do guia:** 0.2.2 · **Aplica-se a:** Fiscow 0.2.2 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -68,12 +68,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.2.1-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.2.1-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.2.2-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.2.2-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.2.1-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.2.2-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -82,9 +82,14 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
    `%LOCALAPPDATA%\Programs\Fiscow`.
 4. Marque **"Abrir o Fiscow agora"** e conclua.
 
+### Ao abrir o Fiscow
+
+Uma pequena tela com o logo e a versão aparece enquanto o programa carrega e some sozinha quando
+a janela principal fica pronta.
+
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.2.1-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.2.2-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -95,7 +100,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.2.1-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.2.2-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -110,8 +115,8 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 
 | Nº | Elemento | Para que serve |
 |---|---|---|
-| 1 | **Estúdio / Guias SPED** | Alterna entre o **Estúdio** (onde você monta e executa as análises) e os **Guias SPED** (registros, regras e alíquotas explicados; veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)). |
-| 2 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
+| 1 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
+| 2 | **Guias SPED / Estúdio** | Alterna entre os **Guias SPED** (registros, regras e alíquotas explicados; veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)) e o **Estúdio** (onde você monta e executa as análises). |
 | 3 | **Desfazer / Refazer** | Desfaz ou refaz a última mudança no fluxo (também com Ctrl+Z e Ctrl+Y). Veja os [atalhos de teclado](#atalhos-de-teclado). |
 | 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
 | 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
@@ -122,10 +127,11 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 | 10 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
 | 11 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
 | 12 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
+| 13 | **Guias de fluxo** | Cada fluxo aberto fica numa guia; o **+** abre um fluxo novo (veja [vários fluxos ao mesmo tempo](#vários-fluxos-ao-mesmo-tempo)). |
 
 No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Passe o mouse e ela
-pergunta, num balão, se você precisa de ajuda; clique nela: ela se levanta e abre uma ajuda rápida
-por tópicos (inclusive os **atalhos de teclado**). A busca da ajuda também procura no glossário
+pergunta, num balão, se você precisa de ajuda; clique nela: ela acena e abre uma ajuda rápida
+por tópicos (inclusive os **atalhos de teclado**). Ao fechar a ajuda, ela volta a esperar sentada. A busca da ajuda também procura no glossário
 (experimente digitar "CFOP").
 
 ![A Vaquinha Guia com o balão "Precisa de ajuda?"](img/16-vaquinha-sentada.png)
@@ -214,6 +220,7 @@ O nome entre parênteses é o usado no modo Especialista.
 |---|---|---|
 | **Trazer notas fiscais** (XML NF-e) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
 | **Trazer arquivo SPED** (EFD) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
+| **Trazer de um banco de dados** (SQLite) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
 | **Separar o que importa** (Filtro Auditável) | Deixa passar só o que atende às condições. O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
 | **Conferir impostos** (Regra YAML) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Guias SPED**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
 | **Resumir e somar** (Agrupar) | Soma valores por categoria, sem fórmulas. | Total de ICMS por **CFOP** ou por estado. |
@@ -264,6 +271,22 @@ linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pro
 
 > ℹ️ Ao arrastar ou escolher arquivos, cada XML pode ter até 25 MB e cada envio até 20 mil arquivos
 > (2 GB no total). Para lotes maiores, use **Abrir Pasta**, que lê os arquivos direto da pasta.
+
+### Trazendo dados de um banco de dados
+
+Na mesma área de importação, escolha **Origem dos dados → Banco de dados** (ou use a caixa
+**Banco** da paleta):
+
+1. Em **Arquivo do banco**, escolha o arquivo SQLite (`.db`, `.sqlite`) ou digite o caminho.
+2. Clique em **Conectar**: aparecem as tabelas e views, com a quantidade de linhas.
+3. Escolha a **tabela a importar**. Ela entra no fluxo como qualquer outra entrada.
+
+![Conexão com banco de dados na área de importação](img/23-banco-de-dados.png)
+
+*O banco é aberto somente para leitura: nada nele é alterado.*
+
+> ℹ️ Nesta versão o Fiscow se conecta a bancos **SQLite**. Bancos de servidor (SQL Server,
+> PostgreSQL e outros) dependem de uma decisão técnica e virão numa próxima versão.
 
 ### O que o check-up de integridade verifica
 
@@ -566,6 +589,16 @@ Logo no começo, três **indicadores visuais** resumem a análise:
 
 *Todo número dos gráficos também aparece escrito, inclusive no PDF.*
 
+### Escolhendo o conteúdo do Dossiê
+
+Você decide o que entra no relatório: indicadores, gráficos, oportunidades, memória de cálculo,
+etapas, rota de tratamento, tabelas tratadas, glossário, registros separados, integridade e
+fundamentação legal. Escolha na caixa **Gerar relatório** (seção **Conteúdo do Dossiê**) ou, com o
+Dossiê aberto, no botão **Conteúdo**. A escolha fica salva no fluxo e vale para a prévia, o HTML, o
+Markdown e o PDF.
+
+![Escolhendo o conteúdo do Dossiê](img/24-dossie-conteudo.png)
+
 > ℹ️ O PDF é gerado no seu computador pelo Microsoft Edge (que já vem no Windows), sem internet. Se
 > o Edge não estiver disponível, salve em HTML e use **Imprimir → Salvar como PDF** no navegador.
 
@@ -607,6 +640,17 @@ consultas SQL reutilizáveis, para você ou sua equipe.
 
 O arquivo `.fiscow.json` é pequeno e pode ser enviado a colegas para que eles repitam a mesma análise
 sobre os próprios arquivos.
+
+### Vários fluxos ao mesmo tempo
+
+Cada fluxo aberto fica numa **guia** no alto da área de trabalho. Clique no **+** para abrir um
+fluxo novo e clique numa guia para voltar a outro: cada fluxo guarda as próprias caixas, o
+resultado da execução, o Dossiê e o histórico de desfazer. Para fechar, use o **x** da guia.
+
+![Dois fluxos abertos em guias](img/22-varios-fluxos.png)
+
+> ℹ️ As guias valem enquanto o Fiscow está aberto. Salve cada fluxo (**Menu → Salvar fluxo**) para
+> reabri-lo depois. Durante uma execução, a troca de guia fica bloqueada até o fluxo terminar.
 
 ---
 
@@ -696,6 +740,7 @@ procura no glossário completo. Os principais:
 | **ECF** | Escrituração Contábil Fiscal: a apuração anual do IRPJ e da CSLL, com o e-Lalur e o e-Lacs. |
 | **EFD-Reinf** | Escrituração das retenções na fonte (INSS, IR, CSLL, PIS, COFINS) e de outras informações fiscais, enviada evento a evento. |
 | **e-Financeira** | Declaração das instituições financeiras sobre saldos e movimentações dos clientes e planos de previdência privada. |
+| **Banco de dados (SQLite)** | Um arquivo que guarda tabelas organizadas, como as de um sistema de gestão. O Fiscow lê uma tabela dele sem alterar nada. |
 | **Evento** | Nas escriturações enviadas em XML (EFD-Reinf, e-Financeira), cada envio de informação: um cadastro, uma retenção, um fechamento. |
 | **Registro** | Uma linha do arquivo SPED, identificada por um código como C100 (nota), C170 (item) ou C190 (resumo). |
 | **Bloco** | Um capítulo do arquivo SPED que agrupa registros do mesmo assunto (C = notas, E = apuração...). |

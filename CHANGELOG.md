@@ -6,6 +6,34 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.2] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.2.md).
+
+### Adicionado
+- **Várias guias de fluxo** no Estúdio (Spec 0008): botão `+`, troca entre guias sem perder o estado
+  (grafo, execução, resultados, Dossiê, seleção e desfazer de cada fluxo) e fechamento com confirmação.
+- **Conexão com banco de dados** na área de importação: seletor "Arquivos XML | Banco de dados" e
+  caixa "Banco". Conector **SQLite** somente leitura, com a biblioteca padrão do Python.
+- **Configurações do Dossiê**: escolher quais das 11 seções existentes entram na saída (HTML,
+  Markdown e PDF), salvas no fluxo e também pelo botão "Conteúdo" da janela do Dossiê.
+- **Tela de inicialização** com o logo e a versão enquanto o programa carrega.
+- Verbete "Banco de dados (SQLite)" no glossário.
+
+### Alterado
+- Vaquinha Guia com as artes oficiais: `vaquinha_sentada.png` aguardando e `vaquinha_ajudando.png`
+  ajudando; balão "Precisa de ajuda?" redesenhado.
+- Novas `logo_pequeno.png` e `logo_grande.png` em todo o app, no Dossiê, no Guia, no ícone do
+  executável e no instalador (derivados gerados por `packaging/make_icon.py`, sem alterar as artes).
+- Ordem dos botões do topo: Menu → Guias SPED → Estúdio.
+- Caixa "Fonte oficial" dos Guias SPED reorganizada.
+
+### Removido
+- Desenho anterior da Vaquinha em SVG e o script que regravava `logo_*.png` a partir dele.
+
+### Corrigido
+- Fechar a ajuda pelo "X" deixava a vaquinha na pose de ajuda.
+
 ## [0.2.1] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.1.md).
