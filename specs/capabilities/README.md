@@ -15,6 +15,9 @@ Quando uma mudança de `changes/` é concluída, o arquivo da capacidade é atua
 | Data Lake Parquet + Queries | `data-lake.md` | A documentar |
 | Perfil da empresa e oportunidades | `perfil-oportunidades.md` | A documentar |
 | API local e shell desktop | `api-local.md` | A documentar |
+| Explorador SPED e parser (EFD ICMS/IPI e EFD-Contribuições) | `explorador-sped.md` | A documentar (cenários na Spec 0002 e 0004) |
+| Guias SPED: catálogo, regras e alíquotas editáveis | `guias-sped.md` | A documentar (cenários na Spec 0004) |
+| Tabela tratada e rota de tratamento | `tabela-tratada.md` | A documentar (cenários na Spec 0005) |
 
 **Backfill:** documentar uma capacidade existente é uma boa primeira tarefa. Leia o código e os
 testes, escreva os cenários Dado/Quando/Então que eles cobrem e marque como lacuna o que não tem teste.

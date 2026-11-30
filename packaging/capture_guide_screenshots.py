@@ -12,6 +12,7 @@ Uso:
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -84,14 +85,12 @@ with sync_playwright() as p:
         page.get_by_text("Filtro Vendas Autorizadas").first.click()
         page.wait_for_timeout(800)
         shot(page, "04-funil-e-tabela")
-        # Linhagem: seleciona a linha excluída da nota cancelada
+        # "Entender esta linha": clique na linha excluída da nota cancelada
         page.get_by_role("button", name="Excluídos").first.click()
         page.wait_for_timeout(700)
         page.locator("tbody tr").first.click()
-        page.get_by_role("button", name="De onde veio?").click()
+        page.get_by_role("tab", name="De onde veio?").click()
         page.wait_for_selector("text=Separado aqui")
-        page.wait_for_timeout(300)
-        page.locator(".react-flow__controls-fitview").click()
         page.wait_for_timeout(500)
         shot(page, "05-de-onde-veio")
         page.context.close()
@@ -106,12 +105,54 @@ with sync_playwright() as p:
             if "a mais" in rows.nth(i).inner_text().lower() or "a menos" in rows.nth(i).inner_text().lower():
                 rows.nth(i).click()
                 break
-        page.get_by_role("button", name="Entender o cálculo").click()
-        page.wait_for_timeout(300)
-        page.locator(".react-flow__controls-fitview").click()
+        else:
+            rows.nth(1).click()
+        page.get_by_role("tab", name="Como foi calculado").click()
         page.wait_for_timeout(500)
         shot(page, "06-entender-o-calculo")
         page.context.close()
+
+    if MODE in {"all", "guias"}:
+        page = new_page(browser)
+        page.get_by_role("tab", name="Guias SPED").click()
+        page.wait_for_selector("text=Como o arquivo se organiza")
+        page.wait_for_timeout(500)
+        shot(page, "12-guias-visao-geral")
+        page.get_by_role("button", name=re.compile("Regras de validação")).click()
+        page.wait_for_timeout(1200)
+        shot(page, "13-guias-regras")
+        page.get_by_role("button", name=re.compile("Alíquotas e conferências")).click()
+        page.wait_for_timeout(1200)
+        shot(page, "14-guias-aliquotas")
+        page.context.close()
+
+    if MODE in {"all", "rota"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_role("button", name="Menu").click()
+        page.get_by_role("button", name=re.compile("Data Lake")).click()
+        page.get_by_role("button", name="Ver rota de tratamento").first.click()
+        page.wait_for_selector("section[aria-label^='Rota de tratamento']")
+        page.wait_for_timeout(500)
+        shot(page, "15-rota-de-tratamento")
+        page.context.close()
+
+    if MODE in {"all", "vaquinha"}:
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        ctx.add_init_script(
+            "try{localStorage.setItem('fiscow.cow_guide.v1','true');"
+            "localStorage.setItem('fiscow.ui_mode.v1','essencial');"
+            "localStorage.setItem('fiscow.color_mode.v1','fiscow-padrao');}catch(e){}"
+        )
+        page = ctx.new_page()
+        page.goto(BASE)
+        page.wait_for_selector("text=Executar fluxo")
+        page.wait_for_timeout(600)
+        page.screenshot(path=str(OUT / "16-vaquinha-sentada.png"), clip={"x": 1240, "y": 700, "width": 200, "height": 200})
+        page.get_by_role("button", name=re.compile("Vaquinha Guia")).click()
+        page.wait_for_timeout(900)
+        shot(page, "17-vaquinha-ajuda")
+        ctx.close()
 
     if MODE in {"all", "sped"}:
         page = new_page(browser)

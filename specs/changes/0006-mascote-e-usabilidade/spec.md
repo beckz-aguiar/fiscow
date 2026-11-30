@@ -1,6 +1,6 @@
 # Spec 0006: Nova vaquinha e ajustes de usabilidade (v0.2.0)
 
-- **Status:** Em implementação · **Data:** 2026-11-30
+- **Status:** Implementada (v0.2.0) · **Data:** 2026-11-30
 - **Origem:** itens 1, 2, 3, 5, 6, 7 e 10 do pedido do usuário.
 
 ## Histórias

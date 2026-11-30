@@ -1,6 +1,6 @@
 # Spec 0004: Guias SPED editáveis (v0.2.0)
 
-- **Status:** Em implementação · **Data:** 2026-11-30
+- **Status:** Implementada (v0.2.0) · **Data:** 2026-11-30
 - **Origem:** pedido do usuário (itens 4 e 8a): uma aba "Guias SPED" que mostre de forma visual,
   didática e minimalista as regras e as taxas envolvidas nos SPEDs. As regras devem ser
   **editáveis** e devem ser as mesmas que rodam no fluxo.

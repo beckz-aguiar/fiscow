@@ -1,6 +1,6 @@
 # Spec 0005: Tabela tratada no Lake, rota de tratamento e Dossiê completo (v0.2.0)
 
-- **Status:** Em implementação · **Data:** 2026-11-30
+- **Status:** Implementada (v0.2.0) · **Data:** 2026-11-30
 - **Origem:** objetivos do produto definidos pelo usuário (item 8):
   a) ensinar Tax de forma didática e prática, com foco nos SPEDs (Spec 0004);
   b) o Dossiê completo e didático de uma análise;

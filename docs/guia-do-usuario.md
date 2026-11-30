@@ -1,9 +1,10 @@
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.1.1 · **Aplica-se a:** Fiscow 0.1.1 para Windows
+**Versão do guia:** 0.2.0 · **Aplica-se a:** Fiscow 0.2.0 para Windows
 
-> O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e **arquivos do SPED Fiscal** de
-> forma visual, explicando cada passo. Ele roda **só no seu computador**: nenhum arquivo é enviado
+> O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED Fiscal** e
+> do **SPED Contribuições** de forma visual, explicando cada passo. Ele também **ensina** como esses
+> arquivos se organizam e quais regras e alíquotas valem para cada um. Ele roda **só no seu computador**: nenhum arquivo é enviado
 > para a internet.
 >
 > O Fiscow **apoia** a revisão tributária e **não substitui** a análise de um contador ou advogado
@@ -23,15 +24,16 @@
 8. [Trazendo suas próprias notas fiscais](#8-trazendo-suas-próprias-notas-fiscais)
 9. [Entendendo os resultados](#9-entendendo-os-resultados)
 10. [Explorador SPED: o arquivo do Fisco em árvore](#10-explorador-sped-o-arquivo-do-fisco-em-árvore)
-11. [Trilhas prontas](#11-trilhas-prontas)
-12. [Perfil da empresa e oportunidades fiscais](#12-perfil-da-empresa-e-oportunidades-fiscais)
-13. [Dossiê Executivo: o relatório final](#13-dossiê-executivo-o-relatório-final)
-14. [Data Lake: guardar e compartilhar resultados](#14-data-lake-guardar-e-compartilhar-resultados)
-15. [Salvar e reabrir fluxos](#15-salvar-e-reabrir-fluxos)
-16. [Privacidade e onde ficam seus dados](#16-privacidade-e-onde-ficam-seus-dados)
-17. [Problemas comuns](#17-problemas-comuns)
-18. [Glossário](#18-glossário)
-19. [Atualizar e desinstalar](#19-atualizar-e-desinstalar)
+11. [Guias SPED: registros, regras e alíquotas](#11-guias-sped-registros-regras-e-alíquotas)
+12. [Trilhas prontas](#12-trilhas-prontas)
+13. [Perfil da empresa e oportunidades fiscais](#13-perfil-da-empresa-e-oportunidades-fiscais)
+14. [Dossiê Executivo: o relatório final](#14-dossiê-executivo-o-relatório-final)
+15. [Data Lake: guardar e compartilhar resultados](#15-data-lake-guardar-e-compartilhar-resultados)
+16. [Salvar e reabrir fluxos](#16-salvar-e-reabrir-fluxos)
+17. [Privacidade e onde ficam seus dados](#17-privacidade-e-onde-ficam-seus-dados)
+18. [Problemas comuns](#18-problemas-comuns)
+19. [Glossário](#19-glossário)
+20. [Atualizar e desinstalar](#20-atualizar-e-desinstalar)
 
 ---
 
@@ -39,12 +41,12 @@
 
 | Se você é... | Comece por |
 |---|---|
-| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados) e [11](#11-trilhas-prontas) |
-| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-caixas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore) e o [Glossário](#18-glossário) |
-| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-caixas) a [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore) e [14](#14-data-lake-guardar-e-compartilhar-resultados) |
+| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-registros-regras-e-alíquotas) e [12](#12-trilhas-prontas) |
+| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-caixas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-registros-regras-e-alíquotas) e o [Glossário](#19-glossário) |
+| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-caixas) a [11](#11-guias-sped-registros-regras-e-alíquotas) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
 
 Palavras técnicas aparecem em **negrito** na primeira vez e estão explicadas no
-[Glossário](#18-glossário). Dentro do app, termos com **sublinhado pontilhado** mostram a explicação
+[Glossário](#19-glossário). Dentro do app, termos com **sublinhado pontilhado** mostram a explicação
 quando você passa o mouse ou chega até eles com a tecla Tab.
 
 ---
@@ -65,12 +67,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.1.1-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.1.1-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.2.0-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.2.0-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.1.1-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.2.0-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -81,7 +83,7 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.1.1-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.2.0-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -92,7 +94,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.1.1-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.2.0-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -107,19 +109,25 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 
 | Nº | Elemento | Para que serve |
 |---|---|---|
-| 1 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
-| 2 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
-| 3 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
-| 4 | **Tema** | Alterna entre o tema claro e o escuro. |
-| 5 | **Executar fluxo** | Roda a análise inteira, caixa por caixa. |
-| 6 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a caixa de relatório). |
-| 7 | **Paleta de caixas** | Clique ou arraste uma caixa para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a caixa selecionada. |
-| 8 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
-| 9 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
-| 10 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
+| 1 | **Estúdio / Guias SPED** | Alterna entre o **Estúdio** (onde você monta e executa as análises) e os **Guias SPED** (registros, regras e alíquotas explicados; veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)). |
+| 2 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
+| 3 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
+| 4 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
+| 5 | **Tema** | Alterna entre o tema claro e o escuro. |
+| 6 | **Executar fluxo** | Roda a análise inteira, caixa por caixa. |
+| 7 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a caixa de relatório). |
+| 8 | **Paleta de caixas** | Clique ou arraste uma caixa para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a caixa selecionada. |
+| 9 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
+| 10 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
+| 11 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
 
-No canto inferior direito fica a **Vaquinha Guia 🐄**, uma ajuda rápida por tópicos. A busca dela
-também procura no glossário (experimente digitar "CFOP").
+No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Clique nela: ela se
+levanta e abre uma ajuda rápida por tópicos. A busca da ajuda também procura no glossário
+(experimente digitar "CFOP").
+
+![A Vaquinha Guia sentada, esperando um clique](img/16-vaquinha-sentada.png)
+
+*A Vaquinha Guia. Se preferir, desligue-a em Menu.*
 
 ![Mesma tela no tema escuro](img/11-modo-escuro.png)
 
@@ -159,7 +167,8 @@ O Fiscow já abre com um **fluxo de exemplo** montado sobre 5 notas fiscais fict
 3. Dê **duplo clique** em uma caixa para ver os dados dela na tabela de baixo.
 4. Na tabela, alterne entre as abas **Resultantes** (o que seguiu adiante) e **Excluídos**. Na aba
    Excluídos, a coluna "Por que foi separado" explica o motivo de cada registro.
-5. Clique numa linha e depois em **De onde veio?** para ver o caminho que ela percorreu.
+5. **Clique numa linha** da tabela: abre o painel **Entender esta linha**, com o caminho que ela
+   percorreu e, nas conferências, a conta do imposto passo a passo.
 6. Clique em **Dossiê** para ver o relatório final, pronto para salvar ou enviar.
 
 Se o fluxo de exemplo sumir, use **Menu → Carregar exemplo (5 XMLs)** ou **Menu → Trilhas prontas**.
@@ -201,13 +210,14 @@ O nome entre parênteses é o usado no modo Especialista.
 | Caixa | O que faz, em palavras simples | Exemplo de uso |
 |---|---|---|
 | **Trazer notas fiscais** (XML NF-e) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
-| **Trazer arquivo SPED** (EFD ICMS/IPI) | Lê o arquivo mensal do SPED Fiscal e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
+| **Trazer arquivo SPED** (EFD) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
 | **Separar o que importa** (Filtro Auditável) | Deixa passar só o que atende às condições. O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
-| **Conferir impostos** (Regra YAML) | Confere se o imposto destacado na nota bate com a alíquota prevista em lei. | Verificar se as vendas internas em SP usaram ICMS de 18%. |
+| **Conferir impostos** (Regra YAML) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Guias SPED**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
 | **Resumir e somar** (Agrupar) | Soma valores por categoria, sem fórmulas. | Total de ICMS por **CFOP** ou por estado. |
 | **Consulta avançada** (SQL) | Só no modo Especialista: transforma os dados da caixa anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
+| **Salvar tabela tratada** (Lake) | Grava o resultado da etapa anterior como **tabela tratada** no Data Lake, com a **rota de tratamento** ao lado: de onde os dados vieram e o que cada caixa fez. | Guardar as saídas de ICMS já conferidas para consultar depois. |
 | **Gerar planilha** (CSV) | Gera uma planilha que abre no Excel em português. | Enviar a lista de divergências para o cliente. |
-| **Gerar relatório** (Dossiê) | Monta o relatório final com resumo, memória de cálculo e oportunidades. | Entregar o resultado da revisão. |
+| **Gerar relatório** (Dossiê) | Monta o relatório final com resumo, rota de tratamento, memória de cálculo, tabelas tratadas, glossário e oportunidades. | Entregar o resultado da revisão. |
 | **Anotação** | Um bloco de texto livre no canvas. | Registrar premissas: "Período analisado: jan a mar". |
 
 ### Configurando uma caixa
@@ -262,34 +272,33 @@ para cada motivo. **Clique numa etiqueta** para ver só os registros separados p
 
 *Na caixa de separação do exemplo: 6 itens entraram, 4 seguiram e 2 foram separados por motivos diferentes.*
 
-### "De onde veio?": o caminho de uma linha
+### "Entender esta linha": de onde veio e como foi calculado
 
-Clique numa linha da tabela. Aparece a faixa **Linha selecionada** com os botões de explicação.
-**De onde veio?** mostra o caminho que aquela linha percorreu: o arquivo de origem e, para cada
-caixa, se ela **seguiu adiante**, foi **separada** (com o motivo e a regra) ou **não chegou** àquela
-etapa.
+**Clique em qualquer linha da tabela.** Ao lado dela abre o painel **Entender esta linha**, com duas
+abas:
 
-![Painel De onde veio?](img/05-de-onde-veio.png)
+- **De onde veio?** mostra o caminho que aquela linha percorreu: o arquivo de origem e, para cada
+  caixa, se ela **seguiu adiante**, foi **separada** (com o motivo e a regra) ou **não chegou** àquela
+  etapa.
+- **Como foi calculado** aparece nas linhas de conferência de imposto e mostra a conta por extenso.
+
+![Painel Entender esta linha, aba De onde veio?](img/05-de-onde-veio.png)
 
 *A remessa (CFOP 5949) entrou pelo arquivo XML, foi separada no filtro por estar fora do escopo de vendas e não chegou à conferência.*
 
 O caminho funciona para linhas de notas (chave + item) e do SPED (arquivo + linha). Em tabelas de
-**resumo** (caixa "Resumir e somar") cada linha já é um total, então o Fiscow avisa que não há um
-caminho individual.
+**resumo** (caixa "Resumir e somar") cada linha já é um total, então não há um caminho individual.
 
-### "Entender o cálculo": de onde vem a diferença de ICMS
+Na tabela da caixa **Conferir impostos**, a aba **Como foi calculado** compara o imposto **esperado**
+pela regra, o imposto **da nota** e a **diferença**, e logo abaixo vem cada passo da conta:
 
-Na tabela da caixa **Conferir impostos**, selecione um item e clique em **Entender o cálculo**. O
-gráfico compara o **ICMS esperado** pela regra, o **ICMS destacado na nota** e a **diferença**, e
-logo abaixo vem cada passo da conta escrito por extenso:
-
-![Gráfico Entender o cálculo](img/06-entender-o-calculo.png)
+![Painel Entender esta linha, aba Como foi calculado](img/06-entender-o-calculo.png)
 
 *Base de R$ 2.000,00 × 18% = R$ 360,00 esperados; a nota destacou R$ 400,00 (20%): R$ 40,00 a mais.*
 
 O texto final diz o que a diferença pode significar (crédito a recuperar, imposto a regularizar ou
 benefício fiscal não previsto na regra). Ele é um **ponto de atenção para investigar com seu
-contador**, e não uma conclusão.
+contador**, e não uma conclusão. A mesma explicação vale para PIS e COFINS.
 
 ### Recursos da tabela
 
@@ -297,19 +306,20 @@ contador**, e não uma conclusão.
 |---|---|
 | Ver os dados de uma caixa | Duplo clique na caixa, ou selecione-a e clique em **Dados** |
 | Alternar resultantes/excluídos | Abas **Resultantes** e **Excluídos** no topo da tabela; na caixa de notas há também **Integridade** (check-up) |
-| Entender uma coluna | Passe o mouse no nome sublinhado da coluna |
+| Entender uma coluna | Passe o mouse (ou chegue com Tab) no ícone **ⓘ** ao lado do nome da coluna |
 | Buscar em tudo | Campo de busca da tabela |
 | Filtrar uma coluna (como no Excel) | Passe o mouse no título da coluna e clique no **funil** |
 | Ordenar | Clique no nome da coluna (crescente → decrescente → original) |
 | Alargar uma coluna | Arraste a borda direita do título |
 | Aumentar a altura da tabela | Arraste a borda de cima da tabela |
+| Entender uma linha | Clique na linha (abre o painel **Entender esta linha**) |
 | Copiar um valor | Duplo clique na célula |
 
 ---
 
 ## 10. Explorador SPED: o arquivo do Fisco em árvore
 
-O **SPED Fiscal (EFD ICMS/IPI)** é um arquivo de texto mensal, com milhares de linhas no formato
+O **SPED Fiscal (EFD ICMS/IPI)** e o **SPED Contribuições (EFD-Contribuições)** são arquivos de texto mensais, com milhares de linhas no formato
 `|C100|1|0|...|`. Cada linha é um **registro**, e os registros se organizam como um livro: **blocos**
 (capítulos), **registros pai** (seções) e **registros filho** (parágrafos). Uma nota fiscal (C100), por
 exemplo, tem logo abaixo dela os seus itens (C170) e os seus resumos por imposto (C190).
@@ -362,8 +372,12 @@ códigos traduzidos como "Saída" ou "Documento regular").
 | **Total de linhas do bloco/arquivo não confere** | Os encerramentos (X990 e 9999) não batem com o arquivo. |
 | **Linha em branco ou fora do padrão** | Linhas que o PVA da Receita rejeitaria. |
 
-> ℹ️ O Explorador faz **validações estruturais**. A validação oficial completa continua sendo a do
-> PVA da Receita Federal.
+Além desses, o Explorador aplica as **regras extraídas do Guia Prático oficial** (valores permitidos,
+somas, códigos cadastrados, datas no período). Você liga, desliga e ajusta essas regras na aba
+**Guias SPED** (veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)).
+
+> ℹ️ O Explorador faz **validações estruturais e de conteúdo**. A validação oficial completa continua
+> sendo a do PVA da Receita Federal.
 
 ### Levando o SPED para um fluxo
 
@@ -373,26 +387,80 @@ Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da n
 
 ---
 
-## 11. Trilhas prontas
+## 11. Guias SPED: registros, regras e alíquotas
+
+A aba **Guias SPED**, no topo da tela, é um livro de consulta sobre o SPED Fiscal e o SPED
+Contribuições. Tudo vem do **Guia Prático oficial** publicado no Portal SPED (sped.rfb.gov.br), e as
+regras que você vê ali são **as mesmas que rodam** no Explorador SPED e nas caixas do Estúdio.
+Escolha o SPED no seletor da esquerda e navegue pelas quatro partes:
+
+| Parte | O que mostra |
+|---|---|
+| **Visão geral** | Quem entrega, quando, o formato do arquivo e como ele se organiza, como um livro (capa, capítulos, seções e parágrafos). |
+| **Registros e campos** | Cada registro do arquivo com a explicação de cada campo, os valores permitidos e o pai e os filhos dele. |
+| **Regras de validação** | O que o Fiscow confere na estrutura e no conteúdo, agrupado em temas. |
+| **Alíquotas e conferências** | As taxas usadas pela caixa **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
+
+![Guias SPED: visão geral](img/12-guias-visao-geral.png)
+
+*A visão geral do SPED Fiscal: o arquivo explicado como um livro e os blocos (capítulos).*
+
+### Editando as regras de validação
+
+Cada regra mostra uma explicação simples e, em **Texto oficial do Guia**, a frase original do Guia
+Prático. Você pode:
+
+- **desligar** uma regra que não se aplica à sua empresa (o interruptor à esquerda);
+- mudar a **severidade** (Erro, Alerta ou Aviso);
+- ajustar a **tolerância em reais** das regras de soma (por exemplo, aceitar diferenças de centavos).
+
+![Guias SPED: regras de validação](img/13-guias-regras.png)
+
+*As regras agrupadas por tema. Os números mostram quantas estão ligadas em cada grupo.*
+
+Regras alteradas ganham a etiqueta **editada**. O botão **Restaurar padrão do Guia** desfaz todas as
+suas mudanças daquele SPED.
+
+### Editando alíquotas e conferências
+
+Em **Alíquotas e conferências**, escolha um pacote (por exemplo, "PIS no Lucro Real") e ajuste a
+alíquota, a condição em que ela vale, a base legal, o início da vigência e a tolerância. Use
+**Duplicar a última regra** para criar outra e **Salvar** para gravar. **Restaurar** volta ao padrão
+do Fiscow.
+
+![Guias SPED: alíquotas e conferências](img/14-guias-aliquotas.png)
+
+*Cada pacote diz onde se aplica (notas fiscais ou SPED) e qual campo confere.*
+
+> 🔒 Suas edições ficam guardadas **à parte**, na pasta de dados do Fiscow no seu computador. Os
+> arquivos originais do Fiscow não são alterados, então sempre é possível restaurar o padrão.
+
+> ⚖️ Toda regra continua com **dispositivo legal** e **vigência**. Ao mudar uma alíquota, atualize
+> também a base legal para o Dossiê citar a norma certa.
+
+---
+
+## 12. Trilhas prontas
 
 Para começar sem medo, use **Menu → Trilhas prontas**. Cada trilha monta um fluxo completo, com
 arquivos de exemplo e uma **anotação explicando cada passo**.
 
 ![Trilhas prontas](img/09-trilhas-prontas.png)
 
-*As três trilhas disponíveis. Depois de carregar, é só clicar em Executar fluxo.*
+*As trilhas disponíveis. Depois de carregar, é só clicar em Executar fluxo.*
 
 | Trilha | O que faz |
 |---|---|
-| **Conferir alíquotas de ICMS** | Confere o ICMS de cada item contra a lei e mostra as diferenças em reais. |
+| **Conferir alíquotas de ICMS** | Confere o ICMS de cada item contra a lei, mostra as diferenças em reais e salva a tabela tratada no Data Lake. |
 | **Achar notas canceladas ou fora do escopo** | Separa notas que não deveriam entrar nas apurações. |
 | **Explorar meu SPED** | Abre o Explorador SPED e resume as notas declaradas por CFOP. |
+| **Conferir PIS e COFINS no SPED Contribuições** | Confere as alíquotas básicas do Lucro Real (PIS 1,65% e COFINS 7,6%) nos itens C170 e salva a conferência do PIS como tabela tratada. |
 
 Um fluxo novo e vazio (**Menu → Novo fluxo em branco**) também mostra as trilhas no canvas.
 
 ---
 
-## 12. Perfil da empresa e oportunidades fiscais
+## 13. Perfil da empresa e oportunidades fiscais
 
 O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 
@@ -410,7 +478,7 @@ O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 
 ---
 
-## 13. Dossiê Executivo: o relatório final
+## 14. Dossiê Executivo: o relatório final
 
 1. Execute um fluxo que tenha a caixa **Gerar relatório**.
 2. Clique em **Dossiê** na barra superior.
@@ -420,21 +488,32 @@ O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 
 O Dossiê traz: o resumo em linguagem simples, os números de cada etapa, o check-up de integridade, a
 memória de cálculo das regras com base legal, a trilha de exclusões e as oportunidades do perfil.
+Ele também traz a **rota de tratamento** (de onde vieram os dados, com a impressão digital SHA-256
+de cada arquivo, e o que cada caixa fez), as **tabelas tratadas** salvas no Data Lake e um
+**glossário** com os termos usados na análise, para quem não é da área.
 
 > 🔒 O Dossiê contém **dados fiscais confidenciais**. Compartilhe apenas com quem tem autorização.
 
 ---
 
-## 14. Data Lake: guardar e compartilhar resultados
+## 15. Data Lake: guardar e compartilhar resultados
 
 O **Data Lake** é uma pasta onde o Fiscow guarda tabelas de resultado em formato **Parquet** e
 consultas SQL reutilizáveis, para você ou sua equipe.
 
-- **Publicar um resultado:** depois de executar, selecione a caixa e clique em **Publicar no Lake** na
-  barra da tabela. CPFs são publicados **mascarados**.
+- **Salvar a tabela tratada no fluxo:** ligue a caixa **Salvar tabela tratada** ao fim do fluxo. A
+  cada execução ela grava a tabela no Lake junto com a **rota de tratamento**.
+- **Publicar um resultado avulso:** depois de executar, selecione a caixa e clique em **Publicar no
+  Lake** na barra da tabela. Em ambos os casos, CPFs são gravados **mascarados**.
+- **Ver a rota de tratamento:** no catálogo do Lake, clique em **Ver rota de tratamento** abaixo da
+  tabela. A rota mostra a origem dos dados e cada passo, com as condições e regras aplicadas.
 - **Consultar:** abra **Menu → Data Lake & Queries SQL**, escreva uma consulta e execute.
 - **Compartilhar com a equipe:** em **Pasta do Lake**, aponte para uma pasta compartilhada (rede
   interna, OneDrive ou SharePoint). Todos com acesso à pasta veem as mesmas tabelas e consultas.
+
+![Rota de tratamento de uma tabela tratada](img/15-rota-de-tratamento.png)
+
+*A rota da tabela `icms_saidas_conferido`: notas fiscais → filtro → conferência → tabela tratada.*
 
 > 🔒 As consultas rodam num **ambiente isolado**: só enxergam as tabelas do Lake e da análise, e não
 > conseguem ler nem gravar outros arquivos do computador. Mesmo assim, prefira consultas
@@ -442,7 +521,7 @@ consultas SQL reutilizáveis, para você ou sua equipe.
 
 ---
 
-## 15. Salvar e reabrir fluxos
+## 16. Salvar e reabrir fluxos
 
 - **Menu → Salvar fluxo (.fiscow.json):** guarda a receita da análise (caixas, ligações e
   configurações). **As notas fiscais não vão dentro do arquivo**, só a indicação de onde estão.
@@ -454,7 +533,7 @@ sobre os próprios arquivos.
 
 ---
 
-## 16. Privacidade e onde ficam seus dados
+## 17. Privacidade e onde ficam seus dados
 
 Clique no selo **Dados locais** no topo da tela:
 
@@ -489,7 +568,7 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 
 ---
 
-## 17. Problemas comuns
+## 18. Problemas comuns
 
 | Sintoma | Solução |
 |---|---|
@@ -511,7 +590,7 @@ política em `SECURITY.md` e não abra uma issue pública.
 
 ---
 
-## 18. Glossário
+## 19. Glossário
 
 Dentro do app, termos sublinhados mostram a explicação ao passar o mouse, e a busca da Vaquinha Guia
 procura no glossário completo. Os principais:
@@ -533,6 +612,9 @@ procura no glossário completo. Os principais:
 | **ICMS-ST** | Substituição Tributária: quando uma empresa da cadeia recolhe o ICMS das etapas seguintes. |
 | **Operação interestadual** | Venda ou remessa entre estados diferentes, com alíquotas próprias (4%, 7% ou 12%). |
 | **SPED / EFD** | Sistema Público de Escrituração Digital. A EFD ICMS/IPI é o arquivo mensal em que a empresa informa ao Fisco suas notas, apuração e estoque. |
+| **EFD-Contribuições** | O SPED Contribuições: arquivo mensal em que a empresa informa à Receita Federal as bases e os valores de PIS e COFINS. |
+| **PIS / COFINS** | Contribuições federais sobre a receita. No Lucro Real (não cumulativo) as alíquotas básicas são 1,65% e 7,6%; no Lucro Presumido (cumulativo), 0,65% e 3%. |
+| **Guia Prático** | O manual oficial de cada SPED, publicado no Portal SPED, com os registros, campos e regras de preenchimento. |
 | **Registro** | Uma linha do arquivo SPED, identificada por um código como C100 (nota), C170 (item) ou C190 (resumo). |
 | **Bloco** | Um capítulo do arquivo SPED que agrupa registros do mesmo assunto (C = notas, E = apuração...). |
 | **Nível hierárquico** | A "profundidade" do registro na árvore: o pai de uma linha é a linha anterior mais próxima com nível menor. |
@@ -540,13 +622,15 @@ procura no glossário completo. Os principais:
 | **Check-up de integridade** | Verificação automática da qualidade dos dados antes da análise. |
 | **Dossiê** | O relatório final da análise. |
 | **Data Lake** | Uma pasta organizada para guardar tabelas de resultado e consultas. |
+| **Tabela tratada** | Uma tabela já limpa e conferida pelo fluxo, guardada no Data Lake para ser reutilizada. |
+| **Rota de tratamento** | O registro de onde vieram os dados de uma tabela tratada e do que cada caixa fez com eles, passo a passo. |
 | **Parquet** | Formato de arquivo de tabela, compacto e rápido, usado pelo Data Lake. |
 | **SQL** | Linguagem para consultar tabelas de dados. |
 | **LGPD** | Lei Geral de Proteção de Dados (Lei 13.709/2018). |
 
 ---
 
-## 19. Atualizar e desinstalar
+## 20. Atualizar e desinstalar
 
 - **Atualizar:** baixe o novo instalador na página de Releases e execute-o por cima. Seus dados em
   `%LOCALAPPDATA%\Fiscow` são mantidos. Na versão portátil, substitua a pasta.

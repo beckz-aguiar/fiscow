@@ -447,6 +447,28 @@
       "exemplo": "pis_conferido.parquet + pis_conferido.rota.json",
       "fonte": null,
       "colunas": []
+    },
+    {
+      "id": "efd_contribuicoes",
+      "termo": "EFD-Contribuições (SPED Contribuições)",
+      "simples": "Arquivo mensal do SPED em que a empresa informa à Receita Federal as bases de cálculo e os valores de PIS e COFINS, nota a nota e na apuração (blocos M).",
+      "exemplo": "O registro C170 traz, para cada item, VL_BC_PIS, ALIQ_PIS e VL_PIS.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD-Contribuições — Portal SPED",
+        "url": "http://sped.rfb.gov.br/pasta/show/1989"
+      },
+      "colunas": []
+    },
+    {
+      "id": "guia_pratico",
+      "termo": "Guia Prático",
+      "simples": "O manual oficial de cada SPED, publicado no Portal SPED. Descreve todos os registros, campos e regras de preenchimento; é a fonte das regras da aba Guias SPED.",
+      "exemplo": "Guia Prático da EFD ICMS/IPI, versão 3.2.2.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "http://sped.rfb.gov.br"
+      },
+      "colunas": []
     }
   ]
 }
