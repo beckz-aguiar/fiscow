@@ -97,44 +97,85 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
 
 ```text
 fiscow/
-├── README.md
-├── LICENSE
+├── README.md · CHANGELOG.md · SECURITY.md · LICENSE
+├── AGENTS.md / CLAUDE.md                       # Instruções para contribuidores e agentes de IA
 ├── brand.config.json                           # Identidade visual e Design Tokens (desenvolvedor)
-├── logo_grande.png / logo_pequeno.png          # Ativos oficiais da marca
-├── rules_packs/
-│   ├── exemplo_revisao_icms.yaml               # Regras declarativas de conferência de ICMS
-│   └── oportunidades_fiscais_setoriais.yaml    # Guia público de oportunidades por perfil empresarial
-├── packaging/                                  # Empacotamento Windows (Portable + Inno Setup 6)
-│   ├── build.py                                # Gera Fiscow.exe, .zip portable e setup.exe
+├── logo_grande.png / logo_pequeno.png          # Artes oficiais da marca (só lidas pelo build)
+├── vaquinha_sentada.png / vaquinha_ajudando.png # Estados da Vaquinha Guia
+├── .github/workflows/                          # ci.yml (verificações) e release.yml (build e release)
+├── specs/                                      # Spec-Driven Development
+│   ├── constitution.md                         # Princípios inegociáveis
+│   ├── README.md                               # Processo e índice das mudanças
+│   ├── templates/                              # proposal, spec, plan e tasks
+│   ├── capabilities/                           # Capacidades consolidadas
+│   └── changes/                                # Uma pasta por mudança (0001 … 0014)
+├── docs/
+│   ├── guia-do-usuario.md                      # Guia do Usuário (vira HTML e PDF no build)
+│   ├── img/                                    # Capturas de tela do Guia
+│   └── releases/                               # Notas de cada versão
+├── rules_packs/                                # Regras declarativas (YAML) com dispositivo legal e vigência
+│   ├── exemplo_revisao_icms.yaml · icms_interestadual.yaml
+│   ├── pis_*.yaml · cofins_*.yaml              # PIS e COFINS (cumulativo e não cumulativo)
+│   ├── sped_c170_icms_consistencia.yaml · validacoes_fiscow.yaml
+│   ├── oportunidades_fiscais_setoriais.yaml    # Oportunidades por perfil empresarial
+│   └── guias/                                  # Guias SPED extraídos dos documentos oficiais (6 escriturações)
+├── layouts/                                    # Leiautes declarativos do SPED (EFD ICMS/IPI e EFD-Contribuições)
+├── packaging/                                  # Empacotamento Windows e ferramentas de documentação
+│   ├── build.py                                # Gera Fiscow.exe, .zip portátil, setup.exe, Guia e checksums
 │   ├── installer.iss                           # Instalador Windows em PT-BR (por usuário)
 │   ├── launcher.py                             # Entrypoint desktop sem console
-│   └── make_icon.py                            # Gera logos transparentes, .ico e telas do wizard
+│   ├── make_icon.py                            # Deriva ícone, .ico e imagens do instalador das artes
+│   ├── build_guide.py                          # Guia do Usuário em HTML e PDF
+│   ├── capture_guide_screenshots.py · annotate_screenshot.py  # Capturas do Guia
+│   ├── extract_guia_sped.py                    # Extração dos Guias Práticos oficiais
+│   └── make_sped_example.py                    # Arquivo SPED de exemplo (fictício)
 ├── backend/
 │   ├── pyproject.toml
 │   ├── app/
 │   │   ├── main.py                             # API FastAPI + serviço do frontend compilado
-│   │   ├── desktop.py                          # Janela nativa pywebview + diálogos do Windows
+│   │   ├── desktop.py · desktop_splash.py      # Janela nativa pywebview, tela de inicialização e diálogos
+│   │   ├── config.py · security.py             # Caminhos e proteções da API local (Host/Origin, token)
 │   │   ├── domain/                             # Contratos Pydantic v2
-│   │   ├── engine/                             # Validador DAG, DuckDB Store, Executor e Data Lake Parquet
-│   │   ├── parsers/                            # Parser XML NF-e + Data Quality + base SPED TXT
-│   │   ├── rules/                              # Carregador YAML + motor de oportunidades e detecção de perfil
-│   │   ├── reporting/                          # Gerador do Dossiê Executivo (HTML/MD)
-│   │   └── api/                                # Rotas REST
+│   │   ├── engine/
+│   │   │   ├── dag.py · executor.py · store.py # Validação do grafo, execução e DuckDB da execução
+│   │   │   ├── tools/                          # Ferramentas genéricas: Fórmula, Selecionar colunas, Ordenar,
+│   │   │   │                                   #   Ranking, Limpeza, validação do Filtro/Agregação e esquema de entrada
+│   │   │   ├── sql_sandbox.py                  # SQL do usuário em sandbox do DuckDB
+│   │   │   ├── datalake.py · route.py · lineage.py  # Data Lake Parquet, rota de tratamento e "De onde veio?"
+│   │   │   ├── sped_explorer.py                # Explorador SPED
+│   │   │   └── privacy.py · retention.py       # LGPD (máscara de CPF) e retenção de 30 dias
+│   │   ├── parsers/                            # NF-e XML (defusedxml), SPED (EFD) e SQLite somente leitura
+│   │   ├── rules/                              # Pacotes YAML, Guias SPED, atualização e oportunidades
+│   │   ├── guias_extract/                      # Extração dos guias e manuais oficiais (PDF)
+│   │   ├── reporting/                          # Dossiê HTML/MD/PDF, gráficos, seções e glossário
+│   │   └── api/                                # Rotas REST (fluxos, ferramentas, SPED, Guias)
 │   └── tests/
-│       ├── fixtures/nfe/                       # 5 XMLs sintéticos didáticos
-│       ├── test_engine.py
-│       └── test_api.py
+│       ├── fixtures/nfe/ · fixtures/sped/      # Dados sintéticos e didáticos (nunca dados reais)
+│       ├── security/                           # Sandbox SQL, guarda da API, privacidade
+│       └── test_*.py                           # Engine, ferramentas, API, SPED, Guias, Dossiê, banco...
 └── frontend/
     ├── package.json
+    ├── public/brand/                           # Ícone, wordmark e Vaquinha derivados das artes
     └── src/
-        ├── theme/                              # ThemeProvider (CSS Variables + Modo Escuro Grafite / Claro)
+        ├── App.tsx                             # Estúdio: canvas, guias de fluxo, execução
+        ├── theme/                              # ThemeProvider (CSS Variables, Claro / Escuro)
         ├── components/
         │   ├── Canvas/                         # React Flow, nós compactos, MiniMap e barra Ferramentas
-        │   ├── Inspector/                      # Configurador redimensionável + Tabela Interativa (filtros por coluna)
-        │   ├── DataLake/                       # Estúdio Data Lake Parquet + Queries compartilháveis
-        │   ├── CompanyProfile/                 # Perfil fiscal da empresa (ícones por ramo + auto-detecção)
-        │   ├── CowGuide/                       # Vaquinha Guia navegável (habilitável/desabilitável)
-        │   └── DossierModal/                   # Prévia larga e salvamento nativo do Dossiê HTML/MD
+        │   ├── Inspector/                      # Painel de configuração redimensionável + Tabela Interativa
+        │   ├── DataLake/                       # Estúdio Data Lake Parquet + consultas compartilháveis
+        │   ├── CompanyProfile/                 # Perfil fiscal da empresa (auto-detecção)
+        │   ├── CowGuide/                       # Vaquinha Guia navegável
+        │   ├── DossierModal/                   # Prévia e salvamento do Dossiê HTML/MD/PDF
+        │   └── Glossary/                       # Termos com explicação ao passar o mouse
+        ├── features/
+        │   ├── tools/                          # Catálogo de ferramentas, painel padrão (Aplicar/Cancelar) e painéis
+        │   ├── guias/                          # Guias SPED, incluindo a aba Reforma Tributária
+        │   ├── sped/                           # Explorador SPED (mapa, árvore, ficha)
+        │   ├── flows/ · editor/                # Guias de fluxo; desfazer/refazer e área de transferência
+        │   ├── insight/ · funnel/ · lake/      # "Entender esta linha", funil e rota de tratamento
+        │   ├── database/ · dossier/            # Origem banco SQLite; escolha das seções do Dossiê
+        │   └── mode/ · onboarding/ · privacy/  # Essencial/Especialista, trilhas prontas, selo de privacidade
+        ├── content/                            # Textos didáticos: rótulos, narrativas, glossário, trilhas e reforma.ts
         ├── services/                           # Cliente tipado da API FastAPI
         └── types/                              # Contratos espelhados do backend
 ```
