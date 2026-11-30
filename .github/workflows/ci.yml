@@ -43,6 +43,9 @@ jobs:
       - name: Pytest + cobertura
         working-directory: backend
         run: pytest -q --cov=app --cov-report=term-missing
+      - name: Contrato OpenAPI em dia (tipos do frontend)
+        working-directory: backend
+        run: python ../scripts/export_openapi.py --check
       - name: Auditoria de dependências (pip-audit)
         run: pip-audit -r backend/requirements-lock.txt
 
@@ -60,6 +63,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Tipos gerados do OpenAPI em dia
+        run: npm run gen:types -- --check
       - name: TypeScript
         run: npx tsc --noEmit -p .
       - name: ESLint

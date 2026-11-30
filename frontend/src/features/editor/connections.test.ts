@@ -13,9 +13,18 @@ const node = (id: string, type: NodeType): NodeDefinition => ({
 });
 
 const graph = (edges: [string, string][] = []): GraphDefinition => ({
+  schema_version: GRAPH_SCHEMA_VERSION,
   graph_id: 'g',
   name: 'g',
   description: '',
+  company_profile: {
+    razao_social: '',
+    cnpj: '',
+    ramo_atividade: 'comercio_atacadista',
+    regime_tributario: 'lucro_real',
+    uf_sede: 'SP',
+    caracteristicas: [],
+  },
   nodes: [
     node('a', 'ingest_database'),
     node('b', 'ingest_database'),

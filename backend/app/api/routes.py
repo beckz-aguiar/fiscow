@@ -437,7 +437,13 @@ def tool_validate(payload: ToolValidateRequest) -> dict[str, list[str]]:
     return {"erros": validate_tool(payload.node_type, payload.config, schema)}
 
 
-@router.get("/tools/formula/funcoes")
+class FuncaoFormula(BaseModel):
+    nome: str
+    modelo: str
+    descricao: str
+
+
+@router.get("/tools/formula/funcoes", response_model=list[FuncaoFormula])
 def formula_functions() -> list[dict[str, str]]:
     """Funções disponíveis na ferramenta Fórmula, para o editor."""
     return FUNCOES_DOC

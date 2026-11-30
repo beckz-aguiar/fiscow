@@ -17,6 +17,7 @@ const node = (id: string, x = 0): NodeDefinition => ({
 });
 
 const graph = (): GraphDefinition => ({
+  schema_version: 2,
   graph_id: 'g1',
   name: 'Fluxo',
   description: '',

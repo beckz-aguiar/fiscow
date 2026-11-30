@@ -1,0 +1,6200 @@
+{
+  "components": {
+    "schemas": {
+      "AtualizarRequest": {
+        "properties": {
+          "speds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Speds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "speds"
+        ],
+        "title": "AtualizarRequest",
+        "type": "object"
+      },
+      "AuditInspectionPage": {
+        "description": "Página de registros aprovados ou excluídos consultada no DuckDB da sessão.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "approved",
+              "excluded"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "columns",
+          "kind",
+          "limit",
+          "node_id",
+          "offset",
+          "rows",
+          "run_id",
+          "total"
+        ],
+        "title": "AuditInspectionPage",
+        "type": "object"
+      },
+      "Body_upload_nfe_xmls_api_uploads_nfe_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_nfe_xmls_api_uploads_nfe_post",
+        "type": "object"
+      },
+      "Body_upload_sped_api_uploads_sped_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_sped_api_uploads_sped_post",
+        "type": "object"
+      },
+      "BrandConfigFile": {
+        "description": "Estrutura do arquivo central brand.config.json.",
+        "properties": {
+          "activePreset": {
+            "title": "Activepreset",
+            "type": "string"
+          },
+          "appName": {
+            "title": "Appname",
+            "type": "string"
+          },
+          "logoAlt": {
+            "title": "Logoalt",
+            "type": "string"
+          },
+          "logoCompactPath": {
+            "title": "Logocompactpath",
+            "type": "string"
+          },
+          "logoFullPath": {
+            "title": "Logofullpath",
+            "type": "string"
+          },
+          "presets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BrandPreset"
+            },
+            "title": "Presets",
+            "type": "object"
+          },
+          "subtitle": {
+            "title": "Subtitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activePreset",
+          "appName",
+          "logoAlt",
+          "logoCompactPath",
+          "logoFullPath",
+          "presets",
+          "subtitle"
+        ],
+        "title": "BrandConfigFile",
+        "type": "object"
+      },
+      "BrandPreset": {
+        "description": "Preset de tema pronto para seleção rápida.",
+        "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/BrandTokens"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusTokens"
+          }
+        },
+        "required": [
+          "brand",
+          "label",
+          "status"
+        ],
+        "title": "BrandPreset",
+        "type": "object"
+      },
+      "BrandTheme": {
+        "description": "Tema ativo usado pela interface e herdado pelo Dossiê HTML exportado.",
+        "properties": {
+          "appName": {
+            "default": "Fiscow",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Appname",
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandTokens"
+          },
+          "logoAlt": {
+            "default": "Logotipo Fiscow",
+            "maxLength": 120,
+            "title": "Logoalt",
+            "type": "string"
+          },
+          "logoCompactUrl": {
+            "default": "/api/brand/assets/compact",
+            "title": "Logocompacturl",
+            "type": "string"
+          },
+          "logoFullUrl": {
+            "default": "/api/brand/assets/full",
+            "title": "Logofullurl",
+            "type": "string"
+          },
+          "presetId": {
+            "default": "fiscow-padrao",
+            "title": "Presetid",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusTokens"
+          },
+          "subtitle": {
+            "default": "Tax Analytics visual, auditável e 100% determinístico",
+            "maxLength": 160,
+            "title": "Subtitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "status"
+        ],
+        "title": "BrandTheme",
+        "type": "object"
+      },
+      "BrandTokens": {
+        "description": "Tokens visuais da marca (personalizáveis no modo white-label).",
+        "properties": {
+          "accent": {
+            "default": "#7FA82E",
+            "title": "Accent",
+            "type": "string"
+          },
+          "background": {
+            "default": "#FCF9F2",
+            "title": "Background",
+            "type": "string"
+          },
+          "border": {
+            "default": "#E6DEC8",
+            "title": "Border",
+            "type": "string"
+          },
+          "primary": {
+            "default": "#4F7A1C",
+            "title": "Primary",
+            "type": "string"
+          },
+          "secondary": {
+            "default": "#432818",
+            "title": "Secondary",
+            "type": "string"
+          },
+          "surface": {
+            "default": "#FFFFFF",
+            "title": "Surface",
+            "type": "string"
+          },
+          "textMuted": {
+            "default": "#6E5849",
+            "title": "Textmuted",
+            "type": "string"
+          },
+          "textPrimary": {
+            "default": "#3A2214",
+            "title": "Textprimary",
+            "type": "string"
+          }
+        },
+        "title": "BrandTokens",
+        "type": "object"
+      },
+      "ColunaInfo": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "texto",
+              "inteiro",
+              "decimal",
+              "moeda",
+              "data",
+              "logico"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "ColunaInfo",
+        "type": "object"
+      },
+      "CompanyProfile": {
+        "description": "Perfil tributário e operacional da empresa auditada para diagnósticos determinísticos.",
+        "properties": {
+          "caracteristicas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Caracteristicas",
+            "type": "array"
+          },
+          "cnpj": {
+            "default": "",
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "ramo_atividade": {
+            "default": "industria",
+            "enum": [
+              "industria",
+              "comercio_atacadista",
+              "comercio_varejista",
+              "transporte_logistica",
+              "agronegocio",
+              "servicos"
+            ],
+            "title": "Ramo Atividade",
+            "type": "string"
+          },
+          "razao_social": {
+            "default": "",
+            "title": "Razao Social",
+            "type": "string"
+          },
+          "regime_tributario": {
+            "default": "lucro_real",
+            "enum": [
+              "lucro_real",
+              "lucro_presumido",
+              "simples_nacional"
+            ],
+            "title": "Regime Tributario",
+            "type": "string"
+          },
+          "uf_sede": {
+            "default": "SP",
+            "title": "Uf Sede",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caracteristicas"
+        ],
+        "title": "CompanyProfile",
+        "type": "object"
+      },
+      "DataQualityIssue": {
+        "description": "Achado individual do check-up automático de Data Quality Fiscal.",
+        "properties": {
+          "arquivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arquivo"
+          },
+          "chave_nfe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chave Nfe"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "detalhes": {
+            "additionalProperties": true,
+            "title": "Detalhes",
+            "type": "object"
+          },
+          "severidade": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severidade",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "descricao",
+          "detalhes",
+          "severidade",
+          "titulo"
+        ],
+        "title": "DataQualityIssue",
+        "type": "object"
+      },
+      "DataQualityReport": {
+        "description": "Relatório consolidado de integridade fiscal gerado na ingestão.",
+        "properties": {
+          "arquivos_lidos": {
+            "title": "Arquivos Lidos",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/DataQualityIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "itens_lidos": {
+            "title": "Itens Lidos",
+            "type": "integer"
+          },
+          "notas_unicas": {
+            "title": "Notas Unicas",
+            "type": "integer"
+          },
+          "total_alertas": {
+            "title": "Total Alertas",
+            "type": "integer"
+          },
+          "total_erros": {
+            "title": "Total Erros",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "arquivos_lidos",
+          "issues",
+          "itens_lidos",
+          "notas_unicas",
+          "total_alertas",
+          "total_erros"
+        ],
+        "title": "DataQualityReport",
+        "type": "object"
+      },
+      "DetectProfileRequest": {
+        "description": "Solicita detecção determinística de perfil empresarial a partir dos XMLs.",
+        "properties": {
+          "source_dir": {
+            "default": "fixtures/nfe",
+            "title": "Source Dir",
+            "type": "string"
+          }
+        },
+        "title": "DetectProfileRequest",
+        "type": "object"
+      },
+      "DetectProfileResponse": {
+        "description": "Perfil sugerido automaticamente a partir dos dados fiscais dos XMLs.",
+        "properties": {
+          "detected_signals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Detected Signals",
+            "type": "array"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CompanyProfile"
+          }
+        },
+        "required": [
+          "detected_signals",
+          "profile"
+        ],
+        "title": "DetectProfileResponse",
+        "type": "object"
+      },
+      "DirectoryInspectResponse": {
+        "description": "Diagnóstico rápido de uma pasta de XMLs selecionada pelo usuário.",
+        "properties": {
+          "exists": {
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "resolved_path": {
+            "title": "Resolved Path",
+            "type": "string"
+          },
+          "source_dir": {
+            "title": "Source Dir",
+            "type": "string"
+          },
+          "xml_count": {
+            "title": "Xml Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exists",
+          "files",
+          "resolved_path",
+          "source_dir",
+          "xml_count"
+        ],
+        "title": "DirectoryInspectResponse",
+        "type": "object"
+      },
+      "DossierExportRequest": {
+        "description": "Requisição para recompilar o Dossiê de uma execução existente com novo tema.",
+        "properties": {
+          "brand_theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secoes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secoes"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "DossierExportRequest",
+        "type": "object"
+      },
+      "DossierResult": {
+        "description": "Dossiê didático e memória de cálculo em Markdown e HTML.",
+        "properties": {
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "summary_metrics": {
+            "additionalProperties": true,
+            "title": "Summary Metrics",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "html",
+          "markdown",
+          "run_id",
+          "summary_metrics",
+          "title"
+        ],
+        "title": "DossierResult",
+        "type": "object"
+      },
+      "DossierSection": {
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descricao",
+          "id",
+          "titulo"
+        ],
+        "title": "DossierSection",
+        "type": "object"
+      },
+      "EdgeDefinition": {
+        "description": "Conexão direcionada entre dois nós do DAG.\n\n``target_handle`` identifica a porta de entrada nomeada (ex.: \"esquerda\"/\"direita\" de um Join)\nnas ferramentas que declaram portas; nas demais fica vazio (Spec 0016, B-254).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Handle"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "target_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Handle"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "title": "EdgeDefinition",
+        "type": "object"
+      },
+      "EsquemaEntrada": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaInfo"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "origem": {
+            "enum": [
+              "ultima_execucao",
+              "previa"
+            ],
+            "title": "Origem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "colunas",
+          "origem"
+        ],
+        "title": "EsquemaEntrada",
+        "type": "object"
+      },
+      "ExclusionReason": {
+        "properties": {
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "regra_id": {
+            "title": "Regra Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "motivo",
+          "quantidade",
+          "regra_id"
+        ],
+        "title": "ExclusionReason",
+        "type": "object"
+      },
+      "FilterCondition": {
+        "description": "Condição declarativa e auditável aplicada em um nó ou regra fiscal.",
+        "properties": {
+          "campo": {
+            "minLength": 1,
+            "title": "Campo",
+            "type": "string"
+          },
+          "motivo_exclusao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Exclusao"
+          },
+          "operador": {
+            "enum": [
+              "eq",
+              "neq",
+              "in",
+              "not_in",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "is_null",
+              "not_null",
+              "contains"
+            ],
+            "title": "Operador",
+            "type": "string"
+          },
+          "valor": {
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "campo",
+          "operador"
+        ],
+        "title": "FilterCondition",
+        "type": "object"
+      },
+      "FuncaoFormula": {
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descricao",
+          "modelo",
+          "nome"
+        ],
+        "title": "FuncaoFormula",
+        "type": "object"
+      },
+      "GraphDefinition": {
+        "description": "Representação serializável e Git-friendly de um fluxo analítico fiscal.",
+        "properties": {
+          "company_profile": {
+            "$ref": "#/components/schemas/CompanyProfile"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeDefinition"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "graph_id": {
+            "title": "Graph Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeDefinition"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "schema_version": {
+            "default": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company_profile",
+          "edges",
+          "graph_id",
+          "name",
+          "nodes"
+        ],
+        "title": "GraphDefinition",
+        "type": "object"
+      },
+      "GuiaAtualizacao": {
+        "description": "Versão em uso × versão disponível no Portal SPED de um guia.",
+        "properties": {
+          "atualizar": {
+            "title": "Atualizar",
+            "type": "boolean"
+          },
+          "documento": {
+            "title": "Documento",
+            "type": "string"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "origem": {
+            "enum": [
+              "embutido",
+              "atualizado"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "sped": {
+            "enum": [
+              "efd_icms_ipi",
+              "efd_contribuicoes",
+              "ecd",
+              "ecf",
+              "efd_reinf",
+              "e_financeira"
+            ],
+            "title": "Sped",
+            "type": "string"
+          },
+          "versao_atual": {
+            "title": "Versao Atual",
+            "type": "string"
+          },
+          "versao_disponivel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao Disponivel"
+          }
+        },
+        "required": [
+          "atualizar",
+          "documento",
+          "erro",
+          "nome",
+          "origem",
+          "sped",
+          "versao_atual",
+          "versao_disponivel"
+        ],
+        "title": "GuiaAtualizacao",
+        "type": "object"
+      },
+      "GuiaCampo": {
+        "description": "Um campo de registro conforme a tabela do Guia Prático.",
+        "properties": {
+          "decimais": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimais"
+          },
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "grupo": {
+            "default": "",
+            "title": "Grupo",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "obrig_entrada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obrig Entrada"
+          },
+          "obrig_saida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obrig Saida"
+          },
+          "posicao": {
+            "title": "Posicao",
+            "type": "integer"
+          },
+          "regras_texto": {
+            "default": "",
+            "title": "Regras Texto",
+            "type": "string"
+          },
+          "tamanho": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tamanho"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          }
+        },
+        "required": [
+          "nome",
+          "posicao"
+        ],
+        "title": "GuiaCampo",
+        "type": "object"
+      },
+      "GuiaRegistro": {
+        "properties": {
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/GuiaCampo"
+            },
+            "title": "Campos",
+            "type": "array"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "ocorrencia": {
+            "default": "",
+            "title": "Ocorrencia",
+            "type": "string"
+          },
+          "orientacoes": {
+            "default": "",
+            "title": "Orientacoes",
+            "type": "string"
+          },
+          "regras": {
+            "items": {
+              "$ref": "#/components/schemas/GuiaRegra"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "validacao_registro": {
+            "default": "",
+            "title": "Validacao Registro",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campos",
+          "codigo",
+          "regras",
+          "titulo"
+        ],
+        "title": "GuiaRegistro",
+        "type": "object"
+      },
+      "GuiaRegistroResumo": {
+        "properties": {
+          "bloco": {
+            "title": "Bloco",
+            "type": "string"
+          },
+          "campos": {
+            "title": "Campos",
+            "type": "integer"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "regras": {
+            "title": "Regras",
+            "type": "integer"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bloco",
+          "campos",
+          "codigo",
+          "nivel",
+          "regras",
+          "titulo"
+        ],
+        "title": "GuiaRegistroResumo",
+        "type": "object"
+      },
+      "GuiaRegra": {
+        "description": "Regra executável reconhecida no texto do Guia (ou acrescentada pelo Fiscow).",
+        "properties": {
+          "ativa": {
+            "default": true,
+            "title": "Ativa",
+            "type": "boolean"
+          },
+          "campo": {
+            "default": "",
+            "title": "Campo",
+            "type": "string"
+          },
+          "campo_filho": {
+            "default": "",
+            "title": "Campo Filho",
+            "type": "string"
+          },
+          "campo_ref": {
+            "default": "",
+            "title": "Campo Ref",
+            "type": "string"
+          },
+          "editada": {
+            "default": false,
+            "title": "Editada",
+            "type": "boolean"
+          },
+          "explicacao": {
+            "default": "",
+            "title": "Explicacao",
+            "type": "string"
+          },
+          "filho": {
+            "default": "",
+            "title": "Filho",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ignorar_cod_sit": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignorar Cod Sit",
+            "type": "array"
+          },
+          "origem": {
+            "default": "guia",
+            "enum": [
+              "guia",
+              "fiscow"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "registro": {
+            "title": "Registro",
+            "type": "string"
+          },
+          "registro_ref": {
+            "default": "",
+            "title": "Registro Ref",
+            "type": "string"
+          },
+          "severidade": {
+            "default": "error",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severidade",
+            "type": "string"
+          },
+          "texto_oficial": {
+            "default": "",
+            "title": "Texto Oficial",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "valores_validos",
+              "soma_filhos",
+              "referencia",
+              "maior_que_zero",
+              "ate_fim_periodo",
+              "pai_obrigatorio",
+              "contagem_9900",
+              "contagem_bloco",
+              "total_linhas",
+              "linha_malformada"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "default": "",
+            "title": "Titulo",
+            "type": "string"
+          },
+          "tolerancia": {
+            "default": 0.01,
+            "title": "Tolerancia",
+            "type": "number"
+          },
+          "valores": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Valores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "ignorar_cod_sit",
+          "registro",
+          "tipo",
+          "valores"
+        ],
+        "title": "GuiaRegra",
+        "type": "object"
+      },
+      "GuiaResumo": {
+        "description": "Cartão de um SPED na visão geral.",
+        "properties": {
+          "blocos": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Blocos",
+            "type": "array"
+          },
+          "documento": {
+            "default": "",
+            "title": "Documento",
+            "type": "string"
+          },
+          "extraido_em": {
+            "default": "",
+            "title": "Extraido Em",
+            "type": "string"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "formato": {
+            "default": "registros",
+            "enum": [
+              "registros",
+              "eventos"
+            ],
+            "title": "Formato",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "origem": {
+            "default": "embutido",
+            "enum": [
+              "embutido",
+              "atualizado"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "regras_editadas": {
+            "title": "Regras Editadas",
+            "type": "integer"
+          },
+          "sped": {
+            "enum": [
+              "efd_icms_ipi",
+              "efd_contribuicoes",
+              "ecd",
+              "ecf",
+              "efd_reinf",
+              "e_financeira"
+            ],
+            "title": "Sped",
+            "type": "string"
+          },
+          "total_campos": {
+            "title": "Total Campos",
+            "type": "integer"
+          },
+          "total_registros": {
+            "title": "Total Registros",
+            "type": "integer"
+          },
+          "total_regras": {
+            "title": "Total Regras",
+            "type": "integer"
+          },
+          "url_fonte": {
+            "default": "",
+            "title": "Url Fonte",
+            "type": "string"
+          },
+          "versao_guia": {
+            "title": "Versao Guia",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocos",
+          "fonte",
+          "nome",
+          "regras_editadas",
+          "sped",
+          "total_campos",
+          "total_registros",
+          "total_regras",
+          "versao_guia"
+        ],
+        "title": "GuiaResumo",
+        "type": "object"
+      },
+      "GuiaUpdateJob": {
+        "description": "Andamento de uma atualização de guias (o frontend consulta até terminar).",
+        "properties": {
+          "atual": {
+            "anyOf": [
+              {
+                "enum": [
+                  "efd_icms_ipi",
+                  "efd_contribuicoes",
+                  "ecd",
+                  "ecf",
+                  "efd_reinf",
+                  "e_financeira"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atual"
+          },
+          "concluidos": {
+            "items": {
+              "enum": [
+                "efd_icms_ipi",
+                "efd_contribuicoes",
+                "ecd",
+                "ecf",
+                "efd_reinf",
+                "e_financeira"
+              ],
+              "type": "string"
+            },
+            "title": "Concluidos",
+            "type": "array"
+          },
+          "erros": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Erros",
+            "type": "object"
+          },
+          "etapa": {
+            "enum": [
+              "na_fila",
+              "verificando",
+              "baixando",
+              "lendo",
+              "validando",
+              "concluido",
+              "parcial",
+              "erro"
+            ],
+            "title": "Etapa",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          },
+          "progresso": {
+            "title": "Progresso",
+            "type": "number"
+          },
+          "speds": {
+            "items": {
+              "enum": [
+                "efd_icms_ipi",
+                "efd_contribuicoes",
+                "ecd",
+                "ecf",
+                "efd_reinf",
+                "e_financeira"
+              ],
+              "type": "string"
+            },
+            "title": "Speds",
+            "type": "array"
+          },
+          "terminado": {
+            "title": "Terminado",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "atual",
+          "concluidos",
+          "erros",
+          "etapa",
+          "job_id",
+          "mensagem",
+          "progresso",
+          "speds",
+          "terminado"
+        ],
+        "title": "GuiaUpdateJob",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InputSchemaRequest": {
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/GraphDefinition"
+          },
+          "node_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "graph",
+          "node_id"
+        ],
+        "title": "InputSchemaRequest",
+        "type": "object"
+      },
+      "LakeCatalogResponse": {
+        "description": "Catálogo completo do Data Lake (tabelas Parquet + queries compartilhadas).",
+        "properties": {
+          "lake_dir": {
+            "title": "Lake Dir",
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "$ref": "#/components/schemas/SavedQuery"
+            },
+            "title": "Queries",
+            "type": "array"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/LakeTableInfo"
+            },
+            "title": "Tables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lake_dir",
+          "queries",
+          "tables"
+        ],
+        "title": "LakeCatalogResponse",
+        "type": "object"
+      },
+      "LakeTableInfo": {
+        "description": "Metadados de uma tabela Parquet publicada no Data Lake da empresa.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "empresa_ref": {
+            "default": "",
+            "title": "Empresa Ref",
+            "type": "string"
+          },
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          },
+          "published_at": {
+            "title": "Published At",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "source_kind": {
+            "default": "approved",
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_node_id": {
+            "default": "",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "source_run_id": {
+            "default": "",
+            "title": "Source Run Id",
+            "type": "string"
+          },
+          "table_name": {
+            "title": "Table Name",
+            "type": "string"
+          },
+          "tem_rota": {
+            "default": false,
+            "title": "Tem Rota",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "columns",
+          "file_path",
+          "published_at",
+          "row_count",
+          "table_name"
+        ],
+        "title": "LakeTableInfo",
+        "type": "object"
+      },
+      "LegalCitation": {
+        "description": "Fundamentação legal vinculada a um nó ou regra tributária.",
+        "properties": {
+          "dispositivo_legal": {
+            "default": "",
+            "title": "Dispositivo Legal",
+            "type": "string"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "title": "LegalCitation",
+        "type": "object"
+      },
+      "LegalRule": {
+        "description": "Regra tributária declarativa carregada de pacote YAML.",
+        "properties": {
+          "aliquota_do_campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Do Campo"
+          },
+          "aliquota_esperada": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Esperada"
+          },
+          "campo_aliquota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo Aliquota"
+          },
+          "campo_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo Base"
+          },
+          "campo_valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo Valor"
+          },
+          "condicoes": {
+            "items": {
+              "$ref": "#/components/schemas/FilterCondition"
+            },
+            "title": "Condicoes",
+            "type": "array"
+          },
+          "descricao_simples": {
+            "title": "Descricao Simples",
+            "type": "string"
+          },
+          "dispositivo_legal": {
+            "title": "Dispositivo Legal",
+            "type": "string"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "tolerancia_valor": {
+            "default": 0.02,
+            "minimum": 0.0,
+            "title": "Tolerancia Valor",
+            "type": "number"
+          },
+          "tributo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tributo"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_inicio": {
+            "title": "Vigencia Inicio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "condicoes",
+          "descricao_simples",
+          "dispositivo_legal",
+          "rule_id",
+          "titulo",
+          "vigencia_inicio"
+        ],
+        "title": "LegalRule",
+        "type": "object"
+      },
+      "LegalRulePack": {
+        "description": "Pacote versionado de regras tributárias em YAML (editável na aba Guias SPED).",
+        "properties": {
+          "aplica_em": {
+            "default": "Notas fiscais (XML NF-e)",
+            "title": "Aplica Em",
+            "type": "string"
+          },
+          "campo_aliquota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "p_icms",
+            "title": "Campo Aliquota"
+          },
+          "campo_base": {
+            "default": "v_bc_icms",
+            "title": "Campo Base",
+            "type": "string"
+          },
+          "campo_valor": {
+            "default": "v_icms",
+            "title": "Campo Valor",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "editado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editado Em"
+          },
+          "nome": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "origem": {
+            "default": "padrao",
+            "enum": [
+              "padrao",
+              "editado",
+              "novo"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "pack_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "regras": {
+            "items": {
+              "$ref": "#/components/schemas/LegalRule"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "tributo": {
+            "title": "Tributo",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descricao",
+          "nome",
+          "pack_id",
+          "regras",
+          "tributo",
+          "versao"
+        ],
+        "title": "LegalRulePack",
+        "type": "object"
+      },
+      "LineageResponse": {
+        "properties": {
+          "chave": {
+            "additionalProperties": true,
+            "title": "Chave",
+            "type": "object"
+          },
+          "origem": {
+            "additionalProperties": true,
+            "title": "Origem",
+            "type": "object"
+          },
+          "passos": {
+            "items": {
+              "$ref": "#/components/schemas/LineageStep"
+            },
+            "title": "Passos",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chave",
+          "origem",
+          "passos",
+          "run_id"
+        ],
+        "title": "LineageResponse",
+        "type": "object"
+      },
+      "LineageStep": {
+        "properties": {
+          "detalhes": {
+            "additionalProperties": true,
+            "title": "Detalhes",
+            "type": "object"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "motivo": {
+            "default": "",
+            "title": "Motivo",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_type": {
+            "title": "Node Type",
+            "type": "string"
+          },
+          "regra_id": {
+            "default": "",
+            "title": "Regra Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "seguiu",
+              "separado",
+              "resumido",
+              "nao_chegou",
+              "sem_dados"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detalhes",
+          "label",
+          "node_id",
+          "node_type",
+          "status"
+        ],
+        "title": "LineageStep",
+        "type": "object"
+      },
+      "ManifestInput": {
+        "description": "Arquivo de entrada lido na execução (só o nome, nunca o caminho completo).",
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivo",
+          "node_id",
+          "sha256"
+        ],
+        "title": "ManifestInput",
+        "type": "object"
+      },
+      "ManifestRulePack": {
+        "properties": {
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "origem",
+          "pack_id",
+          "sha256",
+          "versao"
+        ],
+        "title": "ManifestRulePack",
+        "type": "object"
+      },
+      "ManifestStep": {
+        "properties": {
+          "entrada": {
+            "title": "Entrada",
+            "type": "integer"
+          },
+          "excluidos": {
+            "title": "Excluidos",
+            "type": "integer"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "resultantes": {
+            "title": "Resultantes",
+            "type": "integer"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entrada",
+          "excluidos",
+          "node_id",
+          "resultantes",
+          "tipo"
+        ],
+        "title": "ManifestStep",
+        "type": "object"
+      },
+      "MigrateFlowResponse": {
+        "properties": {
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avisos",
+            "type": "array"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/GraphDefinition"
+          },
+          "versao_original": {
+            "title": "Versao Original",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "avisos",
+          "graph",
+          "versao_original"
+        ],
+        "title": "MigrateFlowResponse",
+        "type": "object"
+      },
+      "NodeDefinition": {
+        "description": "Definição de um bloco/nó no grafo visual do Fiscow.",
+        "properties": {
+          "base_legal": {
+            "$ref": "#/components/schemas/LegalCitation"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "descricao_simples": {
+            "default": "",
+            "title": "Descricao Simples",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/NodePosition"
+          },
+          "type": {
+            "enum": [
+              "ingest_nfe_xml",
+              "ingest_sped",
+              "ingest_database",
+              "audit_filter",
+              "legal_rule_apply",
+              "group_aggregate",
+              "formula",
+              "select_columns",
+              "sort_rows",
+              "rank_rows",
+              "data_cleaning",
+              "sql_transform",
+              "export_csv",
+              "dossier_export",
+              "lake_publish",
+              "union",
+              "note"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_legal",
+          "config",
+          "id",
+          "label",
+          "position",
+          "type"
+        ],
+        "title": "NodeDefinition",
+        "type": "object"
+      },
+      "NodeExecutionSummary": {
+        "description": "Resumo determinístico da execução de um nó (alimenta badges e dossiê).",
+        "properties": {
+          "applied_rules": {
+            "items": {
+              "$ref": "#/components/schemas/LegalRule"
+            },
+            "title": "Applied Rules",
+            "type": "array"
+          },
+          "approved_count": {
+            "title": "Approved Count",
+            "type": "integer"
+          },
+          "base_legal": {
+            "$ref": "#/components/schemas/LegalCitation"
+          },
+          "data_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataQualityReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "descricao_simples": {
+            "title": "Descricao Simples",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "excluded_count": {
+            "title": "Excluded Count",
+            "type": "integer"
+          },
+          "input_count": {
+            "title": "Input Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": true,
+            "title": "Metrics",
+            "type": "object"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_type": {
+            "enum": [
+              "ingest_nfe_xml",
+              "ingest_sped",
+              "ingest_database",
+              "audit_filter",
+              "legal_rule_apply",
+              "group_aggregate",
+              "formula",
+              "select_columns",
+              "sort_rows",
+              "rank_rows",
+              "data_cleaning",
+              "sql_transform",
+              "export_csv",
+              "dossier_export",
+              "lake_publish",
+              "union",
+              "note"
+            ],
+            "title": "Node Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applied_rules",
+          "approved_count",
+          "base_legal",
+          "descricao_simples",
+          "duration_ms",
+          "excluded_count",
+          "input_count",
+          "label",
+          "metrics",
+          "node_id",
+          "node_type"
+        ],
+        "title": "NodeExecutionSummary",
+        "type": "object"
+      },
+      "NodePosition": {
+        "description": "Coordenadas visuais do nó no canvas React Flow.",
+        "properties": {
+          "x": {
+            "default": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "title": "NodePosition",
+        "type": "object"
+      },
+      "PublishLakeTableRequest": {
+        "description": "Requisição para publicar a saída de um nó executado como tabela Parquet no Data Lake.",
+        "properties": {
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "empresa_ref": {
+            "default": "",
+            "title": "Empresa Ref",
+            "type": "string"
+          },
+          "kind": {
+            "default": "approved",
+            "enum": [
+              "approved",
+              "excluded"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lake_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Dir"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "table_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Table Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "run_id",
+          "table_name"
+        ],
+        "title": "PublishLakeTableRequest",
+        "type": "object"
+      },
+      "RegraEdicao": {
+        "description": "Edição do usuário sobre uma regra (somente o que pode mudar).",
+        "properties": {
+          "ativa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativa"
+          },
+          "severidade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severidade"
+          },
+          "tolerancia": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerancia"
+          }
+        },
+        "title": "RegraEdicao",
+        "type": "object"
+      },
+      "RegrasEdicaoRequest": {
+        "properties": {
+          "edicoes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RegraEdicao"
+            },
+            "title": "Edicoes",
+            "type": "object"
+          }
+        },
+        "required": [
+          "edicoes"
+        ],
+        "title": "RegrasEdicaoRequest",
+        "type": "object"
+      },
+      "RotaOrigem": {
+        "properties": {
+          "detalhes": {
+            "default": "",
+            "title": "Detalhes",
+            "type": "string"
+          },
+          "referencia": {
+            "title": "Referencia",
+            "type": "string"
+          },
+          "sha256": {
+            "default": "",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "referencia",
+          "tipo"
+        ],
+        "title": "RotaOrigem",
+        "type": "object"
+      },
+      "RotaPasso": {
+        "properties": {
+          "configuracao": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Configuracao",
+            "type": "array"
+          },
+          "duracao_ms": {
+            "title": "Duracao Ms",
+            "type": "number"
+          },
+          "entradas": {
+            "title": "Entradas",
+            "type": "integer"
+          },
+          "excluidos": {
+            "title": "Excluidos",
+            "type": "integer"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "o_que_fez": {
+            "title": "O Que Fez",
+            "type": "string"
+          },
+          "ordem": {
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "regras": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "saidas": {
+            "title": "Saidas",
+            "type": "integer"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "configuracao",
+          "duracao_ms",
+          "entradas",
+          "excluidos",
+          "node_id",
+          "o_que_fez",
+          "ordem",
+          "regras",
+          "saidas",
+          "tipo",
+          "titulo"
+        ],
+        "title": "RotaPasso",
+        "type": "object"
+      },
+      "RotaTratamento": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "fluxo_id": {
+            "title": "Fluxo Id",
+            "type": "string"
+          },
+          "fluxo_nome": {
+            "title": "Fluxo Nome",
+            "type": "string"
+          },
+          "gerada_em": {
+            "title": "Gerada Em",
+            "type": "string"
+          },
+          "linhas": {
+            "default": 0,
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "origens": {
+            "items": {
+              "$ref": "#/components/schemas/RotaOrigem"
+            },
+            "title": "Origens",
+            "type": "array"
+          },
+          "passos": {
+            "items": {
+              "$ref": "#/components/schemas/RotaPasso"
+            },
+            "title": "Passos",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "tabela": {
+            "default": "",
+            "title": "Tabela",
+            "type": "string"
+          },
+          "versao_fiscow": {
+            "title": "Versao Fiscow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "colunas",
+          "fluxo_id",
+          "fluxo_nome",
+          "gerada_em",
+          "origens",
+          "passos",
+          "run_id",
+          "versao_fiscow"
+        ],
+        "title": "RotaTratamento",
+        "type": "object"
+      },
+      "RunFlowRequest": {
+        "description": "Requisição de execução determinística de um grafo.",
+        "properties": {
+          "brand_theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "graph": {
+            "$ref": "#/components/schemas/GraphDefinition"
+          },
+          "lake_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Dir"
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "title": "RunFlowRequest",
+        "type": "object"
+      },
+      "RunFlowResponse": {
+        "description": "Resposta completa da execução de um fluxo.",
+        "properties": {
+          "dossier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "executed_at": {
+            "title": "Executed At",
+            "type": "string"
+          },
+          "execution_order": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Execution Order",
+            "type": "array"
+          },
+          "graph_id": {
+            "title": "Graph Id",
+            "type": "string"
+          },
+          "graph_name": {
+            "title": "Graph Name",
+            "type": "string"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nodes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NodeExecutionSummary"
+            },
+            "title": "Nodes",
+            "type": "object"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "executed_at",
+          "execution_order",
+          "graph_id",
+          "graph_name",
+          "nodes",
+          "run_id"
+        ],
+        "title": "RunFlowResponse",
+        "type": "object"
+      },
+      "RunLakeQueryRequest": {
+        "description": "Requisição para executar SQL somente-leitura diretamente sobre o Data Lake Parquet.",
+        "properties": {
+          "lake_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Dir"
+          },
+          "limit": {
+            "default": 200,
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "sql": {
+            "minLength": 1,
+            "title": "Sql",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "title": "RunLakeQueryRequest",
+        "type": "object"
+      },
+      "RunLakeQueryResponse": {
+        "description": "Resultado de uma consulta SQL executada no Data Lake.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "lake_dir": {
+            "title": "Lake Dir",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "columns",
+          "duration_ms",
+          "lake_dir",
+          "row_count",
+          "rows",
+          "truncated"
+        ],
+        "title": "RunLakeQueryResponse",
+        "type": "object"
+      },
+      "RunManifest": {
+        "description": "Manifesto de execução (Constituição Art. I §3; Spec 0016, B-252).\n\nPermite refazer a análise e provar que o resultado veio destes arquivos, deste fluxo, destas\nregras e desta versão do Fiscow.",
+        "properties": {
+          "ambiente": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Ambiente",
+            "type": "object"
+          },
+          "entradas": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestInput"
+            },
+            "title": "Entradas",
+            "type": "array"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestStep"
+            },
+            "title": "Etapas",
+            "type": "array"
+          },
+          "executado_em": {
+            "title": "Executado Em",
+            "type": "string"
+          },
+          "fiscow_versao": {
+            "title": "Fiscow Versao",
+            "type": "string"
+          },
+          "grafo": {
+            "additionalProperties": true,
+            "title": "Grafo",
+            "type": "object"
+          },
+          "grafo_sha256": {
+            "title": "Grafo Sha256",
+            "type": "string"
+          },
+          "manifesto_versao": {
+            "default": 1,
+            "title": "Manifesto Versao",
+            "type": "integer"
+          },
+          "ordem_execucao": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ordem Execucao",
+            "type": "array"
+          },
+          "pacotes_regras": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestRulePack"
+            },
+            "title": "Pacotes Regras",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ambiente",
+          "entradas",
+          "etapas",
+          "executado_em",
+          "fiscow_versao",
+          "grafo",
+          "grafo_sha256",
+          "ordem_execucao",
+          "pacotes_regras",
+          "run_id",
+          "schema_version"
+        ],
+        "title": "RunManifest",
+        "type": "object"
+      },
+      "SaveQueryRequest": {
+        "description": "Requisição para salvar ou atualizar uma consulta compartilhável no Data Lake.",
+        "properties": {
+          "autor": {
+            "default": "Equipe Fiscal",
+            "title": "Autor",
+            "type": "string"
+          },
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "empresa_ref": {
+            "default": "",
+            "title": "Empresa Ref",
+            "type": "string"
+          },
+          "lake_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lake Dir"
+          },
+          "query_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Id"
+          },
+          "sql": {
+            "minLength": 1,
+            "title": "Sql",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "titulo": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql",
+          "tags",
+          "titulo"
+        ],
+        "title": "SaveQueryRequest",
+        "type": "object"
+      },
+      "SavedQuery": {
+        "description": "Consulta SQL DuckDB salva e compartilhável entre usuários do mesmo Data Lake.",
+        "properties": {
+          "autor": {
+            "default": "Equipe Fiscal",
+            "title": "Autor",
+            "type": "string"
+          },
+          "created_at": {
+            "default": "",
+            "title": "Created At",
+            "type": "string"
+          },
+          "descricao": {
+            "default": "",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "empresa_ref": {
+            "default": "",
+            "title": "Empresa Ref",
+            "type": "string"
+          },
+          "query_id": {
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Query Id",
+            "type": "string"
+          },
+          "sql": {
+            "minLength": 1,
+            "title": "Sql",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "titulo": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Titulo",
+            "type": "string"
+          },
+          "updated_at": {
+            "default": "",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_id",
+          "sql",
+          "tags",
+          "titulo"
+        ],
+        "title": "SavedQuery",
+        "type": "object"
+      },
+      "SpedAlert": {
+        "description": "Alerta estrutural encontrado no arquivo, com explicação em linguagem simples.",
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "explicacao": {
+            "title": "Explicacao",
+            "type": "string"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          },
+          "reg": {
+            "title": "Reg",
+            "type": "string"
+          },
+          "severidade": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severidade",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "explicacao",
+          "linha",
+          "reg",
+          "severidade",
+          "titulo"
+        ],
+        "title": "SpedAlert",
+        "type": "object"
+      },
+      "SpedBlockSummary": {
+        "description": "Cartão do \"Mapa do arquivo\": um bloco com contagens em linguagem natural.",
+        "properties": {
+          "alertas": {
+            "title": "Alertas",
+            "type": "integer"
+          },
+          "bloco": {
+            "title": "Bloco",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "frase": {
+            "title": "Frase",
+            "type": "string"
+          },
+          "linha_abertura": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha Abertura"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "registros": {
+            "items": {
+              "$ref": "#/components/schemas/SpedRegisterCount"
+            },
+            "title": "Registros",
+            "type": "array"
+          },
+          "total_linhas": {
+            "title": "Total Linhas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alertas",
+          "bloco",
+          "descricao",
+          "frase",
+          "nome",
+          "registros",
+          "total_linhas"
+        ],
+        "title": "SpedBlockSummary",
+        "type": "object"
+      },
+      "SpedFieldValue": {
+        "description": "Um campo da Ficha do registro: nome oficial, nome amigável, explicação e valor.",
+        "properties": {
+          "explicacao": {
+            "default": "",
+            "title": "Explicacao",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "pessoal": {
+            "default": false,
+            "title": "Pessoal",
+            "type": "boolean"
+          },
+          "posicao": {
+            "title": "Posicao",
+            "type": "integer"
+          },
+          "significado": {
+            "default": "",
+            "title": "Significado",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "valor_bruto": {
+            "title": "Valor Bruto",
+            "type": "string"
+          },
+          "valor_formatado": {
+            "title": "Valor Formatado",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "posicao",
+          "titulo",
+          "valor_bruto",
+          "valor_formatado"
+        ],
+        "title": "SpedFieldValue",
+        "type": "object"
+      },
+      "SpedFileSummary": {
+        "description": "Resultado da abertura de um arquivo SPED no Explorador.",
+        "properties": {
+          "alertas_por_codigo": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Alertas Por Codigo",
+            "type": "object"
+          },
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "blocos": {
+            "items": {
+              "$ref": "#/components/schemas/SpedBlockSummary"
+            },
+            "title": "Blocos",
+            "type": "array"
+          },
+          "cnpj": {
+            "default": "",
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "cod_ver": {
+            "default": "",
+            "title": "Cod Ver",
+            "type": "string"
+          },
+          "empresa": {
+            "default": "",
+            "title": "Empresa",
+            "type": "string"
+          },
+          "layout_nome": {
+            "title": "Layout Nome",
+            "type": "string"
+          },
+          "layout_versao": {
+            "title": "Layout Versao",
+            "type": "string"
+          },
+          "periodo_fim": {
+            "default": "",
+            "title": "Periodo Fim",
+            "type": "string"
+          },
+          "periodo_inicio": {
+            "default": "",
+            "title": "Periodo Inicio",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "sped": {
+            "default": "efd_icms_ipi",
+            "title": "Sped",
+            "type": "string"
+          },
+          "sped_id": {
+            "title": "Sped Id",
+            "type": "string"
+          },
+          "total_alertas": {
+            "title": "Total Alertas",
+            "type": "integer"
+          },
+          "total_linhas": {
+            "title": "Total Linhas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alertas_por_codigo",
+          "arquivo",
+          "blocos",
+          "layout_nome",
+          "layout_versao",
+          "sha256",
+          "sped_id",
+          "total_alertas",
+          "total_linhas"
+        ],
+        "title": "SpedFileSummary",
+        "type": "object"
+      },
+      "SpedOpenRequest": {
+        "properties": {
+          "source_path": {
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_path"
+        ],
+        "title": "SpedOpenRequest",
+        "type": "object"
+      },
+      "SpedRecordDetail": {
+        "description": "Ficha completa de um registro.",
+        "properties": {
+          "alertas": {
+            "items": {
+              "$ref": "#/components/schemas/SpedAlert"
+            },
+            "title": "Alertas",
+            "type": "array"
+          },
+          "bloco": {
+            "title": "Bloco",
+            "type": "string"
+          },
+          "caminho": {
+            "items": {
+              "$ref": "#/components/schemas/SpedTreeNode"
+            },
+            "title": "Caminho",
+            "type": "array"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/SpedFieldValue"
+            },
+            "title": "Campos",
+            "type": "array"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          },
+          "linha_bruta": {
+            "title": "Linha Bruta",
+            "type": "string"
+          },
+          "mapeado": {
+            "title": "Mapeado",
+            "type": "boolean"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "reg": {
+            "title": "Reg",
+            "type": "string"
+          },
+          "sped_id": {
+            "title": "Sped Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alertas",
+          "bloco",
+          "caminho",
+          "campos",
+          "descricao",
+          "linha",
+          "linha_bruta",
+          "mapeado",
+          "nivel",
+          "nome",
+          "reg",
+          "sped_id"
+        ],
+        "title": "SpedRecordDetail",
+        "type": "object"
+      },
+      "SpedRegisterCount": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "reg": {
+            "title": "Reg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "quantidade",
+          "reg"
+        ],
+        "title": "SpedRegisterCount",
+        "type": "object"
+      },
+      "SpedSearchHit": {
+        "properties": {
+          "caminho": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Caminho",
+            "type": "array"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          },
+          "reg": {
+            "title": "Reg",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caminho",
+          "linha",
+          "reg",
+          "rotulo"
+        ],
+        "title": "SpedSearchHit",
+        "type": "object"
+      },
+      "SpedSearchResult": {
+        "properties": {
+          "consulta": {
+            "title": "Consulta",
+            "type": "string"
+          },
+          "resultados": {
+            "items": {
+              "$ref": "#/components/schemas/SpedSearchHit"
+            },
+            "title": "Resultados",
+            "type": "array"
+          },
+          "sped_id": {
+            "title": "Sped Id",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "consulta",
+          "resultados",
+          "sped_id",
+          "total"
+        ],
+        "title": "SpedSearchResult",
+        "type": "object"
+      },
+      "SpedTreeNode": {
+        "description": "Um nó da árvore pai → filho.",
+        "properties": {
+          "alertas": {
+            "title": "Alertas",
+            "type": "integer"
+          },
+          "alertas_abaixo": {
+            "title": "Alertas Abaixo",
+            "type": "integer"
+          },
+          "filhos": {
+            "title": "Filhos",
+            "type": "integer"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          },
+          "linha_pai": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha Pai"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "reg": {
+            "title": "Reg",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alertas",
+          "alertas_abaixo",
+          "filhos",
+          "linha",
+          "linha_pai",
+          "nivel",
+          "nome",
+          "reg",
+          "rotulo"
+        ],
+        "title": "SpedTreeNode",
+        "type": "object"
+      },
+      "SpedTreePage": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "nos": {
+            "items": {
+              "$ref": "#/components/schemas/SpedTreeNode"
+            },
+            "title": "Nos",
+            "type": "array"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "pai": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pai"
+          },
+          "sped_id": {
+            "title": "Sped Id",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "nos",
+          "offset",
+          "pai",
+          "sped_id",
+          "total"
+        ],
+        "title": "SpedTreePage",
+        "type": "object"
+      },
+      "SpedUploadResponse": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "source_path": {
+            "title": "Source Path",
+            "type": "string"
+          },
+          "tamanho_bytes": {
+            "title": "Tamanho Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "arquivo",
+          "source_path",
+          "tamanho_bytes"
+        ],
+        "title": "SpedUploadResponse",
+        "type": "object"
+      },
+      "SqliteColumn": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "SqliteColumn",
+        "type": "object"
+      },
+      "SqliteInspectRequest": {
+        "properties": {
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "SqliteInspectRequest",
+        "type": "object"
+      },
+      "SqliteInspectResponse": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "tabelas": {
+            "items": {
+              "$ref": "#/components/schemas/SqliteTable"
+            },
+            "title": "Tabelas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "arquivo",
+          "tabelas"
+        ],
+        "title": "SqliteInspectResponse",
+        "type": "object"
+      },
+      "SqliteTable": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/SqliteColumn"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "colunas",
+          "linhas",
+          "nome",
+          "tipo"
+        ],
+        "title": "SqliteTable",
+        "type": "object"
+      },
+      "StatusTokens": {
+        "description": "Tokens semânticos de auditoria, independentes da paleta de marca.",
+        "properties": {
+          "approved": {
+            "default": "#157347",
+            "title": "Approved",
+            "type": "string"
+          },
+          "approvedBg": {
+            "default": "#E8F7EF",
+            "title": "Approvedbg",
+            "type": "string"
+          },
+          "excluded": {
+            "default": "#B42318",
+            "title": "Excluded",
+            "type": "string"
+          },
+          "excludedBg": {
+            "default": "#FEECEB",
+            "title": "Excludedbg",
+            "type": "string"
+          },
+          "warning": {
+            "default": "#9A5B00",
+            "title": "Warning",
+            "type": "string"
+          },
+          "warningBg": {
+            "default": "#FFF4DE",
+            "title": "Warningbg",
+            "type": "string"
+          }
+        },
+        "title": "StatusTokens",
+        "type": "object"
+      },
+      "ToolValidateRequest": {
+        "properties": {
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaInfo"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "node_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Node Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "colunas",
+          "config",
+          "node_type"
+        ],
+        "title": "ToolValidateRequest",
+        "type": "object"
+      },
+      "UploadBatchResponse": {
+        "description": "Resposta do upload local de arquivos XML de NF-e.",
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "files_count": {
+            "title": "Files Count",
+            "type": "integer"
+          },
+          "source_dir": {
+            "title": "Source Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "files",
+          "files_count",
+          "source_dir"
+        ],
+        "title": "UploadBatchResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "API local do Fiscow — Tax Analytics brasileiro open source, 100% determinístico, baseado em Polars + DuckDB e marca white-label modular.",
+    "title": "Fiscow API"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/app/ready": {
+      "post": {
+        "description": "A interface terminou de carregar (usado pela tela de inicialização do desktop).",
+        "operationId": "app_ready_api_app_ready_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response App Ready Api App Ready Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "App Ready",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/brand/assets/{variant}": {
+      "get": {
+        "description": "Serve os arquivos locais de logotipo configurados em brand.config.json.",
+        "operationId": "get_brand_asset_api_brand_assets__variant__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "enum": [
+                "full",
+                "compact"
+              ],
+              "title": "Variant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Brand Asset",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/brand/default": {
+      "get": {
+        "description": "Retorna a configuração de marca definida pelo desenvolvedor em brand.config.json.",
+        "operationId": "get_default_brand_config_api_brand_default_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandConfigFile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Default Brand Config",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/database/sqlite/inspect": {
+      "post": {
+        "description": "Conecta (somente leitura) a um banco SQLite e lista tabelas, colunas e linhas.",
+        "operationId": "inspect_sqlite_database_api_database_sqlite_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqliteInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqliteInspectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Sqlite Database",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/dossier/secoes": {
+      "get": {
+        "description": "Seções que o Dossiê produz e que o usuário pode incluir ou não (Spec 0008, H9).",
+        "operationId": "list_dossier_sections_api_dossier_secoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DossierSection"
+                  },
+                  "title": "Response List Dossier Sections Api Dossier Secoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Dossier Sections",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/flows/default": {
+      "get": {
+        "description": "Retorna o fluxo didático de exemplo pré-conectado com os 4 nós do MVP.",
+        "operationId": "get_default_flow_api_flows_default_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphDefinition"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Default Flow",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/flows/migrate": {
+      "post": {
+        "description": "Converte um fluxo salvo (.fiscow.json) para o formato atual e explica o que mudou.",
+        "operationId": "migrate_flow_api_flows_migrate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrateFlowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Migrate Flow",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/flows/run": {
+      "post": {
+        "description": "Executa um grafo DAG de forma determinística e persiste a Trilha de Exclusões no DuckDB.",
+        "operationId": "run_flow_api_flows_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunFlowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunFlowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Flow",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/guias": {
+      "get": {
+        "description": "Cartões da visão geral: um por SPED, com blocos e totais.",
+        "operationId": "list_guias_api_guias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuiaResumo"
+                  },
+                  "title": "Response List Guias Api Guias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Guias",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/atualizacoes": {
+      "get": {
+        "description": "Consulta o Portal SPED (só quando o usuário pede) e compara com a versão em uso.",
+        "operationId": "verificar_atualizacoes_api_guias_atualizacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuiaAtualizacao"
+                  },
+                  "title": "Response Verificar Atualizacoes Api Guias Atualizacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Verificar Atualizacoes",
+        "tags": [
+          "guias"
+        ]
+      },
+      "post": {
+        "operationId": "iniciar_atualizacao_api_guias_atualizacoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuiaUpdateJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Iniciar Atualizacao",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/atualizacoes/{job_id}": {
+      "get": {
+        "operationId": "progresso_atualizacao_api_guias_atualizacoes__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuiaUpdateJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Progresso Atualizacao",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/{sped}/atualizacao": {
+      "delete": {
+        "operationId": "restaurar_guia_embutido_api_guias__sped__atualizacao_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Restaurar Guia Embutido Api Guias  Sped  Atualizacao Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restaurar Guia Embutido",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/{sped}/registros": {
+      "get": {
+        "operationId": "list_registros_api_guias__sped__registros_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 80,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuiaRegistroResumo"
+                  },
+                  "title": "Response List Registros Api Guias  Sped  Registros Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Registros",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/{sped}/registros/{codigo}": {
+      "get": {
+        "description": "Registro completo: descrição oficial, campos e regras com o estado atual (editado ou não).",
+        "operationId": "get_registro_api_guias__sped__registros__codigo__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "title": "Codigo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuiaRegistro"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Registro",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/guias/{sped}/regras": {
+      "delete": {
+        "operationId": "restore_regras_api_guias__sped__regras_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Restore Regras Api Guias  Sped  Regras Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Regras",
+        "tags": [
+          "guias"
+        ]
+      },
+      "get": {
+        "operationId": "list_regras_api_guias__sped__regras_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "registro",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Registro"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuiaRegra"
+                  },
+                  "title": "Response List Regras Api Guias  Sped  Regras Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Regras",
+        "tags": [
+          "guias"
+        ]
+      },
+      "put": {
+        "description": "Salva edições (ativa, severidade, tolerância). Valem na próxima abertura do arquivo.",
+        "operationId": "edit_regras_api_guias__sped__regras_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped",
+            "required": true,
+            "schema": {
+              "title": "Sped",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegrasEdicaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GuiaRegra"
+                  },
+                  "title": "Response Edit Regras Api Guias  Sped  Regras Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Regras",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Verificação simples de disponibilidade da API local.",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Check Api Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/catalog": {
+      "get": {
+        "description": "Lista tabelas Parquet e consultas SQL compartilhadas no Data Lake.",
+        "operationId": "get_lake_catalog_api_lake_catalog_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lake_dir",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lake Dir"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LakeCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Lake Catalog",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/queries": {
+      "post": {
+        "description": "Salva uma consulta SQL compartilhável (.query.json) no Data Lake da empresa.",
+        "operationId": "save_lake_query_api_lake_queries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedQuery"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Lake Query",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/queries/run": {
+      "post": {
+        "description": "Executa uma consulta SQL DuckDB somente-leitura diretamente sobre os Parquets do Lake.",
+        "operationId": "run_lake_query_api_lake_queries_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunLakeQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunLakeQueryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Lake Query",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/queries/{query_id}": {
+      "delete": {
+        "description": "Exclui uma consulta salva do Data Lake.",
+        "operationId": "remove_lake_query_api_lake_queries__query_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_id",
+            "required": true,
+            "schema": {
+              "title": "Query Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lake_dir",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lake Dir"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Remove Lake Query Api Lake Queries  Query Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Lake Query",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/tables/publish": {
+      "post": {
+        "description": "Publica o resultado (aprovados ou excluídos) de um nó como Parquet no Data Lake.",
+        "operationId": "publish_table_to_lake_api_lake_tables_publish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishLakeTableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LakeTableInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Table To Lake",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/tables/{table_name}": {
+      "delete": {
+        "description": "Remove uma tabela Parquet publicada do Data Lake.",
+        "operationId": "remove_lake_table_api_lake_tables__table_name__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "table_name",
+            "required": true,
+            "schema": {
+              "title": "Table Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lake_dir",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lake Dir"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Remove Lake Table Api Lake Tables  Table Name  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Lake Table",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/lake/tables/{table_name}/rota": {
+      "get": {
+        "description": "Rota de tratamento de uma tabela tratada do Data Lake (Spec 0005).",
+        "operationId": "get_table_route_api_lake_tables__table_name__rota_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "table_name",
+            "required": true,
+            "schema": {
+              "title": "Table Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lake_dir",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lake Dir"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotaTratamento"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Table Route",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/profile/detect": {
+      "post": {
+        "description": "Detecta automaticamente dados objetivos da empresa a partir dos XMLs de NF-e.",
+        "operationId": "detect_profile_api_profile_detect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detect Profile",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/rules-packs": {
+      "get": {
+        "description": "Lista todos os pacotes declarativos YAML disponíveis em rules_packs/.",
+        "operationId": "get_rules_packs_api_rules_packs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LegalRulePack"
+                  },
+                  "title": "Response Get Rules Packs Api Rules Packs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Rules Packs",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/rules-packs/{pack_id}": {
+      "delete": {
+        "description": "Descarta a edição do usuário e volta ao pacote original.",
+        "operationId": "restore_pack_api_rules_packs__pack_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Restore Pack Api Rules Packs  Pack Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Pack",
+        "tags": [
+          "guias"
+        ]
+      },
+      "put": {
+        "description": "Valida e salva a versão do usuário. O pacote original nunca é sobrescrito.",
+        "operationId": "save_pack_api_rules_packs__pack_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalRulePack"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalRulePack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Pack",
+        "tags": [
+          "guias"
+        ]
+      }
+    },
+    "/api/runs/{run_id}": {
+      "delete": {
+        "description": "Apaga os dados de uma análise: banco da execução e lotes de XML enviados (LGPD).",
+        "operationId": "delete_run_api_runs__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Delete Run Api Runs  Run Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Run",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/dossier": {
+      "post": {
+        "description": "Recompila o Dossiê (HTML + Markdown) de uma execução existente aplicando o tema ativo.",
+        "operationId": "regenerate_dossier_api_runs__run_id__dossier_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regenerate Dossier",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/dossier/pdf": {
+      "post": {
+        "description": "Dossiê em PDF: regenerado a partir da execução e impresso pelo Edge local (sem rede).",
+        "operationId": "dossier_pdf_api_runs__run_id__dossier_pdf_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dossier Pdf",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/lineage": {
+      "get": {
+        "description": "\"De onde veio?\": o caminho de um registro pelas caixas do fluxo (Spec 0003, H4).",
+        "operationId": "get_lineage_api_runs__run_id__lineage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "chave_nfe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chave Nfe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "n_item",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "N Item"
+            }
+          },
+          {
+            "in": "query",
+            "name": "arquivo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Arquivo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "linha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Lineage",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/manifest": {
+      "get": {
+        "description": "Manifesto da execução: hashes das entradas, versões, pacotes e grafo (Spec 0016).",
+        "operationId": "get_run_manifest_api_runs__run_id__manifest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunManifest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run Manifest",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/nodes/{node_id}/exclusion-reasons": {
+      "get": {
+        "description": "Excluídos agrupados por motivo, para o funil de aprovação (Spec 0003, H5).",
+        "operationId": "get_exclusion_reasons_api_runs__run_id__nodes__node_id__exclusion_reasons_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExclusionReason"
+                  },
+                  "title": "Response Get Exclusion Reasons Api Runs  Run Id  Nodes  Node Id  Exclusion Reasons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Exclusion Reasons",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/nodes/{node_id}/export-csv": {
+      "get": {
+        "description": "Exporta os registros de um nó em CSV UTF-8 com BOM (compatível com Excel PT-BR).",
+        "operationId": "export_node_csv_api_runs__run_id__nodes__node_id__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "approved",
+              "enum": [
+                "approved",
+                "excluded"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "delimiter",
+            "required": false,
+            "schema": {
+              "default": ";",
+              "enum": [
+                ";",
+                ","
+              ],
+              "title": "Delimiter",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reveal_personal",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reveal Personal",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Node Csv",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/nodes/{node_id}/input-schema": {
+      "get": {
+        "description": "Colunas que chegaram à ferramenta na última execução (lê só o esquema, não os dados).",
+        "operationId": "tool_input_schema_from_run_api_runs__run_id__nodes__node_id__input_schema_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parents",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "Parents",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsquemaEntrada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tool Input Schema From Run",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/nodes/{node_id}/records": {
+      "get": {
+        "description": "Consulta paginada de registros aprovados ou excluídos direto no DuckDB da sessão.",
+        "operationId": "inspect_node_records_api_runs__run_id__nodes__node_id__records_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "approved",
+              "enum": [
+                "approved",
+                "excluded"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reveal_personal",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reveal Personal",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditInspectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Node Records",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/sources/inspect": {
+      "get": {
+        "description": "Verifica rapidamente quantos arquivos XML existem em uma pasta local ou lote enviado.",
+        "operationId": "inspect_source_directory_api_sources_inspect_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source_dir",
+            "required": false,
+            "schema": {
+              "default": "fixtures/nfe",
+              "title": "Source Dir",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryInspectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Source Directory",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/sped/open": {
+      "post": {
+        "description": "Processa o arquivo (ou reaproveita o processamento anterior) e devolve o Mapa.",
+        "operationId": "open_sped_api_sped_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpedOpenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedFileSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Sped",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/sped/{sped_id}/alerts": {
+      "get": {
+        "operationId": "get_alerts_api_sped__sped_id__alerts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped_id",
+            "required": true,
+            "schema": {
+              "title": "Sped Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpedAlert"
+                  },
+                  "title": "Response Get Alerts Api Sped  Sped Id  Alerts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Alerts",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/sped/{sped_id}/nodes": {
+      "get": {
+        "description": "Filhos diretos de uma linha (ou as raízes, sem `parent`), paginados.",
+        "operationId": "get_children_api_sped__sped_id__nodes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped_id",
+            "required": true,
+            "schema": {
+              "title": "Sped Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedTreePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Children",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/sped/{sped_id}/records/{linha}": {
+      "get": {
+        "description": "Ficha do registro: campos explicados, caminho até a raiz, linha original e alertas.",
+        "operationId": "get_record_api_sped__sped_id__records__linha__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped_id",
+            "required": true,
+            "schema": {
+              "title": "Sped Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linha",
+            "required": true,
+            "schema": {
+              "title": "Linha",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reveal_personal",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reveal Personal",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedRecordDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Record",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/sped/{sped_id}/search": {
+      "get": {
+        "description": "Busca por registro (C170), número de linha (\"linha 15234\"), chave ou texto.",
+        "operationId": "search_api_sped__sped_id__search_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped_id",
+            "required": true,
+            "schema": {
+              "title": "Sped Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedSearchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/sped/{sped_id}/summary": {
+      "get": {
+        "operationId": "get_summary_api_sped__sped_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sped_id",
+            "required": true,
+            "schema": {
+              "title": "Sped Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedFileSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Summary",
+        "tags": [
+          "sped"
+        ]
+      }
+    },
+    "/api/tools/formula/funcoes": {
+      "get": {
+        "description": "Funções disponíveis na ferramenta Fórmula, para o editor.",
+        "operationId": "formula_functions_api_tools_formula_funcoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FuncaoFormula"
+                  },
+                  "title": "Response Formula Functions Api Tools Formula Funcoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Formula Functions",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/tools/input-schema": {
+      "post": {
+        "description": "Colunas que chegam à ferramenta, executando só as etapas anteriores (pasta temporária).",
+        "operationId": "tool_input_schema_api_tools_input_schema_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputSchemaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsquemaEntrada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tool Input Schema",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/tools/validate": {
+      "post": {
+        "description": "Confere a configuração de uma ferramenta com as colunas que chegam a ela.",
+        "operationId": "tool_validate_api_tools_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Tool Validate Api Tools Validate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tool Validate",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/uploads/nfe": {
+      "post": {
+        "description": "Recebe arquivos XML de NF-e do computador do usuário e cria um lote local isolado.",
+        "operationId": "upload_nfe_xmls_api_uploads_nfe_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_nfe_xmls_api_uploads_nfe_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadBatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Nfe Xmls",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/uploads/sped": {
+      "post": {
+        "description": "Recebe um arquivo SPED (.txt) em streaming e guarda em um lote local isolado.",
+        "operationId": "upload_sped_api_uploads_sped_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_sped_api_uploads_sped_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpedUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Sped",
+        "tags": [
+          "sped"
+        ]
+      }
+    }
+  }
+}

@@ -20,6 +20,7 @@ const regra: GuiaRegra = {
   valores: [],
   filho: 'C170',
   campo_filho: 'VL_ITEM',
+  ignorar_cod_sit: [],
   registro_ref: '',
   campo_ref: '',
   origem: 'guia',

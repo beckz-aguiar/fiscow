@@ -1,6 +1,6 @@
 # Spec 0016: Habilitadores da 0.3 (formato do fluxo, plugins, portas, Unir tabelas e manifesto)
 
-- **Status:** Implementada (branch `feat/0.2.5-habilitadores`) · **Data:** 2026-11-30
+- **Status:** Implementada (v0.2.5) · **Data:** 2026-11-30
 - **Origem:** [`backlog.md`](../../backlog.md), itens B-251 a B-255 da 0.2.5, aprovados pelo usuário.
   Absorve a mudança 0010 ("nós como plugins").
 - **Prioridade:** P1 (destrava Join, Union, Conciliação, cache, salvamento automático e lote).
@@ -64,13 +64,26 @@
   ferramentas (tempo por etapa e pico de memória). Um teste roda o script numa base pequena.
 - Teste de ponta a ponta pela API: abrir arquivo antigo → executar → manifesto → CSV → apagar.
 
+### H6: Tipos do frontend gerados do OpenAPI (B-256, aprovado pelo usuário)
+- `scripts/export_openapi.py` grava o contrato em `frontend/openapi.json` (versionado, sem a versão
+  do app, para só mudar quando o contrato mudar); `npm run gen:types` gera `src/types/api.gen.ts`
+  com `openapi-typescript` 7.13.0 (dependência de desenvolvimento, versão fixa).
+- `src/types/fiscow.ts` virou apelidos dos tipos gerados (de ~690 para ~190 linhas); só a ponte do
+  desktop (pywebview), que não é HTTP, continua escrita à mão.
+- O contrato marca como obrigatórios os campos com `default_factory`, que o backend sempre devolve
+  (`app/api/contract.py`); rotas que devolviam `dict` sem tipo ganharam modelos (`GuiaAtualizacao`,
+  `GuiaUpdateJob`, `FuncaoFormula`) e `ColunaInfo.tipo`/`EsquemaEntrada.origem` viraram `Literal`.
+- O CI falha se `openapi.json` ou `api.gen.ts` estiverem defasados; um teste do backend faz a mesma
+  conferência localmente.
+
 ## Constitution Check
 - Art. I §3 (manifesto): ✅ implementado.
 - Art. II (privacidade): ✅ manifesto sem caminhos nem conteúdo; apagado com a execução.
 - Art. IV §1 (`domain/` sem I/O): ✅ migrações puras sobre dicionários.
 - Art. IV §2 (nós como plugins): 🟡 sem `if/elif` central; módulos agrupados por categoria e protocolo
   só com `executar` (ver ADR 0001).
-- Art. IV §5 (tipos do OpenAPI) e §6 (tamanho de componentes): ⏳ decisão pendente (B-256).
+- Art. IV §5 (tipos gerados do OpenAPI): ✅ ver H6. §6 (tamanho de componentes): ⏳ continua como
+  alerta de revisão (`App.tsx`, `NodeConfigPanel`, `DataPreviewDrawer` seguem grandes).
 - Art. VII (didática): ✅ verbetes "Unir tabelas" e "Manifesto da execução".
 
 ## Medições

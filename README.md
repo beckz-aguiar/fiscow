@@ -35,11 +35,11 @@ Requisitos: Windows 10/11 64 bits com Microsoft Edge WebView2 (já incluso no Wi
 
 O **Fiscow** é um aplicativo desktop visual para construir, executar, compartilhar e documentar trilhas de revisão tributária no Brasil. Todas as transformações usam álgebra relacional e SQL puro sobre **Polars** e **DuckDB**, garantindo reprodutibilidade absoluta e rastreabilidade linha a linha. Nada de IA, rede ou aleatoriedade no caminho de cálculo.
 
-### Principais recursos (v0.2.4)
+### Principais recursos (v0.2.5)
 
 - **Estúdio visual com Ferramentas:** monte o fluxo ligando ferramentas no canvas. A barra **Ferramentas** organiza tudo por categoria (recolhíveis), com busca ("Buscar ferramenta...") e dicas ao passar o mouse.
   - **Entrada de dados:** *Notas fiscais (XML)* com **check-up de integridade** automático (duplicidades, canceladas/denegadas, divergência entre cabeçalho e itens, lacunas de numeração); *Arquivo SPED* (EFD ICMS/IPI e EFD-Contribuições, reconhecidos sozinhos), que entrega a tabela de um registro; *Banco de dados* (**SQLite**, somente leitura).
-  - **Preparação:** *Selecionar colunas* (manter, remover, reordenar, renomear e trocar tipo sem perder valores) e *Limpeza de dados* (espaços, maiúsculas, substituições, vazios, linhas vazias e duplicadas; o que sai vai para os Excluídos com o motivo).
+  - **Preparação:** *Unir tabelas* (junta duas ou mais tabelas pelo nome das colunas), *Selecionar colunas* (manter, remover, reordenar, renomear e trocar tipo sem perder valores) e *Limpeza de dados* (espaços, maiúsculas, substituições, vazios, linhas vazias e duplicadas; o que sai vai para os Excluídos com o motivo).
   - **Organização:** *Filtro* auditável, com condições **E/OU** e operadores conforme o tipo da coluna; *Ordenar* por vários critérios.
   - **Fórmulas:** *Fórmula* no estilo de planilha em português (`SE([v_prod] > 1000; "Alto"; "Normal")`), com analisador próprio, sem `eval`; *Consulta SQL* DuckDB somente leitura (modo Especialista, em sandbox).
   - **Análise:** *Agregação* com agrupamento livre e cálculos configuráveis (soma, contagem, média, mínimo, máximo) ou os totais padrão das notas; *Ranking* geral ou por grupo, com o tratamento de empates à escolha.
@@ -47,6 +47,7 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
   - **Saída e relatórios:** *Tabela tratada* no Data Lake (com a rota de tratamento), *Planilha CSV* pronta para o Excel em português e *Dossiê*.
   - **Configuração padronizada:** cada ferramenta mostra as colunas reais que chegam a ela, edita num rascunho com **Aplicar/Cancelar**, valida antes de gravar sem perder a configuração válida e exibe o selo **Configurar** quando falta algo.
 - **Vários fluxos em guias:** abra quantos fluxos quiser no Estúdio; cada guia guarda o próprio grafo, resultados, Dossiê e desfazer. Atalhos de teclado (Ctrl+Z/Y, Ctrl+C/X/V, Ctrl+D, Ctrl+S, Delete).
+- **Manifesto da execução:** cada análise registra o SHA-256 de cada arquivo lido, a versão e o hash de cada pacote de regras, o fluxo e a versão do Fiscow (Menu → Baixar manifesto da execução). Fluxos salvos têm versão do formato e são atualizados ao abrir.
 - **Trilha de auditoria:** nada é apagado em silêncio. Cada etapa grava **Resultantes** e **Excluídos** (com `motivo_exclusao`), o funil mostra quanto seguiu e por quê, e o painel **Entender esta linha** mostra de onde o registro veio e como o imposto foi calculado.
 - **Explorador SPED:** abre arquivos da EFD ICMS/IPI, EFD-Contribuições, ECD e ECF com mapa do arquivo, árvore pai → filho, ficha do registro, busca e validações estruturais.
 - **Guias SPED (consulta didática):**
@@ -216,6 +217,14 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Os tipos TypeScript do contrato com o backend são **gerados do OpenAPI** (não edite
+`src/types/api.gen.ts`). Depois de mudar um modelo ou rota da API:
+```powershell
+cd backend; .\.venv\Scripts\python.exe ..\scripts\export_openapi.py   # atualiza frontend/openapi.json
+cd ..\frontend; npm run gen:types                                      # regenera src/types/api.gen.ts
+```
+O CI falha se algum dos dois estiver defasado.
 
 Ou para abrir em **janela desktop nativa** localmente após `npm run build` em `frontend/`:
 ```powershell

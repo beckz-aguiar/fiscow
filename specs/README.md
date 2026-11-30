@@ -84,7 +84,7 @@ specs/
 | 0013 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
 | [0014](changes/0014-guia-reforma-tributaria/spec.md) | Aba "Reforma Tributária" nos Guias SPED (CBS, IBS, IS, linha do tempo e 2027) | P2 | Implementada (arquivos da v0.2.3 atualizados) |
 | [0015](changes/0015-conferencia-honesta/spec.md) | Conferência honesta (dados insuficientes, vigência aplicada, fonte obrigatória), CSV seguro, tabela com aviso de amostra e CNPJ alfanumérico | **P0** | Implementada (v0.2.4) |
-| [0016](changes/0016-habilitadores/spec.md) | Formato do fluxo versionado com migração, etapas como plugins, portas nomeadas, Unir tabelas, manifesto de execução e benchmark | P1 | Implementada (v0.2.5, não lançada) |
+| [0016](changes/0016-habilitadores/spec.md) | Formato do fluxo versionado com migração, etapas como plugins, portas nomeadas, Unir tabelas, manifesto de execução e benchmark | P1 | Implementada (v0.2.5) |
 
 O backlog priorizado, o roadmap por versão e o estado atual ficam em [`backlog.md`](backlog.md); a
 visão de produto, em [`PRODUCT_SPECIFICATION.md`](../PRODUCT_SPECIFICATION.md).

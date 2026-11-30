@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-11-30
-- **Versão publicada:** 0.2.4 (Spec 0015) · **Em andamento:** 0.2.5 (Spec 0016)
+- **Versão publicada:** 0.2.5 (Spec 0016) · **Próxima:** 0.3 (produtividade analítica)
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -43,7 +43,7 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-253 | Nós como plugins (registro único no lugar do `if/elif`) — mudança 0010 | — | Feito (desvio parcial no [ADR 0001](adr/0001-registro-de-etapas.md)) |
 | B-254 | Ligações com portas nomeadas (entrada esquerda/direita) | 15, 16 | Feito no motor; interface junto com o Join |
 | B-255 | Testes ponta a ponta e benchmark com dados sintéticos no repositório (`scripts/`) | 51, 54 | Feito (pela API; pela interface exige dependência nova) |
-| B-256 | Tipos do frontend gerados do OpenAPI (Constituição Art. IV §5) ou emenda | — | Aguarda decisão |
+| B-256 | Tipos do frontend gerados do OpenAPI (Constituição Art. IV §5) ou emenda | — | Feito (tipos gerados com openapi-typescript; CI confere) |
 
 ### 0.3: Produtividade analítica (Fase 1 da especificação, P2)
 | ID | Item | Cap. | Depende de |
@@ -75,5 +75,5 @@ Mudanças já registradas que continuam valendo: 0011 (desempenho do parser SPED
 Reinf e e-Financeira em XML), 0013 (bancos de servidor).
 
 ## Próximo item
-Decisão sobre B-256; depois, a 0.3 começando por B-302 (tabela com paginação e filtros no
+A 0.3, começando por B-302 (tabela com paginação e filtros no
 servidor), que não exige dependência nova, e B-301/B-306 (XLSX) após aprovar a biblioteca.

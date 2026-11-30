@@ -32,7 +32,7 @@ import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage } from './features/guias/GuiasPage';
 import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
-import { connectionProblem, withSchemaVersion } from './features/editor/connections';
+import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
@@ -504,6 +504,7 @@ export const App: React.FC = () => {
 
   const handleNewEmptyFlow = useCallback(() => {
     const fresh: GraphDefinition = {
+      schema_version: GRAPH_SCHEMA_VERSION,
       graph_id: `fluxo_${Date.now().toString(36)}`,
       name: 'Novo Fluxo Fiscal',
       description: 'Fluxo criado do zero no Fiscow.',
