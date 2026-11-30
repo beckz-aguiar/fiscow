@@ -4,20 +4,22 @@
  * conferidas. As regras e alíquotas são editáveis e são as mesmas que rodam no Estúdio.
  */
 import React, { useEffect, useState } from 'react';
-import { BookOpen, FileSearch, Percent, ShieldCheck } from 'lucide-react';
+import { BookOpen, CloudDownload, FileSearch, Percent, ShieldCheck } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { GuiaResumo, SpedKind } from '../../types/fiscow';
 import { AliquotasView } from './AliquotasView';
 import { RegistrosView } from './RegistrosView';
 import { RegrasView } from './RegrasView';
+import { VersoesView } from './VersoesView';
 
-type Section = 'visao' | 'registros' | 'regras' | 'aliquotas';
+type Section = 'visao' | 'registros' | 'regras' | 'aliquotas' | 'versoes';
 
 const SECTIONS: { id: Section; label: string; hint: string; icon: React.ReactNode }[] = [
   { id: 'visao', label: 'Visão geral', hint: 'O que é cada SPED e como se organiza', icon: <BookOpen className="h-4 w-4" aria-hidden /> },
   { id: 'registros', label: 'Registros e campos', hint: 'Cada linha do arquivo explicada', icon: <FileSearch className="h-4 w-4" aria-hidden /> },
   { id: 'regras', label: 'Regras de validação', hint: 'O que o Fiscow confere na estrutura', icon: <ShieldCheck className="h-4 w-4" aria-hidden /> },
   { id: 'aliquotas', label: 'Alíquotas e conferências', hint: 'Taxas usadas em "Conferir impostos"', icon: <Percent className="h-4 w-4" aria-hidden /> },
+  { id: 'versoes', label: 'Versões e atualizações', hint: 'Qual versão de cada Guia está em uso', icon: <CloudDownload className="h-4 w-4" aria-hidden /> },
 ];
 
 const SPED_TEXT: Record<SpedKind, { quem: string; para: string; quando: string }> = {
@@ -30,6 +32,26 @@ const SPED_TEXT: Record<SpedKind, { quem: string; para: string; quando: string }
     quem: 'Pessoas jurídicas que apuram PIS/PASEP e COFINS (Lucro Real e Presumido).',
     para: 'Informar à Receita Federal as receitas, os créditos e o cálculo do PIS e da COFINS.',
     quando: 'Todo mês, até o 10º dia útil do segundo mês seguinte.',
+  },
+  ecd: {
+    quem: 'Empresas obrigadas a manter contabilidade (Lucro Real, Presumido que distribui lucros acima do limite, imunes e isentas de maior porte).',
+    para: 'Entregar a contabilidade completa em formato digital: plano de contas, lançamentos (Livro Diário), saldos e demonstrações.',
+    quando: 'Uma vez por ano, até o último dia útil de junho do ano seguinte.',
+  },
+  ecf: {
+    quem: 'Pessoas jurídicas em geral (Lucro Real, Presumido, Arbitrado, imunes e isentas); o Simples Nacional não entrega.',
+    para: 'Apurar e informar o IRPJ e a CSLL do ano: e-Lalur, e-Lacs, cálculo do imposto e informações econômicas.',
+    quando: 'Uma vez por ano, até o último dia útil de julho do ano seguinte.',
+  },
+  efd_reinf: {
+    quem: 'Quem paga ou retém tributos na fonte: tomadores de serviços com cessão de mão de obra, pagadores de rendimentos, associações desportivas, produtores rurais...',
+    para: 'Informar as retenções (INSS, IR, CSLL, PIS, COFINS) e outras informações fiscais, evento por evento.',
+    quando: 'Todo mês, até o dia 15 do mês seguinte ao fato gerador.',
+  },
+  e_financeira: {
+    quem: 'Bancos, corretoras, seguradoras, entidades de previdência privada e demais instituições financeiras.',
+    para: 'Informar à Receita os saldos e movimentações financeiras dos clientes e os planos de previdência privada.',
+    quando: 'Semestralmente (movimentação financeira) e quando há abertura, fechamento ou cadastro.',
   },
 };
 
@@ -88,10 +110,17 @@ export const GuiasPage: React.FC = () => {
           </button>
         ))}
         {atual && (
-          <p className="mt-auto rounded-lg bg-brand-background p-2.5 text-[10.5px] leading-snug text-brand-muted">
-            Fonte: Guia Prático {atual.versao_guia} — {atual.fonte}. Regras e alíquotas editadas por
-            você ficam guardadas à parte e podem ser restauradas.
-          </p>
+          <button
+            type="button"
+            onClick={() => setSection('versoes')}
+            className="mt-auto rounded-lg bg-brand-background p-2.5 text-left text-[10.5px] leading-snug text-brand-muted hover:text-brand-secondary"
+          >
+            <span className="block font-semibold text-brand-secondary">
+              {atual.documento} · versão {atual.versao_guia}
+            </span>
+            {atual.origem === 'atualizado' ? 'Atualizado pelo Portal SPED' : 'Veio com o Fiscow'} ·
+            Ver versões e atualizar →
+          </button>
         )}
       </nav>
 
@@ -101,7 +130,7 @@ export const GuiasPage: React.FC = () => {
           <Overview
             resumo={atual}
             onOpenBlock={(bloco) => {
-              setFocusRegistro(`${bloco}001`);
+              setFocusRegistro(atual?.formato === 'eventos' ? null : `${bloco}001`);
               setSection('registros');
             }}
           />
@@ -109,6 +138,7 @@ export const GuiasPage: React.FC = () => {
         {section === 'registros' && <RegistrosView sped={sped} initial={focusRegistro} onRulesChanged={reload} />}
         {section === 'regras' && <RegrasView sped={sped} onChanged={reload} />}
         {section === 'aliquotas' && <AliquotasView />}
+        {section === 'versoes' && <VersoesView resumos={resumos} onChanged={reload} />}
       </div>
     </div>
   );
@@ -116,18 +146,30 @@ export const GuiasPage: React.FC = () => {
 
 const Overview: React.FC<{ resumo: GuiaResumo; onOpenBlock: (bloco: string) => void }> = ({ resumo, onOpenBlock }) => {
   const text = SPED_TEXT[resumo.sped];
+  const eventos = resumo.formato === 'eventos';
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <header>
         <h2 className="text-lg font-extrabold text-brand-secondary">{resumo.nome}</h2>
         <p className="mt-1 text-sm text-brand-text">{text.para}</p>
+        <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-lg bg-brand-surface px-2.5 py-1 text-[11px] text-brand-muted ring-1 ring-brand-border">
+          <BookOpen className="h-3.5 w-3.5 text-brand-primary" aria-hidden />
+          Baseado no <b className="text-brand-secondary">{resumo.documento}</b>, versão
+          <b className="font-mono text-brand-secondary">{resumo.versao_guia}</b>
+          {resumo.origem === 'atualizado' ? '(atualizado pelo Portal SPED)' : ''}
+        </p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { t: 'Quem entrega', v: text.quem },
           { t: 'Quando', v: text.quando },
-          { t: 'Formato', v: 'Arquivo de texto (.txt) com uma informação por linha, campos separados por "|".' },
+          {
+            t: 'Formato',
+            v: eventos
+              ? 'Mensagens XML enviadas evento a evento (cada evento é um grupo de informações com seus campos).'
+              : 'Arquivo de texto (.txt) com uma informação por linha, campos separados por "|".',
+          },
         ].map((c) => (
           <div key={c.t} className="rounded-xl border border-brand-border bg-brand-surface p-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-brand-muted">{c.t}</div>
@@ -136,6 +178,22 @@ const Overview: React.FC<{ resumo: GuiaResumo; onOpenBlock: (bloco: string) => v
         ))}
       </div>
 
+      {eventos ? (
+      <section aria-labelledby="como-organiza">
+        <h3 id="como-organiza" className="text-sm font-bold text-brand-secondary">Como as informações se organizam</h3>
+        <p className="mt-1 text-xs text-brand-muted">
+          Em vez de um arquivo com linhas, cada fato vira um <b>evento</b> enviado em XML. Dentro do
+          evento, as informações ficam em <b>grupos</b> (como pastas) e cada grupo tem seus <b>campos</b>.
+        </p>
+        <div className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-4 font-mono text-[11.5px] leading-6 text-brand-text">
+          <div><b>evento</b> <span className="font-sans text-brand-muted">Um envio (ex.: uma retenção, um cadastro, um fechamento)</span></div>
+          <div className="pl-5">├─ <b>ideEvento</b> <span className="font-sans text-brand-muted">Grupo: identificação do envio</span></div>
+          <div className="pl-5">├─ <b>ideContri</b> <span className="font-sans text-brand-muted">Grupo: quem está informando</span></div>
+          <div className="pl-5">└─ <b>info…</b> <span className="font-sans text-brand-muted">Grupos com os valores do fato</span></div>
+          <div className="pl-10">└─ <b>campo</b> <span className="font-sans text-brand-muted">Uma informação (valor, data, código)</span></div>
+        </div>
+      </section>
+      ) : (
       <section aria-labelledby="como-organiza">
         <h3 id="como-organiza" className="text-sm font-bold text-brand-secondary">Como o arquivo se organiza</h3>
         <p className="mt-1 text-xs text-brand-muted">
@@ -152,9 +210,12 @@ const Overview: React.FC<{ resumo: GuiaResumo; onOpenBlock: (bloco: string) => v
           <div><b>9999</b> <span className="font-sans text-brand-muted">Fim do arquivo: total de linhas</span></div>
         </div>
       </section>
+      )}
 
       <section aria-labelledby="blocos-titulo">
-        <h3 id="blocos-titulo" className="text-sm font-bold text-brand-secondary">Os blocos (capítulos)</h3>
+        <h3 id="blocos-titulo" className="text-sm font-bold text-brand-secondary">
+          {eventos ? 'As séries de eventos' : 'Os blocos (capítulos)'}
+        </h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {resumo.blocos.map((b) => (
             <button
@@ -177,7 +238,7 @@ const Overview: React.FC<{ resumo: GuiaResumo; onOpenBlock: (bloco: string) => v
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { n: resumo.total_registros, t: 'tipos de registro descritos' },
+          { n: resumo.total_registros, t: eventos ? 'eventos descritos' : 'tipos de registro descritos' },
           { n: resumo.total_campos, t: 'campos explicados' },
           { n: resumo.total_regras, t: `regras de validação${resumo.regras_editadas ? ` (${resumo.regras_editadas} editadas)` : ''}` },
         ].map((k) => (

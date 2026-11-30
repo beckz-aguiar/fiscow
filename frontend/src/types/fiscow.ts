@@ -469,13 +469,21 @@ export interface RotaTratamento {
 }
 
 // ── Guias SPED (Spec 0004) ──────────────────────────────────────────────────
-export type SpedKind = 'efd_icms_ipi' | 'efd_contribuicoes';
+export type SpedKind = 'efd_icms_ipi' | 'efd_contribuicoes' | 'ecd' | 'ecf' | 'efd_reinf' | 'e_financeira';
+export type GuiaFormato = 'registros' | 'eventos';
+export type GuiaOrigem = 'embutido' | 'atualizado';
 export type RuleSeverity = 'error' | 'warning' | 'info';
 
 export interface GuiaResumo {
   sped: SpedKind;
   nome: string;
+  /** Nome do documento oficial (ex.: "Guia Prático da EFD ICMS/IPI") */
+  documento: string;
+  formato: GuiaFormato;
   versao_guia: string;
+  url_fonte: string;
+  extraido_em: string;
+  origem: GuiaOrigem;
   fonte: string;
   total_registros: number;
   total_campos: number;
@@ -503,6 +511,8 @@ export interface GuiaCampo {
   obrig_entrada: string | null;
   obrig_saida: string | null;
   regras_texto: string;
+  /** Grupo XML pai (leiautes por evento) */
+  grupo?: string;
 }
 
 export interface GuiaRegra {
@@ -534,6 +544,8 @@ export interface GuiaRegistro {
   ocorrencia: string;
   campos: GuiaCampo[];
   regras: GuiaRegra[];
+  /** Orientações de preenchimento (eventos da EFD-Reinf) */
+  orientacoes?: string;
 }
 
 export interface RegraEdicao {
@@ -567,4 +579,29 @@ declare global {
       api?: PyWebViewDesktopApi;
     };
   }
+}
+
+/** Situação de um Guia frente ao Portal SPED (botão "Verificar atualizações"). */
+export interface GuiaAtualizacao {
+  sped: SpedKind;
+  nome: string;
+  documento: string;
+  versao_atual: string;
+  origem: GuiaOrigem;
+  versao_disponivel: string | null;
+  atualizar: boolean;
+  erro: string | null;
+}
+
+/** Progresso de uma atualização de Guias em andamento. */
+export interface GuiaUpdateJob {
+  job_id: string;
+  speds: SpedKind[];
+  etapa: 'na_fila' | 'verificando' | 'baixando' | 'lendo' | 'validando' | 'concluido' | 'parcial' | 'erro';
+  progresso: number;
+  mensagem: string;
+  atual: SpedKind | null;
+  concluidos: SpedKind[];
+  erros: Record<string, string>;
+  terminado: boolean;
 }

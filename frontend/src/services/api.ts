@@ -7,10 +7,12 @@ import type {
   DossierResult,
   ExclusionReason,
   GraphDefinition,
+  GuiaAtualizacao,
   GuiaRegistro,
   GuiaRegistroResumo,
   GuiaRegra,
   GuiaResumo,
+  GuiaUpdateJob,
   RegraEdicao,
   RotaTratamento,
   SpedKind,
@@ -129,6 +131,22 @@ export const fiscowApi = {
 
   // ── Guias SPED ──
   getGuias: () => requestJson<GuiaResumo[]>('/api/guias'),
+
+  /** Consulta o Portal SPED (só quando o usuário pede). */
+  checkGuiaUpdates: () => requestJson<GuiaAtualizacao[]>('/api/guias/atualizacoes'),
+
+  startGuiaUpdate: (speds: SpedKind[]) =>
+    requestJson<GuiaUpdateJob>('/api/guias/atualizacoes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ speds }),
+    }),
+
+  getGuiaUpdateJob: (jobId: string) =>
+    requestJson<GuiaUpdateJob>(`/api/guias/atualizacoes/${encodeURIComponent(jobId)}`),
+
+  restoreGuiaBundled: (sped: SpedKind) =>
+    requestJson<{ restaurado: boolean }>(`/api/guias/${sped}/atualizacao`, { method: 'DELETE' }),
 
   getGuiaRegistros: (sped: SpedKind, q = '') =>
     requestJson<GuiaRegistroResumo[]>(`/api/guias/${sped}/registros?q=${encodeURIComponent(q)}`),
