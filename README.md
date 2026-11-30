@@ -107,8 +107,12 @@ fiscow/
 │   ├── constitution.md                         # Princípios inegociáveis
 │   ├── README.md                               # Processo e índice das mudanças
 │   ├── templates/                              # proposal, spec, plan e tasks
+│   ├── backlog.md                              # Backlog, roadmap por versão e estado atual
 │   ├── capabilities/                           # Capacidades consolidadas
-│   └── changes/                                # Uma pasta por mudança (0001 … 0014)
+│   ├── adr/                                    # Decisões de arquitetura (registro de etapas, manifesto)
+│   └── changes/                                # Uma pasta por mudança (0001 … 0016)
+├── PRODUCT_SPECIFICATION.md                    # Visão de produto (referência do backlog)
+├── scripts/                                    # Benchmark com dados sintéticos
 ├── docs/
 │   ├── guia-do-usuario.md                      # Guia do Usuário (vira HTML e PDF no build)
 │   ├── img/                                    # Capturas de tela do Guia
@@ -135,9 +139,11 @@ fiscow/
 │   │   ├── main.py                             # API FastAPI + serviço do frontend compilado
 │   │   ├── desktop.py · desktop_splash.py      # Janela nativa pywebview, tela de inicialização e diálogos
 │   │   ├── config.py · security.py             # Caminhos e proteções da API local (Host/Origin, token)
-│   │   ├── domain/                             # Contratos Pydantic v2
+│   │   ├── domain/                             # Contratos Pydantic v2 e migrações do formato do fluxo
 │   │   ├── engine/
 │   │   │   ├── dag.py · executor.py · store.py # Validação do grafo, execução e DuckDB da execução
+│   │   │   ├── nodes/                          # Etapas como plugins (entradas, transformação, fiscal, saída)
+│   │   │   ├── conferencia.py · manifest.py    # Conferência de impostos e manifesto de execução
 │   │   │   ├── tools/                          # Ferramentas genéricas: Fórmula, Selecionar colunas, Ordenar,
 │   │   │   │                                   #   Ranking, Limpeza, validação do Filtro/Agregação e esquema de entrada
 │   │   │   ├── sql_sandbox.py                  # SQL do usuário em sandbox do DuckDB

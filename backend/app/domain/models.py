@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.domain.migrations import GRAPH_SCHEMA_VERSION, migrate_graph_dict
+
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
 
@@ -52,6 +54,7 @@ NodeType = Literal[
     "export_csv",
     "dossier_export",
     "lake_publish",
+    "union",
     "note",
 ]
 
@@ -279,11 +282,17 @@ class NodeDefinition(BaseModel):
 
 
 class EdgeDefinition(BaseModel):
-    """Conexão direcionada entre dois nós do DAG."""
+    """Conexão direcionada entre dois nós do DAG.
+
+    ``target_handle`` identifica a porta de entrada nomeada (ex.: "esquerda"/"direita" de um Join)
+    nas ferramentas que declaram portas; nas demais fica vazio (Spec 0016, B-254).
+    """
 
     id: str
     source: str
     target: str
+    source_handle: str | None = None
+    target_handle: str | None = None
 
 
 class CompanyProfile(BaseModel):
@@ -352,6 +361,16 @@ class GraphDefinition(BaseModel):
     company_profile: CompanyProfile = Field(default_factory=CompanyProfile)
     nodes: list[NodeDefinition]
     edges: list[EdgeDefinition]
+    #: Versão do formato do fluxo salvo; fluxos antigos são migrados na leitura (Spec 0016)
+    schema_version: int = GRAPH_SCHEMA_VERSION
+
+    @model_validator(mode="before")
+    @classmethod
+    def _migrate(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            migrated, _avisos = migrate_graph_dict(data)
+            return migrated
+        return data
 
 
 class DataQualityIssue(BaseModel):
@@ -414,6 +433,51 @@ class RunFlowRequest(BaseModel):
     lake_dir: str | None = None
 
 
+class ManifestInput(BaseModel):
+    """Arquivo de entrada lido na execução (só o nome, nunca o caminho completo)."""
+
+    node_id: str
+    arquivo: str
+    sha256: str
+
+
+class ManifestRulePack(BaseModel):
+    node_id: str
+    pack_id: str
+    versao: str
+    origem: str
+    sha256: str
+
+
+class ManifestStep(BaseModel):
+    node_id: str
+    tipo: str
+    entrada: int
+    resultantes: int
+    excluidos: int
+
+
+class RunManifest(BaseModel):
+    """Manifesto de execução (Constituição Art. I §3; Spec 0016, B-252).
+
+    Permite refazer a análise e provar que o resultado veio destes arquivos, deste fluxo, destas
+    regras e desta versão do Fiscow.
+    """
+
+    manifesto_versao: int = 1
+    run_id: str
+    executado_em: str
+    fiscow_versao: str
+    schema_version: int
+    grafo_sha256: str
+    grafo: dict[str, Any]
+    ordem_execucao: list[str]
+    entradas: list[ManifestInput] = Field(default_factory=list)
+    pacotes_regras: list[ManifestRulePack] = Field(default_factory=list)
+    etapas: list[ManifestStep] = Field(default_factory=list)
+    ambiente: dict[str, str] = Field(default_factory=dict)
+
+
 class RunFlowResponse(BaseModel):
     """Resposta completa da execução de um fluxo."""
 
@@ -424,6 +488,7 @@ class RunFlowResponse(BaseModel):
     execution_order: list[str]
     nodes: dict[str, NodeExecutionSummary]
     dossier: DossierResult | None = None
+    manifest: RunManifest | None = None
 
 
 class AuditInspectionPage(BaseModel):

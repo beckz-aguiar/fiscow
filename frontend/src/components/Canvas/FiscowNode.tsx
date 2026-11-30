@@ -79,6 +79,7 @@ const NODE_STYLE: Record<
   select_columns: { subtitle: 'Selecionar colunas', icon: toolIcon('select_columns'), accentClass: 'border-l-brand-accent' },
   sort_rows: { subtitle: 'Ordenar', icon: toolIcon('sort_rows'), accentClass: 'border-l-status-warning' },
   rank_rows: { subtitle: 'Ranking', icon: toolIcon('rank_rows'), accentClass: 'border-l-brand-secondary' },
+  union: { subtitle: 'Unir tabelas', icon: toolIcon('union'), accentClass: 'border-l-brand-accent' },
   data_cleaning: { subtitle: 'Limpeza de dados', icon: toolIcon('data_cleaning'), accentClass: 'border-l-brand-accent' },
   audit_filter: {
     subtitle: 'Filtro Auditável',

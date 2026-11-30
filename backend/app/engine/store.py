@@ -46,6 +46,14 @@ class DuckDBAuditStore:
         )
         self.conn.execute(
             """
+            CREATE TABLE IF NOT EXISTS audit_run_manifest (
+                run_id VARCHAR PRIMARY KEY,
+                manifest_json VARCHAR NOT NULL
+            )
+            """
+        )
+        self.conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS audit_node_summary (
                 node_id VARCHAR PRIMARY KEY,
                 node_type VARCHAR NOT NULL,
@@ -88,6 +96,17 @@ class DuckDBAuditStore:
                 json.dumps(execution_order),
             ],
         )
+
+    def save_manifest(self, run_id: str, manifest_json: str) -> None:
+        """Manifesto de execução (Spec 0016): mora no mesmo banco da execução."""
+        self.conn.execute(
+            "INSERT OR REPLACE INTO audit_run_manifest (run_id, manifest_json) VALUES (?, ?)",
+            [run_id, manifest_json],
+        )
+
+    def load_manifest_json(self) -> str | None:
+        row = self.conn.execute("SELECT manifest_json FROM audit_run_manifest LIMIT 1").fetchone()
+        return str(row[0]) if row else None
 
     def save_node_summary(self, summary: NodeExecutionSummary) -> None:
         self.conn.execute(

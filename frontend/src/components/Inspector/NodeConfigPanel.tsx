@@ -631,6 +631,34 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
           </div>
         )}
 
+        {/* === UNIR TABELAS (Spec 0016) === */}
+        {node.type === 'union' && (
+          <div className="space-y-2.5">
+            <p className="text-brand-muted">
+              Ligue a esta ferramenta todas as tabelas que quer juntar. As linhas ficam uma embaixo
+              da outra, combinando as colunas pelo nome; uma coluna que só existe numa das tabelas fica
+              vazia nas linhas das outras.
+            </p>
+            <label className="flex items-start gap-2 text-brand-text">
+              <input
+                type="checkbox"
+                checked={Boolean(node.config.coluna_origem)}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, coluna_origem: e.target.checked },
+                  }))
+                }
+                className="mt-0.5"
+              />
+              <span>
+                Acrescentar a coluna <code>origem_etapa</code> com o nome da etapa de onde cada linha
+                veio
+              </span>
+            </label>
+          </div>
+        )}
+
         {/* === 3.7 EXPORTAR CSV === */}
         {node.type === 'export_csv' && (
           <div className="space-y-3">

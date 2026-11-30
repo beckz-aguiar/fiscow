@@ -251,6 +251,7 @@ Entre parênteses, o título no canvas no modo Essencial.
 | **Banco de dados** (Trazer de um banco de dados) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
 | **Selecionar colunas** (Escolher colunas) | Mantém ou remove colunas, muda a ordem, renomeia e troca o tipo. Tem busca para tabelas com muitas colunas. | Ficar só com nota, item, CFOP e valor, renomeando `v_prod` para `valor`. |
 | **Limpeza de dados** (Limpar os dados) | Aplica, na ordem da lista, só os tratamentos que você escolher: tirar espaços, padronizar maiúsculas, substituir valores, tratar vazios, remover linhas vazias ou duplicadas. | Transformar " sp " em "SP" antes de agrupar por estado. |
+| **Unir tabelas** | Junta as linhas de duas ou mais tabelas, uma embaixo da outra, combinando as colunas pelo nome. Uma coluna que só existe numa das tabelas fica vazia nas linhas das outras. Opcionalmente, anota em `origem_etapa` de onde cada linha veio. | Juntar as notas de duas pastas (ou de dois bancos) antes de filtrar e conferir. |
 | **Filtro** (Separar o que importa) | Deixa passar só o que atende às condições, combinadas com **E** (todas) ou **OU** (pelo menos uma). O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
 | **Ordenar** (Ordenar linhas) | Ordena por uma ou mais colunas, cada uma crescente ou decrescente; a primeira manda e as seguintes desempatam. | Por UF e, dentro dela, do maior para o menor valor. |
 | **Fórmula** (Calcular uma coluna) | Cria ou recalcula colunas com fórmulas no estilo das planilhas: contas, textos e condições. | `SE([v_prod] > 1000; "Alto"; "Normal")` |
@@ -761,6 +762,24 @@ consultas SQL reutilizáveis, para você ou sua equipe.
 O arquivo `.fiscow.json` é pequeno e pode ser enviado a colegas para que eles repitam a mesma análise
 sobre os próprios arquivos.
 
+> 🔄 **Fluxos de versões anteriores** abrem normalmente: o Fiscow os atualiza para o formato novo e
+> avisa o que mudou. Por exemplo, se uma ferramenta recebia duas tabelas ligadas direto, ele inclui
+> uma **Unir tabelas** antes dela, com o mesmo resultado. Salve o fluxo para guardar a atualização.
+> Um fluxo salvo por uma versão **mais nova** do Fiscow não abre: atualize o programa.
+
+### Ligando as ferramentas
+A maioria das ferramentas trabalha com **uma tabela só** e aceita uma ligação de entrada. Para usar
+duas ou mais tabelas, ligue todas a uma **Unir tabelas** e ligue a Unir tabelas à próxima
+ferramenta. O **Dossiê** aceita várias ligações. As ferramentas de entrada de dados (notas, SPED e
+banco) não recebem ligações. Se uma ligação não for possível, o Fiscow explica o motivo.
+
+### Manifesto da execução
+Depois de executar, **Menu → Baixar manifesto da execução** salva um arquivo `.json` com o registro
+da análise: o nome e o código de integridade (SHA-256) de cada arquivo lido, a versão e o código de
+cada pacote de regras usado, o fluxo, as contagens de cada etapa e a versão do Fiscow. Ele prova de
+onde vieram os números e permite refazer a análise. O manifesto guarda só o **nome** dos arquivos,
+nunca o caminho nem o conteúdo, e é apagado junto com a análise.
+
 ### Vários fluxos ao mesmo tempo
 
 Cada fluxo aberto fica numa **guia** no alto da área de trabalho. Clique no **+** para abrir um
@@ -819,6 +838,7 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 | "Sessão inválida. Feche e abra o Fiscow novamente." | O motor interno foi reiniciado. Feche e abra o app. |
 | "0 XMLs encontrados" | Confira se a pasta tem arquivos terminados em `.xml` diretamente nela (não em subpastas). |
 | "O arquivo passa de 25 MB" ou "O lote passa de 2 GB" | Use **Abrir Pasta** em vez de arrastar os arquivos. |
+| "... trabalha com uma tabela só e já recebe uma ligação" | Para juntar duas tabelas, ligue as duas a uma **Unir tabelas** e ligue a Unir tabelas à ferramenta. |
 | Uma ferramenta fica com erro | Verifique se ela está **ligada** a uma ferramenta anterior e se a configuração está completa (o painel da direita indica o problema). |
 | "Esta consulta tenta acessar arquivos..." | Consultas SQL só podem ler as tabelas da análise (`input`) e do Data Lake. Use apenas `SELECT` ou `WITH`. |
 | "A consulta excedeu o tempo limite" | A consulta passou de 30 segundos. Filtre ou resuma os dados antes. |
@@ -881,6 +901,8 @@ procura no glossário completo. Os principais:
 | **Vigência da regra** | O período em que a regra vale. A conferência usa a data de emissão da nota; fora desse período, o item vai para os Excluídos com o motivo. |
 | **Ranking** | A posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. |
 | **Limpeza de dados** | Tratamentos escolhidos por você para padronizar os dados; linhas removidas vão para Excluídos com o motivo. |
+| **Unir tabelas** | Juntar as linhas de várias tabelas numa só, combinando as colunas pelo nome. |
+| **Manifesto da execução** | Registro de cada análise: arquivos lidos (com o código SHA-256), regras e versões usadas e o fluxo. |
 | **Agregação** | Resumir muitas linhas em uma por grupo, com soma, contagem, média, mínimo ou máximo. |
 | **Parquet** | Formato de arquivo de tabela, compacto e rápido, usado pelo Data Lake. |
 | **SQL** | Linguagem para consultar tabelas de dados. |

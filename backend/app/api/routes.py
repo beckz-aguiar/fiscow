@@ -22,6 +22,7 @@ from app.config import (
     resolve_brand_asset_path,
     resolve_data_directory,
 )
+from app.domain.migrations import FlowVersionError, migrate_graph_dict
 from app.domain.models import (
     AuditInspectionPage,
     BrandConfigFile,
@@ -39,6 +40,7 @@ from app.domain.models import (
     RunFlowResponse,
     RunLakeQueryRequest,
     RunLakeQueryResponse,
+    RunManifest,
     SavedQuery,
     SaveQueryRequest,
     UploadBatchResponse,
@@ -342,6 +344,44 @@ def get_exclusion_reasons(run_id: str, node_id: str) -> list[ExclusionReason]:
     db_path = _get_run_db_path(run_id)
     with DuckDBAuditStore(db_path) as store:
         return exclusion_reasons(store, node_id)
+
+
+class MigrateFlowResponse(BaseModel):
+    graph: GraphDefinition
+    avisos: list[str]
+    versao_original: int
+
+
+@router.post("/flows/migrate", response_model=MigrateFlowResponse)
+def migrate_flow(payload: dict[str, Any]) -> MigrateFlowResponse:
+    """Converte um fluxo salvo (.fiscow.json) para o formato atual e explica o que mudou."""
+    original = payload.get("schema_version", 1)
+    try:
+        migrated, avisos = migrate_graph_dict(payload)
+        graph = GraphDefinition.model_validate(migrated)
+    except FlowVersionError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400, detail="Arquivo de fluxo inválido: confira se é um .fiscow.json."
+        ) from exc
+    return MigrateFlowResponse(
+        graph=graph, avisos=avisos, versao_original=original if isinstance(original, int) else 1
+    )
+
+
+@router.get("/runs/{run_id}/manifest", response_model=RunManifest)
+def get_run_manifest(run_id: str) -> RunManifest:
+    """Manifesto da execução: hashes das entradas, versões, pacotes e grafo (Spec 0016)."""
+    db_path = _get_run_db_path(run_id)
+    with DuckDBAuditStore(db_path) as store:
+        raw = store.load_manifest_json()
+    if raw is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Esta execução não tem manifesto (foi feita numa versão anterior à 0.2.5).",
+        )
+    return RunManifest.model_validate_json(raw)
 
 
 @router.get("/flows/default", response_model=GraphDefinition)

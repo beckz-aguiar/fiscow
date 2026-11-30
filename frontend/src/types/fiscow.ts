@@ -14,6 +14,7 @@ export type NodeType =
   | 'export_csv'
   | 'dossier_export'
   | 'lake_publish'
+  | 'union'
   | 'note';
 
 export type CompanySector =
@@ -164,6 +165,9 @@ export interface EdgeDefinition {
   id: string;
   source: string;
   target: string;
+  /** Porta de entrada nomeada (ferramentas com várias entradas distintas, como o Join). */
+  source_handle?: string | null;
+  target_handle?: string | null;
 }
 
 export interface GraphDefinition {
@@ -173,6 +177,8 @@ export interface GraphDefinition {
   company_profile?: CompanyProfile;
   nodes: NodeDefinition[];
   edges: EdgeDefinition[];
+  /** Versão do formato do fluxo salvo (Spec 0016); fluxos antigos são migrados ao abrir. */
+  schema_version?: number;
 }
 
 export interface DataQualityIssue {
@@ -226,6 +232,29 @@ export interface RunFlowResponse {
   execution_order: string[];
   nodes: Record<string, NodeExecutionSummary>;
   dossier?: DossierResult | null;
+  manifest?: RunManifest | null;
+}
+
+/** Manifesto de execução (Spec 0016): o que foi lido, com que regras e em que versão. */
+export interface RunManifest {
+  manifesto_versao: number;
+  run_id: string;
+  executado_em: string;
+  fiscow_versao: string;
+  schema_version: number;
+  grafo_sha256: string;
+  grafo: Record<string, unknown>;
+  ordem_execucao: string[];
+  entradas: { node_id: string; arquivo: string; sha256: string }[];
+  pacotes_regras: { node_id: string; pack_id: string; versao: string; origem: string; sha256: string }[];
+  etapas: { node_id: string; tipo: string; entrada: number; resultantes: number; excluidos: number }[];
+  ambiente: Record<string, string>;
+}
+
+export interface MigrateFlowResponse {
+  graph: GraphDefinition;
+  avisos: string[];
+  versao_original: number;
 }
 
 export interface AuditInspectionPage {
