@@ -1,0 +1,182 @@
+/**
+ * Textos de interface por modo (Spec 0003, H1 · Constituição Art. VII).
+ * Os números são idênticos nos dois modos: só muda a forma de apresentar.
+ */
+import type { NodeType } from '../types/fiscow';
+
+export type UiMode = 'essencial' | 'especialista';
+
+export interface NodeTypeText {
+  paleta: string;
+  titulo: string;
+  dica: string;
+}
+
+export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
+  ingest_nfe_xml: {
+    essencial: {
+      paleta: 'Notas',
+      titulo: 'Trazer notas fiscais',
+      dica: 'Lê os arquivos XML das notas e faz um check-up automático (duplicadas, canceladas, totais).',
+    },
+    especialista: {
+      paleta: 'XML',
+      titulo: 'XML NF-e',
+      dica: 'Ingestão de XML NF-e + Data Quality (chaves duplicadas, cStat, totais, sequência).',
+    },
+  },
+  ingest_sped: {
+    essencial: {
+      paleta: 'SPED',
+      titulo: 'Trazer arquivo SPED',
+      dica: 'Lê o arquivo mensal do SPED Fiscal (EFD) e entrega uma tabela de um tipo de registro, como os itens das notas.',
+    },
+    especialista: {
+      paleta: 'SPED',
+      titulo: 'EFD ICMS/IPI',
+      dica: 'Parser hierárquico da EFD: tabela nomeada por registro (C100, C170, C190...) + alertas estruturais.',
+    },
+  },
+  audit_filter: {
+    essencial: {
+      paleta: 'Separar',
+      titulo: 'Separar o que importa',
+      dica: 'Deixa passar só o que atende às condições. O resto fica guardado com o motivo.',
+    },
+    especialista: {
+      paleta: 'Filtro',
+      titulo: 'Filtro Auditável',
+      dica: 'Condições declarativas; excluídos vão para a Trilha com motivo_exclusao.',
+    },
+  },
+  legal_rule_apply: {
+    essencial: {
+      paleta: 'Conferir',
+      titulo: 'Conferir impostos',
+      dica: 'Compara o imposto da nota com o que a lei manda, item a item, citando a norma.',
+    },
+    especialista: {
+      paleta: 'Regra',
+      titulo: 'Regra YAML',
+      dica: 'Aplica pacote declarativo (alíquota esperada, tolerância, dispositivo legal, vigência).',
+    },
+  },
+  group_aggregate: {
+    essencial: {
+      paleta: 'Resumir',
+      titulo: 'Resumir e somar',
+      dica: 'Soma valores por categoria (por tipo de operação, por estado...) sem fórmulas.',
+    },
+    especialista: {
+      paleta: 'Agrupar',
+      titulo: 'Agrupar / Somar',
+      dica: 'GROUP BY por CFOP, UF, NCM, CST ou situação fiscal.',
+    },
+  },
+  sql_transform: {
+    essencial: {
+      paleta: 'Avançado',
+      titulo: 'Consulta avançada',
+      dica: 'Consulta escrita em SQL por um especialista (somente leitura).',
+    },
+    especialista: {
+      paleta: 'SQL',
+      titulo: 'Consulta SQL',
+      dica: 'SQL DuckDB somente-leitura sobre a tabela "input" (sandbox).',
+    },
+  },
+  export_csv: {
+    essencial: {
+      paleta: 'Planilha',
+      titulo: 'Gerar planilha',
+      dica: 'Cria uma planilha que abre no Excel em português.',
+    },
+    especialista: {
+      paleta: 'CSV',
+      titulo: 'Exportar CSV',
+      dica: 'CSV UTF-8 com BOM, separador ; ou ,.',
+    },
+  },
+  dossier_export: {
+    essencial: {
+      paleta: 'Relatório',
+      titulo: 'Gerar relatório',
+      dica: 'Monta o relatório final com o resumo, os cálculos e a base legal.',
+    },
+    especialista: {
+      paleta: 'Dossiê',
+      titulo: 'Dossiê',
+      dica: 'Dossiê Executivo em HTML e Markdown com memória de cálculo.',
+    },
+  },
+  note: {
+    essencial: {
+      paleta: 'Nota',
+      titulo: 'Anotação',
+      dica: 'Um bilhete no canvas para explicar uma premissa ou lembrete.',
+    },
+    especialista: {
+      paleta: 'Nota',
+      titulo: 'Anotação',
+      dica: 'Anotação livre no canvas.',
+    },
+  },
+};
+
+/** Nome amigável das colunas (modo Essencial); no Especialista aparece o código. */
+export const COLUMN_TITLES: Record<string, string> = {
+  arquivo: 'Arquivo',
+  chave_nfe: 'Chave de acesso',
+  numero_nf: 'Nº da nota',
+  serie: 'Série',
+  data_emissao: 'Emissão',
+  uf_emit: 'UF de origem',
+  uf_dest: 'UF de destino',
+  cnpj_emit: 'CNPJ emitente',
+  cpf_emit: 'CPF emitente',
+  razao_emit: 'Emitente',
+  cnpj_dest: 'CNPJ destinatário',
+  cpf_dest: 'CPF destinatário',
+  razao_dest: 'Destinatário',
+  status_nfe: 'Situação',
+  c_stat: 'Código SEFAZ',
+  n_item: 'Item',
+  c_prod: 'Cód. produto',
+  x_prod: 'Produto',
+  ncm: 'NCM',
+  cfop: 'CFOP',
+  cst_icms: 'CST',
+  v_prod: 'Valor do produto',
+  v_bc_icms: 'Base de cálculo',
+  p_icms: 'Alíquota na nota',
+  v_icms: 'ICMS na nota',
+  v_prod_cabecalho: 'Total produtos (nota)',
+  v_nf_cabecalho: 'Total da nota',
+  regra_id: 'Regra',
+  regra_titulo: 'Regra aplicada',
+  dispositivo_legal: 'Base legal',
+  aliquota_esperada: 'Alíquota esperada',
+  icms_esperado: 'ICMS esperado',
+  diferenca_icms: 'Diferença',
+  situacao_fiscal: 'Resultado',
+  motivo_exclusao: 'Por que foi separado',
+  qtd_registros: 'Quantidade',
+  total_v_prod: 'Total produtos',
+  total_v_bc_icms: 'Total base',
+  total_v_icms: 'Total ICMS',
+  total_icms_esperado: 'Total ICMS esperado',
+  total_diferenca_icms: 'Total diferença',
+  linha: 'Linha no arquivo',
+  linha_pai: 'Linha do pai',
+};
+
+export function columnTitle(column: string, mode: UiMode): string {
+  if (mode === 'especialista') return column;
+  return COLUMN_TITLES[column] ?? column;
+}
+
+export const SITUACAO_TEXT: Record<string, string> = {
+  CONFORME: 'Conforme',
+  DIVERGENTE_A_MAIOR: 'Imposto a mais',
+  DIVERGENTE_A_MENOR: 'Imposto a menos',
+};

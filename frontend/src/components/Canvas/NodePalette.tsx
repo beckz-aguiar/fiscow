@@ -5,12 +5,15 @@ import {
   FileText,
   FileUp,
   Filter,
+  FolderTree,
   Layers,
   Scale,
   StickyNote,
   Table2,
   Trash2,
 } from 'lucide-react';
+import { NODE_TEXT } from '../../content/labels';
+import { useMode } from '../../features/mode/ModeContext';
 import type { NodeType } from '../../types/fiscow';
 
 interface NodePaletteProps {
@@ -21,60 +24,16 @@ interface NodePaletteProps {
   onDeleteSelected: () => void;
 }
 
-const PALETTE_ITEMS: {
-  type: NodeType;
-  label: string;
-  hint: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    type: 'ingest_nfe_xml',
-    label: 'XML',
-    hint: 'Importar pasta ou arquivos XML de NF-e (+ Data Quality)',
-    icon: <FileUp className="h-4 w-4" />,
-  },
-  {
-    type: 'audit_filter',
-    label: 'Filtro',
-    hint: 'Filtro Auditável (separa aprovados e excluídos com motivo)',
-    icon: <Filter className="h-4 w-4" />,
-  },
-  {
-    type: 'legal_rule_apply',
-    label: 'Regra',
-    hint: 'Aplicar pacote de regras fiscais (YAML + Base Legal)',
-    icon: <Scale className="h-4 w-4" />,
-  },
-  {
-    type: 'group_aggregate',
-    label: 'Agrupar',
-    hint: 'Agrupar e totalizar por CFOP, UF, NCM ou situação fiscal',
-    icon: <Layers className="h-4 w-4" />,
-  },
-  {
-    type: 'sql_transform',
-    label: 'SQL',
-    hint: 'Transformar tabela da caixa anterior com SQL DuckDB puro',
-    icon: <Code2 className="h-4 w-4" />,
-  },
-  {
-    type: 'export_csv',
-    label: 'CSV',
-    hint: 'Exportar planilha CSV (Excel PT-BR) de qualquer etapa',
-    icon: <FileSpreadsheet className="h-4 w-4" />,
-  },
-  {
-    type: 'dossier_export',
-    label: 'Dossiê',
-    hint: 'Compilar Dossiê Executivo e Memória de Cálculo (HTML/MD)',
-    icon: <FileText className="h-4 w-4" />,
-  },
-  {
-    type: 'note',
-    label: 'Nota',
-    hint: 'Adicionar anotação explicativa no canvas',
-    icon: <StickyNote className="h-4 w-4" />,
-  },
+const PALETTE_ITEMS: { type: NodeType; icon: React.ReactNode; especialistaOnly?: boolean }[] = [
+  { type: 'ingest_nfe_xml', icon: <FileUp className="h-4 w-4" /> },
+  { type: 'ingest_sped', icon: <FolderTree className="h-4 w-4" /> },
+  { type: 'audit_filter', icon: <Filter className="h-4 w-4" /> },
+  { type: 'legal_rule_apply', icon: <Scale className="h-4 w-4" /> },
+  { type: 'group_aggregate', icon: <Layers className="h-4 w-4" /> },
+  { type: 'sql_transform', icon: <Code2 className="h-4 w-4" />, especialistaOnly: true },
+  { type: 'export_csv', icon: <FileSpreadsheet className="h-4 w-4" /> },
+  { type: 'dossier_export', icon: <FileText className="h-4 w-4" /> },
+  { type: 'note', icon: <StickyNote className="h-4 w-4" /> },
 ];
 
 export const NodePalette: React.FC<NodePaletteProps> = ({
@@ -84,6 +43,9 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   canDeleteSelected,
   onDeleteSelected,
 }) => {
+  const { mode, isEssencial } = useMode();
+  const items = PALETTE_ITEMS.filter((item) => !(item.especialistaOnly && isEssencial));
+
   const handleDragStart = (event: React.DragEvent<HTMLButtonElement>, type: NodeType) => {
     event.dataTransfer.setData('application/fiscow-node-type', type);
     event.dataTransfer.effectAllowed = 'move';
@@ -96,20 +58,24 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
           Caixas
         </span>
 
-        {PALETTE_ITEMS.map((item) => (
+        {items.map((item) => {
+          const text = NODE_TEXT[item.type][mode];
+          return (
           <button
             key={item.type}
             type="button"
             draggable
             onDragStart={(e) => handleDragStart(e, item.type)}
             onClick={() => onAddNode(item.type)}
-            title={`${item.hint} — clique ou arraste para o canvas`}
+            title={`${text.titulo}: ${text.dica} Clique ou arraste para o canvas.`}
+            aria-label={`Adicionar caixa: ${text.titulo}`}
             className="group flex w-[48px] flex-col items-center gap-0.5 rounded-lg border border-transparent py-1.5 text-brand-muted transition hover:border-brand-border hover:bg-brand-background hover:text-brand-primary active:scale-95"
           >
             {item.icon}
-            <span className="text-[9px] font-semibold leading-none">{item.label}</span>
+            <span className="text-[9px] font-semibold leading-none">{text.paleta}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-2 flex flex-col items-center gap-1 border-t border-brand-border pt-2">

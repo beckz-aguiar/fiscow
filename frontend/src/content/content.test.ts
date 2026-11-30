@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import type { NodeExecutionSummary } from '../types/fiscow';
+import { GLOSSARY, glossaryForColumn, searchGlossary } from './glossary';
+import { columnTitle, NODE_TEXT } from './labels';
+import { nodeNarrative } from './narratives';
+import { TRAIL_TEMPLATES } from './templates';
+
+function summary(partial: Partial<NodeExecutionSummary>): NodeExecutionSummary {
+  return {
+    node_id: 'n',
+    node_type: 'audit_filter',
+    label: 'Filtro',
+    descricao_simples: '',
+    base_legal: { dispositivo_legal: '' },
+    input_count: 0,
+    approved_count: 0,
+    excluded_count: 0,
+    duration_ms: 1,
+    metrics: {},
+    applied_rules: [],
+    ...partial,
+  } as NodeExecutionSummary;
+}
+
+describe('narrativas determinísticas (Spec 0003, H3)', () => {
+  it('descreve o filtro com números e motivo', () => {
+    const text = nodeNarrative(summary({ input_count: 5, approved_count: 4, excluded_count: 1 }));
+    expect(text).toBe('4 de 5 seguiram. 1 foi separado — veja o motivo na aba Excluídos.');
+  });
+
+  it('é determinística: mesma entrada, mesma frase', () => {
+    const s = summary({ input_count: 10, approved_count: 7, excluded_count: 3 });
+    expect(nodeNarrative(s)).toBe(nodeNarrative(s));
+  });
+
+  it('explica a regra fiscal em reais e no sentido certo', () => {
+    const text = nodeNarrative(
+      summary({
+        node_type: 'legal_rule_apply',
+        input_count: 3,
+        approved_count: 3,
+        metrics: { itens_divergentes: 2, itens_conformes: 1, total_diferenca_icms: -12.5 },
+      }),
+    );
+    expect(text).toContain('1 conforme e 2 com diferença');
+    expect(text).toContain('a menos');
+    expect(text).toMatch(/R\$\s?12,50/);
+  });
+
+  it('não narra sem execução', () => {
+    expect(nodeNarrative(undefined)).toBeNull();
+  });
+});
+
+describe('glossário central (Constituição Art. VII §2)', () => {
+  const NFE_COLUMNS = [
+    'arquivo', 'chave_nfe', 'numero_nf', 'serie', 'uf_emit', 'cnpj_emit', 'cpf_emit',
+    'razao_emit', 'uf_dest', 'cnpj_dest', 'cpf_dest', 'razao_dest', 'status_nfe', 'c_stat',
+    'n_item', 'c_prod', 'x_prod', 'ncm', 'cfop', 'cst_icms', 'v_prod', 'v_bc_icms', 'p_icms',
+    'v_icms', 'v_prod_cabecalho', 'v_nf_cabecalho', 'motivo_exclusao', 'regra_id',
+    'icms_esperado', 'diferenca_icms', 'situacao_fiscal', 'aliquota_esperada',
+  ];
+
+  it('cobre pelo menos 90% das colunas da NF-e (CS-002)', () => {
+    const covered = NFE_COLUMNS.filter((c) => glossaryForColumn(c));
+    expect(covered.length / NFE_COLUMNS.length).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('encontra verbetes por coluna, inclusive totais', () => {
+    expect(glossaryForColumn('v_bc_icms')?.id).toBe('base_calculo');
+    expect(glossaryForColumn('total_v_icms')?.id).toBe('icms');
+    expect(glossaryForColumn('CFOP')?.id).toBe('cfop');
+  });
+
+  it('busca ignora acentos e maiúsculas', () => {
+    expect(searchGlossary('aliquota').map((e) => e.id)).toContain('aliquota');
+    expect(searchGlossary('SPED').length).toBeGreaterThan(0);
+  });
+
+  it('explicações simples têm até 240 caracteres', () => {
+    for (const entry of GLOSSARY) expect(entry.simples.length).toBeLessThanOrEqual(240);
+  });
+});
+
+describe('textos por modo (Spec 0003, H1)', () => {
+  it('todo tipo de caixa tem texto nos dois modos', () => {
+    for (const texts of Object.values(NODE_TEXT)) {
+      expect(texts.essencial.titulo).toBeTruthy();
+      expect(texts.especialista.titulo).toBeTruthy();
+    }
+  });
+
+  it('colunas: nome amigável no Essencial, código no Especialista', () => {
+    expect(columnTitle('v_bc_icms', 'essencial')).toBe('Base de cálculo');
+    expect(columnTitle('v_bc_icms', 'especialista')).toBe('v_bc_icms');
+  });
+});
+
+describe('trilhas prontas (Spec 0003, H6)', () => {
+  const profile = {
+    razao_social: '',
+    cnpj: '',
+    uf_sede: 'SP',
+    ramo_atividade: 'industria' as const,
+    regime_tributario: 'lucro_real' as const,
+    caracteristicas: [],
+  };
+
+  it('cada trilha gera um grafo válido com anotações explicando os passos', () => {
+    for (const trail of TRAIL_TEMPLATES.filter((t) => t.id !== 'conferir_icms')) {
+      const graph = trail.build(profile);
+      const ids = new Set(graph.nodes.map((n) => n.id));
+      for (const edge of graph.edges) {
+        expect(ids.has(edge.source) && ids.has(edge.target)).toBe(true);
+      }
+      expect(graph.nodes.some((n) => n.type === 'note')).toBe(true);
+    }
+  });
+});

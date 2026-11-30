@@ -6,6 +6,8 @@ import {
   FilePlus2,
   FileText,
   FolderOpen,
+  FolderTree,
+  Route,
   HelpCircle,
   Menu,
   Moon,
@@ -24,6 +26,11 @@ import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
+import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
+import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
+import { PrivacyBadge } from './features/privacy/PrivacyBadge';
+import { SpedExplorerModal } from './features/sped/SpedExplorerModal';
+import type { TrailTemplate } from './content/templates';
 import { fiscowApi } from './services/api';
 import { useTheme } from './theme/ThemeProvider';
 import type {
@@ -58,6 +65,18 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       descricao_simples: 'Ingestão de XMLs de NF-e com check-up automático de Data Quality.',
       base_legal: { dispositivo_legal: 'Ajuste SINIEF nº 07/2005 (NF-e)' },
       config: { source_dir: 'fixtures/nfe' },
+      position: { x, y },
+    };
+  }
+  if (type === 'ingest_sped') {
+    return {
+      id,
+      type,
+      label: `SPED Fiscal ${index}`,
+      descricao_simples:
+        'Lê o arquivo EFD ICMS/IPI e entrega a tabela de um registro (ex.: itens C170) com os campos nomeados.',
+      base_legal: { dispositivo_legal: 'Guia Prático da EFD ICMS/IPI (Portal SPED)' },
+      config: { source_path: 'exemplo', registro: 'C170' },
       position: { x, y },
     };
   }
@@ -165,6 +184,13 @@ export const App: React.FC = () => {
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [trailsOpen, setTrailsOpen] = useState(false);
+  const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
+    open: false,
+    source: 'exemplo',
+  });
+  // Exibir CPF completo vale só para a sessão atual (Spec 0001, H4)
+  const [revealPersonal, setRevealPersonal] = useState(false);
 
   const [cowGuideEnabled, setCowGuideEnabled] = useState<boolean>(() => {
     try {
@@ -346,6 +372,49 @@ export const App: React.FC = () => {
     [runId, graph, lakeDir],
   );
 
+  const handleDeleteRunData = useCallback(async () => {
+    if (!runId) return;
+    setError(null);
+    try {
+      const res = await fiscowApi.deleteRunData(runId);
+      setRunId(null);
+      setSummaries({});
+      setDossier(null);
+      setDossierThemePreset(null);
+      setDataDrawerOpen(false);
+      setStatusNotice(
+        res.upload_batches_removed > 0
+          ? 'Dados da análise apagados, inclusive os arquivos enviados. Envie-os de novo para executar outra vez.'
+          : 'Dados da análise apagados.',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível apagar os dados.');
+    }
+  }, [runId]);
+
+  const handlePickTrail = useCallback(
+    async (trail: TrailTemplate) => {
+      setError(null);
+      try {
+        const base = trail.id === 'conferir_icms' ? await fiscowApi.getDefaultFlow() : undefined;
+        const profile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
+        const next = trail.build(profile, base);
+        setGraph(next);
+        setRunId(null);
+        setSummaries({});
+        setDossier(null);
+        setDossierThemePreset(null);
+        setDataDrawerOpen(false);
+        setSelectedNodeId(next.nodes[0]?.id ?? null);
+        setStatusNotice(`Trilha "${trail.titulo}" carregada. Clique em Executar fluxo.`);
+        if (trail.abreExploradorSped) setSpedExplorer({ open: true, source: 'exemplo' });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Não foi possível carregar a trilha.');
+      }
+    },
+    [graph],
+  );
+
   const handleAddNode = useCallback((type: NodeType, x?: number, y?: number) => {
     setGraph((prev) => {
       if (!prev) return prev;
@@ -367,7 +436,7 @@ export const App: React.FC = () => {
       name: 'Novo Fluxo Fiscal',
       description: 'Fluxo criado do zero no Fiscow.',
       company_profile: { ...DEFAULT_COMPANY_PROFILE },
-      nodes: [createNodeTemplate('ingest_nfe_xml', 1, 80, 130)],
+      nodes: [],
       edges: [],
     };
     setGraph(fresh);
@@ -376,7 +445,7 @@ export const App: React.FC = () => {
     setDossier(null);
     setDossierThemePreset(null);
     setDataDrawerOpen(false);
-    setSelectedNodeId(fresh.nodes[0].id);
+    setSelectedNodeId(null);
     setStatusNotice('Novo fluxo iniciado.');
   }, []);
 
@@ -571,6 +640,17 @@ export const App: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
+                    setTrailsOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <Route className="h-3.5 w-3.5 text-brand-primary" />
+                  Trilhas prontas...
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
                     void handleLoadFlow();
                   }}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
@@ -621,6 +701,21 @@ export const App: React.FC = () => {
                 >
                   <Database className="h-3.5 w-3.5 text-brand-primary" />
                   Data Lake &amp; Queries SQL
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    const spedNode = graph?.nodes.find((n) => n.type === 'ingest_sped');
+                    setSpedExplorer({
+                      open: true,
+                      source: String(spedNode?.config.source_path ?? 'exemplo'),
+                    });
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <FolderTree className="h-3.5 w-3.5 text-brand-primary" />
+                  Explorador SPED (árvore)
                 </button>
 
                 <div className="my-1.5 border-t border-brand-border" />
@@ -683,9 +778,17 @@ export const App: React.FC = () => {
 
         {/* Direita: apenas Tema Claro/Escuro, Executar Fluxo e Dossiê */}
         <div className="flex shrink-0 items-center gap-2">
+          <ModeToggle />
+          <PrivacyBadge
+            revealPersonal={revealPersonal}
+            onToggleReveal={setRevealPersonal}
+            canDelete={Boolean(runId)}
+            onDeleteRunData={() => void handleDeleteRunData()}
+          />
           <button
             type="button"
             onClick={toggleColorMode}
+            aria-label={isDark ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
             title={isDark ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
             className="rounded-lg border border-brand-border bg-brand-background p-1.5 text-brand-muted transition hover:border-brand-primary hover:text-brand-secondary"
           >
@@ -738,6 +841,20 @@ export const App: React.FC = () => {
               <div className="flex h-full items-center justify-center text-xs text-brand-muted">
                 Carregando estúdio Fiscow...
               </div>
+            ) : graph && graph.nodes.length === 0 ? (
+              <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+                <div className="w-full max-w-4xl">
+                  <h2 className="text-base font-extrabold text-brand-secondary">
+                    Por onde começar?
+                  </h2>
+                  <p className="mb-4 mt-1 text-xs text-brand-muted">
+                    Escolha uma trilha pronta (com arquivos de exemplo) ou adicione caixas pela
+                    barra à esquerda. Cada caixa faz uma tarefa; ligue uma à outra arrastando a
+                    bolinha da direita para a esquerda da próxima.
+                  </p>
+                  <TrailCards onPick={(trail) => void handlePickTrail(trail)} />
+                </div>
+              </div>
             ) : graph ? (
               <FlowCanvas
                 graph={graph}
@@ -768,6 +885,7 @@ export const App: React.FC = () => {
               summaries={summaries}
               onSelectNode={setSelectedNodeId}
               onPublishToLake={(nid, kind) => void handlePublishToLake(nid, kind)}
+              revealPersonal={revealPersonal}
             />
           )}
         </main>
@@ -786,6 +904,7 @@ export const App: React.FC = () => {
               setDataDrawerOpen(true);
             }}
             onOpenDossier={() => void handleOpenDossier()}
+            onOpenSpedExplorer={(source) => setSpedExplorer({ open: true, source })}
           />
         )}
       </div>
@@ -816,6 +935,30 @@ export const App: React.FC = () => {
         onChangeLakeDir={handleChangeLakeDir}
         onClose={() => setLakeModalOpen(false)}
       />
+
+      <TrailsModal
+        open={trailsOpen}
+        onClose={() => setTrailsOpen(false)}
+        onPick={(trail) => void handlePickTrail(trail)}
+      />
+
+      <SpedExplorerModal
+        open={spedExplorer.open}
+        sourcePath={spedExplorer.source}
+        revealPersonal={revealPersonal}
+        onClose={() => setSpedExplorer((prev) => ({ ...prev, open: false }))}
+        onSourceChange={(source) => {
+          setSpedExplorer((prev) => ({ ...prev, source }));
+          if (selectedNode?.type === 'ingest_sped') {
+            handleUpdateNode(selectedNode.id, (prev) => ({
+              ...prev,
+              config: { ...prev.config, source_path: source },
+            }));
+          }
+        }}
+      />
+
+      <ModeChooserDialog />
 
       <DossierModal
         open={dossierModalOpen}

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeProvider';
+import { searchGlossary } from '../../content/glossary';
 
 interface GuideTopic {
   id: string;
@@ -22,6 +23,39 @@ interface GuideTopic {
 }
 
 const GUIDE_TOPICS: GuideTopic[] = [
+  {
+    id: 'sped',
+    title: 'Entender um arquivo SPED',
+    summary: 'Veja o SPED Fiscal como uma árvore: blocos, notas, itens e resumos.',
+    steps: [
+      'Abra "Menu → Explorador SPED (árvore)". Ele começa com um arquivo de exemplo fictício.',
+      'No topo, o Mapa do arquivo resume cada bloco em uma frase ("7 notas fiscais, 2 de entrada e 5 de saída").',
+      'Clique num bloco ou expanda a árvore: cada nota (C100) mostra seus itens (C170) e resumos (C190).',
+      'Selecione uma linha para ver a Ficha: cada campo com nome, explicação e valor já formatado.',
+      'Registros com ⚠ têm problema de estrutura (item sem nota, resumo que não soma o total, contagem errada).',
+    ],
+    tip: 'O exemplo tem 3 problemas plantados de propósito. Tente achar todos!',
+  },
+  {
+    id: 'modos',
+    title: 'Modo Essencial × Especialista',
+    summary: 'Escolha como as informações aparecem. Os números são sempre os mesmos.',
+    steps: [
+      'Essencial: nomes simples, frases explicando cada caixa e termos técnicos com explicação ao passar o mouse.',
+      'Especialista: códigos originais (cfop, v_bc_icms, C170), consulta SQL e linha bruta do SPED.',
+      'Troque a qualquer momento no seletor do topo da tela.',
+    ],
+  },
+  {
+    id: 'privacidade',
+    title: 'Privacidade e LGPD',
+    summary: 'Seus dados ficam neste computador; CPF aparece mascarado.',
+    steps: [
+      'Nada é enviado para a internet: o Fiscow roda 100% no seu computador.',
+      'CPF de pessoa física aparece como ***.456.789-**. Para ver completo, use o selo "Dados locais" no topo.',
+      'Pelo mesmo selo você pode apagar os dados de uma análise. Análises com mais de 30 dias são apagadas sozinhas.',
+    ],
+  },
   {
     id: 'inicio',
     title: 'Primeiros Passos',
@@ -116,6 +150,8 @@ export const CowGuide: React.FC<CowGuideProps> = ({
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
+  const glossaryHits = useMemo(() => searchGlossary(search, 5), [search]);
+
   const filteredTopics = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return GUIDE_TOPICS;
@@ -185,13 +221,26 @@ export const CowGuide: React.FC<CowGuideProps> = ({
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Buscar dúvida (ex.: XML, filtro, lake)..."
+                    placeholder="Buscar dúvida ou termo (ex.: CFOP, SPED, filtro)..."
                     className="w-full rounded-lg border border-brand-border bg-brand-background py-1.5 pl-8 pr-3 text-xs text-brand-text placeholder:text-brand-muted focus:border-brand-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="flex-1 space-y-1.5 overflow-y-auto p-3">
+                {glossaryHits.length > 0 && (
+                  <div className="space-y-1.5 rounded-xl border border-brand-primary/30 bg-brand-background p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-brand-primary">
+                      Glossário
+                    </div>
+                    {glossaryHits.map((entry) => (
+                      <div key={entry.id} className="text-[11px] leading-snug">
+                        <strong className="text-brand-secondary">{entry.termo}:</strong>{' '}
+                        <span className="text-brand-text">{entry.simples}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {filteredTopics.length > 0 ? (
                   filteredTopics.map((topic) => (
                     <button
@@ -207,11 +256,11 @@ export const CowGuide: React.FC<CowGuideProps> = ({
                       <ChevronRight className="h-4 w-4 shrink-0 text-brand-primary" />
                     </button>
                   ))
-                ) : (
+                ) : glossaryHits.length === 0 ? (
                   <p className="p-4 text-center text-xs text-brand-muted">
                     Nenhum tópico encontrado para &ldquo;{search}&rdquo;.
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
           ) : (

@@ -1,5 +1,6 @@
 export type NodeType =
   | 'ingest_nfe_xml'
+  | 'ingest_sped'
   | 'audit_filter'
   | 'legal_rule_apply'
   | 'group_aggregate'
@@ -275,6 +276,147 @@ export interface RunLakeQueryResponse {
 export interface DetectProfileResponse {
   profile: CompanyProfile;
   detected_signals: string[];
+}
+
+// ── Explorador SPED (Spec 0002) ─────────────────────────────────────────────
+
+export type SpedAlertSeverity = 'error' | 'warning' | 'info';
+
+export interface SpedAlert {
+  linha: number;
+  reg: string;
+  codigo: string;
+  severidade: SpedAlertSeverity;
+  titulo: string;
+  explicacao: string;
+}
+
+export interface SpedRegisterCount {
+  reg: string;
+  nome: string;
+  quantidade: number;
+}
+
+export interface SpedBlockSummary {
+  bloco: string;
+  nome: string;
+  descricao: string;
+  linha_abertura: number | null;
+  total_linhas: number;
+  registros: SpedRegisterCount[];
+  frase: string;
+  alertas: number;
+}
+
+export interface SpedFileSummary {
+  sped_id: string;
+  arquivo: string;
+  layout_nome: string;
+  layout_versao: string;
+  cod_ver: string;
+  empresa: string;
+  cnpj: string;
+  periodo_inicio: string;
+  periodo_fim: string;
+  total_linhas: number;
+  blocos: SpedBlockSummary[];
+  total_alertas: number;
+  alertas_por_codigo: Record<string, number>;
+  sha256: string;
+}
+
+export interface SpedTreeNode {
+  linha: number;
+  reg: string;
+  nivel: number;
+  linha_pai: number | null;
+  nome: string;
+  rotulo: string;
+  filhos: number;
+  alertas: number;
+  alertas_abaixo: number;
+}
+
+export interface SpedTreePage {
+  sped_id: string;
+  pai: number | null;
+  total: number;
+  offset: number;
+  limit: number;
+  nos: SpedTreeNode[];
+}
+
+export interface SpedFieldValue {
+  posicao: number;
+  nome: string;
+  titulo: string;
+  explicacao: string;
+  valor_bruto: string;
+  valor_formatado: string;
+  significado: string;
+  pessoal: boolean;
+}
+
+export interface SpedRecordDetail {
+  sped_id: string;
+  linha: number;
+  reg: string;
+  nome: string;
+  descricao: string;
+  nivel: number;
+  bloco: string;
+  caminho: SpedTreeNode[];
+  campos: SpedFieldValue[];
+  linha_bruta: string;
+  alertas: SpedAlert[];
+  mapeado: boolean;
+}
+
+export interface SpedSearchHit {
+  linha: number;
+  reg: string;
+  rotulo: string;
+  caminho: number[];
+}
+
+export interface SpedSearchResult {
+  sped_id: string;
+  consulta: string;
+  total: number;
+  resultados: SpedSearchHit[];
+}
+
+export interface SpedUploadResponse {
+  source_path: string;
+  arquivo: string;
+  tamanho_bytes: number;
+}
+
+// ── Linhagem e funil (Spec 0003) ────────────────────────────────────────────
+
+export type LineageStatus = 'seguiu' | 'separado' | 'resumido' | 'nao_chegou' | 'sem_dados';
+
+export interface LineageStep {
+  node_id: string;
+  label: string;
+  node_type: NodeType;
+  status: LineageStatus;
+  motivo: string;
+  regra_id: string;
+  detalhes: Record<string, unknown>;
+}
+
+export interface LineageResponse {
+  run_id: string;
+  chave: Record<string, unknown>;
+  origem: Record<string, unknown>;
+  passos: LineageStep[];
+}
+
+export interface ExclusionReason {
+  motivo: string;
+  regra_id: string;
+  quantidade: number;
 }
 
 export interface PyWebViewDesktopApi {

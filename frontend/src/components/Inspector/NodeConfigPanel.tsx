@@ -34,7 +34,33 @@ interface NodeConfigPanelProps {
   onUpdateNode: (nodeId: string, updater: (prev: NodeDefinition) => NodeDefinition) => void;
   onOpenDataForNode: (nodeId: string) => void;
   onOpenDossier: () => void;
+  onOpenSpedExplorer: (sourcePath: string) => void;
 }
+
+const SPED_REGISTERS: { value: string; label: string }[] = [
+  { value: 'C100', label: 'C100 — Notas fiscais' },
+  { value: 'C170', label: 'C170 — Itens das notas' },
+  { value: 'C190', label: 'C190 — Resumos por CST/CFOP/alíquota' },
+  { value: 'D100', label: 'D100 — Conhecimentos de transporte' },
+  { value: 'D190', label: 'D190 — Resumos dos CT-e' },
+  { value: 'E110', label: 'E110 — Apuração do ICMS' },
+  { value: 'H010', label: 'H010 — Itens do inventário' },
+  { value: '0150', label: '0150 — Participantes' },
+  { value: '0200', label: '0200 — Produtos' },
+  { value: '9900', label: '9900 — Contagem de registros' },
+];
+
+const SPED_FILTER_FIELDS = [
+  { value: 'CFOP', label: 'CFOP (SPED)' },
+  { value: 'CST_ICMS', label: 'CST_ICMS (SPED)' },
+  { value: 'ALIQ_ICMS', label: 'ALIQ_ICMS (alíquota, SPED)' },
+  { value: 'VL_ITEM', label: 'VL_ITEM (valor do item, C170)' },
+  { value: 'VL_OPR', label: 'VL_OPR (valor da operação, C190)' },
+  { value: 'VL_DOC', label: 'VL_DOC (valor da nota, C100)' },
+  { value: 'IND_OPER', label: 'IND_OPER (0 entrada / 1 saída, C100)' },
+  { value: 'COD_SIT', label: 'COD_SIT (situação, C100)' },
+  { value: 'c100_IND_OPER', label: 'c100_IND_OPER (entrada/saída da nota pai)' },
+];
 
 const FILTER_FIELDS = [
   { value: 'status_nfe', label: 'status_nfe (AUTORIZADA / CANCELADA)' },
@@ -72,6 +98,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   onUpdateNode,
   onOpenDataForNode,
   onOpenDossier,
+  onOpenSpedExplorer,
 }) => {
   const [sourceInfo, setSourceInfo] = useState<DirectoryInspectResponse | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -88,6 +115,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
     return 340;
   });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const spedInputRef = useRef<HTMLInputElement | null>(null);
   const panelResizeRef = useRef<{ startX: number; startW: number } | null>(null);
 
   useEffect(() => {
@@ -399,6 +427,108 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
         )}
 
         {/* === 2. FILTRO AUDITÁVEL === */}
+        {/* === 1b. IMPORTAR SPED (EFD) === */}
+        {node.type === 'ingest_sped' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-brand-secondary">Arquivo SPED (EFD ICMS/IPI)</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, source_path: 'exemplo' },
+                  }));
+                  setUploadMsg('Arquivo de exemplo didático selecionado.');
+                }}
+                className="text-[11px] font-semibold text-brand-primary hover:underline"
+              >
+                Usar exemplo
+              </button>
+            </div>
+            <div className="rounded-lg border border-brand-border bg-brand-background p-2.5">
+              <div className="text-[11px] text-brand-muted">Arquivo atual</div>
+              <div className="truncate font-mono text-[11px] text-brand-text">
+                {String(node.config.source_path ?? 'exemplo') === 'exemplo'
+                  ? 'Exemplo didático (fictício, com 3 problemas para encontrar)'
+                  : String(node.config.source_path)}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => spedInputRef.current?.click()}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-brand-border bg-brand-surface px-2 py-1.5 font-semibold text-brand-secondary hover:border-brand-primary disabled:opacity-50"
+              >
+                <Upload className="h-3.5 w-3.5 text-brand-primary" />
+                {uploading ? 'Enviando...' : 'Enviar .txt'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSpedExplorer(String(node.config.source_path ?? 'exemplo'))}
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand-primary px-2 py-1.5 font-bold text-brand-background hover:opacity-95"
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                Abrir no Explorador
+              </button>
+            </div>
+            <input
+              ref={spedInputRef}
+              type="file"
+              accept=".txt,text/plain"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                setUploading(true);
+                setUploadMsg(null);
+                fiscowApi
+                  .uploadSped(file)
+                  .then((res) => {
+                    onUpdateNode(node.id, (prev) => ({
+                      ...prev,
+                      config: { ...prev.config, source_path: res.source_path },
+                    }));
+                    setUploadMsg('Arquivo "' + res.arquivo + '" pronto.');
+                  })
+                  .catch((err: unknown) =>
+                    setUploadMsg(err instanceof Error ? err.message : 'Erro ao enviar o SPED.'),
+                  )
+                  .finally(() => setUploading(false));
+              }}
+            />
+            {uploadMsg && <p className="text-[11px] text-brand-muted">{uploadMsg}</p>}
+            <label className="block">
+              <span className="mb-1 block font-semibold text-brand-secondary">
+                Qual registro levar para o fluxo?
+              </span>
+              <select
+                value={String(node.config.registro ?? 'C170')}
+                onChange={(e) =>
+                  onUpdateNode(node.id, (prev) => ({
+                    ...prev,
+                    config: { ...prev.config, registro: e.target.value },
+                  }))
+                }
+                className="w-full rounded-md border border-brand-border bg-brand-surface px-2 py-1.5 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
+              >
+                {SPED_REGISTERS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-[11px] leading-snug text-brand-muted">
+                Cada linha do registro vira uma linha da tabela, com os campos nomeados. Itens e
+                resumos trazem também a chave e o número da nota pai (colunas c100_*). Linhas com
+                erro de estrutura vão para a aba Excluídos.
+              </span>
+            </label>
+          </div>
+        )}
+
         {node.type === 'audit_filter' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -449,11 +579,23 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                         onChange={(e) => handleConditionChange(idx, { campo: e.target.value })}
                         className="w-full rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
                       >
-                        {FILTER_FIELDS.map((f) => (
-                          <option key={f.value} value={f.value}>
-                            {f.label}
-                          </option>
-                        ))}
+                        {![...FILTER_FIELDS, ...SPED_FILTER_FIELDS].some(
+                          (f) => f.value === cond.campo,
+                        ) && <option value={cond.campo}>{cond.campo}</option>}
+                        <optgroup label="Notas fiscais (XML)">
+                          {FILTER_FIELDS.map((f) => (
+                            <option key={f.value} value={f.value}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="SPED (EFD)">
+                          {SPED_FILTER_FIELDS.map((f) => (
+                            <option key={f.value} value={f.value}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </optgroup>
                       </select>
 
                       <div className="grid grid-cols-2 gap-1.5">

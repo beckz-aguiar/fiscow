@@ -7,6 +7,7 @@ import {
   FileText,
   FileUp,
   Filter,
+  FolderTree,
   Layers,
   Scale,
   StickyNote,
@@ -17,6 +18,9 @@ import type {
   NodeExecutionSummary,
   NodeType,
 } from '../../types/fiscow';
+import { NODE_TEXT } from '../../content/labels';
+import { nodeNarrative } from '../../content/narratives';
+import { useMode } from '../../features/mode/ModeContext';
 
 export interface FiscowFlowNodeData extends Record<string, unknown> {
   definition: NodeDefinition;
@@ -31,6 +35,11 @@ const NODE_STYLE: Record<
   ingest_nfe_xml: {
     subtitle: 'XML NF-e',
     icon: <FileUp className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-primary',
+  },
+  ingest_sped: {
+    subtitle: 'EFD ICMS/IPI',
+    icon: <FolderTree className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-primary',
   },
   audit_filter: {
@@ -77,6 +86,12 @@ function getCompactSubtitle(definition: NodeDefinition): string {
     const parts = clean.split('/').filter(Boolean);
     return parts.length > 2 ? `.../${parts.slice(-2).join('/')}` : clean;
   }
+  if (definition.type === 'ingest_sped') {
+    const src = String(definition.config.source_path ?? 'exemplo');
+    const name =
+      src === 'exemplo' ? 'arquivo de exemplo' : (src.replace(/\\/g, '/').split('/').pop() ?? src);
+    return `${String(definition.config.registro ?? 'C170')} · ${name}`;
+  }
   if (definition.type === 'audit_filter') {
     const conds = (definition.config.conditions as FilterCondition[] | undefined) ?? [];
     return conds.length === 1 ? '1 condição' : `${conds.length} condições`;
@@ -103,6 +118,7 @@ function getCompactSubtitle(definition: NodeDefinition): string {
 export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const nodeData = data as FiscowFlowNodeData;
   const { definition, summary, onDoubleClickNode } = nodeData;
+  const { mode, isEssencial } = useMode();
 
   if (definition.type === 'note') {
     return (
@@ -126,6 +142,8 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   }
 
   const style = NODE_STYLE[definition.type];
+  const typeTitle = NODE_TEXT[definition.type][mode].titulo;
+  const narrative = nodeNarrative(summary);
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);
   const compactSub = getCompactSubtitle(definition);
@@ -136,12 +154,12 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
       onDoubleClick={() => onDoubleClickNode?.(definition.id)}
       className="group relative flex flex-col items-start"
     >
-      <div className="mb-1 max-w-[186px] truncate px-0.5 text-[11px] font-semibold text-brand-secondary">
+      <div className="mb-1 max-w-[204px] truncate px-0.5 text-[11px] font-semibold text-brand-secondary">
         {definition.label}
       </div>
 
       <div
-        className={`relative w-[186px] rounded-lg border border-l-[3px] bg-brand-surface px-2.5 py-2 shadow-card transition-all ${
+        className={`relative w-[204px] rounded-lg border border-l-[3px] bg-brand-surface px-2.5 py-2 shadow-card transition-all ${
           style.accentClass
         } ${
           selected
@@ -149,7 +167,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
             : 'border-brand-border hover:border-brand-accent/70'
         }`}
       >
-        {definition.type !== 'ingest_nfe_xml' && (
+        {definition.type !== 'ingest_nfe_xml' && definition.type !== 'ingest_sped' && (
           <Handle
             type="target"
             position={Position.Left}
@@ -164,7 +182,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
             </span>
             <div className="min-w-0">
               <div className="truncate text-[11px] font-semibold leading-tight text-brand-text">
-                {style.subtitle}
+                {typeTitle}
               </div>
               <div className="truncate text-[10px] leading-tight text-brand-muted">
                 {compactSub}
@@ -183,8 +201,20 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           )}
         </div>
 
-        {summary && (
-          <div className="mt-1.5 flex items-center justify-between border-t border-brand-border/80 pt-1 text-[10px]">
+        {summary && isEssencial && narrative && (
+          <p
+            title={narrative}
+            className="mt-1.5 line-clamp-4 border-t border-brand-border/80 pt-1 text-[10.5px] leading-snug text-brand-text"
+          >
+            {narrative}
+          </p>
+        )}
+
+        {summary && !isEssencial && (
+          <div
+            title={narrative ?? undefined}
+            className="mt-1.5 flex items-center justify-between border-t border-brand-border/80 pt-1 text-[10px]"
+          >
             <span className="font-semibold text-status-approved">✓ {summary.approved_count}</span>
             <span
               className={

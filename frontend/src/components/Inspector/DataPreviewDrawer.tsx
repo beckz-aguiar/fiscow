@@ -17,6 +17,13 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { Term } from '../Glossary/Term';
+import { columnTitle, SITUACAO_TEXT } from '../../content/labels';
+import { glossaryForColumn } from '../../content/glossary';
+import { IcmsWaterfall, canExplainIcms } from '../../features/explain/IcmsWaterfall';
+import { ApprovalFunnel } from '../../features/funnel/ApprovalFunnel';
+import { LineagePanel } from '../../features/lineage/LineagePanel';
+import { useMode } from '../../features/mode/ModeContext';
 import { fiscowApi } from '../../services/api';
 import type {
   AuditInspectionPage,
@@ -33,6 +40,20 @@ interface DataPreviewDrawerProps {
   summaries: Record<string, NodeExecutionSummary>;
   onSelectNode: (nodeId: string) => void;
   onPublishToLake: (nodeId: string, kind: 'approved' | 'excluded') => void;
+  revealPersonal: boolean;
+}
+
+type SidePanel = { kind: 'lineage'; key: Record<string, string | number> } | { kind: 'icms'; row: Record<string, unknown> };
+
+/** Chave de origem da linha para a linhagem: NF-e (chave + item) ou SPED (arquivo + linha). */
+function lineageKey(row: Record<string, unknown>): Record<string, string | number> | null {
+  if (typeof row.chave_nfe === 'string' && typeof row.n_item === 'number') {
+    return { chave_nfe: row.chave_nfe, n_item: row.n_item };
+  }
+  if (typeof row.arquivo === 'string' && typeof row.linha === 'number') {
+    return { arquivo: row.arquivo, linha: row.linha };
+  }
+  return null;
 }
 
 type DataTab = 'approved' | 'excluded' | 'quality';
@@ -127,7 +148,15 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   summaries,
   onSelectNode,
   onPublishToLake,
+  revealPersonal,
 }) => {
+  const { mode, isEssencial } = useMode();
+  const [sidePanel, setSidePanel] = useState<SidePanel | null>(null);
+  const openSidePanel = (panel: SidePanel) => {
+    setSidePanel(panel);
+    // Painéis explicativos precisam de altura para ser lidos sem rolagem
+    setDrawerHeight((h) => Math.max(h, 470));
+  };
   const dataNodes = nodes.filter((n) => n.type !== 'note');
   const activeNodeId =
     selectedNodeId && dataNodes.some((n) => n.id === selectedNodeId)
@@ -170,9 +199,13 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   useEffect(() => {
     setSelectedRowIdx(null);
     setSortCol(null);
-    setColumnFilters({});
     setOpenFilterCol(null);
+    setSidePanel(null);
   }, [activeNodeId, tab, runId]);
+
+  useEffect(() => {
+    setColumnFilters({});
+  }, [activeNodeId, runId]);
 
   // Fecha popover de filtro de coluna ao clicar fora
   useEffect(() => {
@@ -194,7 +227,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     let cancelled = false;
     setLoading(true);
     fiscowApi
-      .inspectNodeRecords(runId, activeNodeId, tab, 200, 0)
+      .inspectNodeRecords(runId, activeNodeId, tab, 200, 0, revealPersonal)
       .then((res) => {
         if (!cancelled) setPage(res);
       })
@@ -207,7 +240,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, runId, activeNodeId, tab]);
+  }, [open, runId, activeNodeId, tab, revealPersonal]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -290,6 +323,10 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [page, columnFilters, searchTerm, sortCol, sortDir]);
+
+  const selectedRow =
+    selectedRowIdx !== null ? (processedRows[selectedRowIdx] as Record<string, unknown> | undefined) ?? null : null;
+  const selectedLineageKey = selectedRow ? lineageKey(selectedRow) : null;
 
   const handleHeaderClick = (col: string) => {
     if (sortCol !== col) {
@@ -533,8 +570,50 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         </div>
       )}
 
+      {runId && summary && tab !== 'quality' && (
+        <ApprovalFunnel
+          runId={runId}
+          summary={summary}
+          onShowApproved={() => {
+            setTab('approved');
+          }}
+          onPickReason={(motivo) => {
+            setTab('excluded');
+            if (motivo) setColumnFilters({ motivo_exclusao: [motivo] });
+          }}
+        />
+      )}
+
+      {selectedRow && runId && tab !== 'quality' && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-brand-border bg-brand-primary/10 px-3 py-1.5 text-[11px]" aria-live="polite">
+          <span className="font-semibold text-brand-secondary">Linha selecionada:</span>
+          {selectedLineageKey && (
+            <button
+              type="button"
+              onClick={() => openSidePanel({ kind: 'lineage', key: selectedLineageKey })}
+              className="rounded-md border border-brand-primary/50 bg-brand-surface px-2 py-0.5 font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
+            >
+              De onde veio?
+            </button>
+          )}
+          {canExplainIcms(selectedRow) && (
+            <button
+              type="button"
+              onClick={() => openSidePanel({ kind: 'icms', row: selectedRow })}
+              className="rounded-md border border-brand-primary/50 bg-brand-surface px-2 py-0.5 font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
+            >
+              Entender o cálculo
+            </button>
+          )}
+          {!selectedLineageKey && !canExplainIcms(selectedRow) && (
+            <span className="text-brand-muted">Esta tabela é um resumo; selecione uma linha de nota ou item para ver o caminho.</span>
+          )}
+        </div>
+      )}
+
       {/* Área da Tabela Interativa */}
-      <div className="flex-1 overflow-auto select-text">
+      <div className="flex min-h-0 flex-1">
+      <div className="min-w-0 flex-1 overflow-auto select-text">
         {tab === 'quality' && dq ? (
           <div className="space-y-2 p-3">
             {dq.issues.map((issue, idx) => (
@@ -589,7 +668,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                     <th
                       key={col}
                       style={{ width: `${width}px`, minWidth: `${width}px` }}
-                      className="group relative border-r border-brand-border/60 px-2 py-1.5 font-semibold uppercase tracking-wide text-brand-muted last:border-r-0"
+                      scope="col"
+                      className={`group relative border-r border-brand-border/60 px-2 py-1.5 font-semibold tracking-wide text-brand-muted last:border-r-0 ${isEssencial ? 'normal-case' : 'uppercase'}`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <button
@@ -600,7 +680,13 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                           }`}
                           title="Clique para ordenar"
                         >
-                          <span className="truncate">{col}</span>
+                          <span className="truncate">
+                            {glossaryForColumn(col) ? (
+                              <Term column={col}>{columnTitle(col, mode)}</Term>
+                            ) : (
+                              columnTitle(col, mode)
+                            )}
+                          </span>
                           {isSorted ? (
                             sortDir === 'asc' ? (
                               <ArrowUp className="h-3 w-3 shrink-0 text-brand-primary" />
@@ -681,6 +767,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                         }
                         if (col === 'situacao_fiscal') {
                           const ok = formatted === 'CONFORME';
+                          const shown = isEssencial ? (SITUACAO_TEXT[formatted] ?? formatted) : formatted;
                           return (
                             <td
                               key={col}
@@ -694,7 +781,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                                     : 'bg-status-warning-bg text-status-warning'
                                 }`}
                               >
-                                {formatted}
+                                {shown}
                               </span>
                             </td>
                           );
@@ -734,6 +821,13 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
               : 'Nenhum registro excluído nesta caixa.'}
           </div>
         )}
+      </div>
+      {sidePanel && runId && sidePanel.kind === 'lineage' && (
+        <LineagePanel runId={runId} rowKey={sidePanel.key} onClose={() => setSidePanel(null)} />
+      )}
+      {sidePanel && sidePanel.kind === 'icms' && (
+        <IcmsWaterfall row={sidePanel.row} onClose={() => setSidePanel(null)} />
+      )}
       </div>
 
       {/* Popover de Filtro por Coluna */}
