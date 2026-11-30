@@ -68,8 +68,8 @@ def test_full_pipeline_determinism_and_audit_trail(tmp_path: Path) -> None:
         "ingestao_nfe",
         "filtro_vendas_autorizadas",
         "regra_icms_aliquotas",
-        "dossie_auditoria",
         "tabela_tratada",
+        "dossie_auditoria",
     ]
     assert run_1.execution_order == run_2.execution_order
 

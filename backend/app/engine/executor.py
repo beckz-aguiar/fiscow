@@ -708,6 +708,13 @@ def execute_graph(
 ) -> RunFlowResponse:
     """Executa um grafo fiscal em ordem topológica determinística e persiste no DuckDB."""
     ordered_nodes, parents_map = topological_sort_graph(graph)
+    # O Dossiê resume a análise inteira: roda por último (depois das tabelas tratadas),
+    # desde que nenhuma caixa dependa dele. A ordem continua determinística.
+    has_children = {edge.source for edge in graph.edges}
+    final_nodes = [
+        n for n in ordered_nodes if n.type == "dossier_export" and n.id not in has_children
+    ]
+    ordered_nodes = [n for n in ordered_nodes if n not in final_nodes] + final_nodes
     execution_order = [node.id for node in ordered_nodes]
 
     resolved_run_id = run_id or f"run_{uuid.uuid4().hex[:12]}"
