@@ -86,6 +86,9 @@ const PRIORITY_COLUMNS = [
   'arquivo',
 ];
 
+/** Linhas trazidas por vez (máximo aceito pela API). Busca, filtros e ordenação são locais. */
+const ROWS_PER_LOAD = 500;
+
 function defaultColumnWidth(col: string): number {
   if (col === 'motivo_exclusao') return 290;
   if (col === 'chave_nfe') return 245;
@@ -245,6 +248,27 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     return () => window.removeEventListener('mousedown', handleDown);
   }, [openFilterCol]);
 
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadedRows = page?.rows.length ?? 0;
+  const totalRows = page?.total ?? 0;
+  const isPartial = loadedRows < totalRows;
+
+  const loadMore = () => {
+    if (!page || !runId || !activeNodeId || tab === 'quality' || loadingMore) return;
+    setLoadingMore(true);
+    fiscowApi
+      .inspectNodeRecords(runId, activeNodeId, tab, ROWS_PER_LOAD, page.rows.length, revealPersonal)
+      .then((res) =>
+        setPage((prev) =>
+          prev && prev.node_id === res.node_id && prev.kind === res.kind
+            ? { ...prev, total: res.total, rows: [...prev.rows, ...res.rows] }
+            : prev,
+        ),
+      )
+      .catch(() => undefined)
+      .finally(() => setLoadingMore(false));
+  };
+
   useEffect(() => {
     if (!open || !runId || !activeNodeId || tab === 'quality') {
       setPage(null);
@@ -253,7 +277,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     let cancelled = false;
     setLoading(true);
     fiscowApi
-      .inspectNodeRecords(runId, activeNodeId, tab, 200, 0, revealPersonal)
+      .inspectNodeRecords(runId, activeNodeId, tab, ROWS_PER_LOAD, 0, revealPersonal)
       .then((res) => {
         if (!cancelled) setPage(res);
       })
@@ -797,6 +821,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                         }
                         if (col === 'situacao_fiscal') {
                           const ok = formatted === 'CONFORME';
+                          const semDados = formatted === 'DADOS_INSUFICIENTES';
                           const shown = isEssencial ? (SITUACAO_TEXT[formatted] ?? formatted) : formatted;
                           return (
                             <td
@@ -808,7 +833,9 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   ok
                                     ? 'bg-status-approved-bg text-status-approved'
-                                    : 'bg-status-warning-bg text-status-warning'
+                                    : semDados
+                                      ? 'border border-brand-border bg-brand-background text-brand-muted'
+                                      : 'bg-status-warning-bg text-status-warning'
                                 }`}
                               >
                                 {shown}
@@ -936,11 +963,46 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
         </div>
       )}
 
+      {/* Amostra: a tabela mostra só as linhas carregadas (Spec 0015) */}
+      {page && isPartial && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-status-warning/40 bg-status-warning-bg px-3 py-1.5 text-[11px] text-status-warning"
+        >
+          <span>
+            <strong>
+              Mostrando as primeiras {loadedRows.toLocaleString('pt-BR')} de{' '}
+              {totalRows.toLocaleString('pt-BR')} linhas.
+            </strong>{' '}
+            A busca, os filtros e a ordenação desta tabela valem só para as linhas carregadas. Para
+            filtrar todas, use a ferramenta Filtro no fluxo ou exporte a planilha CSV.
+          </span>
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="shrink-0 rounded border border-status-warning/50 bg-brand-surface px-2 py-0.5 font-semibold text-brand-secondary hover:bg-brand-background disabled:opacity-50"
+          >
+            {loadingMore
+              ? 'Carregando...'
+              : `Carregar mais ${Math.min(ROWS_PER_LOAD, totalRows - loadedRows).toLocaleString('pt-BR')}`}
+          </button>
+        </div>
+      )}
+
       {/* Rodapé informativo */}
       <div className="flex items-center justify-between border-t border-brand-border bg-brand-background px-3 py-1 text-[11px]">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-status-approved-bg px-2 py-0.5 font-semibold text-status-approved">
-            {processedRows.length} de {page?.total ?? 0} linhas
+          <span
+            className="rounded bg-status-approved-bg px-2 py-0.5 font-semibold text-status-approved"
+            title={
+              isPartial
+                ? `${loadedRows} linhas carregadas de ${totalRows}; ${processedRows.length} visíveis com a busca e os filtros atuais`
+                : undefined
+            }
+          >
+            {processedRows.length} de {totalRows} linhas
+            {isPartial ? ` (${loadedRows} carregadas)` : ''}
           </span>
           {page && (
             <span className="rounded border border-brand-border bg-brand-surface px-2 py-0.5 text-brand-muted">

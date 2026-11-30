@@ -1,6 +1,6 @@
 pack_id: icms_interestadual
 nome: "ICMS interestadual — alíquotas da Resolução do Senado"
-versao: "1.0.0"
+versao: "1.0.1"
 tributo: "ICMS"
 descricao: >-
   Confere as alíquotas de ICMS nas vendas para outro estado. Regra geral: 12%. Saindo do Sul e
@@ -19,6 +19,8 @@ regras:
       Centro-Oeste ou para o Espírito Santo, a alíquota interestadual é 7%.
     dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, parágrafo único, II"
     vigencia_inicio: "1990-01-01"
+    fonte: >-
+      Resolução do Senado Federal nº 22/1989, em vigor desde 1º/6/1989 (art. 2º); texto no portal de legislação do Senado (https://legis.senado.leg.br). Os 7% valem a partir de 1990 (art. 1º, parágrafo único, II; em 1989 eram 8%).
     condicoes:
       - { campo: uf_emit, operador: in, valor: [SP, RJ, MG, PR, SC, RS] }
       - campo: uf_dest
@@ -35,6 +37,8 @@ regras:
       Nas demais operações interestaduais com contribuintes, a alíquota é 12%.
     dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, caput"
     vigencia_inicio: "1989-06-01"
+    fonte: >-
+      Resolução do Senado Federal nº 22/1989, em vigor desde 1º/6/1989 (art. 2º); texto no portal de legislação do Senado (https://legis.senado.leg.br).
     condicoes:
       - campo: cfop
         operador: in

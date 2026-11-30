@@ -1,10 +1,11 @@
 pack_id: cofins_nao_cumulativo
 nome: "COFINS — alíquota básica no regime Lucro Real (não cumulativo)"
-versao: "1.0.0"
+versao: "1.1.0"
 tributo: "COFINS"
 descricao: >-
   Confere se o COFINS de cada item com CST 01 (operação tributável com alíquota básica) foi
   calculado com a alíquota básica de 7,6% do regime Lucro Real (não cumulativo).
+  Vale para fatos geradores até 31/12/2026: a partir de 2027 o PIS e a COFINS são extintos e substituídos pela CBS (EC 132/2023).
 aplica_em: "SPED Contribuições (EFD-Contribuições) — registro C170"
 campo_base: VL_BC_COFINS
 campo_valor: VL_COFINS
@@ -16,6 +17,9 @@ regras:
       Itens com CST 01 devem ter o COFINS igual à base de cálculo vezes 7,6%.
     dispositivo_legal: "Lei nº 10.833/2003, art. 2º"
     vigencia_inicio: "2004-02-01"
+    vigencia_fim: "2026-12-31"
+    fonte: >-
+      Lei nº 10.833/2003 (Planalto: https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm); os arts. 1º a 15 produzem efeitos a partir de 1º/2/2004 (art. 93, I). Fim da vigência: EC nº 132/2023, art. 126, II, b (extinção do PIS e da COFINS em 2027, substituídos pela CBS).
     condicoes:
       - { campo: CST_COFINS, operador: eq, valor: "01" }
     aliquota_esperada: 7.6

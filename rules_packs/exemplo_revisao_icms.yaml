@@ -1,6 +1,6 @@
 pack_id: exemplo_revisao_icms
 nome: "Revisão Didática de Alíquotas de ICMS (Saídas NF-e)"
-versao: "0.1.0"
+versao: "0.2.0"
 tributo: "ICMS"
 descricao: >-
   Pacote didático de exemplo para conferência determinística de alíquotas de ICMS
@@ -17,6 +17,8 @@ regras:
     dispositivo_legal: "RICMS/SP (Decreto nº 45.490/2000), art. 52, inciso I"
     vigencia_inicio: "2000-11-30"
     vigencia_fim: null
+    fonte: >-
+      Decreto nº 45.490/2000 (RICMS/SP), art. 52, I — Portal da Legislação da Secretaria da Fazenda de SP (https://legislacao.fazenda.sp.gov.br).
     condicoes:
       - campo: "cfop"
         operador: "eq"
@@ -37,8 +39,10 @@ regras:
       estados do Sul e Sudeste (RJ, MG, PR, SC e RS) com CFOP 6102, aplica-se a
       alíquota interestadual de 12%.
     dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º; CF/88, art. 155, § 2º, IV"
-    vigencia_inicio: "1989-05-19"
+    vigencia_inicio: "1989-06-01"
     vigencia_fim: null
+    fonte: >-
+      Resolução do Senado Federal nº 22/1989, em vigor desde 1º/6/1989 (art. 2º); texto no portal de legislação do Senado (https://legis.senado.leg.br).
     condicoes:
       - campo: "cfop"
         operador: "eq"
@@ -59,8 +63,10 @@ regras:
       Norte, Nordeste, Centro-Oeste ou Espírito Santo (CFOP 6102), aplica-se a
       alíquota interestadual de 7%.
     dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, parágrafo único"
-    vigencia_inicio: "1989-05-19"
+    vigencia_inicio: "1990-01-01"
     vigencia_fim: null
+    fonte: >-
+      Resolução do Senado Federal nº 22/1989, em vigor desde 1º/6/1989 (art. 2º); texto no portal de legislação do Senado (https://legis.senado.leg.br). Os 7% valem a partir de 1990 (art. 1º, parágrafo único, II; em 1989 eram 8%).
     condicoes:
       - campo: "cfop"
         operador: "eq"

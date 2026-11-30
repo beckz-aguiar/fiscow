@@ -146,6 +146,19 @@ def conference_cards(
         tributo = str(m.get("tributo") or "Imposto")
         conformes = int(m.get("itens_conformes", 0) or 0)
         divergentes = int(m.get("itens_divergentes", 0) or 0)
+        insuficientes = int(m.get("itens_dados_insuficientes", 0) or 0)
+        fora_vigencia = int(m.get("itens_fora_vigencia", 0) or 0)
+        nao_testados = []
+        if insuficientes:
+            nao_testados.append(f"{insuficientes} sem dados suficientes para conferir")
+        if fora_vigencia:
+            nao_testados.append(f"{fora_vigencia} fora da vigência das regras")
+        cobertura = (
+            f"<p class='chart-note'>Não conferidos: {html.escape('; '.join(nao_testados))}. "
+            "Eles não entram nos totais abaixo.</p>"
+            if nao_testados
+            else ""
+        )
         destacado = _dec(m.get("total_destacado"))
         esperado = _dec(m.get("total_esperado"))
         diferenca = _dec(m.get("total_diferenca"))
@@ -160,6 +173,7 @@ def conference_cards(
             f"<h3>{html.escape(s.label)}</h3>"
             f"<p class='sub'>{conformes + divergentes} itens conferidos · {html.escape(tributo)}</p>"
             f"{_segmented(conformes, divergentes, c)}"
+            f"{cobertura}"
             f"{_compare_bars(destacado, esperado, tributo, c)}"
             f"<p class='chart-note'>{html.escape(frase)}</p>"
             "</article>"

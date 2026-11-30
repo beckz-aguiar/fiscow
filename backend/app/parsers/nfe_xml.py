@@ -107,15 +107,6 @@ def _text(element: ET.Element | None, child_name: str, default: str = "") -> str
     return child.text.strip()
 
 
-def _to_float(value: str) -> float:
-    if not value:
-        return 0.0
-    try:
-        return round(float(value.replace(",", ".")), 4)
-    except ValueError:
-        return 0.0
-
-
 def _to_money(value: str) -> Decimal:
     """Converte texto monetário do XML em Decimal exato com 2 casas (sem passar por float)."""
     if not value:
@@ -145,19 +136,42 @@ def _classify_status(c_stat: str) -> str:
     return f"STATUS_{c_stat}"
 
 
+def _optional_money(value: str) -> Decimal | None:
+    """Valor monetário opcional: tag ausente ou inválida fica vazia (nunca vira zero)."""
+    if not value.strip():
+        return None
+    try:
+        return Decimal(value.strip().replace(",", ".")).quantize(_CENT)
+    except (InvalidOperation, ValueError):
+        return None
+
+
+def _optional_float(value: str) -> float | None:
+    if not value.strip():
+        return None
+    try:
+        return round(float(value.strip().replace(",", ".")), 4)
+    except ValueError:
+        return None
+
+
 def _extract_icms_fields(
     imposto_el: ET.Element | None,
-) -> tuple[str, Decimal, float, Decimal]:
-    """Extrai CST/CSOSN, base de cálculo, alíquota e valor de ICMS independente do grupo ICMSxx."""
+) -> tuple[str, Decimal | None, float | None, Decimal | None]:
+    """Extrai CST/CSOSN, base de cálculo, alíquota e valor de ICMS independente do grupo ICMSxx.
+
+    Tags ausentes (ex.: item isento, sem vBC) ficam vazias: a conferência de impostos marca o
+    item como "Dados insuficientes" em vez de tratar o vazio como zero (Spec 0015).
+    """
     icms_el = _find_child(imposto_el, "ICMS")
     if icms_el is None or len(icms_el) == 0:
-        return ("", Decimal("0.00"), 0.0, Decimal("0.00"))
+        return ("", None, None, None)
 
     icms_group = icms_el[0]
     cst = _text(icms_group, "CST") or _text(icms_group, "CSOSN")
-    v_bc = _to_money(_text(icms_group, "vBC"))
-    p_icms = _to_float(_text(icms_group, "pICMS"))
-    v_icms = _to_money(_text(icms_group, "vICMS"))
+    v_bc = _optional_money(_text(icms_group, "vBC"))
+    p_icms = _optional_float(_text(icms_group, "pICMS"))
+    v_icms = _optional_money(_text(icms_group, "vICMS"))
     return (cst, v_bc, p_icms, v_icms)
 
 

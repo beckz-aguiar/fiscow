@@ -195,6 +195,14 @@ export const AliquotasView: React.FC = () => {
                           className="mt-0.5 w-full rounded border border-brand-border bg-brand-background px-2 py-1 text-[11px] text-brand-text"
                         />
                       </label>
+                      <label className="block text-[11px] text-brand-muted">
+                        Fonte (publicação oficial ou endereço onde a regra pode ser conferida)
+                        <input
+                          value={rule.fonte ?? ''}
+                          onChange={(e) => updateRule(idx, { fonte: e.target.value || null })}
+                          className="mt-0.5 w-full rounded border border-brand-border bg-brand-background px-2 py-1 text-[11px] text-brand-text"
+                        />
+                      </label>
                       <div className="flex flex-wrap gap-3">
                         <label className="text-[11px] text-brand-muted">
                           Vigência desde
@@ -202,6 +210,19 @@ export const AliquotasView: React.FC = () => {
                             type="date"
                             value={rule.vigencia_inicio}
                             onChange={(e) => updateRule(idx, { vigencia_inicio: e.target.value })}
+                            className="ml-1 rounded border border-brand-border bg-brand-background px-1.5 py-0.5 text-[11px] text-brand-text"
+                          />
+                        </label>
+                        <label
+                          className="text-[11px] text-brand-muted"
+                          title="Notas emitidas depois desta data não são conferidas por esta regra (vão para os Excluídos com o motivo). Deixe vazio se a regra continua valendo."
+                        >
+                          até
+                          <input
+                            type="date"
+                            value={rule.vigencia_fim ?? ''}
+                            min={rule.vigencia_inicio}
+                            onChange={(e) => updateRule(idx, { vigencia_fim: e.target.value || null })}
                             className="ml-1 rounded border border-brand-border bg-brand-background px-1.5 py-0.5 text-[11px] text-brand-text"
                           />
                         </label>

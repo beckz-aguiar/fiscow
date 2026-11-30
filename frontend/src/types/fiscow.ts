@@ -126,6 +126,8 @@ export interface LegalRule {
   campo_base?: string | null;
   campo_valor?: string | null;
   campo_aliquota?: string | null;
+  /** De onde a regra foi tirada (obrigatória nos pacotes que acompanham o Fiscow). */
+  fonte?: string | null;
 }
 
 export interface LegalRulePack {

@@ -49,10 +49,19 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
       const conf = Number(m.itens_conformes ?? 0);
       const dif = Number(m.total_diferenca ?? 0);
       const tributo = String(m.tributo ?? 'imposto');
-      if (ok === 0) return 'Nenhum item se enquadrou nas regras deste pacote.';
-      if (div === 0) return `Conferi ${plural(ok, 'item', 'itens')}: todos com o ${tributo} esperado pela regra.`;
+      const insuf = Number(m.itens_dados_insuficientes ?? 0);
+      const foraVig = Number(m.itens_fora_vigencia ?? 0);
+      const extras = [
+        insuf > 0 && `${plural(insuf, 'item ficou', 'itens ficaram')} sem conferir por falta de dados`,
+        foraVig > 0 && `${plural(foraVig, 'item está', 'itens estão')} fora da vigência das regras (veja nos Excluídos)`,
+      ].filter(Boolean);
+      const nota = extras.length ? ` ${extras.join('; ')}.` : '';
+      if (ok === 0) return `Nenhum item se enquadrou nas regras deste pacote.${nota}`;
+      const testados = conf + div;
+      if (testados === 0) return `Nenhum item pôde ser conferido.${nota}`;
+      if (div === 0) return `Conferi ${plural(testados, 'item', 'itens')}: todos com o ${tributo} esperado pela regra.${nota}`;
       const sentido = dif > 0 ? 'a mais' : 'a menos';
-      return `Conferi ${plural(ok, 'item', 'itens')}: ${int(conf)} ${conf === 1 ? 'conforme' : 'conformes'} e ${int(div)} com diferença. No total, ${brl(Math.abs(dif))} de ${tributo} ${sentido} do que a regra indica.`;
+      return `Conferi ${plural(testados, 'item', 'itens')}: ${int(conf)} ${conf === 1 ? 'conforme' : 'conformes'} e ${int(div)} com diferença. No total, ${brl(Math.abs(dif))} de ${tributo} ${sentido} do que a regra indica.${nota}`;
     }
     case 'group_aggregate':
       return `Resumi ${plural(entrada, 'registro', 'registros')} em ${plural(ok, 'grupo', 'grupos')}.`;

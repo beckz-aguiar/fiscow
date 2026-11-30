@@ -43,6 +43,7 @@ from app.domain.models import (
     SaveQueryRequest,
     UploadBatchResponse,
 )
+from app.engine.csv_safety import neutralize_formulas
 from app.engine.dag import CycleDetectedError, GraphValidationError
 from app.engine.datalake import (
     delete_lake_table,
@@ -274,7 +275,8 @@ def export_node_csv(
             df = store.read_node_table(node_id, kind=kind)
         if not reveal_personal:
             df = mask_personal_columns(df)
-        csv_text = "\ufeff" + df.write_csv(separator=sep)
+        # OWASP CSV Injection: texto iniciado por = + - @ recebe apostrofo (ver csv_safety)
+        csv_text = "\ufeff" + neutralize_formulas(df).write_csv(separator=sep)
         return PlainTextResponse(
             content=csv_text,
             media_type="text/csv; charset=utf-8",

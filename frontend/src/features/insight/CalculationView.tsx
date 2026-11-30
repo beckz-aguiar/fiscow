@@ -25,6 +25,28 @@ export const CalculationView: React.FC<{ row: Record<string, unknown> }> = ({ ro
   const diferenca = Number(row.diferenca ?? nota - esperado);
   const situacao = String(row.situacao_fiscal ?? '');
 
+  if (situacao === 'DADOS_INSUFICIENTES') {
+    const faltando = [
+      row.base_calculo == null && 'base de cálculo',
+      row.aliquota_esperada == null && 'alíquota',
+      row.valor_destacado == null && `valor do ${tributo} na nota`,
+    ].filter(Boolean) as string[];
+    return (
+      <div className="space-y-3">
+        <p className="rounded-lg border border-brand-border bg-brand-background px-3 py-2">
+          <strong>Resultado: {SITUACAO_TEXT[situacao]}.</strong> Não deu para conferir este item
+          porque {faltando.length ? `falta ${faltando.join(', ')}` : 'falta uma informação'} no
+          documento. O Fiscow não trata o campo vazio como zero: o item fica fora dos totais da
+          conferência. Confira o documento de origem (ex.: item isento ou com CST que não informa
+          a base).
+        </p>
+        {typeof row.dispositivo_legal === 'string' && (
+          <p className="text-[11px] text-brand-muted">Base legal: {row.dispositivo_legal}</p>
+        )}
+      </div>
+    );
+  }
+
   const bars = [
     { label: `${tributo} esperado`, valor: esperado, fill: 'var(--brand-accent)' },
     { label: `${tributo} na nota`, valor: nota, fill: 'var(--brand-primary)' },

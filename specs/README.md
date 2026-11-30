@@ -83,6 +83,10 @@ specs/
 | 0012 | eSocial e leitura de arquivos da EFD-Reinf/e-Financeira (XML) no Explorador | P2 | A propor |
 | 0013 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
 | [0014](changes/0014-guia-reforma-tributaria/spec.md) | Aba "Reforma Tributária" nos Guias SPED (CBS, IBS, IS, linha do tempo e 2027) | P2 | Implementada (arquivos da v0.2.3 atualizados) |
+| [0015](changes/0015-conferencia-honesta/spec.md) | Conferência honesta (dados insuficientes, vigência aplicada, fonte obrigatória), CSV seguro, tabela com aviso de amostra e CNPJ alfanumérico | **P0** | Implementada (v0.2.4, não lançada) |
+
+O backlog priorizado, o roadmap por versão e o estado atual ficam em [`backlog.md`](backlog.md); a
+visão de produto, em [`PRODUCT_SPECIFICATION.md`](../PRODUCT_SPECIFICATION.md).
 
 O CI/CD com gates de qualidade e auditoria de dependências foi entregue junto com a 0001 (v0.1.1) e
 enxugado na v0.2.0.
