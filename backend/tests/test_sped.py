@@ -77,7 +77,11 @@ def test_content_after_9999_is_ignored(tmp_path: Path) -> None:
     assert len(rows) == 2 and "LINHA_MALFORMADA" not in codes
 
 
-@settings(max_examples=60, suppress_health_check=[HealthCheck.function_scoped_fixture])
+@settings(
+    max_examples=60,
+    deadline=None,  # com medição de cobertura cada exemplo fica mais lento
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
 @given(st.lists(st.text(alphabet="|ABC0129,.xyz \t", max_size=40), max_size=30))
 def test_parser_never_crashes_on_garbage(tmp_path: Path, lines: list[str]) -> None:
     path = tmp_path / "lixo.txt"
