@@ -200,7 +200,7 @@ with sync_playwright() as p:
         run_flow(page)
         page.get_by_role("button", name="Novo fluxo").click()
         page.get_by_label("Nome do fluxo atual").fill("Conferência PIS e COFINS")
-        page.get_by_role("button", name="Separar").first.click()
+        page.get_by_role("button", name="Adicionar ferramenta: Filtro").click()
         page.wait_for_timeout(500)
         shot(page, "22-varios-fluxos")
         page.context.close()
@@ -224,6 +224,49 @@ with sync_playwright() as p:
         page.wait_for_selector("text=Conectado a")
         page.wait_for_timeout(400)
         shot(page, "23-banco-de-dados")
+        page.context.close()
+
+    if MODE in {"all", "ferramentas"}:
+        # Barra Ferramentas com uma busca em andamento (recorte da barra)
+        page = new_page(browser)
+        barra = page.get_by_role("complementary", name="Ferramentas")
+        page.get_by_placeholder("Buscar ferramenta...").fill("rank")
+        page.wait_for_timeout(300)
+        page.get_by_placeholder("Buscar ferramenta...").fill("")
+        page.get_by_role("button", name="Adicionar ferramenta: Ranking").hover()
+        page.wait_for_timeout(300)
+        box = barra.bounding_box()
+        page.screenshot(
+            path=str(OUT / "25-barra-ferramentas.png"),
+            clip={"x": box["x"], "y": box["y"], "width": box["width"], "height": min(box["height"], 760)},
+        )
+        print("saved 25-barra-ferramentas.png")
+
+        # Painel padrão: Ranking ligado ao Filtro, colunas carregadas e rascunho não aplicado
+        run_flow(page)
+        antes = set(page.eval_on_selector_all(".react-flow__node", "els => els.map(e => e.dataset.id)"))
+        page.get_by_role("button", name="Adicionar ferramenta: Ranking").click()
+        page.wait_for_timeout(300)
+        novo = [i for i in page.eval_on_selector_all(".react-flow__node", "els => els.map(e => e.dataset.id)") if i not in antes][0]
+        alvo = page.locator(f'.react-flow__node[data-id="{novo}"]')
+        canvas = page.locator(".react-flow").bounding_box()
+        nb = alvo.bounding_box()
+        page.mouse.move(nb["x"] + 30, nb["y"] + 12)
+        page.mouse.down()
+        page.mouse.move(canvas["x"] + 560, canvas["y"] + 120, steps=10)
+        page.mouse.up()
+        a = page.locator('.react-flow__node[data-id="filtro_vendas_autorizadas"] .react-flow__handle.source').bounding_box()
+        b = alvo.locator(".react-flow__handle.target").bounding_box()
+        page.mouse.move(a["x"] + 4, a["y"] + 4)
+        page.mouse.down()
+        page.mouse.move(b["x"] + 4, b["y"] + 4, steps=12)
+        page.mouse.up()
+        alvo.click(position={"x": 60, "y": 30})
+        page.get_by_role("button", name="Carregar colunas").click()
+        page.wait_for_selector("text=Lidas agora das etapas anteriores", timeout=30000)
+        page.get_by_label("Coluna de classificação").select_option("v_prod")
+        page.wait_for_timeout(400)
+        shot(page, "26-painel-ferramenta")
         page.context.close()
 
     if MODE in {"all", "conteudo"}:

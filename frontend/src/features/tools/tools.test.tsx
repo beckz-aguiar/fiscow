@@ -22,7 +22,7 @@ const node = (type: NodeType, config: Record<string, unknown>): NodeDefinition =
   type,
   label: type,
   descricao_simples: '',
-  base_legal: null,
+  base_legal: { dispositivo_legal: '' },
   config,
   position: { x: 0, y: 0 },
 });

@@ -6,6 +6,33 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.3] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.3.md).
+
+### Adicionado
+- **Ferramentas genéricas** (Spec 0009): **Fórmula** (estilo planilha em pt-BR, com SE, CONCATENAR
+  e outras 17 funções), **Selecionar colunas** (manter, remover, reordenar, renomear, trocar tipo),
+  **Ordenar** (vários critérios), **Ranking** (geral ou por grupo; empate em competição, densa ou
+  sequencial) e **Limpeza de dados** (espaços, maiúsculas, substituir, vazios, linhas vazias e
+  duplicadas, com os removidos nos Excluídos).
+- **Padrão de configuração** para essas ferramentas: colunas reais da entrada ("Carregar colunas"),
+  rascunho com **Aplicar/Cancelar**, validação com mensagens claras sem perder a configuração válida,
+  e selo **Configurar** no canvas quando falta algo.
+- **Barra Ferramentas** por categorias recolhíveis, com busca ("Buscar ferramenta...") e destaque
+  da ferramenta selecionada.
+- Verbetes no glossário: ferramenta, fórmula, tipo da coluna, valor ausente, ranking, empate no
+  ranking, limpeza de dados, linha duplicada, agregação e condições E/OU.
+
+### Alterado
+- "Caixas" passam a se chamar **Ferramentas** em todo o programa e no Guia.
+- **Filtro:** combina condições com **E** ou **OU**; lista as colunas que chegam e só os operadores
+  que valem para o tipo de cada uma; números com vírgula decimal e datas dd/mm/aaaa são convertidos
+  para o tipo da coluna (valor inválido gera erro claro). Fluxos antigos continuam com E.
+- **Agregação:** agrupa por qualquer coluna da entrada e permite escolher os cálculos (soma,
+  contagem, contagem de distintos, média, mínimo, máximo) e o nome de cada resultado. Os totais
+  padrão das notas continuam disponíveis e são o comportamento dos fluxos antigos.
+
 ## [0.2.2] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.2.md).
