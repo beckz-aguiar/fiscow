@@ -50,6 +50,9 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
   - Publique o resultado de qualquer caixa em `tables/*.parquet` com 1 clique.
   - Salve e compartilhe consultas SQL DuckDB somente-leitura em `queries/*.query.json` (ou exporte/importe arquivos `.query.json`).
   - Aponte a **Pasta do Lake** para uma pasta compartilhada da empresa (rede interna, OneDrive ou SharePoint) para que toda a equipe acesse as mesmas tabelas e queries.
+- **Guias SPED (consulta didática):**
+  - As seis escriturações (EFD ICMS/IPI, EFD-Contribuições, ECD, ECF, EFD-Reinf e e-Financeira) explicadas a partir dos guias e manuais oficiais: registros e campos, regras de validação editáveis, alíquotas usadas em "Conferir impostos" e versões com atualização pelo Portal SPED.
+  - **Reforma Tributária:** o IVA dual (CBS e IBS), o Imposto Seletivo, as novas siglas (RTC, CGIBS, CST IBS/CBS, cClassTrib, split payment...), a linha do tempo de 2026 a 2033, o que muda a partir de 2027 nas notas fiscais e no SPED e o que ainda está em definição. Cada item traz a base legal (EC 132/2023, LC 214/2025, LC 227/2026), a situação ("Em vigor", "Previsto em lei" ou "Pendente") e a data de revisão. É só consulta: nada entra no caminho de cálculo. O conteúdo fica em [`frontend/src/content/reforma.ts`](frontend/src/content/reforma.ts).
 - **Perfil Fiscal da Empresa Auditada (Híbrido: Auto-detecção + Revisão):**
   - Pré-preenche automaticamente dados objetivos a partir dos XMLs (Razão Social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST e sugestão de ramo) e permite ao auditor complementar regime tributário e características internas (como consumo de **materiais intermediários**, energia elétrica industrial e frete sobre insumos).
   - Cruza o perfil com o catálogo público declarativo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para incluir oportunidades e guias práticos no Dossiê.
