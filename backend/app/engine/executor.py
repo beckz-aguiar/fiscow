@@ -5,9 +5,11 @@ from __future__ import annotations
 import hashlib
 import time
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -33,6 +35,8 @@ from app.engine.route import build_route
 from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
+from app.engine.tools.preparo import aggregation_exprs
+from app.engine.tools.registry import apply_tool, validate_tool
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.parsers.sqlite_source import read_sqlite_table
 from app.reporting.dossier import compile_dossier
@@ -229,6 +233,7 @@ def _execute_audit_filter(
     start = time.perf_counter()
     input_df = _read_parent_dataframe(node, parent_ids, store)
     raw_conditions = node.config.get("conditions", [])
+    _raise_if_invalid(node, input_df)
     conditions = [FilterCondition.model_validate(item) for item in raw_conditions]
 
     if input_df.height == 0 or not conditions:
@@ -261,13 +266,20 @@ def _execute_audit_filter(
             pl.when(~cond_expr).then(pl.lit(reason_text)).otherwise(pl.lit(None, dtype=pl.Utf8))
         )
 
+    # Combinação das condições (Spec 0009): E (padrão, todas) ou OU (pelo menos uma)
+    logica = str(node.config.get("logica", "e"))
     combined_pass = pass_exprs[0]
     for expr in pass_exprs[1:]:
-        combined_pass = combined_pass & expr
+        combined_pass = combined_pass | expr if logica == "ou" else combined_pass & expr
 
+    motivo = pl.concat_str(reason_exprs, separator=" | ", ignore_nulls=True)
+    if logica == "ou":
+        motivo = pl.concat_str(
+            [pl.lit("Não atendeu a nenhuma das condições: "), motivo], ignore_nulls=True
+        )
     evaluated = input_df.with_columns(
         combined_pass.alias("_fiscow_pass"),
-        pl.concat_str(reason_exprs, separator=" | ", ignore_nulls=True).alias("motivo_exclusao"),
+        motivo.alias("motivo_exclusao"),
     )
 
     approved_df = evaluated.filter(pl.col("_fiscow_pass")).drop(["_fiscow_pass", "motivo_exclusao"])
@@ -514,6 +526,28 @@ def _execute_group_aggregate(
             metrics={"group_by": group_cols},
         )
 
+    if node.config.get("agregacoes") is not None:
+        # Cálculos escolhidos pelo usuário (Spec 0009); sem eles, segue o modo clássico abaixo
+        _raise_if_invalid(node, input_df)
+        grouped_df = (
+            input_df.group_by(group_cols, maintain_order=False)
+            .agg(aggregation_exprs(node.config))
+            .sort(group_cols, nulls_last=True)
+        )
+        store.save_node_tables(node.id, grouped_df, empty_excluded)
+        return NodeExecutionSummary(
+            node_id=node.id,
+            node_type=node.type,
+            label=node.label,
+            descricao_simples=node.descricao_simples,
+            base_legal=node.base_legal,
+            input_count=input_df.height,
+            approved_count=grouped_df.height,
+            excluded_count=0,
+            duration_ms=round((time.perf_counter() - start) * 1000, 2),
+            metrics={"group_by": group_cols, "grupos": grouped_df.height},
+        )
+
     agg_exprs: list[pl.Expr] = [pl.len().alias("qtd_registros")]
     # Soma colunas monetárias da NF-e (v_*) e do SPED (VL_*), além dos cálculos das regras
     money_cols = [
@@ -545,6 +579,55 @@ def _execute_group_aggregate(
         excluded_count=0,
         duration_ms=duration_ms,
         metrics={"group_by": group_cols, "grupos": grouped_df.height},
+    )
+
+
+def _raise_if_invalid(node: NodeDefinition, input_df: pl.DataFrame) -> None:
+    erros = validate_tool(node.type, node.config, dict(input_df.schema))
+    if erros:
+        raise GraphValidationError(f"Ferramenta '{node.label}': " + " ".join(erros))
+
+
+ToolMetrics = Callable[[dict[str, Any], pl.DataFrame], dict[str, Any]]
+TOOL_METRICS: dict[str, ToolMetrics] = {
+    "formula": lambda cfg, df: {
+        "colunas_criadas": [str(f.get("coluna")) for f in cfg.get("formulas", [])]
+    },
+    "select_columns": lambda cfg, df: {"colunas_saida": df.width},
+    "sort_rows": lambda cfg, df: {"criterios": len(cfg.get("ordenacao", []))},
+    "rank_rows": lambda cfg, df: {"coluna_posicao": str(cfg.get("nome_coluna", ""))},
+    "data_cleaning": lambda cfg, df: {"tratamentos": len(cfg.get("operacoes", []))},
+}
+
+
+def _execute_tool(
+    node: NodeDefinition,
+    parent_ids: list[str],
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    """Fórmula, Selecionar, Ordenar, Ranking e Limpeza: o mesmo ciclo para todas."""
+    start = time.perf_counter()
+    input_df = _read_parent_dataframe(node, parent_ids, store)
+    _raise_if_invalid(node, input_df)
+    try:
+        result_df, excluded = apply_tool(node.type, input_df, node.config)
+    except ValueError as exc:  # ex.: valor que não converte para o tipo escolhido
+        raise GraphValidationError(f"Ferramenta '{node.label}': {exc}") from exc
+    if excluded is None:
+        excluded = input_df.head(0).with_columns(pl.lit("").cast(pl.Utf8).alias("motivo_exclusao"))
+    excluded = excluded.with_columns(pl.lit(f"TOOL_{node.id.upper()}").alias("regra_id"))
+    store.save_node_tables(node.id, result_df, excluded)
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=input_df.height,
+        approved_count=result_df.height,
+        excluded_count=excluded.height,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics=TOOL_METRICS[node.type](node.config, result_df),
     )
 
 
@@ -778,6 +861,8 @@ def execute_graph(
                 summary = _execute_audit_filter(node, parent_ids, store)
             elif node.type == "legal_rule_apply":
                 summary = _execute_legal_rule_apply(node, parent_ids, store)
+            elif node.type in TOOL_METRICS:
+                summary = _execute_tool(node, parent_ids, store)
             elif node.type == "group_aggregate":
                 summary = _execute_group_aggregate(node, parent_ids, store)
             elif node.type == "sql_transform":
