@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
+import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
+import { DatabaseSourcePanel, SourceSwitch, convertIngestNode } from '../../features/database/DatabaseSource';
 import type {
   DirectoryInspectResponse,
   FilterCondition,
@@ -307,6 +309,22 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       {/* Corpo com scroll */}
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
         {/* === 1. INGESTÃO XML NF-e === */}
+        {(node.type === 'ingest_nfe_xml' || node.type === 'ingest_database') && (
+          <SourceSwitch
+            value={node.type === 'ingest_database' ? 'banco' : 'arquivos'}
+            onChange={(origin) => onUpdateNode(node.id, (prev) => convertIngestNode(prev, origin))}
+          />
+        )}
+
+        {node.type === 'ingest_database' && (
+          <DatabaseSourcePanel
+            node={node}
+            onChangeConfig={(patch) =>
+              onUpdateNode(node.id, (prev) => ({ ...prev, config: { ...prev.config, ...patch } }))
+            }
+          />
+        )}
+
         {node.type === 'ingest_nfe_xml' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -933,6 +951,19 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                   }))
                 }
                 className="w-full rounded-lg border border-brand-border bg-brand-background px-2.5 py-2 text-xs text-brand-text focus:border-brand-primary focus:outline-none"
+              />
+            </div>
+
+            <div className="rounded-xl border border-brand-border bg-brand-background/60 p-2.5">
+              <div className="mb-1 font-bold text-brand-secondary">Conteúdo do Dossiê</div>
+              <p className="mb-2 text-[11px] leading-snug text-brand-muted">
+                Escolha o que entra no relatório (HTML, Markdown e PDF). A escolha fica salva neste fluxo.
+              </p>
+              <DossierSectionsPicker
+                value={Array.isArray(node.config.secoes) ? (node.config.secoes as string[]) : null}
+                onChange={(secoes) =>
+                  onUpdateNode(node.id, (prev) => ({ ...prev, config: { ...prev.config, secoes } }))
+                }
               />
             </div>
 

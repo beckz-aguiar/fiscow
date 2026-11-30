@@ -4,7 +4,7 @@
  * conferidas. As regras e alíquotas são editáveis e são as mesmas que rodam no Estúdio.
  */
 import React, { useEffect, useState } from 'react';
-import { BookOpen, CloudDownload, FileSearch, Percent, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChevronRight, CloudDownload, FileSearch, Percent, ShieldCheck } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { GuiaResumo, SpedKind } from '../../types/fiscow';
 import { AliquotasView } from './AliquotasView';
@@ -154,13 +154,27 @@ export const GuiasPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSection('versoes')}
-            className="mt-auto rounded-lg bg-brand-background p-2.5 text-left text-[10.5px] leading-snug text-brand-muted hover:text-brand-secondary"
+            aria-label={`Fonte oficial: ${atual.documento}, versão ${atual.versao_guia}. Ver versões e atualizações`}
+            className="group mt-auto w-full rounded-xl border border-brand-border/70 bg-brand-background/60 px-3 py-2.5 text-left transition hover:border-brand-primary/40 hover:bg-brand-background focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
           >
-            <span className="block font-semibold text-brand-secondary">
-              {atual.documento} · versão {atual.versao_guia}
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-[9.5px] font-semibold uppercase tracking-wider text-brand-muted">Fonte oficial</span>
+              <span
+                className={`rounded-full px-1.5 py-px text-[9.5px] font-medium ${
+                  atual.origem === 'atualizado' ? 'bg-brand-primary/10 text-brand-primary' : 'bg-brand-surface text-brand-muted'
+                }`}
+              >
+                {atual.origem === 'atualizado' ? 'Atualizado' : 'Original'}
+              </span>
             </span>
-            {atual.origem === 'atualizado' ? 'Atualizado pelo Portal SPED' : 'Veio com o Fiscow'} ·
-            Ver versões e atualizar →
+            <span className="mt-1.5 block text-[11.5px] font-semibold leading-snug text-brand-secondary">{atual.documento}</span>
+            <span className="mt-0.5 block text-[10.5px] text-brand-muted">
+              Versão <span className="font-mono font-semibold text-brand-text">{atual.versao_guia}</span>
+            </span>
+            <span className="mt-2 flex items-center justify-between border-t border-brand-border/70 pt-1.5 text-[10.5px] font-medium text-brand-muted transition group-hover:text-brand-primary">
+              Versões e atualizações
+              <ChevronRight className="h-3 w-3" aria-hidden />
+            </span>
           </button>
         )}
       </nav>

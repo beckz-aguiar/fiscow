@@ -34,6 +34,7 @@ from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.parsers.nfe_xml import parse_nfe_directory
+from app.parsers.sqlite_source import read_sqlite_table
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import load_rule_pack
 
@@ -183,6 +184,40 @@ def _execute_ingest_sped(
             "sha256": summary.sha256,
             "sped_nome": summary.layout_nome,
         },
+    )
+
+
+def _execute_ingest_database(
+    node: NodeDefinition,
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    """Caixa "Banco de dados" (Spec 0008, H8): lê uma tabela de um banco SQLite, somente leitura."""
+    start = time.perf_counter()
+    engine = str(node.config.get("engine", "sqlite"))
+    if engine != "sqlite":
+        raise GraphValidationError(f"Banco '{engine}' ainda não é suportado (somente SQLite).")
+    db_path = str(node.config.get("db_path", "")).strip()
+    table = str(node.config.get("table", "")).strip()
+    if not db_path or not table:
+        raise GraphValidationError(
+            f"Na caixa '{node.label}', escolha o arquivo do banco e a tabela a importar."
+        )
+    try:
+        df, metrics = read_sqlite_table(Path(db_path), table)
+    except (FileNotFoundError, ValueError) as exc:
+        raise GraphValidationError(f"Caixa '{node.label}': {exc}") from exc
+    store.save_node_tables(node.id, df, df.head(0))
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=df.height,
+        approved_count=df.height,
+        excluded_count=0,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics=metrics,
     )
 
 
@@ -621,6 +656,9 @@ def _execute_dossier_export(
         store=store,
         brand_theme=brand_theme,
         title=str(dossier_title) if dossier_title else None,
+        secoes=[str(s) for s in node.config["secoes"]]
+        if isinstance(node.config.get("secoes"), list)
+        else None,
     )
     return (summary, dossier)
 
@@ -734,6 +772,8 @@ def execute_graph(
                 summary = _execute_ingest_nfe(node, store)
             elif node.type == "ingest_sped":
                 summary = _execute_ingest_sped(node, store)
+            elif node.type == "ingest_database":
+                summary = _execute_ingest_database(node, store)
             elif node.type == "audit_filter":
                 summary = _execute_audit_filter(node, parent_ids, store)
             elif node.type == "legal_rule_apply":

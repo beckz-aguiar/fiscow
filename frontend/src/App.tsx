@@ -29,6 +29,7 @@ import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage } from './features/guias/GuiasPage';
+import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
@@ -82,6 +83,17 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
         'Lê o arquivo EFD ICMS/IPI e entrega a tabela de um registro (ex.: itens C170) com os campos nomeados.',
       base_legal: { dispositivo_legal: 'Guia Prático da EFD ICMS/IPI (Portal SPED)' },
       config: { source_path: 'exemplo', registro: 'C170' },
+      position: { x, y },
+    };
+  }
+  if (type === 'ingest_database') {
+    return {
+      id,
+      type,
+      label: `Banco de dados ${index}`,
+      descricao_simples: 'Lê uma tabela de um banco de dados SQLite, somente leitura.',
+      base_legal: { dispositivo_legal: '' },
+      config: { engine: 'sqlite', db_path: '', table: '' },
       position: { x, y },
     };
   }
@@ -185,6 +197,14 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
   };
 }
 
+/**
+ * Avisa o aplicativo desktop que o estúdio está pronto: a tela de inicialização (Spec 0008, H4)
+ * só sai quando há algo útil na janela. Usa a API local; no navegador o aviso é inofensivo.
+ */
+function signalDesktopReady(): void {
+  void fiscowApi.appReady().catch(() => undefined);
+}
+
 export const App: React.FC = () => {
   const { theme, isDark, toggleColorMode } = useTheme();
   const [graph, setGraph] = useState<GraphDefinition | null>(null);
@@ -202,7 +222,12 @@ export const App: React.FC = () => {
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [trailsOpen, setTrailsOpen] = useState(false);
-  const history = useGraphHistory(graph, setGraph);
+  // Guias de fluxo (Spec 0008, H7): a guia ativa usa o estado vivo abaixo; as outras guardam o seu
+  const [flowTabs, setFlowTabs] = useState<FlowTab[]>([{ id: 'fluxo_1', snapshot: null }]);
+  const [activeFlowId, setActiveFlowId] = useState('fluxo_1');
+  const flowTabSeq = useRef(1);
+  const history = useGraphHistory(graph, setGraph, activeFlowId);
+  const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
   const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
@@ -276,7 +301,7 @@ export const App: React.FC = () => {
     let cancelled = false;
     setRecompilingDossier(true);
     fiscowApi
-      .compileDossierWithTheme(runId, theme, dossier.title)
+      .compileDossierWithTheme(runId, theme, dossier.title, dossierSecoesRef.current)
       .then((updated) => {
         if (!cancelled) {
           setDossier(updated);
@@ -324,7 +349,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadExampleFlow();
+    void loadExampleFlow().finally(signalDesktopReady);
   }, [loadExampleFlow]);
 
   const handleRunFlow = useCallback(async () => {
@@ -356,7 +381,7 @@ export const App: React.FC = () => {
     if (runId && dossierThemePreset !== theme.presetId) {
       setRecompilingDossier(true);
       try {
-        const updated = await fiscowApi.compileDossierWithTheme(runId, theme, dossier.title);
+        const updated = await fiscowApi.compileDossierWithTheme(runId, theme, dossier.title, dossierSecoesRef.current);
         setDossier(updated);
         setDossierThemePreset(theme.presetId);
       } finally {
@@ -641,6 +666,75 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab, anyModalOpen, graph, history, selectedNodeId]);
 
+  // ── Guias de fluxo: salvar/restaurar o estado completo de cada fluxo aberto ──
+  const flowsLocked = running || recompilingDossier;
+  const captureActiveFlow = (): FlowSnapshot => ({
+    graph,
+    runId,
+    summaries,
+    dossier,
+    dossierThemePreset,
+    selectedNodeId,
+    dataDrawerOpen,
+  });
+  const restoreFlow = (snap: FlowSnapshot) => {
+    setGraph(snap.graph);
+    setRunId(snap.runId);
+    setSummaries(snap.summaries);
+    setDossier(snap.dossier);
+    setDossierThemePreset(snap.dossierThemePreset);
+    setSelectedNodeId(snap.selectedNodeId);
+    setDataDrawerOpen(snap.dataDrawerOpen);
+  };
+  const handleSelectFlowTab = (id: string) => {
+    if (id === activeFlowId || flowsLocked) return;
+    const target = flowTabs.find((t) => t.id === id);
+    if (!target?.snapshot) return;
+    history.flush();
+    const current = captureActiveFlow();
+    setFlowTabs((tabs) => tabs.map((t) => (t.id === activeFlowId ? { ...t, snapshot: current } : t)));
+    restoreFlow(target.snapshot);
+    setActiveFlowId(id);
+  };
+  const handleNewFlowTab = () => {
+    if (flowsLocked) return;
+    history.flush();
+    const current = captureActiveFlow();
+    flowTabSeq.current += 1;
+    const id = `fluxo_${flowTabSeq.current}`;
+    setFlowTabs((tabs) => [
+      ...tabs.map((t) => (t.id === activeFlowId ? { ...t, snapshot: current } : t)),
+      { id, snapshot: null },
+    ]);
+    setActiveFlowId(id);
+    handleNewEmptyFlow();
+  };
+  const handleCloseFlowTab = (id: string) => {
+    if (flowTabs.length <= 1 || flowsLocked) return;
+    const idx = flowTabs.findIndex((t) => t.id === id);
+    const closing = id === activeFlowId ? graph : flowTabs[idx]?.snapshot?.graph;
+    if (
+      closing &&
+      closing.nodes.length > 0 &&
+      !window.confirm(`Fechar o fluxo "${closing.name}"? O que não foi salvo (.fiscow.json) será perdido.`)
+    ) {
+      return;
+    }
+    if (id === activeFlowId) {
+      const neighbor = flowTabs[idx + 1] ?? flowTabs[idx - 1];
+      if (neighbor?.snapshot) restoreFlow(neighbor.snapshot);
+      setActiveFlowId(neighbor.id);
+    }
+    setFlowTabs((tabs) => tabs.filter((t) => t.id !== id));
+  };
+
+  // Seções escolhidas para o Dossiê (Spec 0008, H9): salvas na caixa "Gerar relatório" do fluxo
+  const dossierNode = graph?.nodes.find((n) => n.type === 'dossier_export') ?? null;
+  const dossierSecoes = Array.isArray(dossierNode?.config.secoes)
+    ? (dossierNode?.config.secoes as string[])
+    : null;
+  dossierSecoesRef.current = dossierSecoes;
+
   const selectedNode = graph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
   const activeProfile = graph?.company_profile ?? DEFAULT_COMPANY_PROFILE;
   const activeSectorMeta =
@@ -664,37 +758,6 @@ export const App: React.FC = () => {
               {theme.appName}
             </span>
           </div>
-
-          {/* Abas principais: Estúdio (canvas) e Guias SPED */}
-          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
-            {(
-              [
-                { id: 'estudio', label: 'Estúdio' },
-                { id: 'guias', label: 'Guias SPED' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  // Regras e alíquotas podem ter sido editadas nos Guias
-                  if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
-                }}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
-                  activeTab === tab.id
-                    ? 'bg-brand-primary/10 text-brand-primary'
-                    : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          <span className="h-4 w-px bg-brand-border" />
 
           {/* Menu Agrupado */}
           <div className="relative" ref={menuContainerRef}>
@@ -848,6 +911,37 @@ export const App: React.FC = () => {
             )}
           </div>
 
+          {/* Abas principais, na ordem: Menu → Guias SPED → Estúdio (Spec 0008, H6) */}
+          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
+            {(
+              [
+                { id: 'guias', label: 'Guias SPED' },
+                { id: 'estudio', label: 'Estúdio' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  // Regras e alíquotas podem ter sido editadas nos Guias
+                  if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
+                }}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+                  activeTab === tab.id
+                    ? 'bg-brand-primary/10 text-brand-primary'
+                    : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          <span className="h-4 w-px bg-brand-border" />
+
           <input
             ref={flowFileInputRef}
             type="file"
@@ -969,6 +1063,15 @@ export const App: React.FC = () => {
         />
 
         <main className="flex min-w-0 flex-1 flex-col">
+          <FlowTabsBar
+            tabs={flowTabs}
+            activeId={activeFlowId}
+            activeName={graph?.name ?? ''}
+            locked={flowsLocked}
+            onSelect={handleSelectFlowTab}
+            onNew={handleNewFlowTab}
+            onClose={handleCloseFlowTab}
+          />
           <div className="relative min-h-0 flex-1">
             {loadingFlow ? (
               <div className="flex h-full items-center justify-center text-xs text-brand-muted">
@@ -1101,7 +1204,27 @@ export const App: React.FC = () => {
         loadingTheme={recompilingDossier}
         onClose={() => setDossierModalOpen(false)}
         onRequestPdf={
-          runId ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title) : undefined
+          runId
+            ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title, dossierSecoes)
+            : undefined
+        }
+        sections={dossierSecoes}
+        onChangeSections={
+          runId && dossierNode
+            ? async (secoes) => {
+                handleUpdateNode(dossierNode.id, (prev) => ({ ...prev, config: { ...prev.config, secoes } }));
+                dossierSecoesRef.current = secoes;
+                setRecompilingDossier(true);
+                try {
+                  setDossier(await fiscowApi.compileDossierWithTheme(runId, theme, dossier?.title, secoes));
+                  setDossierThemePreset(theme.presetId);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Não foi possível atualizar o Dossiê.');
+                } finally {
+                  setRecompilingDossier(false);
+                }
+              }
+            : undefined
         }
       />
     </div>

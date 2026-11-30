@@ -11,6 +11,7 @@ import {
   FolderTree,
   Layers,
   Scale,
+  Server,
   StickyNote,
   X,
 } from 'lucide-react';
@@ -61,6 +62,11 @@ const NODE_STYLE: Record<
   ingest_sped: {
     subtitle: 'EFD ICMS/IPI',
     icon: <FolderTree className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-primary',
+  },
+  ingest_database: {
+    subtitle: 'Banco de dados',
+    icon: <Server className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-primary',
   },
   audit_filter: {
@@ -117,6 +123,11 @@ function getCompactSubtitle(definition: NodeDefinition): string {
     const name =
       src === 'exemplo' ? 'arquivo de exemplo' : (src.replace(/\\/g, '/').split('/').pop() ?? src);
     return `${String(definition.config.registro ?? 'C170')} · ${name}`;
+  }
+  if (definition.type === 'ingest_database') {
+    const db = String(definition.config.db_path ?? '').replace(/\\/g, '/').split('/').pop();
+    const table = String(definition.config.table ?? '');
+    return db ? `SQLite · ${db}${table ? ` · ${table}` : ''}` : 'SQLite · escolha o banco';
   }
   if (definition.type === 'audit_filter') {
     const conds = (definition.config.conditions as FilterCondition[] | undefined) ?? [];
@@ -207,7 +218,9 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
         }`}
       >
         {remove && <RemoveButton label={definition.label} onRemove={remove} />}
-        {definition.type !== 'ingest_nfe_xml' && definition.type !== 'ingest_sped' && (
+        {definition.type !== 'ingest_nfe_xml' &&
+          definition.type !== 'ingest_sped' &&
+          definition.type !== 'ingest_database' && (
           <Handle
             type="target"
             position={Position.Left}

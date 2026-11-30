@@ -26,6 +26,7 @@ OperatorType = Literal[
 NodeType = Literal[
     "ingest_nfe_xml",
     "ingest_sped",
+    "ingest_database",
     "audit_filter",
     "legal_rule_apply",
     "group_aggregate",
@@ -414,6 +415,8 @@ class DossierExportRequest(BaseModel):
 
     brand_theme: BrandTheme | None = None
     title: str | None = None
+    #: Seções do Dossiê a incluir (Spec 0008, H9); None = a escolha salva no fluxo
+    secoes: list[str] | None = Field(default=None, max_length=20)
 
 
 class UploadBatchResponse(BaseModel):

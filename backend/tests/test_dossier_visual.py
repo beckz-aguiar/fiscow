@@ -63,3 +63,64 @@ def test_pdf_without_browser_explains_the_alternative(monkeypatch: pytest.Monkey
     )
     res = make_client().post(f"/api/runs/{_run_id()}/dossier/pdf", json={})
     assert res.status_code == 503
+
+
+# ---------------------------------------------- seções configuráveis (Spec 0008, H9)
+MARCAS = {
+    "indicadores": "Base de cálculo analisada",
+    "graficos": "Resultado das conferências",
+    "oportunidades": "Oportunidades Fiscais &amp; Perfil da Empresa",
+    "memoria_calculo": "Memória de Cálculo (Item a Item)",
+    "etapas": "Etapas da Revisão",
+    "rota": "Rota de Tratamento",
+    "tabelas_tratadas": "Tabelas tratadas no Data Lake",
+    "glossario": "<h2>Glossário</h2>",
+    "exclusoes": "Registros Desconsiderados na Revisão",
+    "integridade": "Integridade dos Documentos Fiscais",
+    "fundamentacao": "Fundamentação Legal de Referência",
+}
+
+
+def test_section_catalog_lists_only_existing_sections() -> None:
+    secoes = make_client().get("/api/dossier/secoes").json()
+    assert [s["id"] for s in secoes] == list(MARCAS)
+
+
+def test_default_dossier_has_every_section() -> None:
+    html_doc = make_client().post(f"/api/runs/{_run_id()}/dossier", json={}).json()["html"]
+    for secao, marca in MARCAS.items():
+        assert marca in html_doc, secao
+
+
+@pytest.mark.parametrize(
+    "escolha", [["indicadores", "glossario"], ["etapas", "rota", "exclusoes"], []]
+)
+def test_chosen_sections_produce_exactly_that_output(escolha: list[str]) -> None:
+    res = make_client().post(f"/api/runs/{_run_id()}/dossier", json={"secoes": escolha}).json()
+    for secao, marca in MARCAS.items():
+        assert (marca in res["html"]) == (secao in escolha), secao
+    # Markdown acompanha a escolha e renumera as seções
+    assert ("Resumo da Revisão" in res["markdown"]) == ("etapas" in escolha)
+    assert ("## Glossário" in res["markdown"]) == ("glossario" in escolha)
+    if "etapas" in escolha:
+        assert "## 1. Resumo da Revisão" in res["markdown"]
+    assert "Dossiê" in res["html"]  # cabeçalho sempre presente
+
+
+def test_unknown_section_is_refused() -> None:
+    res = make_client().post(f"/api/runs/{_run_id()}/dossier", json={"secoes": ["inventada"]})
+    assert res.status_code == 400
+
+
+def test_choice_saved_in_the_flow_box_is_respected_by_the_run() -> None:
+    graph = build_default_example_graph()
+    for node in graph.nodes:
+        if node.type == "dossier_export":
+            node.config["secoes"] = ["graficos"]
+    run = execute_graph(graph, lake_dir=tempfile.mkdtemp())
+    assert run.dossier is not None
+    html_doc = run.dossier.html
+    assert MARCAS["graficos"] in html_doc and MARCAS["etapas"] not in html_doc
+    # Regenerar sem escolha explícita usa a escolha salva no fluxo
+    again = make_client().post(f"/api/runs/{run.run_id}/dossier", json={}).json()["html"]
+    assert MARCAS["graficos"] in again and MARCAS["fundamentacao"] not in again

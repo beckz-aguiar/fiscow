@@ -1,4 +1,15 @@
-"""Gera ativos transparentes da logo (flood-fill externo preservando o rosto branco) e ícones Windows."""
+"""Gera, a partir das artes oficiais da marca, todos os ativos derivados usados pelo app.
+
+Fontes (fornecidas pelo time; este script só LÊ, nunca altera):
+    logo_pequeno.png, logo_grande.png, vaquinha_sentada.png, vaquinha_ajudando.png (raiz do repo)
+
+Derivados (regerados a cada build):
+    frontend/public/brand/logo_icon.png       ícone 512 px (cabeçalho, favicon, Dossiê escuro)
+    frontend/public/brand/logo_wordmark.png   logotipo reduzido (Dossiê, Guia, splash)
+    frontend/public/brand/vaquinha_*.png      estados da Vaquinha Guia, em tamanho de tela
+    build/packaging_assets/fiscow.ico         ícone do executável e do instalador
+    build/packaging_assets/wizard-*.bmp       imagens do instalador
+"""
 
 from __future__ import annotations
 
@@ -89,13 +100,20 @@ def remove_outer_background(image: Image.Image, tolerance: int = 34) -> Image.Im
 
 
 def prepare_logo(image: Image.Image) -> Image.Image:
-    """Logos já transparentes (geradas a partir da Vaquinha em SVG) são só recortadas;
-    logos antigas em fundo branco passam pela remoção de fundo por flood-fill."""
+    """Artes já transparentes são só recortadas pela área visível (canal alfa);
+    artes antigas em fundo branco passam pela remoção de fundo por flood-fill."""
     if image.mode == "RGBA" and image.getextrema()[3][0] < 255:
         rgba = image.copy()
-        bbox = rgba.getbbox()
+        bbox = rgba.getchannel("A").getbbox()
         return rgba.crop(bbox) if bbox else rgba
     return remove_outer_background(image)
+
+
+def fit(image: Image.Image, max_w: int, max_h: int) -> Image.Image:
+    """Reduz (nunca amplia) mantendo a proporção."""
+    copy_img = image.copy()
+    copy_img.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+    return copy_img
 
 
 def make_square_icon(image: Image.Image, size: int = 512, padding_ratio: float = 0.06) -> Image.Image:
@@ -148,11 +166,23 @@ def generate_all_brand_assets() -> dict[str, Path]:
     with Image.open(REPO_ROOT / "logo_grande.png") as raw_large:
         clean_large = prepare_logo(raw_large)
         wordmark_png_path = FRONTEND_BRAND_DIR / "logo_wordmark.png"
-        clean_large.save(wordmark_png_path, format="PNG")
+        # 1400 px de largura: nítido em tela 2x e leve no Dossiê (que embute a imagem)
+        fit(clean_large, 1400, 1400).save(wordmark_png_path, format="PNG", optimize=True)
+
+    # Estados da Vaquinha Guia: aguardando (sentada) e ajudando
+    mascot_paths: dict[str, Path] = {}
+    for name in ("vaquinha_sentada", "vaquinha_ajudando"):
+        with Image.open(REPO_ROOT / f"{name}.png") as raw_mascot:
+            clean = prepare_logo(raw_mascot)
+            target = FRONTEND_BRAND_DIR / f"{name}.png"
+            fit(clean, 480, 480).save(target, format="PNG", optimize=True)
+            mascot_paths[name] = target
 
     return {
         "icon_png": icon_png_path,
         "wordmark_png": wordmark_png_path,
+        "vaquinha_sentada": mascot_paths["vaquinha_sentada"],
+        "vaquinha_ajudando": mascot_paths["vaquinha_ajudando"],
         "ico": ico_path,
         "wizard_small": wiz_small_path,
         "wizard_large": wiz_large_path,

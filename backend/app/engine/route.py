@@ -34,6 +34,7 @@ NODE_PURPOSE = {
     "ingest_sped": (
         "Leu o arquivo SPED e entregou a tabela de um registro, com as validações do Guia."
     ),
+    "ingest_database": "Leu uma tabela de um banco de dados SQLite, somente leitura.",
     "audit_filter": (
         "Separou os registros que atendem às condições; o resto foi para a Trilha de Exclusões."
     ),
@@ -85,6 +86,11 @@ class RotaTratamento(BaseModel):
 def _describe_config(node_type: str, config: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
     if node_type == "ingest_nfe_xml":
         return [f"Origem: {config.get('source_dir', 'fixtures/nfe')}"]
+    if node_type == "ingest_database":
+        return [
+            f"Banco: {metrics.get('banco', config.get('db_path', ''))}",
+            f"Tabela: {config.get('table', '')}",
+        ]
     if node_type == "ingest_sped":
         return [
             f"Arquivo: {metrics.get('arquivo', config.get('source_path', 'exemplo'))}",
@@ -174,6 +180,17 @@ def build_route(
                     sha256=str(metrics.get("lote_sha256", "")),
                     detalhes=f"{metrics.get('arquivos_lidos', 0)} arquivo(s), "
                     f"{metrics.get('notas_unicas', 0)} nota(s)",
+                )
+            )
+        elif node.type == "ingest_database":
+            origens.append(
+                RotaOrigem(
+                    tipo="Banco de dados SQLite",
+                    referencia=str(metrics.get("banco", "")),
+                    sha256=str(metrics.get("sha256", "")),
+                    detalhes=(
+                        f"Tabela {metrics.get('tabela', '')} · {metrics.get('linhas', 0)} linha(s)"
+                    ),
                 )
             )
         elif node.type == "ingest_sped":

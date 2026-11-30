@@ -5,6 +5,8 @@ import type {
   DetectProfileResponse,
   DirectoryInspectResponse,
   DossierResult,
+  DossierSection,
+  SqliteInspectResponse,
   ExclusionReason,
   GraphDefinition,
   GuiaAtualizacao,
@@ -86,6 +88,9 @@ export const fiscowApi = {
   getDefaultBrandConfig: () => requestJson<BrandConfigFile>('/api/brand/default'),
 
   getDefaultFlow: () => requestJson<GraphDefinition>('/api/flows/default'),
+
+  /** O estúdio terminou de carregar (troca a tela de inicialização do desktop pela janela). */
+  appReady: () => requestJson<{ ok: boolean }>('/api/app/ready', { method: 'POST' }),
 
   getRulePacks: () => requestJson<LegalRulePack[]>('/api/rules-packs'),
 
@@ -252,18 +257,32 @@ export const fiscowApi = {
       { method: 'DELETE' },
     ),
 
-  compileDossierWithTheme: (runId: string, brandTheme: BrandTheme, title?: string) =>
+  compileDossierWithTheme: (runId: string, brandTheme: BrandTheme, title?: string, secoes?: string[] | null) =>
     requestJson<DossierResult>(`/api/runs/${encodeURIComponent(runId)}/dossier`, {
       method: 'POST',
-      body: JSON.stringify({ brand_theme: brandTheme, title }),
+      body: JSON.stringify({ brand_theme: brandTheme, title, secoes: secoes ?? null }),
+    }),
+
+  getDossierSections: () => requestJson<DossierSection[]>('/api/dossier/secoes'),
+
+  /** Conecta (somente leitura) a um banco SQLite e lista as tabelas. */
+  inspectSqlite: (path: string) =>
+    requestJson<SqliteInspectResponse>('/api/database/sqlite/inspect', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
     }),
 
   /** Dossiê em PDF, impresso no próprio computador (Edge, sem rede). */
-  downloadDossierPdf: async (runId: string, brandTheme: BrandTheme, title?: string): Promise<Blob> => {
+  downloadDossierPdf: async (
+    runId: string,
+    brandTheme: BrandTheme,
+    title?: string,
+    secoes?: string[] | null,
+  ): Promise<Blob> => {
     const response = await authFetch(`/api/runs/${encodeURIComponent(runId)}/dossier/pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brand_theme: brandTheme, title }),
+      body: JSON.stringify({ brand_theme: brandTheme, title, secoes: secoes ?? null }),
     });
     if (!response.ok) {
       let detail = `Erro HTTP ${response.status}`;

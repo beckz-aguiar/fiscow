@@ -26,6 +26,7 @@ from app.reporting.charts import (
     flow_meters,
 )
 from app.reporting.didactic import DIDACTIC_CSS, didactic_html, didactic_markdown
+from app.reporting.sections import resolve_sections
 from app.rules.opportunities import (
     FEATURE_LABELS,
     REGIME_LABELS,
@@ -124,8 +125,14 @@ def compile_dossier(
     store: DuckDBAuditStore,
     brand_theme: BrandTheme | None = None,
     title: str | None = None,
+    secoes: list[str] | None = None,
 ) -> DossierResult:
-    """Compila Dossiê Executivo minimalista (Markdown e HTML adaptável à tela)."""
+    """Compila Dossiê Executivo minimalista (Markdown e HTML adaptável à tela).
+
+    ``secoes`` escolhe o que entra na saída (Spec 0008, H9); sem ela, vale a escolha salva na
+    caixa "Gerar relatório" do fluxo e, sem escolha salva, todas as seções.
+    """
+    incluir = resolve_sections(secoes, graph)
     theme = brand_theme or resolve_default_brand_theme()
     generated_at = datetime.now(UTC).strftime("%d/%m/%Y às %H:%M UTC")
     report_title = title or f"Dossiê Fiscal — {graph.name}"
@@ -183,23 +190,34 @@ def compile_dossier(
         f"**Perfil Fiscal:** {sector_label} · {regime_label} · UF {profile.uf_sede}",
         f"**Emissão:** {generated_at}",
         "",
-        "## 1. Resumo da Revisão",
-        "",
-        "| Etapa | Entrada | Aprovados | Excluídos | Base Legal |",
-        "| :--- | ---: | ---: | ---: | :--- |",
     ]
+    secao_md = 0
 
-    for node_id in execution_order:
-        s = summaries[node_id]
-        if s.node_type == "note":
-            continue
-        legal_ref = s.base_legal.dispositivo_legal or "—"
-        md_lines.append(
-            f"| {s.label} | {s.input_count} | {s.approved_count} | {s.excluded_count} | {legal_ref} |"
+    def titulo_md(texto: str) -> str:
+        nonlocal secao_md
+        secao_md += 1
+        return f"## {secao_md}. {texto}"
+
+    if "etapas" in incluir:
+        md_lines.extend(
+            [
+                titulo_md("Resumo da Revisão"),
+                "",
+                "| Etapa | Entrada | Aprovados | Excluídos | Base Legal |",
+                "| :--- | ---: | ---: | ---: | :--- |",
+            ]
         )
+        for node_id in execution_order:
+            s = summaries[node_id]
+            if s.node_type == "note":
+                continue
+            legal_ref = s.base_legal.dispositivo_legal or "—"
+            md_lines.append(
+                f"| {s.label} | {s.input_count} | {s.approved_count} | {s.excluded_count} | {legal_ref} |"
+            )
 
-    if opportunities:
-        md_lines.extend(["", "## 2. Oportunidades Fiscais Identificadas", ""])
+    if opportunities and "oportunidades" in incluir:
+        md_lines.extend(["", titulo_md("Oportunidades Fiscais Identificadas"), ""])
         for opp in opportunities:
             md_lines.extend(
                 [
@@ -212,10 +230,10 @@ def compile_dossier(
                 ]
             )
 
-    if calculation_rows:
+    if calculation_rows and "memoria_calculo" in incluir:
         md_lines.extend(
             [
-                "## 3. Memória de Cálculo por Item",
+                titulo_md("Memória de Cálculo por Item"),
                 "",
                 f"- **Base de cálculo:** {_fmt_brl(rule_metrics.get('total_base', 0))}",
                 f"- **Imposto destacado:** {_fmt_brl(rule_metrics.get('total_destacado', 0))}",
@@ -237,10 +255,10 @@ def compile_dossier(
             )
         md_lines.append("")
 
-    if excluded_samples:
+    if excluded_samples and "exclusoes" in incluir:
         md_lines.extend(
             [
-                "## 4. Registros Descartados na Auditoria",
+                titulo_md("Registros Descartados na Auditoria"),
                 "",
                 "| Etapa | NF / Item | CFOP | Motivo da Exclusão |",
                 "| :--- | :--- | :--- | :--- |",
@@ -253,13 +271,15 @@ def compile_dossier(
             )
         md_lines.append("")
 
-    if dq_report is not None and dq_report.issues:
-        md_lines.extend(["## 5. Pontos de Integridade dos Documentos", ""])
+    if dq_report is not None and dq_report.issues and "integridade" in incluir:
+        md_lines.extend([titulo_md("Pontos de Integridade dos Documentos"), ""])
         for issue in dq_report.issues:
             md_lines.append(f"- **{issue.titulo}:** {issue.descricao}")
         md_lines.append("")
 
-    md_lines.extend(didactic_markdown(graph, run_id, generated_at, execution_order, summaries))
+    md_lines.extend(
+        didactic_markdown(graph, run_id, generated_at, execution_order, summaries, incluir)
+    )
     markdown_text = "\n".join(md_lines)
 
     # 2. HTML Minimalista, Executivo e 100% Adaptável à Tela (CSS Variables only)
@@ -279,7 +299,7 @@ def compile_dossier(
 
     # KPIs principais do topo (resumo imediato para o cliente)
     top_kpis = ""
-    if calculation_rows:
+    if calculation_rows and "indicadores" in incluir:
         top_kpis = (
             "<div class='kpi-strip'>"
             f"<div class='kpi'><span class='kpi-label'>Base de cálculo analisada</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_base', 0)))}</strong></div>"
@@ -300,6 +320,8 @@ def compile_dossier(
         conference_cards(execution_order, summaries, colors)
         + difference_by_rule(linhas_conferidas, colors)
         + flow_meters(execution_order, summaries, colors)
+        if "graficos" in incluir
+        else ""
     )
 
     # Etapas (limpas, sem códigos internos)
@@ -482,6 +504,27 @@ def compile_dossier(
       --status-warning-bg: {theme.status.warningBg};
     }}
     """
+
+    # Seções escolhidas pelo usuário (Spec 0008, H9)
+    if "oportunidades" not in incluir:
+        opportunities_html = ""
+    if "memoria_calculo" not in incluir:
+        calc_html = ""
+    if "exclusoes" not in incluir:
+        excl_html = ""
+    if "integridade" not in incluir:
+        dq_html = ""
+    if "fundamentacao" not in incluir:
+        legal_html = ""
+    etapas_html = (
+        "<section class='section'><h2>Etapas da Revisão</h2><div class='table-wrap'><table>"
+        "<thead><tr><th>Etapa</th><th class='num'>Entrada</th><th class='num'>Aprovados</th>"
+        "<th class='num'>Excluídos</th><th>Base Legal</th></tr></thead><tbody>"
+        + "".join(step_rows_html)
+        + "</tbody></table></div></section>"
+        if "etapas" in incluir
+        else ""
+    )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -682,27 +725,9 @@ def compile_dossier(
     {opportunities_html}
     {calc_html}
 
-    <section class="section">
-      <h2>Etapas da Revisão</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Etapa</th>
-              <th class="num">Entrada</th>
-              <th class="num">Aprovados</th>
-              <th class="num">Excluídos</th>
-              <th>Base Legal</th>
-            </tr>
-          </thead>
-          <tbody>
-            {''.join(step_rows_html)}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    {etapas_html}
 
-    {didactic_html(graph, run_id, generated_at, execution_order, summaries)}
+    {didactic_html(graph, run_id, generated_at, execution_order, summaries, incluir)}
 
     {excl_html}
     {dq_html}

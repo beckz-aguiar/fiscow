@@ -524,6 +524,17 @@
         "url": "https://www.gov.br/sped"
       },
       "colunas": []
+    },
+    {
+      "id": "banco_dados",
+      "termo": "Banco de dados (SQLite)",
+      "simples": "Um arquivo que guarda tabelas organizadas, como as de um sistema de gestão (ERP). O Fiscow lê uma tabela dele sem alterar nada e a leva para o fluxo.",
+      "exemplo": "Um arquivo erp.db com a tabela de notas emitidas.",
+      "fonte": {
+        "titulo": "SQLite",
+        "url": "https://www.sqlite.org/about.html"
+      },
+      "colunas": []
     }
   ]
 }

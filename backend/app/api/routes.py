@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import re
 import shutil
+import sqlite3
 import uuid
 from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, Response
+from pydantic import BaseModel, Field
 
 from app import __version__
 from app.config import (
@@ -62,10 +64,13 @@ from app.engine.privacy import mask_personal_columns
 from app.engine.retention import delete_run_data
 from app.engine.route import RotaTratamento
 from app.engine.store import DuckDBAuditStore
+from app.parsers.sqlite_source import SqliteInspectResponse, inspect_sqlite
 from app.reporting.dossier import compile_dossier
 from app.reporting.pdf import PdfUnavailableError, html_to_pdf
+from app.reporting.sections import DOSSIER_SECTIONS, DossierSection
 from app.rules.loader import list_rule_packs
 from app.rules.opportunities import detect_company_profile_from_xmls
+from app.ui_ready import UI_READY
 
 router = APIRouter(prefix="/api", tags=["fiscow"])
 
@@ -98,6 +103,13 @@ def _get_run_db_path(run_id: str, runs_dir: Path | None = None) -> Path:
             detail=f"Execução '{run_id}' não encontrada. Execute o fluxo novamente.",
         )
     return db_path
+
+
+@router.post("/app/ready")
+def app_ready() -> dict[str, bool]:
+    """A interface terminou de carregar (usado pela tela de inicialização do desktop)."""
+    UI_READY.set()
+    return {"ok": True}
 
 
 @router.get("/health")
@@ -386,9 +398,34 @@ def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierRes
                 store=store,
                 brand_theme=payload.brand_theme,
                 title=payload.title,
+                secoes=payload.secoes,
             )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+class SqliteInspectRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=1024)
+
+
+@router.post("/database/sqlite/inspect", response_model=SqliteInspectResponse)
+def inspect_sqlite_database(payload: SqliteInspectRequest) -> SqliteInspectResponse:
+    """Conecta (somente leitura) a um banco SQLite e lista tabelas, colunas e linhas."""
+    try:
+        return inspect_sqlite(Path(payload.path))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (ValueError, sqlite3.DatabaseError) as exc:
+        detail = f"Não foi possível abrir o banco: {exc}"
+        raise HTTPException(status_code=400, detail=detail) from exc
+
+
+@router.get("/dossier/secoes", response_model=list[DossierSection])
+def list_dossier_sections() -> list[DossierSection]:
+    """Seções que o Dossiê produz e que o usuário pode incluir ou não (Spec 0008, H9)."""
+    return list(DOSSIER_SECTIONS)
 
 
 @router.post("/runs/{run_id}/dossier/pdf")

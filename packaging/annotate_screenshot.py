@@ -15,8 +15,8 @@ TOP_BAND = 40
 
 # (número, x, y, aponta_para_y) em pixels da captura 1440×900; y < 0 = dentro da faixa superior
 MARKERS: list[tuple[int, int, int, int | None]] = [
-    (1, 175, -20, 10),    # Abas Estúdio / Guias SPED
-    (2, 310, -20, 10),    # Menu
+    (1, 145, -20, 10),    # Menu
+    (2, 275, -20, 10),    # Guias SPED / Estúdio
     (3, 561, -20, 10),    # Desfazer / Refazer
     (4, 987, -20, 10),    # Essencial / Especialista
     (5, 1112, -20, 10),   # Dados locais (privacidade)
@@ -27,6 +27,7 @@ MARKERS: list[tuple[int, int, int, int | None]] = [
     (10, 700, 260, None),  # Canvas
     (11, 1260, 112, None),  # Painel de configuração
     (12, 650, 617, None),  # Tabela de dados
+    (13, 345, 67, None),  # Guias de fluxo (+ novo fluxo)
 ]
 
 GREEN = (79, 122, 28)

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Code2, Download, Eye, FileDown, Loader2, X } from 'lucide-react';
+import { Code2, Download, Eye, FileDown, ListChecks, Loader2, X } from 'lucide-react';
+import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
 import type { DossierResult } from '../../types/fiscow';
 
 interface DossierModalProps {
@@ -9,6 +10,10 @@ interface DossierModalProps {
   onClose: () => void;
   /** Gera o PDF do Dossiê (no backend, a partir da execução). */
   onRequestPdf?: () => Promise<Blob>;
+  /** Seções escolhidas no fluxo (null = todas). */
+  sections?: string[] | null;
+  /** Salva a escolha no fluxo e regenera o Dossiê. */
+  onChangeSections?: (secoes: string[]) => Promise<void>;
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -26,10 +31,15 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   loadingTheme = false,
   onClose,
   onRequestPdf,
+  sections = null,
+  onChangeSections,
 }) => {
   const [viewMode, setViewMode] = useState<'html' | 'markdown'>('html');
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [sectionsOpen, setSectionsOpen] = useState(false);
+  const [draft, setDraft] = useState<string[] | null>(sections);
+  const [applying, setApplying] = useState(false);
 
   if (!open || !dossier) return null;
 
@@ -118,6 +128,58 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 Markdown
               </button>
             </div>
+
+            {onChangeSections && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft(sections);
+                    setSectionsOpen((v) => !v);
+                  }}
+                  aria-expanded={sectionsOpen}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-secondary hover:border-brand-primary"
+                >
+                  <ListChecks className="h-3.5 w-3.5" />
+                  Conteúdo
+                </button>
+                {sectionsOpen && (
+                  <div className="absolute right-0 top-10 z-10 w-80 rounded-xl border border-brand-border bg-brand-surface p-3 shadow-2xl">
+                    <div className="mb-1 text-xs font-bold text-brand-secondary">O que entra no Dossiê</div>
+                    <p className="mb-2 text-[11px] leading-snug text-brand-muted">
+                      Vale para a prévia, o HTML, o Markdown e o PDF, e fica salvo no fluxo.
+                    </p>
+                    <div className="max-h-72 overflow-y-auto pr-1">
+                      <DossierSectionsPicker value={draft} onChange={setDraft} disabled={applying} />
+                    </div>
+                    <div className="mt-2 flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSectionsOpen(false)}
+                        className="rounded-lg px-2.5 py-1 text-xs text-brand-muted hover:text-brand-secondary"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={applying || draft === null}
+                        onClick={() => {
+                          if (draft === null) return;
+                          setApplying(true);
+                          void onChangeSections(draft).finally(() => {
+                            setApplying(false);
+                            setSectionsOpen(false);
+                          });
+                        }}
+                        className="rounded-lg bg-brand-primary px-3 py-1 text-xs font-bold text-brand-background disabled:opacity-50"
+                      >
+                        {applying ? 'Aplicando...' : 'Aplicar'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {onRequestPdf && (
               <button
