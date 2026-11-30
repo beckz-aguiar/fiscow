@@ -91,6 +91,35 @@ describe('desfazer e refazer', () => {
   });
 });
 
+describe('histórico por guia de fluxo (Spec 0008, H7)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('cada guia guarda o próprio desfazer', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => {
+      // Como no Estúdio: trocar de guia troca a guia ativa e o grafo no mesmo passo
+      const [state, setState] = useState<{ scope: string; g: GraphDefinition | null }>({ scope: 'guia_1', g: graph() });
+      const setG = (g: GraphDefinition | null) => setState((s) => ({ ...s, g }));
+      const h = useGraphHistory(state.g, setG, state.scope);
+      return { state, setG, h, switchTo: (scope: string, g: GraphDefinition) => setState({ scope, g }) };
+    });
+    // Guia 1: move uma caixa
+    act(() => result.current.setG({ ...result.current.state.g!, nodes: [node('a', 99), node('b', 250)] }));
+    act(() => vi.advanceTimersByTime(400));
+    expect(result.current.h.canUndo).toBe(true);
+    const guia1 = result.current.state.g!;
+    // Vai para a guia 2 (outro fluxo): começa sem histórico
+    act(() => result.current.h.flush());
+    act(() => result.current.switchTo('guia_2', { ...graph(), graph_id: 'g2' }));
+    expect(result.current.h.canUndo).toBe(false);
+    // Volta para a guia 1: o desfazer dela continua lá e funciona
+    act(() => result.current.switchTo('guia_1', guia1));
+    expect(result.current.h.canUndo).toBe(true);
+    act(() => result.current.h.undo());
+    expect(result.current.state.g!.nodes[0].position.x).toBe(0);
+  });
+});
+
 describe('atalhos não atrapalham a digitação', () => {
   it('reconhece campos de texto', () => {
     const input = document.createElement('input');

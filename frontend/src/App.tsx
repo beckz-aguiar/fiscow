@@ -29,6 +29,7 @@ import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage } from './features/guias/GuiasPage';
+import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
@@ -202,7 +203,11 @@ export const App: React.FC = () => {
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [trailsOpen, setTrailsOpen] = useState(false);
-  const history = useGraphHistory(graph, setGraph);
+  // Guias de fluxo (Spec 0008, H7): a guia ativa usa o estado vivo abaixo; as outras guardam o seu
+  const [flowTabs, setFlowTabs] = useState<FlowTab[]>([{ id: 'fluxo_1', snapshot: null }]);
+  const [activeFlowId, setActiveFlowId] = useState('fluxo_1');
+  const flowTabSeq = useRef(1);
+  const history = useGraphHistory(graph, setGraph, activeFlowId);
   const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
@@ -642,6 +647,68 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab, anyModalOpen, graph, history, selectedNodeId]);
 
+  // ── Guias de fluxo: salvar/restaurar o estado completo de cada fluxo aberto ──
+  const flowsLocked = running || recompilingDossier;
+  const captureActiveFlow = (): FlowSnapshot => ({
+    graph,
+    runId,
+    summaries,
+    dossier,
+    dossierThemePreset,
+    selectedNodeId,
+    dataDrawerOpen,
+  });
+  const restoreFlow = (snap: FlowSnapshot) => {
+    setGraph(snap.graph);
+    setRunId(snap.runId);
+    setSummaries(snap.summaries);
+    setDossier(snap.dossier);
+    setDossierThemePreset(snap.dossierThemePreset);
+    setSelectedNodeId(snap.selectedNodeId);
+    setDataDrawerOpen(snap.dataDrawerOpen);
+  };
+  const handleSelectFlowTab = (id: string) => {
+    if (id === activeFlowId || flowsLocked) return;
+    const target = flowTabs.find((t) => t.id === id);
+    if (!target?.snapshot) return;
+    history.flush();
+    const current = captureActiveFlow();
+    setFlowTabs((tabs) => tabs.map((t) => (t.id === activeFlowId ? { ...t, snapshot: current } : t)));
+    restoreFlow(target.snapshot);
+    setActiveFlowId(id);
+  };
+  const handleNewFlowTab = () => {
+    if (flowsLocked) return;
+    history.flush();
+    const current = captureActiveFlow();
+    flowTabSeq.current += 1;
+    const id = `fluxo_${flowTabSeq.current}`;
+    setFlowTabs((tabs) => [
+      ...tabs.map((t) => (t.id === activeFlowId ? { ...t, snapshot: current } : t)),
+      { id, snapshot: null },
+    ]);
+    setActiveFlowId(id);
+    handleNewEmptyFlow();
+  };
+  const handleCloseFlowTab = (id: string) => {
+    if (flowTabs.length <= 1 || flowsLocked) return;
+    const idx = flowTabs.findIndex((t) => t.id === id);
+    const closing = id === activeFlowId ? graph : flowTabs[idx]?.snapshot?.graph;
+    if (
+      closing &&
+      closing.nodes.length > 0 &&
+      !window.confirm(`Fechar o fluxo "${closing.name}"? O que não foi salvo (.fiscow.json) será perdido.`)
+    ) {
+      return;
+    }
+    if (id === activeFlowId) {
+      const neighbor = flowTabs[idx + 1] ?? flowTabs[idx - 1];
+      if (neighbor?.snapshot) restoreFlow(neighbor.snapshot);
+      setActiveFlowId(neighbor.id);
+    }
+    setFlowTabs((tabs) => tabs.filter((t) => t.id !== id));
+  };
+
   // Seções escolhidas para o Dossiê (Spec 0008, H9): salvas na caixa "Gerar relatório" do fluxo
   const dossierNode = graph?.nodes.find((n) => n.type === 'dossier_export') ?? null;
   const dossierSecoes = Array.isArray(dossierNode?.config.secoes)
@@ -977,6 +1044,15 @@ export const App: React.FC = () => {
         />
 
         <main className="flex min-w-0 flex-1 flex-col">
+          <FlowTabsBar
+            tabs={flowTabs}
+            activeId={activeFlowId}
+            activeName={graph?.name ?? ''}
+            locked={flowsLocked}
+            onSelect={handleSelectFlowTab}
+            onNew={handleNewFlowTab}
+            onClose={handleCloseFlowTab}
+          />
           <div className="relative min-h-0 flex-1">
             {loadingFlow ? (
               <div className="flex h-full items-center justify-center text-xs text-brand-muted">
