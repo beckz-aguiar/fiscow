@@ -11,6 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api.routes import router
+from app.api.sped_routes import router as sped_router
+from app.api.sped_routes import uploads_router as sped_uploads_router
 from app.config import FRONTEND_DIST_DIR
 from app.security import TOKEN_HEADER, LocalApiGuardMiddleware, generate_session_token
 
@@ -47,6 +49,8 @@ def create_app() -> FastAPI:
         return {"token": session_token, "header": TOKEN_HEADER}
 
     application.include_router(router)
+    application.include_router(sped_router)
+    application.include_router(sped_uploads_router)
 
     # Quando o build de produção do frontend existe (ex.: Fiscow.exe), serve a UI diretamente
     if FRONTEND_DIST_DIR.is_dir() and (FRONTEND_DIST_DIR / "index.html").is_file():

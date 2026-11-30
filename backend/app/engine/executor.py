@@ -10,7 +10,7 @@ from pathlib import Path
 
 import polars as pl
 
-from app.config import ensure_runs_dir, resolve_data_directory
+from app.config import ensure_runs_dir, resolve_data_directory, resolve_sped_source
 from app.domain.models import (
     BrandTheme,
     CompanyProfile,
@@ -27,6 +27,7 @@ from app.domain.models import (
 )
 from app.engine.dag import GraphValidationError, topological_sort_graph
 from app.engine.datalake import validate_readonly_sql
+from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.parsers.nfe_xml import parse_nfe_directory
@@ -140,6 +141,42 @@ def _execute_ingest_nfe(
             "total_alertas_dq": output.data_quality.total_alertas,
         },
         data_quality=output.data_quality,
+    )
+
+
+def _execute_ingest_sped(
+    node: NodeDefinition,
+    store: DuckDBAuditStore,
+) -> NodeExecutionSummary:
+    """Caixa "Importar SPED": entrega a tabela de um registro (ex.: C170) com campos nomeados.
+
+    Registros com alerta estrutural (ex.: item sem nota) vão para a Trilha de Exclusões.
+    """
+    start = time.perf_counter()
+    source = str(node.config.get("source_path", "exemplo"))
+    registro = str(node.config.get("registro", "C170")).strip().upper()
+    summary = open_sped_file(resolve_sped_source(source))
+    approved_df, excluded_df = SpedExplorer(summary.sped_id).register_table(registro)
+    store.save_node_tables(node.id, approved_df, excluded_df)
+
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=approved_df.height + excluded_df.height,
+        approved_count=approved_df.height,
+        excluded_count=excluded_df.height,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics={
+            "arquivo": summary.arquivo,
+            "registro": registro,
+            "sped_id": summary.sped_id,
+            "empresa": summary.empresa,
+            "periodo": f"{summary.periodo_inicio} a {summary.periodo_fim}",
+            "alertas_estruturais_arquivo": summary.total_alertas,
+        },
     )
 
 
@@ -595,6 +632,8 @@ def execute_graph(
             parent_ids = parents_map[node.id]
             if node.type == "ingest_nfe_xml":
                 summary = _execute_ingest_nfe(node, store)
+            elif node.type == "ingest_sped":
+                summary = _execute_ingest_sped(node, store)
             elif node.type == "audit_filter":
                 summary = _execute_audit_filter(node, parent_ids, store)
             elif node.type == "legal_rule_apply":

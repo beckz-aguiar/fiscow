@@ -51,6 +51,14 @@ RULES_PACKS_DIR = _first_existing(
     REPO_ROOT / "rules_packs",
     BACKEND_ROOT / "rules_packs",
 )
+LAYOUTS_DIR = _first_existing(
+    REPO_ROOT / "layouts",
+    BACKEND_ROOT / "layouts",
+)
+SPED_EXAMPLE_FILE = _first_existing(
+    REPO_ROOT / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
+    BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
+)
 DEFAULT_FIXTURES_DIR = _first_existing(
     REPO_ROOT / "fixtures" / "nfe",
     BACKEND_ROOT / "fixtures" / "nfe",
@@ -139,3 +147,23 @@ def resolve_data_directory(source_dir: str) -> Path:
         if resolved.exists():
             return resolved
     return (REPO_ROOT / candidate).resolve()
+
+
+def resolve_sped_source(source_path: str) -> Path:
+    """Resolve o arquivo SPED: exemplo didático, lote enviado (contido) ou caminho local."""
+    cleaned = source_path.strip().replace("\\", "/")
+    if cleaned in {"", "exemplo", "default"}:
+        return SPED_EXAMPLE_FILE
+    if cleaned.startswith("uploads/"):
+        candidate = (UPLOADS_DIR / cleaned.removeprefix("uploads/")).resolve()
+        try:
+            candidate.relative_to(UPLOADS_DIR.resolve())
+        except ValueError as exc:
+            raise ValueError("Caminho de upload inválido.") from exc
+    else:
+        candidate = Path(source_path.strip()).expanduser().resolve()
+    if candidate.suffix.lower() not in {".txt"}:
+        raise ValueError("Selecione um arquivo SPED em formato .txt.")
+    if not candidate.is_file():
+        raise FileNotFoundError("Arquivo SPED não encontrado.")
+    return candidate
