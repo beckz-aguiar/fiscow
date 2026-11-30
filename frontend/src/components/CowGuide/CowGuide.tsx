@@ -10,8 +10,8 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useTheme } from '../../theme/ThemeProvider';
 import { searchGlossary } from '../../content/glossary';
+import { Vaquinha, VaquinhaCabeca } from '../../features/mascot/Vaquinha';
 
 interface GuideTopic {
   id: string;
@@ -145,8 +145,10 @@ export const CowGuide: React.FC<CowGuideProps> = ({
   onOpenProfile,
   onOpenLake,
 }) => {
-  const { theme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [standing, setStanding] = useState(false);
+  const reducedMotion =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -188,11 +190,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
           {/* Topo da caixa */}
           <div className="flex items-center justify-between border-b border-brand-border bg-brand-background px-3.5 py-2.5">
             <div className="flex items-center gap-2">
-              <img
-                src={theme.logoCompactUrl}
-                alt="Guia Fiscow"
-                className="h-6 w-6 object-contain"
-              />
+              <VaquinhaCabeca size={28} />
               <div>
                 <div className="text-xs font-bold text-brand-secondary">Guia do Fiscow</div>
                 <div className="text-[10px] text-brand-muted">
@@ -363,25 +361,34 @@ export const CowGuide: React.FC<CowGuideProps> = ({
         </div>
       )}
 
-      {/* Botão flutuante da Vaquinha no canto inferior direito */}
+      {/* Vaquinha de corpo inteiro: sentada esperando; ao clicar, levanta e abre a ajuda */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        title="Guia do Fiscow — clique para tirar dúvidas"
-        className={`group flex items-center gap-2 rounded-full border bg-brand-surface p-1.5 shadow-xl transition hover:scale-105 ${
-          open ? 'border-brand-primary ring-2 ring-brand-primary/30' : 'border-brand-border hover:border-brand-primary'
-        }`}
+        onClick={() => {
+          if (open) {
+            setOpen(false);
+            setStanding(false);
+            return;
+          }
+          setStanding(true);
+          // A ajuda abre logo depois que ela termina de levantar
+          window.setTimeout(() => setOpen(true), reducedMotion ? 0 : 260);
+        }}
+        aria-expanded={open}
+        aria-label={open ? 'Fechar o Guia do Fiscow' : 'Vaquinha Guia: clique para tirar dúvidas'}
+        className="group relative flex flex-col items-end rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
       >
-        <img
-          src={theme.logoCompactUrl}
-          alt="Vaquinha Guia Fiscow"
-          className="h-10 w-10 object-contain"
-        />
         {!open && (
-          <span className="max-w-0 overflow-hidden whitespace-nowrap pr-0 text-xs font-bold text-brand-secondary transition-all duration-200 group-hover:max-w-[110px] group-hover:pr-2.5">
+          <span className="pointer-events-none absolute -top-9 right-6 whitespace-nowrap rounded-xl border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-bold text-brand-secondary opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100">
             Precisa de ajuda?
           </span>
         )}
+        <span
+          key={standing ? 'em_pe' : 'sentada'}
+          className="block origin-bottom drop-shadow-md motion-safe:animate-[vaquinha-levanta_260ms_ease-out]"
+        >
+          <Vaquinha pose={standing ? 'em_pe' : 'sentada'} size={standing ? 78 : 92} />
+        </span>
       </button>
     </div>
   );

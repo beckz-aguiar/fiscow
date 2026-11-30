@@ -88,6 +88,16 @@ def remove_outer_background(image: Image.Image, tolerance: int = 34) -> Image.Im
     return rgba
 
 
+def prepare_logo(image: Image.Image) -> Image.Image:
+    """Logos já transparentes (geradas a partir da Vaquinha em SVG) são só recortadas;
+    logos antigas em fundo branco passam pela remoção de fundo por flood-fill."""
+    if image.mode == "RGBA" and image.getextrema()[3][0] < 255:
+        rgba = image.copy()
+        bbox = rgba.getbbox()
+        return rgba.crop(bbox) if bbox else rgba
+    return remove_outer_background(image)
+
+
 def make_square_icon(image: Image.Image, size: int = 512, padding_ratio: float = 0.06) -> Image.Image:
     """Centraliza a logo recortada em um canvas quadrado transparente."""
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -106,7 +116,7 @@ def generate_all_brand_assets() -> dict[str, Path]:
     PACKAGING_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
     with Image.open(REPO_ROOT / "logo_pequeno.png") as raw_small:
-        clean_small = remove_outer_background(raw_small)
+        clean_small = prepare_logo(raw_small)
         square_icon = make_square_icon(clean_small, size=512, padding_ratio=0.06)
 
         icon_png_path = FRONTEND_BRAND_DIR / "logo_icon.png"
@@ -136,7 +146,7 @@ def generate_all_brand_assets() -> dict[str, Path]:
         wiz_large.save(wiz_large_path, format="BMP")
 
     with Image.open(REPO_ROOT / "logo_grande.png") as raw_large:
-        clean_large = remove_outer_background(raw_large)
+        clean_large = prepare_logo(raw_large)
         wordmark_png_path = FRONTEND_BRAND_DIR / "logo_wordmark.png"
         clean_large.save(wordmark_png_path, format="PNG")
 

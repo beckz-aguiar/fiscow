@@ -64,3 +64,15 @@
   border: 1px solid var(--brand-border);
   border-radius: 8px;
 }
+
+/* Vaquinha Guia levantando (Spec 0006). Desligada com prefers-reduced-motion via motion-safe. */
+@keyframes vaquinha-levanta {
+  from {
+    transform: translateY(8px) scale(0.94);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
