@@ -6,6 +6,7 @@ import type {
   DirectoryInspectResponse,
   DossierResult,
   DossierSection,
+  SqliteInspectResponse,
   ExclusionReason,
   GraphDefinition,
   GuiaAtualizacao,
@@ -260,6 +261,13 @@ export const fiscowApi = {
     }),
 
   getDossierSections: () => requestJson<DossierSection[]>('/api/dossier/secoes'),
+
+  /** Conecta (somente leitura) a um banco SQLite e lista as tabelas. */
+  inspectSqlite: (path: string) =>
+    requestJson<SqliteInspectResponse>('/api/database/sqlite/inspect', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
+    }),
 
   /** Dossiê em PDF, impresso no próprio computador (Edge, sem rede). */
   downloadDossierPdf: async (

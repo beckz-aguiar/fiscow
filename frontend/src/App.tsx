@@ -86,6 +86,17 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       position: { x, y },
     };
   }
+  if (type === 'ingest_database') {
+    return {
+      id,
+      type,
+      label: `Banco de dados ${index}`,
+      descricao_simples: 'Lê uma tabela de um banco de dados SQLite, somente leitura.',
+      base_legal: { dispositivo_legal: '' },
+      config: { engine: 'sqlite', db_path: '', table: '' },
+      position: { x, y },
+    };
+  }
   if (type === 'audit_filter') {
     return {
       id,

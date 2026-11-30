@@ -408,7 +408,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
             className="pointer-events-none absolute bottom-[74%] right-[70%] origin-bottom-right translate-y-1 scale-95 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
           >
             <span className="relative flex items-center gap-2.5 whitespace-nowrap rounded-2xl border border-brand-border bg-brand-surface py-2.5 pl-3 pr-4 text-left shadow-[0_10px_28px_-10px_rgba(58,34,20,0.45)]">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-brand-primary ring-4 ring-brand-primary/15" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-brand-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-primary)_18%,transparent)]" />
               <span>
                 <span className="block text-[13px] font-bold leading-tight tracking-tight text-brand-secondary">
                   Precisa de ajuda?

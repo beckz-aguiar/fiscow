@@ -98,6 +98,7 @@ FILE_FILTERS: dict[str, tuple[str, ...]] = {
     "pdf": ("Dossiê PDF (*.pdf)",),
     "csv": ("Planilha CSV (*.csv)",),
     "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
+    "sqlite": ("Banco SQLite (*.db;*.sqlite;*.sqlite3)",),
     "query": ("Consulta Data Lake (*.query.json;*.json)",),
     "todos": ("Todos os arquivos (*.*)",),
 }
@@ -172,6 +173,21 @@ class DesktopApi:
             "files_count": len(saved),
             "files": sorted(saved, key=str.lower),
         }
+
+    def select_database_file(self) -> dict[str, Any]:
+        """Escolhe um arquivo de banco SQLite com o diálogo nativo (Spec 0008, H8)."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=False,
+            file_types=(*FILE_FILTERS["sqlite"], *FILE_FILTERS["todos"]),
+        )
+        if not result:
+            return {"cancelled": True}
+        return {"cancelled": False, "path": str(result[0])}
 
     def save_text_file(
         self,

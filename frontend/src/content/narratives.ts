@@ -38,6 +38,8 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
       const arq = alertas > 0 ? ` O arquivo inteiro tem ${plural(alertas, 'alerta', 'alertas')} (veja no Explorador SPED).` : '';
       return base + sep + arq;
     }
+    case 'ingest_database':
+      return `Li ${plural(entrada, 'linha', 'linhas')} da tabela ${String(m.tabela ?? '')} do banco ${String(m.banco ?? '')}.`;
     case 'audit_filter':
       if (entrada === 0) return 'Nada chegou até aqui.';
       if (fora === 0) return `Todos os ${int(entrada)} registros atenderam às condições.`;

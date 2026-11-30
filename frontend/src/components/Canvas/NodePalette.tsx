@@ -9,6 +9,7 @@ import {
   FolderTree,
   Layers,
   Scale,
+  Server,
   StickyNote,
   Table2,
   Trash2,
@@ -28,6 +29,7 @@ interface NodePaletteProps {
 const PALETTE_ITEMS: { type: NodeType; icon: React.ReactNode; especialistaOnly?: boolean }[] = [
   { type: 'ingest_nfe_xml', icon: <FileUp className="h-4 w-4" /> },
   { type: 'ingest_sped', icon: <FolderTree className="h-4 w-4" /> },
+  { type: 'ingest_database', icon: <Server className="h-4 w-4" /> },
   { type: 'audit_filter', icon: <Filter className="h-4 w-4" /> },
   { type: 'legal_rule_apply', icon: <Scale className="h-4 w-4" /> },
   { type: 'group_aggregate', icon: <Layers className="h-4 w-4" /> },

@@ -1,6 +1,7 @@
 export type NodeType =
   | 'ingest_nfe_xml'
   | 'ingest_sped'
+  | 'ingest_database'
   | 'audit_filter'
   | 'legal_rule_apply'
   | 'group_aggregate'
@@ -557,6 +558,7 @@ export interface RegraEdicao {
 export interface PyWebViewDesktopApi {
   get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
   select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
+  select_database_file?: () => Promise<{ cancelled: boolean; path?: string }>;
   select_xml_files: () => Promise<{
     cancelled: boolean;
     batch_id?: string;
@@ -616,4 +618,10 @@ export interface DossierSection {
   id: string;
   titulo: string;
   descricao: string;
+}
+
+/** Banco SQLite inspecionado (Spec 0008, H8). */
+export interface SqliteInspectResponse {
+  arquivo: string;
+  tabelas: { nome: string; tipo: 'table' | 'view'; linhas: number; colunas: { nome: string; tipo: string }[] }[];
 }

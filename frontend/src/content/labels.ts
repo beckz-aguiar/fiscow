@@ -37,6 +37,18 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
       dica: 'Parser hierárquico da EFD: tabela nomeada por registro (C100, C170, C190...) + alertas estruturais.',
     },
   },
+  ingest_database: {
+    essencial: {
+      paleta: 'Banco',
+      titulo: 'Trazer de um banco de dados',
+      dica: 'Lê uma tabela de um banco de dados (SQLite) sem alterar nada nele, e a leva para o fluxo.',
+    },
+    especialista: {
+      paleta: 'Banco',
+      titulo: 'SQLite (somente leitura)',
+      dica: 'Conector SQLite read-only (mode=ro): tabela ou view inteira, ordem determinística (rowid).',
+    },
+  },
   audit_filter: {
     essencial: {
       paleta: 'Separar',
