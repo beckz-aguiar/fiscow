@@ -1,0 +1,157 @@
+"""Gera as capturas de tela do Guia do Usuário (docs/img/) com Playwright + Microsoft Edge.
+
+Pré-requisitos (ferramenta de documentação, fora do app):
+    pip install playwright          # usa o Edge já instalado, sem baixar navegador
+    cd frontend && npm run build
+    cd backend && python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+
+Uso:
+    python packaging/capture_guide_screenshots.py docs/img [all|tela|modo|sped|...]
+    python packaging/annotate_screenshot.py docs/img/01-tela-principal.png docs/img/01-tela-anotada.png
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from playwright.sync_api import Page, sync_playwright
+
+BASE = "http://127.0.0.1:8765"
+OUT = Path(sys.argv[1])
+MODE = sys.argv[2] if len(sys.argv) > 2 else "all"
+OUT.mkdir(parents=True, exist_ok=True)
+errors: list[str] = []
+
+
+def new_page(browser, mode: str | None = "essencial", dark: bool = False) -> Page:
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+    script = "try{localStorage.setItem('fiscow.cow_guide.v1','false');"
+    if mode:
+        script += f"localStorage.setItem('fiscow.ui_mode.v1','{mode}');"
+    script += f"localStorage.setItem('fiscow.color_mode.v1','{'modo-escuro' if dark else 'fiscow-padrao'}');" + "}catch(e){}"
+    ctx.add_init_script(script)
+    page = ctx.new_page()
+    page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+    page.goto(BASE)
+    if mode:
+        page.wait_for_selector("text=Executar fluxo")
+    return page
+
+
+def run_flow(page: Page) -> None:
+    page.get_by_role("button", name="Executar fluxo").click()
+    page.wait_for_selector("text=Fluxo concluído", timeout=30000)
+    page.wait_for_timeout(600)
+
+
+def shot(page: Page, name: str) -> None:
+    path = OUT / f"{name}.png"
+    page.screenshot(path=str(path))
+    print("saved", path.name)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="msedge", headless=True)
+
+    if MODE in {"all", "tela"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_text("Conferência ICMS (YAML)").first.click()
+        page.wait_for_timeout(800)
+        shot(page, "01-tela-principal")
+        page.context.close()
+
+    if MODE in {"all", "modo"}:
+        page = new_page(browser, mode=None)
+        page.wait_for_selector("text=Como você prefere usar o Fiscow?")
+        page.wait_for_timeout(300)
+        shot(page, "02-escolha-do-modo")
+        page.context.close()
+
+    if MODE in {"all", "especialista"}:
+        page = new_page(browser, mode="especialista")
+        run_flow(page)
+        page.get_by_text("Conferência ICMS (YAML)").first.click()
+        page.wait_for_timeout(800)
+        shot(page, "03-modo-especialista")
+        page.context.close()
+
+    if MODE in {"all", "tabela"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_text("Filtro Vendas Autorizadas").first.click()
+        page.wait_for_timeout(800)
+        shot(page, "04-funil-e-tabela")
+        # Linhagem: seleciona a linha excluída da nota cancelada
+        page.get_by_role("button", name="Excluídos").first.click()
+        page.wait_for_timeout(700)
+        page.locator("tbody tr").first.click()
+        page.get_by_role("button", name="De onde veio?").click()
+        page.wait_for_selector("text=Separado aqui")
+        page.wait_for_timeout(300)
+        page.locator(".react-flow__controls-fitview").click()
+        page.wait_for_timeout(500)
+        shot(page, "05-de-onde-veio")
+        page.context.close()
+
+    if MODE in {"all", "calculo"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_text("Conferência ICMS (YAML)").first.click()
+        page.wait_for_timeout(800)
+        rows = page.locator("tbody tr")
+        for i in range(rows.count()):
+            if "a mais" in rows.nth(i).inner_text().lower() or "a menos" in rows.nth(i).inner_text().lower():
+                rows.nth(i).click()
+                break
+        page.get_by_role("button", name="Entender o cálculo").click()
+        page.wait_for_timeout(300)
+        page.locator(".react-flow__controls-fitview").click()
+        page.wait_for_timeout(500)
+        shot(page, "06-entender-o-calculo")
+        page.context.close()
+
+    if MODE in {"all", "sped"}:
+        page = new_page(browser)
+        page.get_by_role("button", name="Menu").click()
+        page.get_by_role("button", name="Explorador SPED (árvore)").click()
+        page.wait_for_selector("text=Notas fiscais de mercadorias")
+        page.wait_for_timeout(500)
+        shot(page, "07-explorador-sped-mapa")
+        page.get_by_role("searchbox", name="Buscar no arquivo SPED").fill("000104")
+        page.keyboard.press("Enter")
+        page.wait_for_selector("article[aria-label=\"Ficha do registro C100\"]")
+        page.wait_for_timeout(600)
+        shot(page, "08-explorador-sped-arvore-ficha")
+        page.context.close()
+
+    if MODE in {"all", "trilhas"}:
+        page = new_page(browser)
+        page.get_by_role("button", name="Menu").click()
+        page.get_by_role("button", name="Trilhas prontas...").click()
+        page.wait_for_selector("text=Explorar meu SPED")
+        page.wait_for_timeout(300)
+        shot(page, "09-trilhas-prontas")
+        page.context.close()
+
+    if MODE in {"all", "privacidade"}:
+        page = new_page(browser)
+        run_flow(page)
+        page.get_by_role("button", name="Dados locais").click()
+        page.wait_for_timeout(300)
+        shot(page, "10-privacidade")
+        page.context.close()
+
+    if MODE in {"all", "escuro"}:
+        page = new_page(browser, dark=True)
+        run_flow(page)
+        page.get_by_text("Conferência ICMS (YAML)").first.click()
+        page.wait_for_timeout(800)
+        shot(page, "11-modo-escuro")
+        page.context.close()
+
+    browser.close()
+
+print("ERROS:", *errors, sep="\n  ") if errors else print("sem erros de console")

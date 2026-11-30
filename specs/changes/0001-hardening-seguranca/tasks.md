@@ -31,7 +31,7 @@ Alvo: **v0.1.1**
 - [x] T041 [H4] Colunas `cpf_emit`/`cpf_dest` separadas de `cnpj_*`
 - [x] T042 [H4] `domain/privacy.py` + `engine/privacy.py`, aplicados na tabela, no CSV e na publicação no Lake
 - [x] T043 [H5] Limpeza por retenção na inicialização (`FISCOW_RETENTION_DAYS`, padrão 30) e `DELETE /api/runs/{run_id}`
-- [ ] T044 [H5] UI: botão "Apagar dados desta análise", selo de privacidade e opção "Exibir documentos completos"
+- [x] T044 [H5] UI: botão "Apagar dados desta análise", selo de privacidade e opção "Exibir documentos completos"
 
 ## Fase 6: Correção numérica
 - [x] T050 Teste: totais e ICMS esperado batem centavo a centavo (golden do fluxo de exemplo)

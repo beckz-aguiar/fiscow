@@ -20,5 +20,5 @@ Ele lida com **dados fiscais e pessoais sensíveis**.
 ## Comandos de verificação
 ```powershell
 cd backend; pytest -v; ruff check app tests; mypy app
-cd frontend; npm run lint; npx tsc --noEmit
+cd frontend; npm run lint; npx tsc --noEmit; npm test
 ```

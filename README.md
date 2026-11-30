@@ -192,9 +192,9 @@ cd ..
 
 Artefatos gerados em `dist/`:
 - `dist/Fiscow/Fiscow.exe` — Pasta executável pronta para uso direto
-- `dist/Fiscow-0.1.0-portable.zip` — Versão **Portable** compactada
-- `dist/Fiscow-0.1.0-setup.exe` — **Instalador Windows** (Inno Setup 6 em PT-BR, instalação por usuário em `%LOCALAPPDATA%\Programs\Fiscow`, sem exigir privilégios de administrador)
-- `dist/Fiscow-0.1.0-guia-do-usuario.pdf` / `.html` — **Guia do Usuário** gerado de [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md) (só o guia: `python packaging/build_guide.py`)
+- `dist/Fiscow-<versão>-portable.zip` — Versão **Portable** compactada
+- `dist/Fiscow-<versão>-setup.exe` — **Instalador Windows** (Inno Setup 6 em PT-BR, instalação por usuário em `%LOCALAPPDATA%\Programs\Fiscow`, sem exigir privilégios de administrador)
+- `dist/Fiscow-<versão>-guia-do-usuario.pdf` / `.html` — **Guia do Usuário** gerado de [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md) (só o guia: `python packaging/build_guide.py`)
 - `dist/SHA256SUMS.txt` — Checksums de todos os artefatos
 
 ### Publicar uma nova versão

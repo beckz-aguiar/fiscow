@@ -69,8 +69,9 @@ specs/
 
 | ID | Mudança | Prioridade | Status |
 |---|---|---|---|
-| [0001](changes/0001-hardening-seguranca/proposal.md) | Hardening de segurança e privacidade | **P0** | Especificada |
-| [0002](changes/0002-explorador-arvore-sped/proposal.md) | Parser SPED + Explorador visual em árvore | P1 | Especificada |
-| [0003](changes/0003-ux-didatica-dupla-camada/proposal.md) | UX didática em dupla camada (Essencial × Especialista) | P1 | Especificada |
+| [0001](changes/0001-hardening-seguranca/proposal.md) | Hardening de segurança e privacidade | **P0** | Implementada (v0.1.1) |
+| [0002](changes/0002-explorador-arvore-sped/proposal.md) | Parser SPED + Explorador visual em árvore | P1 | Implementada (v0.1.1); RNF-001 (desempenho por GB) pendente |
+| [0003](changes/0003-ux-didatica-dupla-camada/proposal.md) | UX didática em dupla camada (Essencial × Especialista) | P1 | Implementada (v0.1.1); CS-001 (teste com usuários) pendente |
 | 0004 | Modularização: nós como plugins + features no frontend | P2 | A propor |
-| 0005 | CI/CD com gates de qualidade e auditoria de dependências | P0 | A propor |
+| 0005 | CI/CD com gates de qualidade e auditoria de dependências | P0 | Entregue junto com a 0001 (v0.1.1) |
+| 0006 | Desempenho do parser SPED (split vetorizado) | P2 | A propor |

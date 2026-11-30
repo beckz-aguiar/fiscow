@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import base64
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -22,6 +23,7 @@ from markdown.extensions.toc import slugify_unicode
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GUIDE_MD = REPO_ROOT / "docs" / "guia-do-usuario.md"
+IMG_SRC_RE = re.compile(r'src="(img/[A-Za-z0-9_.-]+\.png)"')
 LOGO_PATH = REPO_ROOT / "frontend" / "public" / "brand" / "logo_wordmark.png"
 
 CSS = """
@@ -54,6 +56,10 @@ pre { background:var(--bg-soft); border:1px solid var(--border); border-radius:8
       overflow-x:auto; font-size:12px; line-height:1.35; break-inside:avoid; }
 pre code { background:none; padding:0; }
 hr { border:0; border-top:1px solid var(--border); margin:28px 0; }
+img { display:block; max-width:100%; height:auto; margin:12px auto 4px; border:1px solid var(--border);
+      border-radius:10px; box-shadow:0 4px 16px -6px rgba(67,40,24,.25); break-inside:avoid; }
+p:has(> img) + p > em:only-child { display:block; text-align:center; color:var(--muted);
+      font-size:12.5px; margin-top:-4px; }
 @page { size:A4; margin:16mm 14mm; }
 @media print { main { padding:0; max-width:none; } a { text-decoration:none; } }
 """
@@ -74,6 +80,15 @@ def render_html(version: str) -> str:
         extension_configs={"toc": {"slugify": slugify_unicode}},
         output_format="html",
     )
+    # Imagens viram data URIs: o HTML/PDF do guia funciona sozinho, sem pasta img/ ao lado
+    def _inline(match: re.Match[str]) -> str:
+        image_path = GUIDE_MD.parent / match.group(1)
+        if not image_path.is_file():
+            raise FileNotFoundError(f"Imagem do guia não encontrada: {image_path}")
+        encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+        return f'src="data:image/png;base64,{encoded}"'
+
+    body = IMG_SRC_RE.sub(_inline, body)
     logo_html = ""
     if LOGO_PATH.is_file():
         encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
