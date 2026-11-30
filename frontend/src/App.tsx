@@ -4,6 +4,7 @@ import {
   Database,
   Download,
   FilePlus2,
+  FileCheck,
   FileText,
   FolderOpen,
   FolderTree,
@@ -31,6 +32,7 @@ import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage } from './features/guias/GuiasPage';
 import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
+import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
@@ -139,6 +141,7 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       config: { coluna: '', direcao: 'desc', nome_coluna: 'posicao', grupos: [], empate: 'competicao' },
     },
     data_cleaning: { label: 'Limpeza de dados', descricao: 'Aplica os tratamentos de limpeza escolhidos.', config: { operacoes: [] } },
+    union: { label: 'Unir tabelas', descricao: 'Junta as linhas das tabelas ligadas a ela, pelo nome das colunas.', config: { coluna_origem: false } },
   };
   const generica = GENERICAS[type];
   if (generica) {
@@ -501,6 +504,7 @@ export const App: React.FC = () => {
 
   const handleNewEmptyFlow = useCallback(() => {
     const fresh: GraphDefinition = {
+      schema_version: GRAPH_SCHEMA_VERSION,
       graph_id: `fluxo_${Date.now().toString(36)}`,
       name: 'Novo Fluxo Fiscal',
       description: 'Fluxo criado do zero no Fiscow.',
@@ -531,6 +535,13 @@ export const App: React.FC = () => {
   }, []);
 
   const handleConnectNodes = useCallback((sourceId: string, targetId: string) => {
+    if (graph) {
+      const problema = connectionProblem(graph, sourceId, targetId);
+      if (problema) {
+        setError(problema);
+        return;
+      }
+    }
     setGraph((prev) => {
       if (!prev) return prev;
       const alreadyExists = prev.edges.some(
@@ -549,7 +560,7 @@ export const App: React.FC = () => {
         ],
       };
     });
-  }, []);
+  }, [graph]);
 
   const handleRemoveEdge = useCallback((edgeId: string) => {
     setGraph((prev) => {
@@ -583,9 +594,36 @@ export const App: React.FC = () => {
     [],
   );
 
+  /** Salva um texto pelo diálogo do Windows (desktop) ou como download (navegador). */
+  const saveTextFile = async (filename: string, content: string, notice: string) => {
+    const desktopApi = window.pywebview?.api;
+    if (desktopApi) {
+      const res = await desktopApi.save_text_file(filename, content, 'json');
+      if (res.saved && res.path) setStatusNotice(`${notice} em ${res.path}`);
+      return;
+    }
+    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadManifest = async () => {
+    if (!runId) return;
+    try {
+      const manifest = await fiscowApi.getRunManifest(runId);
+      await saveTextFile(`${runId}.manifesto.json`, JSON.stringify(manifest, null, 2), 'Manifesto salvo');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível obter o manifesto.');
+    }
+  };
+
   const handleSaveFlow = async () => {
     if (!graph) return;
-    const content = JSON.stringify(graph, null, 2);
+    const content = JSON.stringify(withSchemaVersion(graph), null, 2);
     const filename = `${graph.graph_id}.fiscow.json`;
     const desktopApi = window.pywebview?.api;
     if (desktopApi) {
@@ -605,12 +643,14 @@ export const App: React.FC = () => {
   const handleSaveFlowRef = useRef(handleSaveFlow);
   handleSaveFlowRef.current = handleSaveFlow;
 
-  const applyLoadedFlowJson = (rawText: string) => {
+  const applyLoadedFlowJson = async (rawText: string) => {
     try {
-      const parsed = JSON.parse(rawText) as GraphDefinition;
-      if (!parsed.nodes || !parsed.edges) {
+      const raw = JSON.parse(rawText) as GraphDefinition;
+      if (!raw.nodes || !raw.edges) {
         throw new Error('Arquivo JSON inválido para fluxo Fiscow.');
       }
+      // Fluxos de versões anteriores passam pela migração do formato (Spec 0016)
+      const { graph: parsed, avisos } = await fiscowApi.migrateFlow(raw);
       setGraph({
         ...parsed,
         company_profile: parsed.company_profile ?? DEFAULT_COMPANY_PROFILE,
@@ -620,7 +660,11 @@ export const App: React.FC = () => {
       setDossier(null);
       setDossierThemePreset(null);
       setSelectedNodeId(parsed.nodes[0]?.id ?? null);
-      setStatusNotice(`Fluxo "${parsed.name}" carregado.`);
+      setStatusNotice(
+        avisos.length
+          ? `Fluxo "${parsed.name}" carregado e atualizado para o formato novo. ${avisos.join(' ')} Salve o fluxo para guardar a atualização.`
+          : `Fluxo "${parsed.name}" carregado.`,
+      );
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao ler arquivo de fluxo.');
@@ -632,7 +676,7 @@ export const App: React.FC = () => {
     if (desktopApi) {
       const res = await desktopApi.open_flow_file();
       if (!res.cancelled && res.content) {
-        applyLoadedFlowJson(res.content);
+        void applyLoadedFlowJson(res.content);
       }
       return;
     }
@@ -859,6 +903,19 @@ export const App: React.FC = () => {
                 >
                   <Download className="h-3.5 w-3.5 text-brand-muted" />
                   Salvar fluxo (.fiscow.json)
+                </button>
+                <button
+                  type="button"
+                  disabled={!runId}
+                  title="Registro da execução: hash de cada arquivo lido, versões das regras, o fluxo e a versão do Fiscow"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void handleDownloadManifest();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background disabled:opacity-40"
+                >
+                  <FileCheck className="h-3.5 w-3.5 text-brand-muted" />
+                  Baixar manifesto da execução
                 </button>
 
                 <div className="my-1.5 border-t border-brand-border" />

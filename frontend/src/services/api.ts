@@ -1,3 +1,4 @@
+import { withSchemaVersion } from '../features/editor/connections';
 import type {
   AuditInspectionPage,
   BrandConfigFile,
@@ -22,6 +23,8 @@ import type {
   RotaTratamento,
   SpedKind,
   LineageResponse,
+  MigrateFlowResponse,
+  RunManifest,
   SpedAlert,
   SpedFileSummary,
   SpedRecordDetail,
@@ -127,8 +130,18 @@ export const fiscowApi = {
   runFlow: (graph: GraphDefinition, brandTheme: BrandTheme, lakeDir?: string) =>
     requestJson<RunFlowResponse>('/api/flows/run', {
       method: 'POST',
-      body: JSON.stringify({ graph, brand_theme: brandTheme, lake_dir: lakeDir?.trim() || null }),
+      body: JSON.stringify({ graph: withSchemaVersion(graph), brand_theme: brandTheme, lake_dir: lakeDir?.trim() || null }),
     }),
+
+  /** Converte um .fiscow.json antigo para o formato atual e diz o que mudou (Spec 0016). */
+  migrateFlow: (raw: unknown) =>
+    requestJson<MigrateFlowResponse>('/api/flows/migrate', {
+      method: 'POST',
+      body: JSON.stringify(raw),
+    }),
+
+  getRunManifest: (runId: string) =>
+    requestJson<RunManifest>(`/api/runs/${encodeURIComponent(runId)}/manifest`),
 
   getTableRoute: (tableName: string, lakeDir?: string) =>
     requestJson<RotaTratamento>(
@@ -279,7 +292,7 @@ export const fiscowApi = {
   previewInputSchema: (graph: GraphDefinition, nodeId: string) =>
     requestJson<InputSchema>('/api/tools/input-schema', {
       method: 'POST',
-      body: JSON.stringify({ graph, node_id: nodeId }),
+      body: JSON.stringify({ graph: withSchemaVersion(graph), node_id: nodeId }),
     }),
 
   validateTool: (nodeType: string, config: Record<string, unknown>, colunas: ColumnInfo[]) =>

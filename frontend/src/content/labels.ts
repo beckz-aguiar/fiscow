@@ -65,6 +65,10 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
     essencial: { paleta: 'Ranking', titulo: 'Fazer um ranking', dica: 'Dá a posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo.' },
     especialista: { paleta: 'Rank', titulo: 'Ranking', dica: 'rank() geral ou por partição, com empate competição, densa ou sequencial.' },
   },
+  union: {
+    essencial: { paleta: 'Unir tabelas', titulo: 'Unir tabelas', dica: 'Junta as linhas de duas ou mais tabelas, uma embaixo da outra, pelo nome das colunas.' },
+    especialista: { paleta: 'Union', titulo: 'Union (por nome)', dica: 'UNION ALL por nome de coluna; colunas ausentes em uma entrada ficam nulas. Opcional: coluna origem_etapa.' },
+  },
   data_cleaning: {
     essencial: { paleta: 'Limpeza', titulo: 'Limpar os dados', dica: 'Tira espaços, padroniza maiúsculas, troca valores, trata vazios e remove duplicadas.' },
     especialista: { paleta: 'Cleaning', titulo: 'Data Cleaning', dica: 'Tratamentos explícitos por coluna; linhas removidas vão para os excluídos com motivo.' },

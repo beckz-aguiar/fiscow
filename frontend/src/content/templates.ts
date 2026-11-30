@@ -3,6 +3,7 @@
  * com uma anotação explicando cada passo para quem está começando.
  */
 import type { CompanyProfile, GraphDefinition, NodeDefinition } from '../types/fiscow';
+import { GRAPH_SCHEMA_VERSION } from '../features/editor/connections';
 
 export interface TrailTemplate {
   id: string;
@@ -72,6 +73,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
     build: (profile) =>
       withNotes(
         {
+          schema_version: GRAPH_SCHEMA_VERSION,
           graph_id: `trilha_canceladas_${Date.now().toString(36)}`,
           name: 'Notas canceladas ou fora do escopo',
           description: 'Separa notas não autorizadas e operações que não são venda.',
@@ -136,6 +138,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
     build: (profile) =>
       withNotes(
         {
+          schema_version: GRAPH_SCHEMA_VERSION,
           graph_id: `trilha_sped_${Date.now().toString(36)}`,
           name: 'Explorar SPED Fiscal',
           description: 'Resumo dos registros C190 (notas por CST/CFOP/alíquota).',
@@ -190,6 +193,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
     build: (profile) =>
       withNotes(
         {
+          schema_version: GRAPH_SCHEMA_VERSION,
           graph_id: `trilha_pis_cofins_${Date.now().toString(36)}`,
           name: 'Conferir PIS e COFINS (EFD-Contribuições)',
           description: 'Confere os itens C170 contra as alíquotas básicas do regime não cumulativo.',

@@ -202,6 +202,22 @@
       ]
     },
     {
+      "id": "uniao",
+      "termo": "Unir tabelas",
+      "simples": "Junta as linhas de duas ou mais tabelas, uma embaixo da outra, combinando as colunas pelo nome. Coluna que só existe numa tabela fica vazia nas linhas das outras.",
+      "exemplo": "Unir as notas de janeiro e de fevereiro numa tabela só antes de filtrar.",
+      "fonte": null,
+      "colunas": ["origem_etapa"]
+    },
+    {
+      "id": "manifesto",
+      "termo": "Manifesto da execução",
+      "simples": "Registro de cada execução: o hash de cada arquivo lido, as versões das regras, o fluxo usado e a versão do Fiscow. Serve para provar e refazer a análise.",
+      "exemplo": "Dois manifestos com os mesmos hashes e o mesmo fluxo levam ao mesmo resultado.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
       "id": "vigencia",
       "termo": "Vigência da regra",
       "simples": "Período em que a regra vale. A conferência compara com a data de emissão do documento: item emitido fora da vigência não é conferido pela regra e vai para os Excluídos com o motivo.",

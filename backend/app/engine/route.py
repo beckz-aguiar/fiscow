@@ -81,7 +81,7 @@ class RotaTratamento(BaseModel):
     fluxo_nome: str
     run_id: str
     gerada_em: str
-    versao_fiscow: str = __version__
+    versao_fiscow: str = Field(default_factory=lambda: __version__)
     origens: list[RotaOrigem]
     passos: list[RotaPasso]
     linhas: int = 0

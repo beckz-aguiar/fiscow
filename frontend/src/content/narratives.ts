@@ -67,6 +67,10 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
       return `Resumi ${plural(entrada, 'registro', 'registros')} em ${plural(ok, 'grupo', 'grupos')}.`;
     case 'sql_transform':
       return `A consulta devolveu ${plural(ok, 'linha', 'linhas')} a partir de ${int(entrada)}.`;
+    case 'union': {
+      const n = Number(m.entradas ?? 0);
+      return `Juntei ${plural(n, 'tabela', 'tabelas')} em uma só, com ${plural(ok, 'linha', 'linhas')} e ${plural(Number(m.colunas_saida ?? 0), 'coluna', 'colunas')}.`;
+    }
     case 'export_csv':
       return `${plural(ok, 'linha pronta', 'linhas prontas')} para a planilha.`;
     case 'lake_publish':

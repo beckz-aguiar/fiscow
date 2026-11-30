@@ -22,3 +22,9 @@ Ele lida com **dados fiscais e pessoais sensíveis**.
 cd backend; pytest -v; ruff check app tests; mypy app
 cd frontend; npm run lint; npx tsc --noEmit; npm test
 ```
+
+Mudou um modelo ou rota da API? Regenere o contrato e os tipos do frontend (o CI confere):
+```powershell
+cd backend; .\.venv\Scripts\python.exe ..\scripts\export_openapi.py
+cd frontend; npm run gen:types
+```

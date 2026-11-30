@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.api.contract import install_contract_openapi
 from app.api.guias_routes import packs_router as guias_packs_router
 from app.api.guias_routes import router as guias_router
 from app.api.routes import router
@@ -28,6 +29,8 @@ def create_app() -> FastAPI:
             "API local do Fiscow — Tax Analytics brasileiro open source, 100% determinístico, "
             "baseado em Polars + DuckDB e marca white-label modular."
         ),
+        # Um esquema por modelo (sem variantes -Input/-Output): base dos tipos gerados (B-256)
+        separate_input_output_schemas=False,
     )
 
     session_token = generate_session_token()
@@ -85,6 +88,7 @@ def create_app() -> FastAPI:
                 pass
             return FileResponse(index_html)
 
+    install_contract_openapi(application)
     return application
 
 

@@ -6,6 +6,34 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.5] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.5.md) e a
+[Spec 0016](specs/changes/0016-habilitadores/spec.md).
+
+### Adicionado
+- **Unir tabelas:** junta as linhas de duas ou mais tabelas pelo nome das colunas (coluna que falta
+  numa delas fica vazia), com a opção de anotar a etapa de origem em `origem_etapa`.
+- **Manifesto da execução:** cada execução registra o nome e o SHA-256 de cada arquivo lido, a versão,
+  a origem e o hash de cada pacote de regras, o fluxo usado (com hash), as contagens por etapa e a
+  versão do Fiscow. Menu → **Baixar manifesto da execução**; também em `GET /api/runs/{id}/manifest`.
+- `scripts/benchmark_sintetico.py`: benchmark com base fictícia e determinística (tempo por etapa e
+  pico de memória).
+
+### Alterado
+- **O fluxo salvo (`.fiscow.json`) tem versão do formato** (`schema_version: 2`). Fluxos antigos são
+  atualizados ao abrir, com aviso: se uma etapa recebia várias tabelas (antes empilhadas sem aviso),
+  uma **Unir tabelas** é incluída antes dela, com o mesmo resultado.
+- **Ligações conferidas:** ferramentas que trabalham com uma tabela só aceitam uma ligação (o canvas
+  explica e sugere Unir tabelas); entradas de dados não recebem ligações. O Dossiê continua aceitando
+  várias.
+- Motor reorganizado em **etapas como plugins** (`engine/nodes/`), sem o `if/elif` central, com
+  suporte a entradas nomeadas nas ligações (base para o Join). Decisões em `specs/adr/`.
+- Verbetes no glossário: "Unir tabelas" e "Manifesto da execução".
+- **Tipos do frontend gerados do OpenAPI do backend** (`openapi-typescript`, dependência de
+  desenvolvimento): `frontend/openapi.json` + `src/types/api.gen.ts`, conferidos pelo CI. Rotas que
+  devolviam dados sem tipo ganharam modelos.
+
 ## [0.2.4] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.4.md), a [Spec 0015](specs/changes/0015-conferencia-honesta/spec.md) e o

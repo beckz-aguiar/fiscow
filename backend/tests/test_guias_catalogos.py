@@ -172,9 +172,17 @@ def test_update_refuses_a_document_that_extracts_too_little(
 
 def test_update_api(monkeypatch: pytest.MonkeyPatch) -> None:
     client = make_client()
-    monkeypatch.setattr(
-        guias_update, "check_updates", lambda: [{"sped": "ecd", "atualizar": False}]
-    )
+    item = {
+        "sped": "ecd",
+        "nome": "ECD",
+        "documento": "Manual de Orientação do Leiaute da ECD",
+        "versao_atual": "9.00",
+        "origem": "embutido",
+        "versao_disponivel": None,
+        "atualizar": False,
+        "erro": None,
+    }
+    monkeypatch.setattr(guias_update, "check_updates", lambda: [item])
     monkeypatch.setattr("app.api.guias_routes.check_updates", guias_update.check_updates)
     assert client.get("/api/guias/atualizacoes").json()[0]["sped"] == "ecd"
     assert client.post("/api/guias/atualizacoes", json={"speds": ["xyz"]}).status_code == 400

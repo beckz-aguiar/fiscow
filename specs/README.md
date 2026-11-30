@@ -32,7 +32,7 @@ specs/
 │       ├── plan.md          # Como: arquitetura, contratos, Constitution Check
 │       └── tasks.md         # Passos executáveis e verificáveis
 ├── archive/                 # Mudanças concluídas (histórico)
-└── adr/                     # Decisões de arquitetura (ADRs)
+└── adr/                     # Decisões de arquitetura (ADRs): 0001 registro de etapas, 0002 manifesto
 ```
 
 ## Ciclo de vida de uma mudança
@@ -78,12 +78,13 @@ specs/
 | [0007](changes/0007-guias-completos-dossie-visual-editor/spec.md) | Todos os Guias SPED com atualização, Dossiê visual/PDF, atalhos do editor e nova identidade | P1 | Implementada (v0.2.1) |
 | [0008](changes/0008-identidade-fluxos-dossie-banco/spec.md) | Nova identidade, splash, várias guias de fluxo, Dossiê configurável e banco SQLite | P1 | Implementada (v0.2.2) |
 | [0009](changes/0009-ferramentas-genericas/spec.md) | Ferramentas genéricas (Fórmula, Selecionar colunas, Ordenar, Ranking, Limpeza), Filtro E/OU, Agregação configurável e barra Ferramentas | P1 | Implementada (v0.2.3); streaming pendente |
-| 0010 | Modularização: nós como plugins + features no frontend | P2 | A propor |
+| 0010 | Modularização: nós como plugins + features no frontend | P2 | Nós como plugins entregues na [0016](changes/0016-habilitadores/spec.md); frontend pendente |
 | 0011 | Desempenho do parser SPED (split vetorizado; RNF-001 da 0002) | P2 | A propor |
 | 0012 | eSocial e leitura de arquivos da EFD-Reinf/e-Financeira (XML) no Explorador | P2 | A propor |
 | 0013 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
 | [0014](changes/0014-guia-reforma-tributaria/spec.md) | Aba "Reforma Tributária" nos Guias SPED (CBS, IBS, IS, linha do tempo e 2027) | P2 | Implementada (arquivos da v0.2.3 atualizados) |
 | [0015](changes/0015-conferencia-honesta/spec.md) | Conferência honesta (dados insuficientes, vigência aplicada, fonte obrigatória), CSV seguro, tabela com aviso de amostra e CNPJ alfanumérico | **P0** | Implementada (v0.2.4) |
+| [0016](changes/0016-habilitadores/spec.md) | Formato do fluxo versionado com migração, etapas como plugins, portas nomeadas, Unir tabelas, manifesto de execução e benchmark | P1 | Implementada (v0.2.5) |
 
 O backlog priorizado, o roadmap por versão e o estado atual ficam em [`backlog.md`](backlog.md); a
 visão de produto, em [`PRODUCT_SPECIFICATION.md`](../PRODUCT_SPECIFICATION.md).

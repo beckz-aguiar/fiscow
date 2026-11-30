@@ -7,6 +7,7 @@ import React from 'react';
 import {
   ArrowDownWideNarrow,
   Code2,
+  Combine,
   Columns3,
   Database,
   FileSpreadsheet,
@@ -36,7 +37,7 @@ export type ToolCategoryId =
 
 export const TOOL_CATEGORIES: { id: ToolCategoryId; nome: string; descricao: string }[] = [
   { id: 'entrada', nome: 'Entrada de dados', descricao: 'De onde os dados vêm: notas, SPED ou banco de dados.' },
-  { id: 'preparacao', nome: 'Preparação', descricao: 'Escolher colunas e limpar os dados.' },
+  { id: 'preparacao', nome: 'Preparação', descricao: 'Escolher colunas, limpar os dados e unir tabelas.' },
   { id: 'organizacao', nome: 'Organização', descricao: 'Filtrar e ordenar as linhas.' },
   { id: 'formulas', nome: 'Fórmulas', descricao: 'Criar e calcular colunas.' },
   { id: 'analise', nome: 'Análise', descricao: 'Resumir, somar e classificar.' },
@@ -62,6 +63,7 @@ export const TOOL_CATALOG: ToolDef[] = [
   { type: 'ingest_database', categoria: 'entrada', nome: 'Banco de dados', icon: (c) => <Server className={c} />, busca: 'sqlite conexão erp' },
   { type: 'select_columns', categoria: 'preparacao', nome: 'Selecionar colunas', icon: (c) => <Columns3 className={c} />, busca: 'select renomear tipo remover ordem colunas' },
   { type: 'data_cleaning', categoria: 'preparacao', nome: 'Limpeza de dados', icon: (c) => <Sparkles className={c} />, busca: 'cleaning espaços maiúsculas duplicadas vazios nulos' },
+  { type: 'union', categoria: 'preparacao', nome: 'Unir tabelas', icon: (c) => <Combine className={c} />, busca: 'union empilhar juntar combinar append várias entradas' },
   { type: 'audit_filter', categoria: 'organizacao', nome: 'Filtro', icon: (c) => <Filter className={c} />, busca: 'separar condição e ou where' },
   { type: 'sort_rows', categoria: 'organizacao', nome: 'Ordenar', icon: (c) => <ArrowDownWideNarrow className={c} />, busca: 'ordenação sort crescente decrescente' },
   { type: 'formula', categoria: 'formulas', nome: 'Fórmula', icon: (c) => <Sigma className={c} />, busca: 'calcular nova coluna expressão se concatenar' },

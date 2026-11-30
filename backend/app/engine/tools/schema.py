@@ -13,6 +13,7 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Literal, cast
 
 import polars as pl
 from pydantic import BaseModel
@@ -23,22 +24,25 @@ from app.engine.tools import tipo_de
 SAIDAS_SEM_TABELA = {"lake_publish", "dossier_export", "export_csv", "note"}
 
 
+TipoColuna = Literal["texto", "inteiro", "decimal", "moeda", "data", "logico"]
+
+
 class ColunaInfo(BaseModel):
     nome: str
-    tipo: str
+    tipo: TipoColuna
 
 
 class EsquemaEntrada(BaseModel):
     colunas: list[ColunaInfo]
-    origem: str  # "ultima_execucao" | "previa"
+    origem: Literal["ultima_execucao", "previa"]
 
 
 def describe(schema: dict[str, pl.DataType]) -> list[ColunaInfo]:
-    return [ColunaInfo(nome=n, tipo=tipo_de(t)) for n, t in schema.items()]
+    return [ColunaInfo(nome=n, tipo=cast(TipoColuna, tipo_de(t))) for n, t in schema.items()]
 
 
 def merge_parent_schemas(schemas: list[dict[str, pl.DataType]]) -> dict[str, pl.DataType]:
-    """Várias entradas são empilhadas (como no executor): vale a união das colunas, na ordem."""
+    """Várias entradas (Unir tabelas, Dossiê) se juntam pelo nome: vale a união das colunas."""
     merged: dict[str, pl.DataType] = {}
     for s in schemas:
         for n, t in s.items():

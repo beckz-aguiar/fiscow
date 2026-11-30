@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -13,6 +13,7 @@ from app.domain.guias import (
     GuiaRegra,
     GuiaResumo,
     RegrasEdicaoRequest,
+    SpedKind,
 )
 from app.domain.models import LegalRulePack
 from app.parsers.sped_layout import load_layout
@@ -58,13 +59,42 @@ class AtualizarRequest(BaseModel):
     speds: list[str] = Field(min_length=1, max_length=6)
 
 
-@router.get("/atualizacoes")
+class GuiaAtualizacao(BaseModel):
+    """Versão em uso × versão disponível no Portal SPED de um guia."""
+
+    sped: SpedKind
+    nome: str
+    documento: str
+    versao_atual: str
+    origem: Literal["embutido", "atualizado"]
+    versao_disponivel: str | None
+    atualizar: bool
+    erro: str | None
+
+
+class GuiaUpdateJob(BaseModel):
+    """Andamento de uma atualização de guias (o frontend consulta até terminar)."""
+
+    job_id: str
+    speds: list[SpedKind]
+    etapa: Literal[
+        "na_fila", "verificando", "baixando", "lendo", "validando", "concluido", "parcial", "erro"
+    ]
+    progresso: float
+    mensagem: str
+    atual: SpedKind | None
+    concluidos: list[SpedKind]
+    erros: dict[str, str]
+    terminado: bool
+
+
+@router.get("/atualizacoes", response_model=list[GuiaAtualizacao])
 def verificar_atualizacoes() -> list[dict[str, Any]]:
     """Consulta o Portal SPED (só quando o usuário pede) e compara com a versão em uso."""
     return check_updates()
 
 
-@router.post("/atualizacoes")
+@router.post("/atualizacoes", response_model=GuiaUpdateJob)
 def iniciar_atualizacao(body: AtualizarRequest) -> dict[str, Any]:
     try:
         return start_update(body.speds).as_dict()
@@ -74,7 +104,7 @@ def iniciar_atualizacao(body: AtualizarRequest) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
-@router.get("/atualizacoes/{job_id}")
+@router.get("/atualizacoes/{job_id}", response_model=GuiaUpdateJob)
 def progresso_atualizacao(job_id: str) -> dict[str, Any]:
     job = get_job(job_id)
     if job is None:

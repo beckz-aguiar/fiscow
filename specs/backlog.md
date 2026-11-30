@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-11-30
-- **Versão publicada:** 0.2.4 (Spec 0015) · **Próxima:** 0.2.5 (habilitadores)
+- **Versão publicada:** 0.2.5 (Spec 0016) · **Próxima:** 0.3 (produtividade analítica)
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -35,15 +35,15 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-207 | CNPJ alfanumérico na formatação do perfil | 39 | Feito |
 | B-208 | `SECURITY.md` atualizado | 49 | Feito |
 
-### 0.2.5: Habilitadores (P1)
-| ID | Item | Cap. | Depende de |
+### 0.2.5: Habilitadores (P1) — Spec [0016](changes/0016-habilitadores/spec.md)
+| ID | Item | Cap. | Estado |
 |---|---|---|---|
-| B-251 | `schema_version` no fluxo salvo + migrações (inclui tornar explícita a união implícita de várias entradas) | 27, 42 | — |
-| B-252 | Manifesto único de execução (versões de pacotes, guias e app; hashes; parâmetros) — Constituição Art. I §3 | 50 | — |
-| B-253 | Nós como plugins (registro único no lugar do `if/elif`) — mudança 0010 | — | — |
-| B-254 | Ligações com portas nomeadas (entrada esquerda/direita) | 15, 16 | B-251, B-253 |
-| B-255 | Testes ponta a ponta e benchmark com dados sintéticos no repositório (`scripts/`) | 51, 54 | — |
-| B-256 | Tipos do frontend gerados do OpenAPI (Constituição Art. IV §5) ou emenda | — | decisão |
+| B-251 | `schema_version` no fluxo salvo + migrações (inclui tornar explícita a união implícita de várias entradas) | 27, 42 | Feito |
+| B-252 | Manifesto único de execução (versões de pacotes, guias e app; hashes; parâmetros) — Constituição Art. I §3 | 50 | Feito |
+| B-253 | Nós como plugins (registro único no lugar do `if/elif`) — mudança 0010 | — | Feito (desvio parcial no [ADR 0001](adr/0001-registro-de-etapas.md)) |
+| B-254 | Ligações com portas nomeadas (entrada esquerda/direita) | 15, 16 | Feito no motor; interface junto com o Join |
+| B-255 | Testes ponta a ponta e benchmark com dados sintéticos no repositório (`scripts/`) | 51, 54 | Feito (pela API; pela interface exige dependência nova) |
+| B-256 | Tipos do frontend gerados do OpenAPI (Constituição Art. IV §5) ou emenda | — | Feito (tipos gerados com openapi-typescript; CI confere) |
 
 ### 0.3: Produtividade analítica (Fase 1 da especificação, P2)
 | ID | Item | Cap. | Depende de |
@@ -52,7 +52,7 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-302 | Tabela com paginação, busca e filtros no servidor | 10 | — |
 | B-303 | Profiling de colunas (tipos, vazios, distintos, extremos) | 11 | B-302 |
 | B-304 | Join | 15 | B-254 |
-| B-305 | Union explícita | 16 | B-251, B-254 |
+| B-305 | Union explícita | 16 | Antecipado para a 0.2.5 ("Unir tabelas") |
 | B-306 | Exportação XLSX | 44 | dependência XLSX |
 | B-307 | Execução parcial e cache por etapa; guias livres durante a execução | 9 | B-252 |
 | B-308 | Salvamento automático e recuperação | 42 | B-251 |
@@ -75,4 +75,5 @@ Mudanças já registradas que continuam valendo: 0011 (desempenho do parser SPED
 Reinf e e-Financeira em XML), 0013 (bancos de servidor).
 
 ## Próximo item
-B-251 (versão do formato do fluxo), primeiro da 0.2.5, depois da publicação da 0.2.4.
+A 0.3, começando por B-302 (tabela com paginação e filtros no
+servidor), que não exige dependência nova, e B-301/B-306 (XLSX) após aprovar a biblioteca.
