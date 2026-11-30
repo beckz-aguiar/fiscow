@@ -64,6 +64,16 @@ from app.engine.privacy import mask_personal_columns
 from app.engine.retention import delete_run_data
 from app.engine.route import RotaTratamento
 from app.engine.store import DuckDBAuditStore
+from app.engine.tools import TIPOS, polars_type
+from app.engine.tools.formula import FUNCOES_DOC
+from app.engine.tools.registry import validate_tool
+from app.engine.tools.schema import (
+    ColunaInfo,
+    EsquemaEntrada,
+    describe,
+    preview_input_schema,
+    schema_from_run,
+)
 from app.parsers.sqlite_source import SqliteInspectResponse, inspect_sqlite
 from app.reporting.dossier import compile_dossier
 from app.reporting.pdf import PdfUnavailableError, html_to_pdf
@@ -268,9 +278,7 @@ def export_node_csv(
         return PlainTextResponse(
             content=csv_text,
             media_type="text/csv; charset=utf-8",
-            headers={
-                "Content-Disposition": f'attachment; filename="{node_id}_{kind}.csv"'
-            },
+            headers={"Content-Disposition": f'attachment; filename="{node_id}_{kind}.csv"'},
         )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(
@@ -305,7 +313,7 @@ def get_lineage(
     arquivo: str | None = Query(default=None, max_length=260),
     linha: int | None = Query(default=None, ge=1),
 ) -> LineageResponse:
-    """"De onde veio?": o caminho de um registro pelas caixas do fluxo (Spec 0003, H4)."""
+    """ "De onde veio?": o caminho de um registro pelas caixas do fluxo (Spec 0003, H4)."""
     db_path = _get_run_db_path(run_id)
     key: dict[str, Any]
     if chave_nfe is not None and n_item is not None:
@@ -338,6 +346,59 @@ def get_exclusion_reasons(run_id: str, node_id: str) -> list[ExclusionReason]:
 def get_default_flow() -> GraphDefinition:
     """Retorna o fluxo didático de exemplo pré-conectado com os 4 nós do MVP."""
     return build_default_example_graph()
+
+
+# === FERRAMENTAS DO ESTÚDIO (Spec 0009) ===
+
+
+class InputSchemaRequest(BaseModel):
+    graph: GraphDefinition
+    node_id: str = Field(min_length=1, max_length=120)
+
+
+class ToolValidateRequest(BaseModel):
+    node_type: str = Field(min_length=1, max_length=40)
+    config: dict[str, Any]
+    colunas: list[ColunaInfo]
+
+
+@router.post("/tools/input-schema", response_model=EsquemaEntrada)
+def tool_input_schema(payload: InputSchemaRequest) -> EsquemaEntrada:
+    """Colunas que chegam à ferramenta, executando só as etapas anteriores (pasta temporária)."""
+    try:
+        schema = preview_input_schema(payload.graph, payload.node_id)
+    except (CycleDetectedError, GraphValidationError, FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return EsquemaEntrada(colunas=describe(schema), origem="previa")
+
+
+@router.get("/runs/{run_id}/nodes/{node_id}/input-schema", response_model=EsquemaEntrada)
+def tool_input_schema_from_run(
+    run_id: str, node_id: str, parents: str = Query(min_length=1)
+) -> EsquemaEntrada:
+    """Colunas que chegaram à ferramenta na última execução (lê só o esquema, não os dados)."""
+    db_path = _get_run_db_path(run_id)
+    ids = [p for p in parents.split(",") if p]
+    try:
+        schema = schema_from_run(db_path, ids)
+    except Exception as exc:  # noqa: BLE001 — tabela ausente: a etapa anterior não rodou nessa execução
+        raise HTTPException(
+            status_code=404, detail="As etapas anteriores não estão nesta execução."
+        ) from exc
+    return EsquemaEntrada(colunas=describe(schema), origem="ultima_execucao")
+
+
+@router.post("/tools/validate")
+def tool_validate(payload: ToolValidateRequest) -> dict[str, list[str]]:
+    """Confere a configuração de uma ferramenta com as colunas que chegam a ela."""
+    schema = {c.nome: polars_type(c.tipo) for c in payload.colunas if c.tipo in TIPOS}
+    return {"erros": validate_tool(payload.node_type, payload.config, schema)}
+
+
+@router.get("/tools/formula/funcoes")
+def formula_functions() -> list[dict[str, str]]:
+    """Funções disponíveis na ferramenta Fórmula, para o editor."""
+    return FUNCOES_DOC
 
 
 @router.post("/flows/run", response_model=RunFlowResponse)

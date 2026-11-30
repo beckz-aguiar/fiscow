@@ -364,7 +364,7 @@
     {
       "id": "trilha",
       "termo": "Trilha de Exclusões",
-      "simples": "Lista de tudo que uma caixa separou, com o motivo. Nada some em silêncio: qualquer revisor consegue ver o que ficou de fora e por quê.",
+      "simples": "Lista de tudo que uma ferramenta separou, com o motivo. Nada some em silêncio: qualquer revisor consegue ver o que ficou de fora e por quê.",
       "exemplo": "\"NF-e não autorizada (cancelada ou denegada na SEFAZ)\".",
       "fonte": null,
       "colunas": [
@@ -534,6 +534,86 @@
         "titulo": "SQLite",
         "url": "https://www.sqlite.org/about.html"
       },
+      "colunas": []
+    },
+    {
+      "id": "ferramenta",
+      "termo": "Ferramenta",
+      "simples": "Cada etapa do fluxo no Estúdio: lê os dados da etapa anterior, faz uma única coisa (filtrar, ordenar, calcular...) e entrega o resultado para a próxima. Nas versões anteriores se chamava “caixa”.",
+      "exemplo": "Importar NF-e → Filtro → Ordenar → Exportar CSV.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "formula",
+      "termo": "Fórmula",
+      "simples": "Regra escrita no estilo das planilhas que cria uma coluna nova a partir de outras. Colunas vão entre colchetes e os argumentos são separados por ponto e vírgula.",
+      "exemplo": "SE([v_prod] > 1000; \"Alto\"; \"Normal\")",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "tipo_coluna",
+      "termo": "Tipo da coluna",
+      "simples": "O tipo de valor que a coluna guarda: texto, número inteiro, decimal, R$ (2 casas), data ou Verdadeiro/Falso. Ele define quais contas e comparações fazem sentido.",
+      "exemplo": "A coluna v_prod é R$; a coluna uf_dest é texto.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "valor_ausente",
+      "termo": "Valor ausente (nulo)",
+      "simples": "Célula sem valor nenhum — diferente de zero e de texto vazio. Contas com valor ausente resultam em ausente, e ele fica sem posição no ranking.",
+      "exemplo": "Uma nota sem desconto informado tem v_desc ausente.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "ranking",
+      "termo": "Ranking",
+      "simples": "Coluna com a posição de cada linha (1º, 2º, 3º...) pelo valor de uma coluna. Pode ser geral ou recomeçar em cada grupo.",
+      "exemplo": "Os 10 produtos de maior valor em cada UF.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "empate_ranking",
+      "termo": "Empate no ranking",
+      "simples": "Como numerar linhas com o mesmo valor. Competição: 1, 2, 2, 4. Densa: 1, 2, 2, 3. Sequencial: 1, 2, 3, 4 (vale a ordem de chegada).",
+      "exemplo": "Valores 100, 90, 90, 80 no modo competição: posições 1, 2, 2, 4.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "limpeza_dados",
+      "termo": "Limpeza de dados",
+      "simples": "Tratamentos escolhidos por você para padronizar os dados: tirar espaços, padronizar maiúsculas, substituir valores, tratar vazios e remover duplicadas. Nada é feito sem estar na lista; linhas removidas vão para Excluídos com o motivo.",
+      "exemplo": "“ sp ” vira “SP” depois de remover espaços e passar para maiúsculas.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "duplicada",
+      "termo": "Linha duplicada",
+      "simples": "Linha igual a outra nas colunas comparadas. Ao remover duplicadas, a primeira ocorrência fica e as demais vão para Excluídos.",
+      "exemplo": "Duas linhas com a mesma chave_nfe e o mesmo n_item.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "agregacao",
+      "termo": "Agregação",
+      "simples": "Resumir muitas linhas em uma por grupo, calculando soma, contagem, média, mínimo ou máximo.",
+      "exemplo": "Soma de v_icms por CFOP: uma linha por CFOP.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "logica_e_ou",
+      "termo": "Condições E / OU",
+      "simples": "Como o Filtro combina as condições. E: a linha passa só se atender a todas. OU: passa se atender a pelo menos uma.",
+      "exemplo": "CFOP = 5102 OU CFOP = 6102.",
+      "fonte": null,
       "colunas": []
     }
   ]

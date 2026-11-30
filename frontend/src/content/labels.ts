@@ -49,6 +49,26 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
       dica: 'Conector SQLite read-only (mode=ro): tabela ou view inteira, ordem determinística (rowid).',
     },
   },
+  formula: {
+    essencial: { paleta: 'Fórmula', titulo: 'Calcular uma coluna', dica: 'Cria ou recalcula colunas com fórmulas no estilo do Excel: contas, textos e condições (SE).' },
+    especialista: { paleta: 'Fórmula', titulo: 'Fórmula', dica: 'Expressões estilo Excel pt-BR ([Coluna], SE, CONCATENAR...) compiladas para Polars.' },
+  },
+  select_columns: {
+    essencial: { paleta: 'Colunas', titulo: 'Escolher colunas', dica: 'Mantém, remove, reordena, renomeia ou muda o tipo das colunas.' },
+    especialista: { paleta: 'Select', titulo: 'Selecionar colunas', dica: 'Projeção, ordem, alias e cast verificado das colunas.' },
+  },
+  sort_rows: {
+    essencial: { paleta: 'Ordenar', titulo: 'Ordenar linhas', dica: 'Ordena por uma ou mais colunas, em ordem crescente ou decrescente.' },
+    especialista: { paleta: 'Sort', titulo: 'Ordenação', dica: 'Ordenação multicoluna estável (empates mantêm a ordem de chegada).' },
+  },
+  rank_rows: {
+    essencial: { paleta: 'Ranking', titulo: 'Fazer um ranking', dica: 'Dá a posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo.' },
+    especialista: { paleta: 'Rank', titulo: 'Ranking', dica: 'rank() geral ou por partição, com empate competição, densa ou sequencial.' },
+  },
+  data_cleaning: {
+    essencial: { paleta: 'Limpeza', titulo: 'Limpar os dados', dica: 'Tira espaços, padroniza maiúsculas, troca valores, trata vazios e remove duplicadas.' },
+    especialista: { paleta: 'Cleaning', titulo: 'Data Cleaning', dica: 'Tratamentos explícitos por coluna; linhas removidas vão para os excluídos com motivo.' },
+  },
   audit_filter: {
     essencial: {
       paleta: 'Separar',

@@ -1,6 +1,6 @@
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.2.2 · **Aplica-se a:** Fiscow 0.2.2 para Windows
+**Versão do guia:** 0.2.3 · **Aplica-se a:** Fiscow 0.2.3 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -21,7 +21,7 @@
 4. [Modo Essencial ou Especialista?](#4-modo-essencial-ou-especialista)
 5. [Sua primeira análise em 1 minuto](#5-sua-primeira-análise-em-1-minuto)
 6. [Conceitos essenciais](#6-conceitos-essenciais)
-7. [As caixas](#7-as-caixas)
+7. [As ferramentas](#7-as-ferramentas)
 8. [Trazendo suas próprias notas fiscais](#8-trazendo-suas-próprias-notas-fiscais)
 9. [Entendendo os resultados](#9-entendendo-os-resultados)
 10. [Explorador SPED: o arquivo do Fisco em árvore](#10-explorador-sped-o-arquivo-do-fisco-em-árvore)
@@ -43,8 +43,8 @@
 | Se você é... | Comece por |
 |---|---|
 | **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-registros-regras-e-alíquotas) e [12](#12-trilhas-prontas) |
-| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-caixas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-registros-regras-e-alíquotas) e o [Glossário](#19-glossário) |
-| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-caixas) a [11](#11-guias-sped-registros-regras-e-alíquotas) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
+| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-ferramentas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-registros-regras-e-alíquotas) e o [Glossário](#19-glossário) |
+| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-ferramentas) a [11](#11-guias-sped-registros-regras-e-alíquotas) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
 
 Palavras técnicas aparecem em **negrito** na primeira vez e estão explicadas no
 [Glossário](#19-glossário). Dentro do app, termos com **sublinhado pontilhado** mostram a explicação
@@ -68,12 +68,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.2.2-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.2.2-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.2.3-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.2.3-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.2.2-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.2.3-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -89,7 +89,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.2.2-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.2.3-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -100,7 +100,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.2.2-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.2.3-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -121,12 +121,12 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 | 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
 | 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
 | 6 | **Tema** | Alterna entre o tema claro e o escuro. |
-| 7 | **Executar fluxo** | Roda a análise inteira, caixa por caixa. |
-| 8 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a caixa de relatório). |
-| 9 | **Paleta de caixas** | Clique ou arraste uma caixa para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a caixa selecionada. |
-| 10 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada caixa mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
-| 11 | **Painel de configuração** | Aparece ao clicar numa caixa: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
-| 12 | **Tabela de dados** | Mostra o resultado da caixa selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
+| 7 | **Executar fluxo** | Roda a análise inteira, ferramenta por ferramenta. |
+| 8 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a ferramenta de relatório). |
+| 9 | **Ferramentas** | Lista por categorias, com busca ("Buscar ferramenta..."). Clique ou arraste uma ferramenta para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a ferramenta selecionada. |
+| 10 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada ferramenta mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
+| 11 | **Painel de configuração** | Aparece ao clicar numa ferramenta: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
+| 12 | **Tabela de dados** | Mostra o resultado da ferramenta selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
 | 13 | **Guias de fluxo** | Cada fluxo aberto fica numa guia; o **+** abre um fluxo novo (veja [vários fluxos ao mesmo tempo](#vários-fluxos-ao-mesmo-tempo)). |
 
 No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Passe o mouse e ela
@@ -154,15 +154,15 @@ Na primeira vez que você abre o Fiscow, ele pergunta como você prefere trabalh
 
 | | **Essencial** (estou aprendendo) | **Especialista** (já trabalho com isso) |
 |---|---|---|
-| Nome das caixas | "Trazer notas fiscais", "Separar o que importa", "Conferir impostos" | "XML NF-e", "Filtro Auditável", "Regra YAML" |
-| Resultado na caixa | Uma frase: *"4 de 6 seguiram. 2 foram separados..."* | Contadores compactos: `✓ 4 · ✕ 2` |
+| Nome das ferramentas | "Trazer notas fiscais", "Separar o que importa", "Conferir impostos" | "XML NF-e", "Filtro Auditável", "Regra YAML" |
+| Resultado na ferramenta | Uma frase: *"4 de 6 seguiram. 2 foram separados..."* | Contadores compactos: `✓ 4 · ✕ 2` |
 | Colunas da tabela | "Base de cálculo", "Alíquota esperada" | O nome oficial do documento: a tag do XML da NF-e (`ICMS.vBC`, `nNF`) ou o campo do Guia do SPED (`VL_DOC`, `C100.NUM_DOC`); colunas calculadas pelo Fiscow em maiúsculas (`ALIQUOTA_ESPERADA`) |
-| Caixa SQL | Oculta (fluxos salvos com SQL continuam funcionando) | Disponível na paleta |
+| Ferramenta SQL | Oculta (fluxos salvos com SQL continuam funcionando) | Disponível na barra Ferramentas |
 | SPED | Campos explicados | Também a linha original, o número da linha e os códigos |
 
 ![Modo Especialista](img/03-modo-especialista.png)
 
-*No modo Especialista, as caixas mostram os códigos e a paleta inclui a caixa SQL.*
+*No modo Especialista, as ferramentas mostram os códigos e a barra Ferramentas inclui a Consulta SQL.*
 
 ---
 
@@ -172,8 +172,8 @@ O Fiscow já abre com um **fluxo de exemplo** montado sobre 5 notas fiscais fict
 (uma venda interna, uma interestadual, uma remessa, uma nota cancelada e uma duplicada).
 
 1. Clique em **▶ Executar fluxo**, no canto superior direito.
-2. Leia a frase que aparece em cada caixa. Ela resume o que aconteceu ali.
-3. Dê **duplo clique** em uma caixa para ver os dados dela na tabela de baixo.
+2. Leia a frase que aparece em cada ferramenta. Ela resume o que aconteceu ali.
+3. Dê **duplo clique** em uma ferramenta para ver os dados dela na tabela de baixo.
 4. Na tabela, alterne entre as abas **Resultantes** (o que seguiu adiante) e **Excluídos**. Na aba
    Excluídos, a coluna "Por que foi separado" explica o motivo de cada registro.
 5. **Clique numa linha** da tabela: abre o painel **Entender esta linha**, com o caminho que ela
@@ -187,16 +187,16 @@ Se o fluxo de exemplo sumir, use **Menu → Carregar exemplo (5 XMLs)** ou **Men
 ## 6. Conceitos essenciais
 
 ### Fluxo
-Um **fluxo** é a sua receita de análise: uma sequência de caixas ligadas por setas. Os dados entram
-pela primeira caixa e passam de uma para a outra, como numa linha de produção.
+Um **fluxo** é a sua receita de análise: uma sequência de ferramentas ligadas por setas. Os dados entram
+pela primeira ferramenta e passam de uma para a outra, como numa linha de produção.
 
-### Caixa
-Cada **caixa** faz **uma** tarefa: ler notas, ler o SPED, separar, conferir uma regra, somar, gerar
-relatório. Para ligar duas caixas, arraste a bolinha da **direita** de uma até a bolinha da
+### Ferramenta
+Cada **ferramenta** faz **uma** tarefa: ler notas, ler o SPED, separar, conferir uma regra, somar, gerar
+relatório. Para ligar duas ferramentas, arraste a bolinha da **direita** de uma até a bolinha da
 **esquerda** da outra.
 
 ### Resultantes e Excluídos (a Trilha de Exclusões)
-O Fiscow **nunca apaga dados em silêncio**. Quando uma caixa separa um registro, ele vai para a lista
+O Fiscow **nunca apaga dados em silêncio**. Quando uma ferramenta separa um registro, ele vai para a lista
 de **Excluídos** com o **motivo** anotado. Assim você e qualquer revisor conseguem ver exatamente o
 que ficou de fora e por quê. Isso é a **trilha de auditoria**.
 
@@ -212,47 +212,113 @@ As regras fiscais do Fiscow citam o **dispositivo legal** (lei, decreto ou artig
 
 ---
 
-## 7. As caixas
+## 7. As ferramentas
 
-O nome entre parênteses é o usado no modo Especialista.
+A barra **Ferramentas**, à esquerda, organiza tudo por categoria: **Entrada de dados**,
+**Preparação**, **Organização**, **Fórmulas**, **Análise**, **Conferência fiscal**, **Saída e
+relatórios** e **Anotações**. Clique no nome da categoria para recolhê-la ou abri-la (o Fiscow lembra
+a escolha); o botão no alto da barra a reduz a uma faixa só de ícones. Passe o mouse sobre uma
+ferramenta para ver o que ela faz.
 
-| Caixa | O que faz, em palavras simples | Exemplo de uso |
+![Barra Ferramentas com categorias e busca](img/25-barra-ferramentas.png)
+
+### Buscando uma ferramenta
+Digite no campo **Buscar ferramenta...** parte do nome, da descrição ou um sinônimo: `rank` mostra o
+**Ranking**, `formula` (com ou sem acento) mostra a **Fórmula**, `duplicadas` mostra a **Limpeza de
+dados**. Só aparecem as categorias com resultado. **Esc** ou o **x** limpam a busca e a lista volta
+inteira; com um único resultado, **Enter** já adiciona a ferramenta. Buscar não mexe no fluxo.
+
+### O que cada ferramenta faz
+Entre parênteses, o título no canvas no modo Essencial.
+
+| Ferramenta | O que faz, em palavras simples | Exemplo de uso |
 |---|---|---|
-| **Trazer notas fiscais** (XML NF-e) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
-| **Trazer arquivo SPED** (EFD) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
-| **Trazer de um banco de dados** (SQLite) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
-| **Separar o que importa** (Filtro Auditável) | Deixa passar só o que atende às condições. O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
-| **Conferir impostos** (Regra YAML) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Guias SPED**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
-| **Resumir e somar** (Agrupar) | Soma valores por categoria, sem fórmulas. | Total de ICMS por **CFOP** ou por estado. |
-| **Consulta avançada** (SQL) | Só no modo Especialista: transforma os dados da caixa anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
-| **Salvar tabela tratada** (Lake) | Grava o resultado da etapa anterior como **tabela tratada** no Data Lake, com a **rota de tratamento** ao lado: de onde os dados vieram e o que cada caixa fez. | Guardar as saídas de ICMS já conferidas para consultar depois. |
-| **Gerar planilha** (CSV) | Gera uma planilha que abre no Excel em português. | Enviar a lista de divergências para o cliente. |
-| **Gerar relatório** (Dossiê) | Monta o relatório final com resumo, rota de tratamento, memória de cálculo, tabelas tratadas, glossário e oportunidades. | Entregar o resultado da revisão. |
+| **Notas fiscais (XML)** (Trazer notas fiscais) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
+| **Arquivo SPED** (Trazer arquivo SPED) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
+| **Banco de dados** (Trazer de um banco de dados) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
+| **Selecionar colunas** (Escolher colunas) | Mantém ou remove colunas, muda a ordem, renomeia e troca o tipo. Tem busca para tabelas com muitas colunas. | Ficar só com nota, item, CFOP e valor, renomeando `v_prod` para `valor`. |
+| **Limpeza de dados** (Limpar os dados) | Aplica, na ordem da lista, só os tratamentos que você escolher: tirar espaços, padronizar maiúsculas, substituir valores, tratar vazios, remover linhas vazias ou duplicadas. | Transformar " sp " em "SP" antes de agrupar por estado. |
+| **Filtro** (Separar o que importa) | Deixa passar só o que atende às condições, combinadas com **E** (todas) ou **OU** (pelo menos uma). O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
+| **Ordenar** (Ordenar linhas) | Ordena por uma ou mais colunas, cada uma crescente ou decrescente; a primeira manda e as seguintes desempatam. | Por UF e, dentro dela, do maior para o menor valor. |
+| **Fórmula** (Calcular uma coluna) | Cria ou recalcula colunas com fórmulas no estilo das planilhas: contas, textos e condições. | `SE([v_prod] > 1000; "Alto"; "Normal")` |
+| **Consulta SQL** (Consulta avançada) | Só no modo Especialista: transforma os dados da ferramenta anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
+| **Agregação** (Resumir e somar) | Resume as linhas por grupo. Use os **totais padrão das notas** ou escolha os cálculos: soma, contagem, média, mínimo e máximo. | Total de ICMS e quantidade de notas por **CFOP**. |
+| **Ranking** (Fazer um ranking) | Dá a posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. | Os produtos de maior valor em cada UF. |
+| **Conferir impostos** (Conferir impostos) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Guias SPED**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
+| **Tabela tratada (Lake)** (Salvar tabela tratada) | Grava o resultado da etapa anterior como **tabela tratada** no Data Lake, com a **rota de tratamento** ao lado: de onde os dados vieram e o que cada ferramenta fez. | Guardar as saídas de ICMS já conferidas para consultar depois. |
+| **Planilha (CSV)** (Gerar planilha) | Gera uma planilha que abre no Excel em português. | Enviar a lista de divergências para o cliente. |
+| **Dossiê** (Gerar relatório) | Monta o relatório final com resumo, rota de tratamento, memória de cálculo, tabelas tratadas, glossário e oportunidades. | Entregar o resultado da revisão. |
 | **Anotação** | Um bloco de texto livre no canvas. | Registrar premissas: "Período analisado: jan a mar". |
 
-### Configurando uma caixa
-Clique na caixa e use o **painel da direita**. Por exemplo, em **Separar o que importa**:
+As ferramentas de **Preparação**, **Organização**, **Fórmulas** e **Análise** são genéricas: servem
+para qualquer tabela e não contêm regra fiscal. As conferências com base legal ficam em **Conferência
+fiscal**.
 
-1. Escolha o **campo** (como `status_nfe`). A lista separa campos de notas (XML) e do SPED.
-2. Escolha o **operador** (igual a, diferente de, está na lista, maior que...).
-3. Informe o **valor** (como `AUTORIZADA`).
-4. Escreva o **motivo de exclusão**, que vai aparecer na Trilha (como "Nota não autorizada na SEFAZ").
+### Configurando uma ferramenta
+Clique na ferramenta e use o **painel da direita**. As ferramentas de preparação, organização,
+fórmulas e análise seguem o mesmo padrão:
+
+1. **Cabeçalho** com o ícone, o nome e o que a ferramenta faz.
+2. **Colunas que chegam**: depois de executar o fluxo, aparecem sozinhas. Antes disso, clique em
+   **Carregar colunas**: o Fiscow executa só as etapas anteriores, sem gravar nada, para descobrir
+   as colunas e os tipos.
+3. **Opções** da ferramenta, com as colunas reais em listas.
+4. **Aplicar** grava a configuração; **Cancelar** volta ao que estava. Enquanto você não aplica, o
+   painel mostra **Alterações não aplicadas** e o fluxo continua com a configuração anterior.
+5. Se algo não estiver certo (coluna que não existe, fórmula com erro, nome repetido), o painel
+   explica o problema e **a configuração anterior continua valendo** até você aplicar uma válida.
+
+![Painel padrão de uma ferramenta, com Aplicar e Cancelar](img/26-painel-ferramenta.png)
+
+Uma ferramenta nova, ou com configuração incompleta, mostra o selo **Configurar** no canvas.
+
+Cada ferramenta lê o resultado da anterior e entrega o seu para a próxima; nenhuma altera as etapas
+anteriores. Para ver o resultado de qualquer etapa, dê duplo clique nela.
+
+#### Fórmula
+Escreva a fórmula como numa planilha em português:
+
+- Colunas entre colchetes: `[v_prod]`. Argumentos separados por **ponto e vírgula**. Decimais com
+  **vírgula**: `[v_prod] * 0,18`.
+- Exemplos: valor fixo `"Revisado"`; conta `[v_prod] - [v_desc]`; condição
+  `SE([v_prod] > 1000; "Alto"; "Normal")`; juntar textos `CONCATENAR([uf_emit]; "-"; [uf_dest])`.
+- Funções: SE, E, OU, NAO, CONCATENAR, MAIUSCULA, MINUSCULA, ARRUMAR, ESQUERDA, DIREITA, TAMANHO,
+  CONTEM, SUBSTITUIR, TEXTO, NUMERO, ARRED, ABS, VAZIO e NULO. Use **+ Coluna…** e **+ Função…**
+  para inseri-las sem digitar.
+- Escolha o **tipo** da nova coluna ou deixe **automático**. Se algum valor não puder ser convertido,
+  o Fiscow avisa com exemplos em vez de apagar o valor. Divisão por zero resulta em valor ausente.
+- Uma fórmula pode usar a coluna criada pela fórmula de cima.
+
+#### Ranking: empates
+Com os valores 100, 90, 90 e 80:
+
+| Modo | Posições | Quando usar |
+|---|---|---|
+| **Competição** (padrão) | 1, 2, 2, 4 | Como em campeonatos: empatados dividem a posição e a seguinte é pulada. |
+| **Densa** | 1, 2, 2, 3 | Empatados dividem a posição, sem pular números. |
+| **Sequencial** | 1, 2, 3, 4 | Cada linha ganha uma posição; no empate vale a ordem em que as linhas chegaram. |
+
+#### Filtro: E e OU
+Com **E**, a linha passa só se atender a **todas** as condições; com **OU**, basta **uma**. Os
+operadores mudam conforme o tipo da coluna: "contém texto" só aparece para textos; "maior que" para
+números e datas. Escreva números como `1500` ou `1.500,50` e datas como `31/12/2024`. Antes de
+carregar as colunas, a lista sugere os campos usuais das notas (XML) e do SPED.
 
 ### Atalhos de teclado
 
 | Atalho | O que faz |
 |---|---|
-| **Ctrl+Z** | Desfaz a última mudança no fluxo (mover, ligar, excluir, editar uma caixa...) |
+| **Ctrl+Z** | Desfaz a última mudança no fluxo (mover, ligar, excluir, editar uma ferramenta...) |
 | **Ctrl+Y** ou **Ctrl+Shift+Z** | Refaz o que foi desfeito |
-| **Ctrl+C** / **Ctrl+X** / **Ctrl+V** | Copia, recorta e cola a caixa selecionada (a cópia ganha "(cópia)" no nome) |
-| **Ctrl+D** | Duplica a caixa selecionada |
-| **Delete** | Exclui a caixa ou a ligação selecionada |
+| **Ctrl+C** / **Ctrl+X** / **Ctrl+V** | Copia, recorta e cola a ferramenta selecionada (a cópia ganha "(cópia)" no nome) |
+| **Ctrl+D** | Duplica a ferramenta selecionada |
+| **Delete** | Exclui a ferramenta ou a ligação selecionada |
 | **Ctrl+S** | Salva o fluxo |
 | **Esc** | Tira a seleção |
 
-Para excluir uma caixa com o mouse, passe o mouse sobre ela e clique no **x** do canto:
+Para excluir uma ferramenta com o mouse, passe o mouse sobre ela e clique no **x** do canto:
 
-![Botão x para excluir uma caixa](img/21-excluir-caixa.png)
+![Botão x para excluir uma ferramenta](img/21-excluir-caixa.png)
 
 Dentro de campos de texto, os atalhos funcionam no próprio texto. Com o painel **Entender esta
 linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pronta para colar no Excel.
@@ -261,7 +327,7 @@ linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pro
 
 ## 8. Trazendo suas próprias notas fiscais
 
-1. Clique na caixa **Trazer notas fiscais** no canvas.
+1. Clique na ferramenta **Trazer notas fiscais** no canvas.
 2. No painel da direita, faça **uma** destas opções:
    - **Arraste** os arquivos `.xml` para a área pontilhada;
    - clique em **Escolher XMLs** e selecione os arquivos;
@@ -274,8 +340,8 @@ linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pro
 
 ### Trazendo dados de um banco de dados
 
-Na mesma área de importação, escolha **Origem dos dados → Banco de dados** (ou use a caixa
-**Banco** da paleta):
+Na mesma área de importação, escolha **Origem dos dados → Banco de dados** (ou use a ferramenta
+**Banco de dados** da barra Ferramentas):
 
 1. Em **Arquivo do banco**, escolha o arquivo SQLite (`.db`, `.sqlite`) ou digite o caminho.
 2. Clique em **Conectar**: aparecem as tabelas e views, com a quantidade de linhas.
@@ -298,7 +364,7 @@ Na mesma área de importação, escolha **Origem dos dados → Banco de dados** 
 | **Lacunas na numeração** | Números pulados podem indicar notas que faltam no lote. |
 | **XML inválido ou inseguro** | Arquivos com construções que NF-e legítimas não usam são ignorados por segurança. |
 
-Os achados aparecem no selo ⚠ da caixa, na aba **Integridade** da tabela e no Dossiê.
+Os achados aparecem no selo ⚠ da ferramenta, na aba **Integridade** da tabela e no Dossiê.
 
 > 💡 **Dica:** os XMLs podem ser baixados do portal da SEFAZ do seu estado, do sistema de gestão (ERP)
 > da empresa ou fornecidos pelo contador.
@@ -309,13 +375,13 @@ Os achados aparecem no selo ⚠ da caixa, na aba **Integridade** da tabela e no 
 
 ### O funil: quanto seguiu e por quê
 
-Quando uma caixa separa registros, aparece acima da tabela uma **barra** mostrando quantos
+Quando uma ferramenta separa registros, aparece acima da tabela uma **barra** mostrando quantos
 **entraram**, quantos **seguiram** (verde) e quantos foram **separados** (vermelho), com uma etiqueta
 para cada motivo. **Clique numa etiqueta** para ver só os registros separados por aquele motivo.
 
 ![Funil de aprovação acima da tabela](img/04-funil-e-tabela.png)
 
-*Na caixa de separação do exemplo: 6 itens entraram, 4 seguiram e 2 foram separados por motivos diferentes.*
+*Na ferramenta de separação do exemplo: 6 itens entraram, 4 seguiram e 2 foram separados por motivos diferentes.*
 
 ### "Entender esta linha": de onde veio e como foi calculado
 
@@ -323,7 +389,7 @@ para cada motivo. **Clique numa etiqueta** para ver só os registros separados p
 abas:
 
 - **De onde veio?** mostra o caminho que aquela linha percorreu: o arquivo de origem e, para cada
-  caixa, se ela **seguiu adiante**, foi **separada** (com o motivo e a regra) ou **não chegou** àquela
+  ferramenta, se ela **seguiu adiante**, foi **separada** (com o motivo e a regra) ou **não chegou** àquela
   etapa.
 - **Como foi calculado** aparece nas linhas de conferência de imposto e mostra a conta por extenso.
 
@@ -332,9 +398,9 @@ abas:
 *A remessa (CFOP 5949) entrou pelo arquivo XML, foi separada no filtro por estar fora do escopo de vendas e não chegou à conferência.*
 
 O caminho funciona para linhas de notas (chave + item) e do SPED (arquivo + linha). Em tabelas de
-**resumo** (caixa "Resumir e somar") cada linha já é um total, então não há um caminho individual.
+**resumo** (ferramenta "Resumir e somar") cada linha já é um total, então não há um caminho individual.
 
-Na tabela da caixa **Conferir impostos**, a aba **Como foi calculado** compara o imposto **esperado**
+Na tabela da ferramenta **Conferir impostos**, a aba **Como foi calculado** compara o imposto **esperado**
 pela regra, o imposto **da nota** e a **diferença**, e logo abaixo vem cada passo da conta:
 
 ![Painel Entender esta linha, aba Como foi calculado](img/06-entender-o-calculo.png)
@@ -349,8 +415,8 @@ contador**, e não uma conclusão. A mesma explicação vale para PIS e COFINS.
 
 | Ação | Como fazer |
 |---|---|
-| Ver os dados de uma caixa | Duplo clique na caixa, ou selecione-a e clique em **Dados** |
-| Alternar resultantes/excluídos | Abas **Resultantes** e **Excluídos** no topo da tabela; na caixa de notas há também **Integridade** (check-up) |
+| Ver os dados de uma ferramenta | Duplo clique na ferramenta, ou selecione-a e clique em **Dados** |
+| Alternar resultantes/excluídos | Abas **Resultantes** e **Excluídos** no topo da tabela; na ferramenta de notas há também **Integridade** (check-up) |
 | Entender uma coluna | Passe o mouse (ou chegue com Tab) no ícone **ⓘ** ao lado do nome da coluna |
 | Buscar em tudo | Campo de busca da tabela |
 | Filtrar uma coluna (como no Excel) | Passe o mouse no título da coluna e clique no **funil** |
@@ -371,7 +437,7 @@ e a **ECF** (IRPJ e CSLL) são arquivos de texto, com milhares de linhas no form
 (capítulos), **registros pai** (seções) e **registros filho** (parágrafos). Uma nota fiscal (C100), por
 exemplo, tem logo abaixo dela os seus itens (C170) e os seus resumos por imposto (C190).
 
-Abra pelo **Menu → Explorador SPED (árvore)** ou pelo botão **Abrir no Explorador** da caixa SPED. Ele
+Abra pelo **Menu → Explorador SPED (árvore)** ou pelo botão **Abrir no Explorador** da ferramenta SPED. Ele
 começa com um **arquivo de exemplo fictício** que tem 3 problemas plantados de propósito, para você
 aprender a encontrá-los. Use **Abrir meu arquivo .txt** para explorar o seu: o Fiscow reconhece
 sozinho qual das quatro escriturações ele é.
@@ -429,7 +495,7 @@ somas, códigos cadastrados, datas no período). Você liga, desliga e ajusta es
 
 ### Levando o SPED para um fluxo
 
-A caixa **Trazer arquivo SPED** entrega uma tabela de **um registro** (escolha no painel da direita).
+A ferramenta **Trazer arquivo SPED** entrega uma tabela de **um registro** (escolha no painel da direita).
 Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da nota pai, em colunas
 `c100_*`. Linhas com problema de estrutura vão direto para a aba **Excluídos**, com o motivo.
 
@@ -439,7 +505,7 @@ Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da n
 
 A aba **Guias SPED**, no topo da tela, é um livro de consulta sobre as **seis escriturações do
 SPED**. Tudo vem dos **guias e manuais oficiais** publicados no Portal SPED (gov.br/sped), e as
-regras que você vê ali são **as mesmas que rodam** no Explorador SPED e nas caixas do Estúdio.
+regras que você vê ali são **as mesmas que rodam** no Explorador SPED e nas ferramentas do Estúdio.
 
 | Escrituração | O que é | Documento oficial |
 |---|---|---|
@@ -459,7 +525,7 @@ seletor da esquerda e navegue pelas partes:
 | **Visão geral** | Quem entrega, quando, o formato do arquivo e como ele se organiza, como um livro (capa, capítulos, seções e parágrafos). |
 | **Registros e campos** | Cada registro do arquivo com a explicação de cada campo, os valores permitidos e o pai e os filhos dele. |
 | **Regras de validação** | O que o Fiscow confere na estrutura e no conteúdo, agrupado em temas. |
-| **Alíquotas e conferências** | As taxas usadas pela caixa **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
+| **Alíquotas e conferências** | As taxas usadas pela ferramenta **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
 | **Versões e atualizações** | Qual versão de cada guia está em uso, com o link para a fonte, e o botão para atualizar. |
 
 ![Guias SPED: visão geral](img/12-guias-visao-geral.png)
@@ -565,7 +631,7 @@ O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 
 ## 14. Dossiê Executivo: o relatório final
 
-1. Execute um fluxo que tenha a caixa **Gerar relatório**.
+1. Execute um fluxo que tenha a ferramenta **Gerar relatório**.
 2. Clique em **Dossiê** na barra superior.
 3. Confira a prévia, que segue o tema claro ou escuro escolhido.
 4. Clique em **Baixar PDF** para guardar ou enviar, ou salve em **HTML** (abre em qualquer navegador)
@@ -574,7 +640,7 @@ O Dossiê fica mais útil quando o Fiscow conhece a empresa analisada.
 O Dossiê traz: o resumo em linguagem simples, os números de cada etapa, o check-up de integridade, a
 memória de cálculo das regras com base legal, a trilha de exclusões e as oportunidades do perfil.
 Ele também traz a **rota de tratamento** (de onde vieram os dados, com a impressão digital SHA-256
-de cada arquivo, e o que cada caixa fez), as **tabelas tratadas** salvas no Data Lake e um
+de cada arquivo, e o que cada ferramenta fez), as **tabelas tratadas** salvas no Data Lake e um
 **glossário** com os termos usados na análise, para quem não é da área.
 
 Logo no começo, três **indicadores visuais** resumem a análise:
@@ -593,7 +659,7 @@ Logo no começo, três **indicadores visuais** resumem a análise:
 
 Você decide o que entra no relatório: indicadores, gráficos, oportunidades, memória de cálculo,
 etapas, rota de tratamento, tabelas tratadas, glossário, registros separados, integridade e
-fundamentação legal. Escolha na caixa **Gerar relatório** (seção **Conteúdo do Dossiê**) ou, com o
+fundamentação legal. Escolha na ferramenta **Gerar relatório** (seção **Conteúdo do Dossiê**) ou, com o
 Dossiê aberto, no botão **Conteúdo**. A escolha fica salva no fluxo e vale para a prévia, o HTML, o
 Markdown e o PDF.
 
@@ -611,9 +677,9 @@ Markdown e o PDF.
 O **Data Lake** é uma pasta onde o Fiscow guarda tabelas de resultado em formato **Parquet** e
 consultas SQL reutilizáveis, para você ou sua equipe.
 
-- **Salvar a tabela tratada no fluxo:** ligue a caixa **Salvar tabela tratada** ao fim do fluxo. A
+- **Salvar a tabela tratada no fluxo:** ligue a ferramenta **Salvar tabela tratada** ao fim do fluxo. A
   cada execução ela grava a tabela no Lake junto com a **rota de tratamento**.
-- **Publicar um resultado avulso:** depois de executar, selecione a caixa e clique em **Publicar no
+- **Publicar um resultado avulso:** depois de executar, selecione a ferramenta e clique em **Publicar no
   Lake** na barra da tabela. Em ambos os casos, CPFs são gravados **mascarados**.
 - **Ver a rota de tratamento:** no catálogo do Lake, clique em **Ver rota de tratamento** abaixo da
   tabela. A rota mostra a origem dos dados e cada passo, com as condições e regras aplicadas.
@@ -633,7 +699,7 @@ consultas SQL reutilizáveis, para você ou sua equipe.
 
 ## 16. Salvar e reabrir fluxos
 
-- **Menu → Salvar fluxo (.fiscow.json):** guarda a receita da análise (caixas, ligações e
+- **Menu → Salvar fluxo (.fiscow.json):** guarda a receita da análise (ferramentas, ligações e
   configurações). **As notas fiscais não vão dentro do arquivo**, só a indicação de onde estão.
 - **Menu → Abrir fluxo (.fiscow.json):** reabre uma receita salva.
 - **Menu → Novo fluxo em branco:** começa do zero.
@@ -644,7 +710,7 @@ sobre os próprios arquivos.
 ### Vários fluxos ao mesmo tempo
 
 Cada fluxo aberto fica numa **guia** no alto da área de trabalho. Clique no **+** para abrir um
-fluxo novo e clique numa guia para voltar a outro: cada fluxo guarda as próprias caixas, o
+fluxo novo e clique numa guia para voltar a outro: cada fluxo guarda as próprias ferramentas, o
 resultado da execução, o Dossiê e o histórico de desfazer. Para fechar, use o **x** da guia.
 
 ![Dois fluxos abertos em guias](img/22-varios-fluxos.png)
@@ -699,7 +765,7 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 | "Sessão inválida. Feche e abra o Fiscow novamente." | O motor interno foi reiniciado. Feche e abra o app. |
 | "0 XMLs encontrados" | Confira se a pasta tem arquivos terminados em `.xml` diretamente nela (não em subpastas). |
 | "O arquivo passa de 25 MB" ou "O lote passa de 2 GB" | Use **Abrir Pasta** em vez de arrastar os arquivos. |
-| Uma caixa fica com erro | Verifique se ela está **ligada** a uma caixa anterior e se a configuração está completa (o painel da direita indica o problema). |
+| Uma ferramenta fica com erro | Verifique se ela está **ligada** a uma ferramenta anterior e se a configuração está completa (o painel da direita indica o problema). |
 | "Esta consulta tenta acessar arquivos..." | Consultas SQL só podem ler as tabelas da análise (`input`) e do Data Lake. Use apenas `SELECT` ou `WITH`. |
 | "A consulta excedeu o tempo limite" | A consulta passou de 30 segundos. Filtre ou resuma os dados antes. |
 | O Explorador SPED diz "Selecione um arquivo .txt" | O SPED Fiscal é um arquivo `.txt`. Arquivos `.zip` precisam ser extraídos antes. |
@@ -750,7 +816,13 @@ procura no glossário completo. Os principais:
 | **Dossiê** | O relatório final da análise. |
 | **Data Lake** | Uma pasta organizada para guardar tabelas de resultado e consultas. |
 | **Tabela tratada** | Uma tabela já limpa e conferida pelo fluxo, guardada no Data Lake para ser reutilizada. |
-| **Rota de tratamento** | O registro de onde vieram os dados de uma tabela tratada e do que cada caixa fez com eles, passo a passo. |
+| **Rota de tratamento** | O registro de onde vieram os dados de uma tabela tratada e do que cada ferramenta fez com eles, passo a passo. |
+| **Ferramenta** | Cada etapa do fluxo: lê os dados da etapa anterior, faz uma única coisa e entrega o resultado para a próxima. Nas versões anteriores se chamava "caixa". |
+| **Fórmula** | Regra no estilo das planilhas que cria uma coluna a partir de outras, como `SE([v_prod] > 1000; "Alto"; "Normal")`. |
+| **Valor ausente (nulo)** | Célula sem valor nenhum: diferente de zero e de texto vazio. |
+| **Ranking** | A posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. |
+| **Limpeza de dados** | Tratamentos escolhidos por você para padronizar os dados; linhas removidas vão para Excluídos com o motivo. |
+| **Agregação** | Resumir muitas linhas em uma por grupo, com soma, contagem, média, mínimo ou máximo. |
 | **Parquet** | Formato de arquivo de tabela, compacto e rápido, usado pelo Data Lake. |
 | **SQL** | Linguagem para consultar tabelas de dados. |
 | **LGPD** | Lei Geral de Proteção de Dados (Lei 13.709/2018). |

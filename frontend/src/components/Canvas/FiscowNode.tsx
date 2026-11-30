@@ -24,6 +24,12 @@ import type {
 import { NODE_TEXT } from '../../content/labels';
 import { nodeNarrative } from '../../content/narratives';
 import { useMode } from '../../features/mode/ModeContext';
+import { toolDef } from '../../features/tools/catalog';
+import { toolIssues } from '../../features/tools/completeness';
+
+function toolIcon(type: NodeType): React.ReactNode {
+  return toolDef(type)?.icon('h-3.5 w-3.5') ?? null;
+}
 
 export interface FiscowFlowNodeData extends Record<string, unknown> {
   definition: NodeDefinition;
@@ -42,8 +48,8 @@ const RemoveButton: React.FC<{ label: string; onRemove: () => void }> = ({ label
       onRemove();
     }}
     onDoubleClick={(e) => e.stopPropagation()}
-    aria-label={`Excluir a caixa "${label}"`}
-    title="Excluir esta caixa"
+    aria-label={`Excluir a ferramenta "${label}"`}
+    title="Excluir esta ferramenta"
     className="nodrag nopan absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-brand-border bg-brand-surface text-brand-muted opacity-0 shadow-card transition hover:border-status-excluded hover:bg-status-excluded hover:text-white focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-status-excluded/50 group-hover:opacity-100"
   >
     <X className="h-3 w-3" aria-hidden />
@@ -69,6 +75,11 @@ const NODE_STYLE: Record<
     icon: <Server className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-primary',
   },
+  formula: { subtitle: 'Fórmula', icon: toolIcon('formula'), accentClass: 'border-l-brand-accent' },
+  select_columns: { subtitle: 'Selecionar colunas', icon: toolIcon('select_columns'), accentClass: 'border-l-brand-accent' },
+  sort_rows: { subtitle: 'Ordenar', icon: toolIcon('sort_rows'), accentClass: 'border-l-status-warning' },
+  rank_rows: { subtitle: 'Ranking', icon: toolIcon('rank_rows'), accentClass: 'border-l-brand-secondary' },
+  data_cleaning: { subtitle: 'Limpeza de dados', icon: toolIcon('data_cleaning'), accentClass: 'border-l-brand-accent' },
   audit_filter: {
     subtitle: 'Filtro Auditável',
     icon: <Filter className="h-3.5 w-3.5" />,
@@ -128,6 +139,27 @@ function getCompactSubtitle(definition: NodeDefinition): string {
     const db = String(definition.config.db_path ?? '').replace(/\\/g, '/').split('/').pop();
     const table = String(definition.config.table ?? '');
     return db ? `SQLite · ${db}${table ? ` · ${table}` : ''}` : 'SQLite · escolha o banco';
+  }
+  if (definition.type === 'formula') {
+    const fs = (definition.config.formulas as { coluna?: string }[] | undefined) ?? [];
+    return fs.length ? fs.map((f) => f.coluna || '?').join(', ') : 'sem fórmulas';
+  }
+  if (definition.type === 'select_columns') {
+    const cols = (definition.config.colunas as { manter?: boolean }[] | undefined) ?? [];
+    return cols.length ? `${cols.filter((c) => c.manter !== false).length} coluna(s)` : 'colunas não escolhidas';
+  }
+  if (definition.type === 'sort_rows') {
+    const crit = (definition.config.ordenacao as { coluna?: string; direcao?: string }[] | undefined) ?? [];
+    return crit.length ? crit.map((k) => `${k.coluna || '?'} ${k.direcao === 'desc' ? '↓' : '↑'}`).join(', ') : 'sem critério';
+  }
+  if (definition.type === 'rank_rows') {
+    const grupos = (definition.config.grupos as string[] | undefined) ?? [];
+    const col = String(definition.config.coluna ?? '') || '?';
+    return grupos.length ? `${col} por ${grupos.join(', ')}` : col;
+  }
+  if (definition.type === 'data_cleaning') {
+    const ops = (definition.config.operacoes as unknown[] | undefined) ?? [];
+    return `${ops.length} tratamento(s)`;
   }
   if (definition.type === 'audit_filter') {
     const conds = (definition.config.conditions as FilterCondition[] | undefined) ?? [];
@@ -194,6 +226,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);
   const compactSub = getCompactSubtitle(definition);
+  const issues = toolIssues(definition);
   const hasOutputPort =
     definition.type !== 'dossier_export' &&
     definition.type !== 'export_csv' &&
@@ -243,6 +276,15 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
             </div>
           </div>
 
+          {issues.length > 0 && (
+            <span
+              title={`Configuração incompleta: ${issues.join(' ')}`}
+              className="inline-flex shrink-0 items-center gap-0.5 rounded bg-status-warning-bg px-1 py-0.5 text-[10px] font-bold text-status-warning"
+            >
+              <AlertTriangle className="h-2.5 w-2.5" />
+              Configurar
+            </span>
+          )}
           {dqCount > 0 && (
             <span
               title={`${dqCount} achado(s) de Data Quality`}

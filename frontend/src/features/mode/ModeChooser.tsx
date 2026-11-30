@@ -16,7 +16,7 @@ const OPTIONS: {
     title: 'Essencial',
     subtitle: 'Estou aprendendo',
     points: [
-      'Nomes simples nas caixas e colunas',
+      'Nomes simples nas ferramentas e colunas',
       'Frases explicando cada resultado',
       'Termos técnicos com explicação ao passar o mouse',
     ],
@@ -29,7 +29,7 @@ const OPTIONS: {
     points: [
       'Códigos originais (cfop, v_bc_icms, C170)',
       'Consulta SQL e linha bruta do SPED',
-      'Contadores compactos nas caixas',
+      'Contadores compactos nas ferramentas',
     ],
     icon: <Sparkles className="h-6 w-6" aria-hidden />,
   },

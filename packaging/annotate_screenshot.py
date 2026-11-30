@@ -23,11 +23,11 @@ MARKERS: list[tuple[int, int, int, int | None]] = [
     (6, 1186, -20, 10),   # Tema claro/escuro
     (7, 1273, -20, 10),   # Executar fluxo
     (8, 1387, -20, 10),   # Dossiê
-    (9, 31, 600, None),   # Paleta de caixas
+    (9, 150, 815, None),  # Barra Ferramentas
     (10, 700, 260, None),  # Canvas
     (11, 1260, 112, None),  # Painel de configuração
     (12, 650, 617, None),  # Tabela de dados
-    (13, 345, 67, None),  # Guias de fluxo (+ novo fluxo)
+    (13, 490, 67, None),  # Guias de fluxo (+ novo fluxo)
 ]
 
 GREEN = (79, 122, 28)

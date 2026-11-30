@@ -35,6 +35,11 @@ NODE_PURPOSE = {
         "Leu o arquivo SPED e entregou a tabela de um registro, com as validações do Guia."
     ),
     "ingest_database": "Leu uma tabela de um banco de dados SQLite, somente leitura.",
+    "formula": "Criou ou recalculou colunas com fórmulas.",
+    "select_columns": "Escolheu, ordenou, renomeou ou converteu colunas.",
+    "sort_rows": "Ordenou as linhas.",
+    "rank_rows": "Calculou a posição de cada linha num ranking.",
+    "data_cleaning": "Limpou os dados com os tratamentos escolhidos.",
     "audit_filter": (
         "Separou os registros que atendem às condições; o resto foi para a Trilha de Exclusões."
     ),
@@ -86,6 +91,19 @@ class RotaTratamento(BaseModel):
 def _describe_config(node_type: str, config: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
     if node_type == "ingest_nfe_xml":
         return [f"Origem: {config.get('source_dir', 'fixtures/nfe')}"]
+    if node_type == "formula":
+        return [f"{f.get('coluna')} = {f.get('expressao')}" for f in config.get("formulas", [])]
+    if node_type == "sort_rows":
+        return [
+            f"{c.get('coluna')} ({'decrescente' if c.get('direcao') == 'desc' else 'crescente'})"
+            for c in config.get("ordenacao", [])
+        ]
+    if node_type == "rank_rows":
+        grupos = ", ".join(config.get("grupos") or []) or "geral"
+        empate = config.get("empate", "competicao")
+        return [f"Ranking de {config.get('coluna')} por {grupos} (empates: {empate})"]
+    if node_type == "data_cleaning":
+        return [str(op.get("tipo")) for op in config.get("operacoes", [])]
     if node_type == "ingest_database":
         return [
             f"Banco: {metrics.get('banco', config.get('db_path', ''))}",

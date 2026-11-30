@@ -46,12 +46,12 @@ DOSSIER_SECTIONS: tuple[DossierSection, ...] = (
     DossierSection(
         id="etapas",
         titulo="Etapas da revisão",
-        descricao="Quanto entrou, seguiu e foi separado em cada caixa do fluxo.",
+        descricao="Quanto entrou, seguiu e foi separado em cada ferramenta do fluxo.",
     ),
     DossierSection(
         id="rota",
         titulo="Rota de tratamento",
-        descricao="De onde vieram os dados e o que cada caixa fez com eles.",
+        descricao="De onde vieram os dados e o que cada ferramenta fez com eles.",
     ),
     DossierSection(
         id="tabelas_tratadas",

@@ -5,7 +5,10 @@ import type {
   DetectProfileResponse,
   DirectoryInspectResponse,
   DossierResult,
+  ColumnInfo,
   DossierSection,
+  FormulaFunction,
+  InputSchema,
   SqliteInspectResponse,
   ExclusionReason,
   GraphDefinition,
@@ -264,6 +267,28 @@ export const fiscowApi = {
     }),
 
   getDossierSections: () => requestJson<DossierSection[]>('/api/dossier/secoes'),
+
+  // ── Ferramentas do Estúdio (Spec 0009) ──
+  /** Colunas que chegaram à ferramenta na última execução. */
+  getInputSchemaFromRun: (runId: string, nodeId: string, parents: string[]) =>
+    requestJson<InputSchema>(
+      `/api/runs/${encodeURIComponent(runId)}/nodes/${encodeURIComponent(nodeId)}/input-schema?parents=${encodeURIComponent(parents.join(','))}`,
+    ),
+
+  /** Executa só as etapas anteriores (pasta temporária) e devolve as colunas que chegam. */
+  previewInputSchema: (graph: GraphDefinition, nodeId: string) =>
+    requestJson<InputSchema>('/api/tools/input-schema', {
+      method: 'POST',
+      body: JSON.stringify({ graph, node_id: nodeId }),
+    }),
+
+  validateTool: (nodeType: string, config: Record<string, unknown>, colunas: ColumnInfo[]) =>
+    requestJson<{ erros: string[] }>('/api/tools/validate', {
+      method: 'POST',
+      body: JSON.stringify({ node_type: nodeType, config, colunas }),
+    }),
+
+  getFormulaFunctions: () => requestJson<FormulaFunction[]>('/api/tools/formula/funcoes'),
 
   /** Conecta (somente leitura) a um banco SQLite e lista as tabelas. */
   inspectSqlite: (path: string) =>

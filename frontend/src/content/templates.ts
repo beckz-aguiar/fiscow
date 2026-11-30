@@ -121,7 +121,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
         },
         [
           'Troque o exemplo pelos seus XMLs no painel da direita (arraste os arquivos).',
-          'Depois de executar, abra a aba "Excluídos" desta caixa: ali estão as notas canceladas, com o motivo.',
+          'Depois de executar, abra a aba "Excluídos" desta ferramenta: ali estão as notas canceladas, com o motivo.',
           'A planilha sai só com as notas válidas, pronta para o Excel.',
         ],
       ),

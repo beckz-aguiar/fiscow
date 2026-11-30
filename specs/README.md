@@ -77,10 +77,11 @@ specs/
 | [0006](changes/0006-mascote-e-usabilidade/spec.md) | Nova Vaquinha e ajustes de usabilidade | P2 | Implementada (v0.2.0) |
 | [0007](changes/0007-guias-completos-dossie-visual-editor/spec.md) | Todos os Guias SPED com atualização, Dossiê visual/PDF, atalhos do editor e nova identidade | P1 | Implementada (v0.2.1) |
 | [0008](changes/0008-identidade-fluxos-dossie-banco/spec.md) | Nova identidade, splash, várias guias de fluxo, Dossiê configurável e banco SQLite | P1 | Implementada (v0.2.2) |
-| 0009 | Modularização: nós como plugins + features no frontend | P2 | A propor |
-| 0010 | Desempenho do parser SPED (split vetorizado; RNF-001 da 0002) | P2 | A propor |
-| 0011 | eSocial e leitura de arquivos da EFD-Reinf/e-Financeira (XML) no Explorador | P2 | A propor |
-| 0012 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
+| [0009](changes/0009-ferramentas-genericas/spec.md) | Ferramentas genéricas (Fórmula, Selecionar colunas, Ordenar, Ranking, Limpeza), Filtro E/OU, Agregação configurável e barra Ferramentas | P1 | Implementada (v0.2.3); streaming pendente |
+| 0010 | Modularização: nós como plugins + features no frontend | P2 | A propor |
+| 0011 | Desempenho do parser SPED (split vetorizado; RNF-001 da 0002) | P2 | A propor |
+| 0012 | eSocial e leitura de arquivos da EFD-Reinf/e-Financeira (XML) no Explorador | P2 | A propor |
+| 0013 | Conectores de bancos de servidor (SQL Server, PostgreSQL...) — depende de decisão de driver/autenticação | P2 | A propor |
 
 O CI/CD com gates de qualidade e auditoria de dependências foi entregue junto com a 0001 (v0.1.1) e
 enxugado na v0.2.0.

@@ -5,6 +5,11 @@ export type NodeType =
   | 'audit_filter'
   | 'legal_rule_apply'
   | 'group_aggregate'
+  | 'formula'
+  | 'select_columns'
+  | 'sort_rows'
+  | 'rank_rows'
+  | 'data_cleaning'
   | 'sql_transform'
   | 'export_csv'
   | 'dossier_export'
@@ -624,4 +629,23 @@ export interface DossierSection {
 export interface SqliteInspectResponse {
   arquivo: string;
   tabelas: { nome: string; tipo: 'table' | 'view'; linhas: number; colunas: { nome: string; tipo: string }[] }[];
+}
+
+/** Ferramentas do Estúdio (Spec 0009): coluna que chega a uma ferramenta. */
+export type ColumnKind = 'texto' | 'inteiro' | 'decimal' | 'moeda' | 'data' | 'logico';
+
+export interface ColumnInfo {
+  nome: string;
+  tipo: ColumnKind;
+}
+
+export interface InputSchema {
+  colunas: ColumnInfo[];
+  origem: 'ultima_execucao' | 'previa';
+}
+
+export interface FormulaFunction {
+  nome: string;
+  modelo: string;
+  descricao: string;
 }
