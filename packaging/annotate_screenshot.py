@@ -17,15 +17,16 @@ TOP_BAND = 40
 MARKERS: list[tuple[int, int, int, int | None]] = [
     (1, 175, -20, 10),    # Abas Estúdio / Guias SPED
     (2, 310, -20, 10),    # Menu
-    (3, 987, -20, 10),    # Essencial / Especialista
-    (4, 1112, -20, 10),   # Dados locais (privacidade)
-    (5, 1186, -20, 10),   # Tema claro/escuro
-    (6, 1273, -20, 10),   # Executar fluxo
-    (7, 1387, -20, 10),   # Dossiê
-    (8, 31, 600, None),   # Paleta de caixas
-    (9, 700, 260, None),  # Canvas
-    (10, 1260, 112, None),  # Painel de configuração
-    (11, 650, 617, None),  # Tabela de dados
+    (3, 561, -20, 10),    # Desfazer / Refazer
+    (4, 987, -20, 10),    # Essencial / Especialista
+    (5, 1112, -20, 10),   # Dados locais (privacidade)
+    (6, 1186, -20, 10),   # Tema claro/escuro
+    (7, 1273, -20, 10),   # Executar fluxo
+    (8, 1387, -20, 10),   # Dossiê
+    (9, 31, 600, None),   # Paleta de caixas
+    (10, 700, 260, None),  # Canvas
+    (11, 1260, 112, None),  # Painel de configuração
+    (12, 650, 617, None),  # Tabela de dados
 ]
 
 GREEN = (79, 122, 28)
