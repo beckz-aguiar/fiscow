@@ -571,6 +571,11 @@ export interface PyWebViewDesktopApi {
     kind: 'html' | 'md' | 'csv' | 'json' | 'query',
   ) => Promise<{ saved: boolean; path?: string }>;
   open_flow_file: () => Promise<{ cancelled: boolean; path?: string; content?: string }>;
+  save_binary_file: (
+    defaultFilename: string,
+    base64: string,
+    kind: 'pdf',
+  ) => Promise<{ saved: boolean; path?: string }>;
 }
 
 declare global {

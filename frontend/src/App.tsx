@@ -1100,6 +1100,9 @@ export const App: React.FC = () => {
         dossier={dossier}
         loadingTheme={recompilingDossier}
         onClose={() => setDossierModalOpen(false)}
+        onRequestPdf={
+          runId ? () => fiscowApi.downloadDossierPdf(runId, theme, dossier?.title) : undefined
+        }
       />
     </div>
   );

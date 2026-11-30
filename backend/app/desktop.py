@@ -197,6 +197,30 @@ class DesktopApi:
         target_path.write_text(content, encoding="utf-8")
         return {"saved": True, "path": str(target_path)}
 
+    def save_binary_file(
+        self, default_filename: str, base64_content: str, kind: str = "pdf"
+    ) -> dict[str, Any]:
+        """Salva um arquivo binário (Dossiê em PDF) com o diálogo nativo do Windows."""
+        if self._window is None:
+            return {"saved": False}
+        import base64
+
+        import webview
+
+        data = base64.b64decode(base64_content, validate=True)
+        if kind == "pdf" and not data.startswith(b"%PDF-"):
+            return {"saved": False}
+        result = self._window.create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename=default_filename,
+            file_types=FILE_FILTERS.get(kind, FILE_FILTERS["todos"]),
+        )
+        if not result:
+            return {"saved": False}
+        target_path = Path(result[0] if isinstance(result, (list, tuple)) else str(result))
+        target_path.write_bytes(data)
+        return {"saved": True, "path": str(target_path)}
+
     def open_flow_file(self) -> dict[str, Any]:
         """Abre um arquivo de fluxo JSON salvo localmente."""
         if self._window is None:

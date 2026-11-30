@@ -258,6 +258,26 @@ export const fiscowApi = {
       body: JSON.stringify({ brand_theme: brandTheme, title }),
     }),
 
+  /** Dossiê em PDF, impresso no próprio computador (Edge, sem rede). */
+  downloadDossierPdf: async (runId: string, brandTheme: BrandTheme, title?: string): Promise<Blob> => {
+    const response = await authFetch(`/api/runs/${encodeURIComponent(runId)}/dossier/pdf`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ brand_theme: brandTheme, title }),
+    });
+    if (!response.ok) {
+      let detail = `Erro HTTP ${response.status}`;
+      try {
+        const errBody = (await response.json()) as { detail?: string };
+        if (errBody.detail) detail = errBody.detail;
+      } catch {
+        // mantém mensagem padrão
+      }
+      throw new Error(detail);
+    }
+    return response.blob();
+  },
+
   getLakeCatalog: (lakeDir?: string) =>
     requestJson<LakeCatalogResponse>(
       lakeDir && lakeDir.trim()

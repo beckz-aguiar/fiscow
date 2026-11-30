@@ -18,6 +18,13 @@ from app.domain.models import (
     NodeExecutionSummary,
 )
 from app.engine.store import DuckDBAuditStore
+from app.reporting.charts import (
+    CHARTS_CSS,
+    chart_colors,
+    conference_cards,
+    difference_by_rule,
+    flow_meters,
+)
 from app.reporting.didactic import DIDACTIC_CSS, didactic_html, didactic_markdown
 from app.rules.opportunities import (
     FEATURE_LABELS,
@@ -281,6 +288,19 @@ def compile_dossier(
             f"<div class='kpi'><span class='kpi-label'>Diferença Apurada</span><strong class='accent'>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca', 0)))}</strong></div>"
             "</div>"
         )
+
+    # Indicadores visuais (Spec 0007, H5): caminho dos dados, conferências e diferença por regra
+    colors = chart_colors(is_dark_theme, theme.status.approved, theme.status.warning)
+    linhas_conferidas: list[dict[str, Any]] = []
+    for node_id in execution_order:
+        if summaries[node_id].node_type == "legal_rule_apply":
+            pagina = store.inspect_node(run_id, node_id, kind="approved", limit=5000, offset=0)
+            linhas_conferidas.extend(pagina.rows)
+    charts_html = (
+        conference_cards(execution_order, summaries, colors)
+        + difference_by_rule(linhas_conferidas, colors)
+        + flow_meters(execution_order, summaries, colors)
+    )
 
     # Etapas (limpas, sem códigos internos)
     step_rows_html = []
@@ -641,6 +661,7 @@ def compile_dossier(
       color: var(--brand-text-muted);
     }}
     {DIDACTIC_CSS}
+    {CHARTS_CSS}
   </style>
 </head>
 <body>
@@ -657,6 +678,7 @@ def compile_dossier(
     </header>
 
     {top_kpis}
+    {charts_html}
     {opportunities_html}
     {calc_html}
 
