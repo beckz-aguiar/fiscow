@@ -6,6 +6,7 @@ Fontes (fornecidas pelo time; este script só LÊ, nunca altera):
 Derivados (regerados a cada build):
     frontend/public/brand/logo_icon.png       ícone 512 px (cabeçalho, favicon, Dossiê escuro)
     frontend/public/brand/logo_wordmark.png   logotipo reduzido (Dossiê, Guia, splash)
+    docs/img/00-logo.png                      logotipo no topo do Guia do Usuário (Markdown)
     frontend/public/brand/vaquinha_*.png      estados da Vaquinha Guia, em tamanho de tela
     build/packaging_assets/fiscow.ico         ícone do executável e do instalador
     build/packaging_assets/wizard-*.bmp       imagens do instalador
@@ -168,6 +169,9 @@ def generate_all_brand_assets() -> dict[str, Path]:
         wordmark_png_path = FRONTEND_BRAND_DIR / "logo_wordmark.png"
         # 1400 px de largura: nítido em tela 2x e leve no Dossiê (que embute a imagem)
         fit(clean_large, 1400, 1400).save(wordmark_png_path, format="PNG", optimize=True)
+        # Topo do Guia do Usuário em Markdown (GitHub); no HTML/PDF a capa já usa o wordmark
+        guide_logo_path = REPO_ROOT / "docs" / "img" / "00-logo.png"
+        fit(clean_large, 760, 760).save(guide_logo_path, format="PNG", optimize=True)
 
     # Estados da Vaquinha Guia: aguardando (sentada) e ajudando
     mascot_paths: dict[str, Path] = {}
@@ -181,6 +185,7 @@ def generate_all_brand_assets() -> dict[str, Path]:
     return {
         "icon_png": icon_png_path,
         "wordmark_png": wordmark_png_path,
+        "guide_logo": guide_logo_path,
         "vaquinha_sentada": mascot_paths["vaquinha_sentada"],
         "vaquinha_ajudando": mascot_paths["vaquinha_ajudando"],
         "ico": ico_path,

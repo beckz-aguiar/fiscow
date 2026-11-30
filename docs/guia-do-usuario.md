@@ -1,3 +1,5 @@
+<p align="center"><img src="img/00-logo.png" alt="Fiscow" width="380" /></p>
+
 # Guia do Usuário: Fiscow
 
 **Versão do guia:** 0.2.3 · **Aplica-se a:** Fiscow 0.2.3 para Windows

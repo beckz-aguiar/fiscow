@@ -23,6 +23,7 @@ from markdown.extensions.toc import slugify_unicode
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GUIDE_MD = REPO_ROOT / "docs" / "guia-do-usuario.md"
+GUIDE_LOGO_RE = re.compile(r'<p align="center"><img src="img/00-logo\.png"[^>]*/></p>\s*')
 IMG_SRC_RE = re.compile(r'src="(img/[A-Za-z0-9_.-]+\.png)"')
 LOGO_PATH = REPO_ROOT / "frontend" / "public" / "brand" / "logo_wordmark.png"
 
@@ -74,6 +75,8 @@ def read_app_version() -> str:
 
 def render_html(version: str) -> str:
     md_text = GUIDE_MD.read_text(encoding="utf-8")
+    # O logotipo do topo do Markdown (para o GitHub) já aparece na capa do HTML/PDF
+    md_text = GUIDE_LOGO_RE.sub("", md_text, count=1)
     body = markdown.markdown(
         md_text,
         extensions=["tables", "fenced_code", "toc", "sane_lists"],
