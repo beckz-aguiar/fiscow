@@ -1,6 +1,7 @@
 # Constituição do Fiscow
 
-> **Versão 1.0.1** · Ratificada em 2026-11-29 · Emenda 1.0.1 (PATCH): local do glossário
+> **Versão 1.1.0** · Ratificada em 2026-11-29 · Emenda 1.0.1 (PATCH): local do glossário ·
+> Emenda 1.1.0 (MINOR, 2026-11-30): download de documentos públicos oficiais (Art. II §7)
 >
 > Este documento reúne os princípios **inegociáveis** do Fiscow. Toda spec, plano, tarefa, PR e
 > revisão de código é avaliada contra ele (o *Constitution Check*). Quando houver conflito entre
@@ -43,6 +44,12 @@ ordem: **correção → segurança/privacidade → rastreabilidade → clareza �
    pessoais, apenas identificadores técnicos (`run_id`, `node_id`, contagens).
 6. O Dossiê e os exports trazem um rodapé com a base legal do tratamento e com o aviso de que o
    documento contém dados fiscais confidenciais.
+7. **Download de documentos públicos oficiais** (ex.: Guias Práticos e Manuais do Portal SPED) só
+   acontece por **ação explícita do usuário** (botão "Verificar atualizações"/"Atualizar"), de uma
+   lista fixa de domínios oficiais, somente por HTTPS, **sem enviar nenhum dado do usuário** além do
+   pedido do documento. O conteúdo baixado é validado antes do uso, gravado à parte do que vem com o
+   Fiscow (sempre restaurável) e nunca é lido no caminho de cálculo durante a execução de um fluxo:
+   as regras extraídas entram na execução seguinte como qualquer pacote de regras versionado.
 
 ## Artigo III — Segurança por padrão
 
