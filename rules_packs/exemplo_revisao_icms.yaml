@@ -6,6 +6,7 @@ descricao: >-
   Pacote didático de exemplo para conferência determinística de alíquotas de ICMS
   em operações de venda interna e interestadual a partir de XMLs de NF-e.
   Preparado para futuras extensões com tabelas oficiais (SVRS/Portal NF-e) e RTC (IBS/CBS).
+aplica_em: "Notas fiscais (XML NF-e) — saídas de SP"
 regras:
   - rule_id: "ICMS_SP_INTERNA_18"
     titulo: "Venda Interna em SP — Alíquota Padrão 18%"

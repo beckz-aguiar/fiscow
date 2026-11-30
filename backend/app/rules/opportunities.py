@@ -71,14 +71,14 @@ def evaluate_fiscal_opportunities(
     if pack is None:
         return []
 
-    total_icms_destacado = float(rule_metrics.get("total_icms_destacado", 0.0) or 0.0)
-    total_bc_icms = float(rule_metrics.get("total_bc_icms", 0.0) or 0.0)
+    total_icms_destacado = float(rule_metrics.get("total_destacado", 0.0) or 0.0)
+    total_bc_icms = float(rule_metrics.get("total_base", 0.0) or 0.0)
 
     itens_a_maior = [
         row for row in calculation_rows if str(row.get("situacao_fiscal")) == "DIVERGENTE_A_MAIOR"
     ]
     valor_a_maior = round(
-        sum(float(row.get("diferenca_icms", 0.0) or 0.0) for row in itens_a_maior), 2
+        sum(float(row.get("diferenca", 0.0) or 0.0) for row in itens_a_maior), 2
     )
     cfops_lote = sorted({str(row.get("cfop", "")) for row in calculation_rows if row.get("cfop")})
     ufs_dest = sorted(

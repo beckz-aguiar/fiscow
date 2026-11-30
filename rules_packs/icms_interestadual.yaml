@@ -1,0 +1,43 @@
+pack_id: icms_interestadual
+nome: "ICMS interestadual — alíquotas da Resolução do Senado"
+versao: "1.0.0"
+tributo: "ICMS"
+descricao: >-
+  Confere as alíquotas de ICMS nas vendas para outro estado. Regra geral: 12%. Saindo do Sul e
+  do Sudeste (exceto Espírito Santo) para o Norte, Nordeste, Centro-Oeste e Espírito Santo: 7%.
+  Importados com conteúdo de importação acima de 40% usam 4% (Res. SF 13/2012) — essa regra
+  depende da origem da mercadoria e deve ser acrescentada quando o fluxo trouxer essa informação.
+aplica_em: "Notas fiscais (XML NF-e) — saídas interestaduais"
+campo_base: v_bc_icms
+campo_valor: v_icms
+campo_aliquota: p_icms
+regras:
+  - rule_id: "ICMS_INTER_SUL_SUDESTE_PARA_NNECO_ES_7"
+    titulo: "Sul/Sudeste (exceto ES) → Norte, Nordeste, Centro-Oeste e ES: 7%"
+    descricao_simples: >-
+      Quando a mercadoria sai de SP, RJ, MG, PR, SC ou RS para um estado do Norte, Nordeste,
+      Centro-Oeste ou para o Espírito Santo, a alíquota interestadual é 7%.
+    dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, parágrafo único, II"
+    vigencia_inicio: "1990-01-01"
+    condicoes:
+      - { campo: uf_emit, operador: in, valor: [SP, RJ, MG, PR, SC, RS] }
+      - campo: uf_dest
+        operador: in
+        valor: [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MT, MS, PA, PB, PE, PI, RN, RO, RR, SE, TO]
+      - campo: cfop
+        operador: in
+        valor: ["6101", "6102", "6103", "6104", "6105", "6106", "6107", "6108", "6109", "6110", "6111", "6116", "6117", "6118", "6119", "6120", "6122", "6123", "6124", "6125"]
+    aliquota_esperada: 7.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTER_GERAL_12"
+    titulo: "Demais vendas interestaduais: 12%"
+    descricao_simples: >-
+      Nas demais operações interestaduais com contribuintes, a alíquota é 12%.
+    dispositivo_legal: "Resolução do Senado Federal nº 22/1989, art. 1º, caput"
+    vigencia_inicio: "1989-06-01"
+    condicoes:
+      - campo: cfop
+        operador: in
+        valor: ["6101", "6102", "6103", "6104", "6105", "6106", "6107", "6108", "6109", "6110", "6111", "6116", "6117", "6118", "6119", "6120", "6122", "6123", "6124", "6125"]
+    aliquota_esperada: 12.0
+    tolerancia_valor: 0.02

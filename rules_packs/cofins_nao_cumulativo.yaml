@@ -1,0 +1,22 @@
+pack_id: cofins_nao_cumulativo
+nome: "COFINS — alíquota básica no regime Lucro Real (não cumulativo)"
+versao: "1.0.0"
+tributo: "COFINS"
+descricao: >-
+  Confere se o COFINS de cada item com CST 01 (operação tributável com alíquota básica) foi
+  calculado com a alíquota básica de 7,6% do regime Lucro Real (não cumulativo).
+aplica_em: "SPED Contribuições (EFD-Contribuições) — registro C170"
+campo_base: VL_BC_COFINS
+campo_valor: VL_COFINS
+campo_aliquota: ALIQ_COFINS
+regras:
+  - rule_id: "COFINS_CST01_ALIQUOTA_BASICA"
+    titulo: "COFINS com CST 01: 7,6%"
+    descricao_simples: >-
+      Itens com CST 01 devem ter o COFINS igual à base de cálculo vezes 7,6%.
+    dispositivo_legal: "Lei nº 10.833/2003, art. 2º"
+    vigencia_inicio: "2004-02-01"
+    condicoes:
+      - { campo: CST_COFINS, operador: eq, valor: "01" }
+    aliquota_esperada: 7.6
+    tolerancia_valor: 0.02

@@ -95,6 +95,7 @@ class SpedFileSummary(BaseModel):
     """Resultado da abertura de um arquivo SPED no Explorador."""
 
     sped_id: str
+    sped: str = "efd_icms_ipi"
     arquivo: str
     layout_nome: str
     layout_versao: str

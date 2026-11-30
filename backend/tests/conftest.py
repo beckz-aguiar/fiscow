@@ -2,10 +2,27 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.rules import guias, loader
 from app.security import TOKEN_HEADER
+
+
+@pytest.fixture(autouse=True)
+def _isolated_user_rules(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """Edições de regras e pacotes do usuário vão para uma pasta temporária em cada teste."""
+    base = tmp_path_factory.mktemp("usuario")
+    (base / "overrides").mkdir()
+    (base / "packs").mkdir()
+    monkeypatch.setattr(guias, "overrides_dir", lambda: base / "overrides")
+    monkeypatch.setattr(loader, "user_packs_dir", lambda: base / "packs")
+    return base
 
 
 def make_client() -> TestClient:

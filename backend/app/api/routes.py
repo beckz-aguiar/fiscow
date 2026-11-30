@@ -48,6 +48,7 @@ from app.engine.datalake import (
     execute_lake_sql,
     list_lake_catalog,
     publish_node_table_to_lake,
+    read_table_route,
     save_shared_query,
 )
 from app.engine.executor import build_default_example_graph, execute_graph
@@ -59,6 +60,7 @@ from app.engine.lineage import (
 )
 from app.engine.privacy import mask_personal_columns
 from app.engine.retention import delete_run_data
+from app.engine.route import RotaTratamento
 from app.engine.store import DuckDBAuditStore
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import list_rule_packs
@@ -332,6 +334,7 @@ def run_flow(payload: RunFlowRequest) -> RunFlowResponse:
         return execute_graph(
             graph=payload.graph,
             brand_theme=payload.brand_theme,
+            lake_dir=payload.lake_dir,
         )
     except CycleDetectedError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -427,6 +430,18 @@ def remove_lake_table(
             status_code=404, detail=f"Tabela '{table_name}' não encontrada no lake."
         )
     return {"deleted": True}
+
+
+@router.get("/lake/tables/{table_name}/rota", response_model=RotaTratamento)
+def get_table_route(
+    table_name: str,
+    lake_dir: str | None = Query(default=None),
+) -> RotaTratamento:
+    """Rota de tratamento de uma tabela tratada do Data Lake (Spec 0005)."""
+    try:
+        return read_table_route(table_name, lake_dir=lake_dir)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/lake/queries", response_model=SavedQuery)

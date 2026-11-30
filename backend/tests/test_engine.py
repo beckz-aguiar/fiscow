@@ -94,10 +94,10 @@ def test_full_pipeline_determinism_and_audit_trail(tmp_path: Path) -> None:
     assert rule_summary.input_count == 4
     assert rule_summary.approved_count == 4
     assert rule_summary.excluded_count == 0
-    assert rule_summary.metrics["total_bc_icms"] == 5000.0
-    assert rule_summary.metrics["total_icms_destacado"] == 795.0
-    assert rule_summary.metrics["total_icms_esperado"] == 780.0
-    assert rule_summary.metrics["total_diferenca_icms"] == 15.0
+    assert rule_summary.metrics["total_base"] == 5000.0
+    assert rule_summary.metrics["total_destacado"] == 795.0
+    assert rule_summary.metrics["total_esperado"] == 780.0
+    assert rule_summary.metrics["total_diferenca"] == 15.0
     assert rule_summary.metrics["itens_conformes"] == 2
     assert rule_summary.metrics["itens_divergentes"] == 2
 

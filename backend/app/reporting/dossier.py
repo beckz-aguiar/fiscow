@@ -203,10 +203,10 @@ def compile_dossier(
             [
                 "## 3. Memória de Cálculo por Item",
                 "",
-                f"- **Base de Cálculo ICMS:** {_fmt_brl(rule_metrics.get('total_bc_icms', 0))}",
-                f"- **ICMS Destacado:** {_fmt_brl(rule_metrics.get('total_icms_destacado', 0))}",
-                f"- **ICMS Esperado:** {_fmt_brl(rule_metrics.get('total_icms_esperado', 0))}",
-                f"- **Diferença Líquida:** {_fmt_brl(rule_metrics.get('total_diferenca_icms', 0))}",
+                f"- **Base de cálculo:** {_fmt_brl(rule_metrics.get('total_base', 0))}",
+                f"- **Imposto destacado:** {_fmt_brl(rule_metrics.get('total_destacado', 0))}",
+                f"- **Imposto esperado pela regra:** {_fmt_brl(rule_metrics.get('total_esperado', 0))}",
+                f"- **Diferença Líquida:** {_fmt_brl(rule_metrics.get('total_diferenca', 0))}",
                 "",
                 "| NF / Item | UF | CFOP | Base ICMS | Alíq. NF | Alíq. Regra | ICMS NF | ICMS Regra | Diferença | Situação |",
                 "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
@@ -216,9 +216,9 @@ def compile_dossier(
             uf_pair = f"{row.get('uf_emit', '')}->{row.get('uf_dest', '')}"
             md_lines.append(
                 f"| NF {row.get('numero_nf')} / #{row.get('n_item')} | {uf_pair} | `{row.get('cfop')}` | "
-                f"{_fmt_brl(row.get('v_bc_icms'))} | {_fmt_pct(row.get('p_icms'))} | "
-                f"{_fmt_pct(row.get('aliquota_esperada'))} | {_fmt_brl(row.get('v_icms'))} | "
-                f"{_fmt_brl(row.get('icms_esperado'))} | {_fmt_brl(row.get('diferenca_icms'))} | "
+                f"{_fmt_brl(row.get('base_calculo'))} | {_fmt_pct(row.get('aliquota_aplicada'))} | "
+                f"{_fmt_pct(row.get('aliquota_esperada'))} | {_fmt_brl(row.get('valor_destacado'))} | "
+                f"{_fmt_brl(row.get('valor_esperado'))} | {_fmt_brl(row.get('diferenca'))} | "
                 f"{row.get('situacao_fiscal')} |"
             )
         md_lines.append("")
@@ -267,10 +267,10 @@ def compile_dossier(
     if calculation_rows:
         top_kpis = (
             "<div class='kpi-strip'>"
-            f"<div class='kpi'><span class='kpi-label'>Base ICMS Analisada</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_bc_icms', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>ICMS Destacado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_icms_destacado', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>ICMS Esperado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_icms_esperado', 0)))}</strong></div>"
-            f"<div class='kpi'><span class='kpi-label'>Diferença Apurada</span><strong class='accent'>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca_icms', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Base de cálculo analisada</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_base', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Imposto destacado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_destacado', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Imposto esperado</span><strong>{html.escape(_fmt_brl(rule_metrics.get('total_esperado', 0)))}</strong></div>"
+            f"<div class='kpi'><span class='kpi-label'>Diferença Apurada</span><strong class='accent'>{html.escape(_fmt_brl(rule_metrics.get('total_diferenca', 0)))}</strong></div>"
             "</div>"
         )
 
@@ -349,12 +349,12 @@ def compile_dossier(
                 f"<td class='nowrap'>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"
                 f"<td class='nowrap'>{html.escape(str(row.get('uf_emit')))} → {html.escape(str(row.get('uf_dest')))}</td>"
                 f"<td class='mono'>{html.escape(str(row.get('cfop')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('v_bc_icms')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_pct(row.get('p_icms')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('base_calculo')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_pct(row.get('aliquota_aplicada')))}</td>"
                 f"<td class='num mono'>{html.escape(_fmt_pct(row.get('aliquota_esperada')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('v_icms')))}</td>"
-                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('icms_esperado')))}</td>"
-                f"<td class='num mono'><strong>{html.escape(_fmt_brl(row.get('diferenca_icms')))}</strong></td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('valor_destacado')))}</td>"
+                f"<td class='num mono'>{html.escape(_fmt_brl(row.get('valor_esperado')))}</td>"
+                f"<td class='num mono'><strong>{html.escape(_fmt_brl(row.get('diferenca')))}</strong></td>"
                 f"<td><span class='pill {pill_cls}'>{situacao_lbl}</span></td>"
                 "</tr>"
             )

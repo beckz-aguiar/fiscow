@@ -33,8 +33,9 @@ def test_expected_icms_matches_decimal_reference(tmp_path: Path) -> None:
         # DuckDB arredonda meio para cima; os dois modos coincidem quando não há empate exato
         expected_up = raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         expected_even = raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-        assert row["icms_esperado"] in {expected_up, expected_even}
-        assert row["diferenca_icms"] == Decimal(row["v_icms"]) - row["icms_esperado"]
+        assert row["valor_esperado"] in {expected_up, expected_even}
+        assert row["diferenca"] == Decimal(row["v_icms"]) - row["valor_esperado"]
+        assert row["base_calculo"] == Decimal(row["v_bc_icms"])
 
 
 def test_sum_of_many_cents_has_no_float_drift() -> None:

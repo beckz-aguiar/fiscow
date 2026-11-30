@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
@@ -32,6 +32,7 @@ NodeType = Literal[
     "sql_transform",
     "export_csv",
     "dossier_export",
+    "lake_publish",
     "note",
 ]
 
@@ -190,19 +191,42 @@ class LegalRule(BaseModel):
     vigencia_inicio: str
     vigencia_fim: str | None = None
     condicoes: list[FilterCondition] = Field(default_factory=list)
-    aliquota_esperada: float = Field(ge=0.0, le=100.0)
+    aliquota_esperada: float | None = Field(default=None, ge=0.0, le=100.0)
+    #: Em vez de uma alíquota fixa, usa a alíquota informada nesta coluna (conferência de
+    #: consistência: base × alíquota informada = valor informado).
+    aliquota_do_campo: str | None = None
     tolerancia_valor: float = Field(default=0.02, ge=0.0)
+    tributo: str | None = None
+    campo_base: str | None = None
+    campo_valor: str | None = None
+    campo_aliquota: str | None = None
+
+    @model_validator(mode="after")
+    def _check_rate(self) -> LegalRule:
+        if self.aliquota_esperada is None and not self.aliquota_do_campo:
+            raise ValueError(
+                f"Regra '{self.rule_id}': informe a alíquota esperada ou o campo de alíquota."
+            )
+        return self
 
 
 class LegalRulePack(BaseModel):
-    """Pacote versionado de regras tributárias em YAML."""
+    """Pacote versionado de regras tributárias em YAML (editável na aba Guias SPED)."""
 
-    pack_id: str
-    nome: str
+    pack_id: str = Field(min_length=1, max_length=80, pattern=r"^[a-z0-9_]+$")
+    nome: str = Field(min_length=1, max_length=160)
     versao: str
     tributo: str
     descricao: str
+    #: Colunas padrão das regras do pacote (cada regra pode sobrescrever)
+    campo_base: str = "v_bc_icms"
+    campo_valor: str = "v_icms"
+    campo_aliquota: str | None = "p_icms"
+    #: Onde o pacote se aplica (ajuda didática na aba Guias SPED)
+    aplica_em: str = "Notas fiscais (XML NF-e)"
     regras: list[LegalRule]
+    editado_em: str | None = None
+    origem: Literal["padrao", "editado", "novo"] = "padrao"
 
 
 class NodePosition(BaseModel):
@@ -356,6 +380,8 @@ class RunFlowRequest(BaseModel):
 
     graph: GraphDefinition
     brand_theme: BrandTheme | None = None
+    #: Pasta do Data Lake escolhida na interface (usada pela caixa "Salvar tabela tratada")
+    lake_dir: str | None = None
 
 
 class RunFlowResponse(BaseModel):
@@ -422,6 +448,7 @@ class LakeTableInfo(BaseModel):
     row_count: int
     columns: list[str]
     published_at: str
+    tem_rota: bool = False
 
 
 class SavedQuery(BaseModel):

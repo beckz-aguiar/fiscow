@@ -21,11 +21,13 @@ DETAIL_COLUMNS = (
     "situacao_fiscal",
     "regra_titulo",
     "dispositivo_legal",
+    "tributo",
+    "base_calculo",
+    "aliquota_aplicada",
     "aliquota_esperada",
-    "p_icms",
-    "icms_esperado",
-    "v_icms",
-    "diferenca_icms",
+    "valor_destacado",
+    "valor_esperado",
+    "diferenca",
 )
 
 

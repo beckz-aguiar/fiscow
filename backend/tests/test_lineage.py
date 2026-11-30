@@ -53,7 +53,7 @@ def test_authorized_item_carries_rule_details(run: tuple[object, str]) -> None:
     assert rule["detalhes"]["situacao_fiscal"] in {
         "CONFORME", "DIVERGENTE_A_MAIOR", "DIVERGENTE_A_MENOR"
     }
-    assert isinstance(rule["detalhes"]["icms_esperado"], float)
+    assert isinstance(rule["detalhes"]["valor_esperado"], float)
 
 
 def test_lineage_requires_a_complete_key(run: tuple[object, str]) -> None:

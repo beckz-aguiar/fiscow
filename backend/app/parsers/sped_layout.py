@@ -16,9 +16,12 @@ from app.domain.sped import SpedFieldLayout, SpedLayout, SpedRegisterLayout
 _TEMPLATE_RE = re.compile(r"\{([A-Z0-9_]+)\}")
 
 
-@lru_cache(maxsize=4)
-def load_layout(layout_id: str = "efd_icms_ipi", base_dir: Path | None = None) -> SpedLayout:
-    """Lê e valida o leiaute YAML (com `yaml.safe_load` + Pydantic)."""
+_ENUM_RE = re.compile(
+    r"(?:^|[;:.]\s*)([0-9A-Z]{1,3})\s*[-–]\s*([^;]{2,90}?)(?=;|$|\s[0-9A-Z]{1,3}\s*[-–]\s)"
+)
+
+
+def _load_curated(layout_id: str, base_dir: Path | None) -> SpedLayout:
     if not re.fullmatch(r"[a-z0-9_]+", layout_id):
         raise ValueError("Identificador de leiaute inválido.")
     path = (base_dir or LAYOUTS_DIR) / f"{layout_id}.yaml"
@@ -27,6 +30,116 @@ def load_layout(layout_id: str = "efd_icms_ipi", base_dir: Path | None = None) -
     with path.open("r", encoding="utf-8") as fh:
         raw = yaml.safe_load(fh)
     return SpedLayout.model_validate(raw)
+
+
+def _field_kind(nome: str, tipo: str | None, decimais: int | None, descricao: str = "") -> str:
+    if nome.startswith(("DT_", "DATA_")) or nome in {"DT", "DATA"}:
+        return "data"
+    if tipo == "N" and nome.startswith("ALIQ") and "reais" in descricao.lower():
+        return "decimal"
+    if tipo == "N" and nome.startswith("ALIQ"):
+        return "percentual"
+    if tipo == "N" and decimais == 2 and nome.startswith(("VL", "VAL", "SLD", "VR_")):
+        return "dinheiro"
+    if tipo == "N" and decimais is not None and decimais > 0:
+        return "decimal"
+    if nome.startswith(("QTD_LIN", "QTD_REG")):
+        return "inteiro"
+    return "texto"
+
+
+def _enum_values(descricao: str) -> dict[str, str]:
+    """Códigos listados na descrição do campo ("0 - Entrada; 1 - Saída"); vale a última lista."""
+    found: dict[str, str] = {}
+    marker = descricao.rfind("passará a ser")
+    text = descricao[marker:] if marker >= 0 else descricao
+    for code, meaning in _ENUM_RE.findall(text):
+        found[code] = meaning.strip(" .;")
+    return found if len(found) >= 2 else {}
+
+
+def _short_title(descricao: str, nome: str) -> str:
+    first = re.split(r"[:;]|\s[0-9A-Z]{1,3}\s*[-–]\s", descricao, maxsplit=1)[0].strip(" .")
+    return first[:90] if first else nome
+
+
+def _sentence_case(text: str) -> str:
+    text = re.sub(r"\s+", " ", text).strip()
+    if text.isupper():
+        text = text.capitalize()
+    return text
+
+
+@lru_cache(maxsize=4)
+def load_layout(layout_id: str = "efd_icms_ipi", base_dir: Path | None = None) -> SpedLayout:
+    """Leiaute de leitura: catálogo do Guia Prático + textos didáticos do leiaute curado.
+
+    Registros, níveis e campos vêm do Guia (todos os registros do SPED). O leiaute curado
+    (`layouts/<id>.yaml`) sobrepõe nome, descrição, rótulo, pais e — quando define campos —
+    os campos com suas explicações verificadas.
+    """
+    curated = _load_curated(layout_id, base_dir)
+    try:
+        from app.rules.guias import load_guia  # import tardio: evita ciclo de importação
+
+        guia = load_guia(layout_id)
+    except (FileNotFoundError, ValueError):
+        return curated
+
+    valores = dict(curated.valores)
+    registers: dict[str, SpedRegisterLayout] = {}
+    for reg in guia.registros:
+        campos: list[SpedFieldLayout] = []
+        for campo in reg.campos:
+            if campo.nome == "REG":
+                continue
+            enum = _enum_values(campo.descricao)
+            key = f"{reg.codigo}.{campo.nome}"
+            if enum:
+                valores[key] = enum
+            campos.append(
+                SpedFieldLayout(
+                    nome=campo.nome,
+                    titulo=_short_title(campo.descricao, campo.nome),
+                    explicacao=re.sub(r"\s+", " ", campo.descricao)[:400],
+                    tipo=_field_kind(campo.nome, campo.tipo, campo.decimais, campo.descricao),
+                    valores=key if enum else None,
+                    pessoal=campo.nome in {"CPF", "CPF_PART"},
+                )
+            )
+        registers[reg.codigo] = SpedRegisterLayout(
+            codigo=reg.codigo,
+            nivel=reg.nivel if reg.nivel is not None else fallback_level(reg.codigo),
+            nome=_sentence_case(reg.titulo)[:140],
+            descricao=_sentence_case(reg.descricao)[:600],
+            campos=campos,
+        )
+
+    for cur in curated.registros:
+        base = registers.get(cur.codigo)
+        if base is None:
+            registers[cur.codigo] = cur
+            continue
+        registers[cur.codigo] = base.model_copy(
+            update={
+                "nivel": cur.nivel,
+                "nome": cur.nome,
+                "descricao": cur.descricao or base.descricao,
+                "rotulo": cur.rotulo or base.rotulo,
+                "pais": cur.pais or base.pais,
+                "campos": cur.campos or base.campos,
+            }
+        )
+
+    ordered = sorted(registers.values(), key=lambda r: r.codigo)
+    return curated.model_copy(
+        update={
+            "versao": f"{curated.versao} + Guia {guia.versao_guia}",
+            "fonte": f"{curated.fonte}; catálogo extraído do Guia Prático {guia.versao_guia}",
+            "valores": valores,
+            "registros": ordered,
+        }
+    )
 
 
 def fallback_level(reg: str) -> int:
