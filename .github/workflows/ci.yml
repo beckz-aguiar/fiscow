@@ -30,7 +30,7 @@ jobs:
       - name: Instalar dependências (com lock)
         run: |
           python -m pip install --upgrade pip
-          pip install -c backend/requirements-lock.txt -e "backend[dev]"
+          pip install -c backend/requirements-lock.txt -e "backend[dev,desktop]"
       - name: Ruff
         working-directory: backend
         run: |
