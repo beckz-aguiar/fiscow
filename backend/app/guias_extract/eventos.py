@@ -135,6 +135,8 @@ SECOES = ("Conceito do evento", "Quem está obrigado", "Prazo de envio", "Pré-r
 
 
 def extract_reinf(lines: list[str]) -> list[dict[str, Any]]:
+    # Números de página soltos no meio do texto ("... das 38 contribuições")
+    lines = [ln for ln in lines if not re.fullmatch(r"\d{1,3}", ln.strip())]
     heads = [
         (i, m.group(1), m.group(2))
         for i, line in enumerate(lines)
@@ -175,7 +177,7 @@ def extract_reinf(lines: list[str]) -> list[dict[str, Any]]:
         eventos[code] = {
             "codigo": code,
             "titulo": title.strip(" .")[:140],
-            "descricao": partes.get("Conceito do evento", "")[:1500],
+            "descricao": _capitalize(partes.get("Conceito do evento", ""))[:1500],
             "validacao_registro": " ".join(
                 f"{sec}: {partes[sec]}" for sec in SECOES[1:] if sec in partes
             )[:2000],
@@ -186,3 +188,7 @@ def extract_reinf(lines: list[str]) -> list[dict[str, Any]]:
             "regras": [],
         }
     return list(eventos.values())
+
+
+def _capitalize(text: str) -> str:
+    return text[:1].upper() + text[1:] if text else text

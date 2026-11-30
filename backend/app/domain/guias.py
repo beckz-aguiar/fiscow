@@ -38,7 +38,7 @@ DOC_NAMES: dict[str, str] = {
     "ecd": "Manual de Orientação do Leiaute da ECD",
     "ecf": "Manual de Orientação do Leiaute da ECF",
     "efd_reinf": "Manual de Orientação do Usuário da EFD-Reinf",
-    "e_financeira": "Manual da e-Financeira — Anexo II (Leiautes Gerais)",
+    "e_financeira": "Manual da e-Financeira — Anexos II, III e IV (leiautes)",
 }
 
 

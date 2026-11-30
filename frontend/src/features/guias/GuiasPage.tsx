@@ -55,6 +55,47 @@ const SPED_TEXT: Record<SpedKind, { quem: string; para: string; quando: string }
   },
 };
 
+/** Exemplo de árvore de registros de cada escrituração (nível, código, explicação). */
+const EXEMPLO_ARVORE: Partial<Record<SpedKind, [number, string, string][]>> = {
+  efd_icms_ipi: [
+    [0, '0000', 'Capa: empresa e período'],
+    [1, 'C001', 'Abertura de um bloco (capítulo)'],
+    [2, 'C100', 'Nota fiscal (registro pai)'],
+    [3, 'C170', 'Item da nota (filho)'],
+    [3, 'C190', 'Resumo por imposto (filho)'],
+    [1, 'C990', 'Encerramento: quantas linhas o bloco tem'],
+    [0, '9999', 'Fim do arquivo: total de linhas'],
+  ],
+  efd_contribuicoes: [
+    [0, '0000', 'Capa: empresa e período'],
+    [1, 'C001', 'Abertura do bloco de mercadorias'],
+    [2, 'C100', 'Nota fiscal (registro pai)'],
+    [3, 'C170', 'Item com PIS e COFINS (filho)'],
+    [1, 'M001', 'Abertura da apuração'],
+    [2, 'M200', 'Contribuição para o PIS do período'],
+    [0, '9999', 'Fim do arquivo: total de linhas'],
+  ],
+  ecd: [
+    [0, '0000', 'Capa: empresa e período'],
+    [1, 'I001', 'Abertura do bloco de lançamentos contábeis'],
+    [2, 'I050', 'Conta do plano de contas (registro pai)'],
+    [3, 'I051', 'Conta referencial da Receita (filho)'],
+    [2, 'I200', 'Lançamento contábil (registro pai)'],
+    [3, 'I250', 'Partida: débito ou crédito em uma conta (filho)'],
+    [1, 'I990', 'Encerramento: quantas linhas o bloco tem'],
+    [0, '9999', 'Fim do arquivo: total de linhas'],
+  ],
+  ecf: [
+    [0, '0000', 'Capa: empresa e período'],
+    [1, 'M001', 'Abertura do e-Lalur e do e-Lacs'],
+    [2, 'M300', 'Ajuste do lucro real: adição ou exclusão (registro pai)'],
+    [3, 'M305', 'Conta da Parte B ligada ao ajuste (filho)'],
+    [3, 'M310', 'Conta contábil ligada ao ajuste (filho)'],
+    [1, 'M990', 'Encerramento: quantas linhas o bloco tem'],
+    [0, '9999', 'Fim do arquivo: total de linhas'],
+  ],
+};
+
 export const GuiasPage: React.FC = () => {
   const [section, setSection] = useState<Section>('visao');
   const [sped, setSped] = useState<SpedKind>('efd_icms_ipi');
@@ -201,13 +242,16 @@ const Overview: React.FC<{ resumo: GuiaResumo; onOpenBlock: (bloco: string) => v
           parágrafos (registros filhos). O pai de cada linha é a linha anterior com nível menor.
         </p>
         <div className="mt-3 rounded-xl border border-brand-border bg-brand-surface p-4 font-mono text-[11.5px] leading-6 text-brand-text">
-          <div><b>0000</b> <span className="font-sans text-brand-muted">Capa: empresa e período</span></div>
-          <div className="pl-5">├─ <b>C001</b> <span className="font-sans text-brand-muted">Abertura de um bloco (capítulo)</span></div>
-          <div className="pl-10">├─ <b>C100</b> <span className="font-sans text-brand-muted">Nota fiscal (registro pai)</span></div>
-          <div className="pl-[3.75rem]">├─ <b>C170</b> <span className="font-sans text-brand-muted">Item da nota (filho)</span></div>
-          <div className="pl-[3.75rem]">└─ <b>C190</b> <span className="font-sans text-brand-muted">Resumo por imposto (filho)</span></div>
-          <div className="pl-5">└─ <b>C990</b> <span className="font-sans text-brand-muted">Encerramento: quantas linhas o bloco tem</span></div>
-          <div><b>9999</b> <span className="font-sans text-brand-muted">Fim do arquivo: total de linhas</span></div>
+          {(EXEMPLO_ARVORE[resumo.sped] ?? EXEMPLO_ARVORE.efd_icms_ipi ?? []).map(([nivel, codigo, texto], i, arr) => {
+            const ultimo = i === arr.length - 1 || (arr[i + 1] && arr[i + 1][0] < nivel);
+            const prefixo = nivel === 0 ? '' : ultimo ? '└─ ' : '├─ ';
+            return (
+              <div key={`${codigo}-${i}`} style={{ paddingLeft: `${nivel * 1.25}rem` }}>
+                {prefixo}
+                <b>{codigo}</b> <span className="font-sans text-brand-muted">{texto}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
       )}
