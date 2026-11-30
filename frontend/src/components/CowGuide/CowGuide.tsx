@@ -394,8 +394,21 @@ export const CowGuide: React.FC<CowGuideProps> = ({
         className="group relative flex flex-col items-end rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
       >
         {!open && (
-          <span className="pointer-events-none absolute -top-9 right-6 whitespace-nowrap rounded-xl border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-bold text-brand-secondary opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100">
-            Precisa de ajuda?
+          /* Balão de fala: sai da boca da vaquinha, com a "ponta" apontando para ela */
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-[78%] right-[72%] origin-bottom-right scale-75 opacity-0 transition duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+          >
+            <span className="relative block whitespace-nowrap rounded-2xl rounded-br-md border-2 border-brand-secondary bg-brand-surface px-3.5 py-2 text-left shadow-lg">
+              <span className="block text-[13px] font-extrabold leading-tight text-brand-secondary">
+                Precisa de ajuda?
+              </span>
+              <span className="block text-[11px] font-medium leading-tight text-brand-muted">
+                Clique em mim! 🐄
+              </span>
+              {/* Ponta do balão */}
+              <span className="absolute -bottom-[9px] right-3 h-4 w-4 rotate-45 border-b-2 border-r-2 border-brand-secondary bg-brand-surface" />
+            </span>
           </span>
         )}
         <span
