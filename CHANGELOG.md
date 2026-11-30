@@ -6,7 +6,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
-Versão prevista: 0.2.4. Veja a [Spec 0015](specs/changes/0015-conferencia-honesta/spec.md) e o
+## [0.2.4] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.4.md), a [Spec 0015](specs/changes/0015-conferencia-honesta/spec.md) e o
 [backlog](specs/backlog.md).
 
 ### Corrigido

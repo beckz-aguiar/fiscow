@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-11-30
-- **Versão publicada:** 0.2.3 · **Em andamento:** 0.2.4 (Spec 0015)
+- **Versão publicada:** 0.2.4 (Spec 0015) · **Próxima:** 0.2.5 (habilitadores)
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 

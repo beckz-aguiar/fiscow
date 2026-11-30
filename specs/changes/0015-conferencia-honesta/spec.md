@@ -1,6 +1,6 @@
 # Spec 0015: Conferência honesta e fundamentos de segurança (v0.2.4)
 
-- **Status:** Implementada (branch `feat/0.2.4-fundamentos`) · **Data:** 2026-11-30
+- **Status:** Implementada (v0.2.4) · **Data:** 2026-11-30
 - **Origem:** auditoria do repositório frente ao [`PRODUCT_SPECIFICATION.md`](../../../PRODUCT_SPECIFICATION.md)
   (capítulos 24, 26, 27, 39, 44, 47, 49 e 55), aprovada pelo usuário como primeira entrega.
 - **Prioridade:** P0 (precisão tributária e segurança vêm antes da Fase 1 do roadmap).
