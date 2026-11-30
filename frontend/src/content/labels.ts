@@ -187,8 +187,52 @@ export const COLUMN_TITLES: Record<string, string> = {
   linha_pai: 'Linha do pai',
 };
 
+/**
+ * Nome oficial das colunas no modo Especialista (Spec 0007, H4): como aparece no documento e no
+ * guia. NF-e: a tag do XML (Manual de Orientação do Contribuinte), com o grupo quando ajuda a
+ * localizar ("ICMS.vICMS"). SPED: o nome do campo no Guia Prático, já em maiúsculas ("VL_DOC");
+ * campos do registro pai aparecem como "C100.NUM_DOC". Colunas calculadas pelo Fiscow não têm nome
+ * oficial e seguem o mesmo padrão em maiúsculas.
+ */
+export const OFFICIAL_COLUMN_NAMES: Record<string, string> = {
+  chave_nfe: 'chNFe',
+  numero_nf: 'nNF',
+  serie: 'serie',
+  data_emissao: 'dhEmi',
+  uf_emit: 'emit.UF',
+  uf_dest: 'dest.UF',
+  cnpj_emit: 'emit.CNPJ',
+  cpf_emit: 'emit.CPF',
+  razao_emit: 'emit.xNome',
+  cnpj_dest: 'dest.CNPJ',
+  cpf_dest: 'dest.CPF',
+  razao_dest: 'dest.xNome',
+  c_stat: 'cStat',
+  n_item: 'det.nItem',
+  c_prod: 'cProd',
+  x_prod: 'xProd',
+  ncm: 'NCM',
+  cfop: 'CFOP',
+  cst_icms: 'ICMS.CST',
+  v_prod: 'vProd',
+  v_bc_icms: 'ICMS.vBC',
+  p_icms: 'ICMS.pICMS',
+  v_icms: 'ICMS.vICMS',
+  v_prod_cabecalho: 'ICMSTot.vProd',
+  v_nf_cabecalho: 'ICMSTot.vNF',
+};
+
+export function officialColumnName(column: string): string {
+  const official = OFFICIAL_COLUMN_NAMES[column];
+  if (official) return official;
+  // Campo do registro pai no SPED: "c100_NUM_DOC" -> "C100.NUM_DOC"
+  const parent = /^([0-9a-z]\d{3})_([A-Z0-9_]+)$/.exec(column);
+  if (parent) return `${parent[1].toUpperCase()}.${parent[2]}`;
+  return column.toUpperCase();
+}
+
 export function columnTitle(column: string, mode: UiMode): string {
-  if (mode === 'especialista') return column;
+  if (mode === 'especialista') return officialColumnName(column);
   return COLUMN_TITLES[column] ?? column;
 }
 
