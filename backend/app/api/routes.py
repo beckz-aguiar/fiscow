@@ -6,7 +6,7 @@ import re
 import shutil
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
@@ -51,6 +51,12 @@ from app.engine.datalake import (
     save_shared_query,
 )
 from app.engine.executor import build_default_example_graph, execute_graph
+from app.engine.lineage import (
+    ExclusionReason,
+    LineageResponse,
+    exclusion_reasons,
+    trace_record,
+)
 from app.engine.privacy import mask_personal_columns
 from app.engine.retention import delete_run_data
 from app.engine.store import DuckDBAuditStore
@@ -274,6 +280,43 @@ def delete_run(run_id: str) -> dict[str, int]:
             status_code=409,
             detail="Não foi possível apagar os dados agora. Feche outras janelas e tente de novo.",
         ) from exc
+
+
+@router.get("/runs/{run_id}/lineage", response_model=LineageResponse)
+def get_lineage(
+    run_id: str,
+    chave_nfe: str | None = Query(default=None, max_length=60),
+    n_item: int | None = Query(default=None, ge=0),
+    arquivo: str | None = Query(default=None, max_length=260),
+    linha: int | None = Query(default=None, ge=1),
+) -> LineageResponse:
+    """"De onde veio?": o caminho de um registro pelas caixas do fluxo (Spec 0003, H4)."""
+    db_path = _get_run_db_path(run_id)
+    key: dict[str, Any]
+    if chave_nfe is not None and n_item is not None:
+        key = {"chave_nfe": chave_nfe, "n_item": n_item}
+    elif arquivo is not None and linha is not None:
+        key = {"arquivo": arquivo, "linha": linha}
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Informe chave_nfe + n_item (NF-e) ou arquivo + linha (SPED).",
+        )
+    try:
+        with DuckDBAuditStore(db_path) as store:
+            return trace_record(store, run_id, key)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/runs/{run_id}/nodes/{node_id}/exclusion-reasons", response_model=list[ExclusionReason]
+)
+def get_exclusion_reasons(run_id: str, node_id: str) -> list[ExclusionReason]:
+    """Excluídos agrupados por motivo, para o funil de aprovação (Spec 0003, H5)."""
+    db_path = _get_run_db_path(run_id)
+    with DuckDBAuditStore(db_path) as store:
+        return exclusion_reasons(store, node_id)
 
 
 @router.get("/flows/default", response_model=GraphDefinition)
