@@ -3,11 +3,24 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+
+def _iso_date(value: str, rule_id: str, campo: str) -> date:
+    """Data de vigência no formato AAAA-MM-DD (a comparação com o documento depende disso)."""
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(
+            f"Regra '{rule_id}': {campo} deve ser uma data no formato AAAA-MM-DD "
+            f"(recebido: '{value}')."
+        ) from exc
+
 
 OperatorType = Literal[
     "eq",
@@ -206,6 +219,9 @@ class LegalRule(BaseModel):
     campo_base: str | None = None
     campo_valor: str | None = None
     campo_aliquota: str | None = None
+    #: De onde a regra foi tirada (publicação oficial, URL ou manual). Obrigatória nos pacotes
+    #: que acompanham o Fiscow (Constituição Art. V §1); pacotes do usuário podem omitir.
+    fonte: str | None = None
 
     @model_validator(mode="after")
     def _check_rate(self) -> LegalRule:
@@ -213,6 +229,14 @@ class LegalRule(BaseModel):
             raise ValueError(
                 f"Regra '{self.rule_id}': informe a alíquota esperada ou o campo de alíquota."
             )
+        inicio = _iso_date(self.vigencia_inicio, self.rule_id, "vigencia_inicio")
+        if self.vigencia_fim:
+            fim = _iso_date(self.vigencia_fim, self.rule_id, "vigencia_fim")
+            if fim < inicio:
+                raise ValueError(
+                    f"Regra '{self.rule_id}': o fim da vigência ({self.vigencia_fim}) é anterior "
+                    f"ao início ({self.vigencia_inicio})."
+                )
         return self
 
 

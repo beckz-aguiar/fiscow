@@ -47,6 +47,28 @@ describe('narrativas determinísticas (Spec 0003, H3)', () => {
     expect(text).toMatch(/R\$\s?12,50/);
   });
 
+  it('separa os itens sem dados e fora da vigência dos conferidos (Spec 0015)', () => {
+    const text = nodeNarrative(
+      summary({
+        node_type: 'legal_rule_apply',
+        input_count: 6,
+        approved_count: 4,
+        excluded_count: 2,
+        metrics: {
+          itens_conformes: 3,
+          itens_divergentes: 0,
+          itens_dados_insuficientes: 1,
+          itens_fora_vigencia: 2,
+          total_diferenca: 0,
+          tributo: 'PIS',
+        },
+      }),
+    );
+    expect(text).toContain('Conferi 3 itens');
+    expect(text).toContain('1 item ficou sem conferir por falta de dados');
+    expect(text).toContain('2 itens estão fora da vigência');
+  });
+
   it('não narra sem execução', () => {
     expect(nodeNarrative(undefined)).toBeNull();
   });

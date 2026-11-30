@@ -94,7 +94,18 @@ def _resolve_logo_data_uri(theme: BrandTheme, prefer_compact: bool = False) -> s
     return _file_to_data_uri(asset_path)
 
 
+#: Rótulos da situação fiscal (Spec 0015: dado ausente aparece como tal, nunca como zero)
+SITUACAO_LABEL = {
+    "CONFORME": "Conforme",
+    "DIVERGENTE_A_MAIOR": "A maior",
+    "DIVERGENTE_A_MENOR": "A menor",
+    "DADOS_INSUFICIENTES": "Dados insuficientes",
+}
+
+
 def _fmt_brl(value: Any) -> str:
+    if value is None:
+        return "—"
     try:
         num = float(value)
     except (TypeError, ValueError):
@@ -104,11 +115,29 @@ def _fmt_brl(value: Any) -> str:
 
 
 def _fmt_pct(value: Any) -> str:
+    if value is None:
+        return "—"
     try:
         num = float(value)
     except (TypeError, ValueError):
         return "0,00%"
     return f"{num:.2f}%".replace(".", ",")
+
+
+def _nao_conferidos_md(metrics: dict[str, Any]) -> list[str]:
+    """Itens que a conferência não pôde testar (fora dos totais)."""
+    linhas = []
+    insuf = int(metrics.get("itens_dados_insuficientes", 0) or 0)
+    fora = int(metrics.get("itens_fora_vigencia", 0) or 0)
+    if insuf:
+        linhas.append(
+            f"- **Sem dados suficientes para conferir (fora dos totais):** {insuf} item(ns)"
+        )
+    if fora:
+        linhas.append(
+            f"- **Fora da vigência das regras (na Trilha de Exclusões):** {fora} item(ns)"
+        )
+    return linhas
 
 
 def _rate_text(rule: Any) -> str:
@@ -239,6 +268,7 @@ def compile_dossier(
                 f"- **Imposto destacado:** {_fmt_brl(rule_metrics.get('total_destacado', 0))}",
                 f"- **Imposto esperado pela regra:** {_fmt_brl(rule_metrics.get('total_esperado', 0))}",
                 f"- **Diferença Líquida:** {_fmt_brl(rule_metrics.get('total_diferenca', 0))}",
+                *_nao_conferidos_md(rule_metrics),
                 "",
                 "| NF / Item | UF | CFOP | Base ICMS | Alíq. NF | Alíq. Regra | ICMS NF | ICMS Regra | Diferença | Situação |",
                 "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
@@ -251,7 +281,7 @@ def compile_dossier(
                 f"{_fmt_brl(row.get('base_calculo'))} | {_fmt_pct(row.get('aliquota_aplicada'))} | "
                 f"{_fmt_pct(row.get('aliquota_esperada'))} | {_fmt_brl(row.get('valor_destacado'))} | "
                 f"{_fmt_brl(row.get('valor_esperado'))} | {_fmt_brl(row.get('diferenca'))} | "
-                f"{row.get('situacao_fiscal')} |"
+                f"{SITUACAO_LABEL.get(str(row.get('situacao_fiscal')), row.get('situacao_fiscal'))} |"
             )
         md_lines.append("")
 
@@ -387,13 +417,10 @@ def compile_dossier(
         calc_rows_html = []
         for row in calculation_rows:
             situacao = str(row.get("situacao_fiscal", ""))
-            is_ok = situacao == "CONFORME"
-            situacao_lbl = (
-                "Conforme"
-                if is_ok
-                else ("A maior" if situacao == "DIVERGENTE_A_MAIOR" else "A menor")
+            situacao_lbl = SITUACAO_LABEL.get(situacao, situacao)
+            pill_cls = {"CONFORME": "pill-ok", "DADOS_INSUFICIENTES": ""}.get(
+                situacao, "pill-warn"
             )
-            pill_cls = "pill-ok" if is_ok else "pill-warn"
             calc_rows_html.append(
                 "<tr>"
                 f"<td class='nowrap'>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"

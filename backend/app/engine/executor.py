@@ -7,7 +7,6 @@ import time
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -22,13 +21,13 @@ from app.domain.models import (
     FilterCondition,
     GraphDefinition,
     LegalCitation,
-    LegalRule,
-    LegalRulePack,
     NodeDefinition,
     NodeExecutionSummary,
     NodePosition,
     RunFlowResponse,
 )
+from app.engine.conditions import build_condition_expr as _build_condition_expr
+from app.engine.conferencia import apply_rule_pack
 from app.engine.dag import GraphValidationError, topological_sort_graph
 from app.engine.datalake import publish_dataframe_to_lake, validate_readonly_sql
 from app.engine.route import build_route
@@ -36,63 +35,11 @@ from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.sql_sandbox import query_to_polars
 from app.engine.store import DuckDBAuditStore
 from app.engine.tools.preparo import aggregation_exprs
-from app.engine.tools.registry import apply_tool, coerce_filter_value, validate_tool
+from app.engine.tools.registry import apply_tool, validate_tool
 from app.parsers.nfe_xml import parse_nfe_directory
 from app.parsers.sqlite_source import read_sqlite_table
 from app.reporting.dossier import compile_dossier
 from app.rules.loader import load_rule_pack
-
-
-def _build_condition_expr(
-    condition: FilterCondition,
-    available_columns: list[str],
-    schema: pl.Schema | None = None,
-) -> pl.Expr:
-    """Compila uma FilterCondition declarativa para expressão Polars (sem SQL/eval arbitrário).
-
-    Com ``schema`` (Filtro, Spec 0009), o valor digitado é convertido para o tipo da coluna.
-    """
-    col_name = condition.campo
-    if col_name not in available_columns:
-        raise GraphValidationError(
-            f"Campo '{col_name}' referenciado no filtro não existe nos dados de entrada."
-        )
-
-    col = pl.col(col_name)
-    op = condition.operador
-    val = condition.valor
-    if schema is not None and op not in {"contains", "is_null", "not_null"}:
-        try:
-            val = coerce_filter_value(val, schema[col_name])
-        except ValueError as exc:
-            raise GraphValidationError(f"Filtro, coluna '{col_name}': {exc}") from exc
-
-    if op == "eq":
-        return col.eq(val)
-    if op == "neq":
-        return col.ne(val)
-    if op == "in":
-        values = val if isinstance(val, list) else [val]
-        return col.is_in(values)
-    if op == "not_in":
-        values = val if isinstance(val, list) else [val]
-        return ~col.is_in(values)
-    if op == "gt":
-        return col.gt(val)
-    if op == "gte":
-        return col.ge(val)
-    if op == "lt":
-        return col.lt(val)
-    if op == "lte":
-        return col.le(val)
-    if op == "is_null":
-        return col.is_null()
-    if op == "not_null":
-        return col.is_not_null()
-    if op == "contains":
-        return col.cast(pl.Utf8).str.contains(str(val), literal=True)
-
-    raise GraphValidationError(f"Operador de filtro não suportado: '{op}'.")
 
 
 def _default_exclusion_reason(condition: FilterCondition) -> str:
@@ -327,156 +274,20 @@ def _execute_audit_filter(
     )
 
 
-def _to_money(expr: pl.Expr) -> pl.Expr:
-    return expr.cast(pl.Decimal(precision=18, scale=2), strict=False).fill_null(Decimal("0"))
-
-
-_RULE_OUTPUT_SCHEMA: dict[str, pl.DataType] = {
-    "regra_id": pl.String(),
-    "regra_titulo": pl.String(),
-    "dispositivo_legal": pl.String(),
-    "tributo": pl.String(),
-    "base_calculo": pl.Decimal(precision=18, scale=2),
-    "aliquota_aplicada": pl.Float64(),
-    "aliquota_esperada": pl.Float64(),
-    "valor_destacado": pl.Decimal(precision=18, scale=2),
-    "valor_esperado": pl.Decimal(precision=18, scale=2),
-    "diferenca": pl.Decimal(precision=18, scale=2),
-    "situacao_fiscal": pl.String(),
-}
-
-
-def _rule_frame(matched: pl.DataFrame, rule: LegalRule, pack: LegalRulePack) -> pl.DataFrame:
-    """Calcula, em Decimal exato, o valor esperado de uma regra sobre as linhas que ela pegou."""
-    campo_base = rule.campo_base or pack.campo_base
-    campo_valor = rule.campo_valor or pack.campo_valor
-    campo_aliq = rule.campo_aliquota or pack.campo_aliquota
-    for col in (campo_base, campo_valor):
-        if col not in matched.columns:
-            raise GraphValidationError(
-                f"A regra '{rule.rule_id}' usa a coluna '{col}', que não existe nos dados "
-                "de entrada. "
-                "Confira se o pacote de conferência combina com a origem (NF-e ou SPED)."
-            )
-    if rule.aliquota_do_campo:
-        if rule.aliquota_do_campo not in matched.columns:
-            raise GraphValidationError(
-                f"A regra '{rule.rule_id}' usa a alíquota da coluna '{rule.aliquota_do_campo}', "
-                "que não existe nos dados de entrada."
-            )
-        aliq_expr = pl.col(rule.aliquota_do_campo).cast(pl.Float64, strict=False).fill_null(0.0)
-    else:
-        aliq_expr = pl.lit(float(rule.aliquota_esperada or 0.0))
-    base = _to_money(pl.col(campo_base))
-    # Fração da alíquota com 8 casas: base × fração arredondada em centavos (Constituição Art. I §5)
-    fracao = (aliq_expr / 100.0).round(8).cast(pl.Decimal(precision=12, scale=8))
-    esperado = (base * fracao).round(2).cast(pl.Decimal(precision=18, scale=2))
-    destacado = _to_money(pl.col(campo_valor))
-    diferenca = (destacado - esperado).cast(pl.Decimal(precision=18, scale=2))
-    tolerancia = pl.lit(
-        Decimal(str(rule.tolerancia_valor)), dtype=pl.Decimal(precision=18, scale=2)
-    )
-    aplicada = (
-        pl.col(campo_aliq).cast(pl.Float64, strict=False)
-        if campo_aliq and campo_aliq in matched.columns
-        else pl.lit(None, dtype=pl.Float64)
-    )
-    return matched.with_columns(
-        pl.lit(rule.rule_id).alias("regra_id"),
-        pl.lit(rule.titulo).alias("regra_titulo"),
-        pl.lit(rule.dispositivo_legal).alias("dispositivo_legal"),
-        pl.lit(rule.tributo or pack.tributo).alias("tributo"),
-        base.alias("base_calculo"),
-        aplicada.alias("aliquota_aplicada"),
-        aliq_expr.cast(pl.Float64).alias("aliquota_esperada"),
-        destacado.alias("valor_destacado"),
-        esperado.alias("valor_esperado"),
-        diferenca.alias("diferenca"),
-    ).with_columns(
-        pl.when(pl.col("diferenca").abs() <= tolerancia)
-        .then(pl.lit("CONFORME"))
-        .when(pl.col("diferenca") > 0)
-        .then(pl.lit("DIVERGENTE_A_MAIOR"))
-        .otherwise(pl.lit("DIVERGENTE_A_MENOR"))
-        .alias("situacao_fiscal")
-    )
-
-
 def _execute_legal_rule_apply(
     node: NodeDefinition,
     parent_ids: list[str],
     store: DuckDBAuditStore,
 ) -> NodeExecutionSummary:
-    """Caixa "Conferir impostos": aplica um pacote editável de conferências (Spec 0004, H3).
+    """Caixa "Conferir impostos": aplica um pacote editável de conferências (Specs 0004 e 0015).
 
-    Regras são avaliadas na ordem do pacote; cada linha é conferida pela primeira regra cujas
-    condições ela atende. Linhas sem regra aplicável vão para a Trilha de Exclusões.
+    A lógica fica em ``app.engine.conferencia`` (dado ausente não vira zero; vigência aplicada).
     """
     start = time.perf_counter()
     input_df = _read_parent_dataframe(node, parent_ids, store)
-    pack_ref = str(node.config.get("rule_pack", "exemplo_revisao_icms"))
-    pack = load_rule_pack(pack_ref)
-    excluded_schema: dict[str, pl.DataType] = {
-        **dict(zip(input_df.columns, input_df.dtypes, strict=False)),
-        "motivo_exclusao": pl.String(),
-        "regra_id": pl.String(),
-    }
-    sort_cols = [c for c in ("chave_nfe", "n_item", "arquivo", "linha") if c in input_df.columns]
-
-    remaining_df = input_df.with_row_index("_row_idx")
-    frames: list[pl.DataFrame] = []
-    applied_rules: list[LegalRule] = []
-    for rule in pack.regras:
-        if remaining_df.height == 0:
-            break
-        rule_expr: pl.Expr = pl.lit(True)
-        for cond in rule.condicoes:
-            rule_expr = rule_expr & _build_condition_expr(cond, remaining_df.columns).fill_null(
-                False
-            )
-        matched = remaining_df.filter(rule_expr)
-        if matched.height > 0:
-            applied_rules.append(rule)
-            frames.append(_rule_frame(matched, rule, pack))
-            remaining_df = remaining_df.filter(~rule_expr)
-
-    if frames:
-        approved_df = pl.concat(frames, how="vertical_relaxed").sort("_row_idx").drop("_row_idx")
-        if sort_cols:
-            approved_df = approved_df.sort(sort_cols)
-    else:
-        approved_df = pl.DataFrame(
-            schema={
-                **dict(zip(input_df.columns, input_df.dtypes, strict=False)),
-                **_RULE_OUTPUT_SCHEMA,
-            }
-        )
-
-    if remaining_df.height > 0:
-        excluded_df = remaining_df.drop("_row_idx").with_columns(
-            pl.lit(f"Item não enquadrado em nenhuma regra vigente do pacote '{pack.nome}'").alias(
-                "motivo_exclusao"
-            ),
-            pl.lit("UNMATCHED_LEGAL_RULE").alias("regra_id"),
-        )
-        if sort_cols:
-            excluded_df = excluded_df.sort(sort_cols)
-    else:
-        excluded_df = pl.DataFrame(schema=excluded_schema)
-
-    store.save_node_tables(node.id, approved_df, excluded_df)
-
-    def _total(col: str) -> float:
-        return round(float(approved_df[col].sum()), 2) if approved_df.height else 0.0
-
-    conformes = (
-        int(approved_df.filter(pl.col("situacao_fiscal") == "CONFORME").height)
-        if approved_df.height
-        else 0
-    )
-    tributos = (
-        sorted(set(approved_df["tributo"].to_list())) if approved_df.height else [pack.tributo]
-    )
+    pack = load_rule_pack(str(node.config.get("rule_pack", "exemplo_revisao_icms")))
+    result = apply_rule_pack(input_df, pack)
+    store.save_node_tables(node.id, result.approved, result.excluded)
     return NodeExecutionSummary(
         node_id=node.id,
         node_type=node.type,
@@ -484,23 +295,11 @@ def _execute_legal_rule_apply(
         descricao_simples=node.descricao_simples,
         base_legal=node.base_legal,
         input_count=input_df.height,
-        approved_count=approved_df.height,
-        excluded_count=excluded_df.height,
+        approved_count=result.approved.height,
+        excluded_count=result.excluded.height,
         duration_ms=round((time.perf_counter() - start) * 1000, 2),
-        metrics={
-            "pack_id": pack.pack_id,
-            "pack_nome": pack.nome,
-            "pack_versao": pack.versao,
-            "pack_origem": pack.origem,
-            "tributo": ", ".join(tributos),
-            "total_base": _total("base_calculo"),
-            "total_destacado": _total("valor_destacado"),
-            "total_esperado": _total("valor_esperado"),
-            "total_diferenca": _total("diferenca"),
-            "itens_conformes": conformes,
-            "itens_divergentes": approved_df.height - conformes,
-        },
-        applied_rules=applied_rules or pack.regras,
+        metrics=result.metrics,
+        applied_rules=result.applied_rules or pack.regras,
     )
 
 

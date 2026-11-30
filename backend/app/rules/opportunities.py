@@ -148,9 +148,11 @@ def evaluate_fiscal_opportunities(
 
 
 def _format_cnpj(raw: str) -> str:
-    digits = "".join(ch for ch in raw if ch.isdigit())
-    if len(digits) == 14:
-        return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}/{digits[8:12]}-{digits[12:]}"
+    """Formata CNPJ numérico ou alfanumérico (IN RFB nº 2.229/2024): 12 posições de letras ou
+    números e 2 dígitos verificadores numéricos. Fora desse padrão, devolve o texto original."""
+    chars = "".join(ch for ch in raw.upper() if ch.isascii() and ch.isalnum())
+    if len(chars) == 14 and chars[12:].isdigit():
+        return f"{chars[:2]}.{chars[2:5]}.{chars[5:8]}/{chars[8:12]}-{chars[12:]}"
     return raw
 
 

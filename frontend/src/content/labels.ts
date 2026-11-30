@@ -272,4 +272,5 @@ export const SITUACAO_TEXT: Record<string, string> = {
   CONFORME: 'Conforme',
   DIVERGENTE_A_MAIOR: 'Imposto a mais',
   DIVERGENTE_A_MENOR: 'Imposto a menos',
+  DADOS_INSUFICIENTES: 'Dados insuficientes',
 };

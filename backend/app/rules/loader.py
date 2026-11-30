@@ -47,10 +47,22 @@ def _resolve_pack_file(pack_id_or_path: str, base_dir: Path | None = None) -> Pa
     return resolved
 
 
+def _require_fonte(pack: LegalRulePack, path: Path) -> LegalRulePack:
+    """Pacotes que acompanham o Fiscow precisam citar a fonte de cada regra (Constituição V §1)."""
+    sem_fonte = [r.rule_id for r in pack.regras if not (r.fonte or "").strip()]
+    if sem_fonte:
+        raise ValueError(
+            f"Pacote '{path.name}': regra(s) sem fonte: {', '.join(sem_fonte)}. "
+            "Toda regra distribuída com o Fiscow precisa de dispositivo legal, vigência e fonte."
+        )
+    return pack
+
+
 def _read_pack(path: Path, origem: str) -> LegalRulePack:
     with path.open("r", encoding="utf-8") as fh:
         raw_data = yaml.safe_load(fh)
-    return LegalRulePack.model_validate(raw_data).model_copy(update={"origem": origem})
+    pack = LegalRulePack.model_validate(raw_data).model_copy(update={"origem": origem})
+    return _require_fonte(pack, path) if origem == "padrao" else pack
 
 
 def _user_file(pack_id: str) -> Path | None:
@@ -78,7 +90,7 @@ def _bundled_packs(root: Path) -> dict[str, LegalRulePack]:
             raw_data = yaml.safe_load(fh)
         if not isinstance(raw_data, dict) or "regras" not in raw_data:
             continue
-        pack = LegalRulePack.model_validate(raw_data)
+        pack = _require_fonte(LegalRulePack.model_validate(raw_data), path)
         packs[pack.pack_id] = pack
     return packs
 

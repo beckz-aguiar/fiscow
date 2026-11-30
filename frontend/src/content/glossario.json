@@ -194,12 +194,20 @@
     {
       "id": "situacao_fiscal",
       "termo": "Situação fiscal",
-      "simples": "Resultado da conferência do item: CONFORME (dentro da tolerância), DIVERGENTE A MAIOR (imposto a mais) ou DIVERGENTE A MENOR (imposto a menos).",
-      "exemplo": "Diferença de R$ 0,01 com tolerância de R$ 0,02 = CONFORME.",
+      "simples": "Resultado da conferência: CONFORME (dentro da tolerância), DIVERGENTE A MAIOR ou A MENOR (imposto a mais ou a menos) ou DADOS INSUFICIENTES (falta base, alíquota ou valor; o vazio não vira zero).",
+      "exemplo": "Diferença de R$ 0,01 com tolerância de R$ 0,02 = CONFORME. Item sem a base de cálculo = DADOS INSUFICIENTES.",
       "fonte": null,
       "colunas": [
         "situacao_fiscal"
       ]
+    },
+    {
+      "id": "vigencia",
+      "termo": "Vigência da regra",
+      "simples": "Período em que a regra vale. A conferência compara com a data de emissão do documento: item emitido fora da vigência não é conferido pela regra e vai para os Excluídos com o motivo.",
+      "exemplo": "As regras de PIS e COFINS valem até 31/12/2026; em 2027 essas contribuições dão lugar à CBS (EC 132/2023).",
+      "fonte": null,
+      "colunas": []
     },
     {
       "id": "valor_produto",

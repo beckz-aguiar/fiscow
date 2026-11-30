@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.2.3 · **Aplica-se a:** Fiscow 0.2.3 para Windows
+**Versão do guia:** 0.2.4 · **Aplica-se a:** Fiscow 0.2.4 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.2.3-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.2.3-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.2.4-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.2.4-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.2.3-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.2.4-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.2.3-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.2.4-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.2.3-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.2.4-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -209,8 +209,19 @@ qualquer pessoa pode refazer a análise e chegar aos mesmos números. Valores em
 com precisão exata de centavos.
 
 ### Base legal
-As regras fiscais do Fiscow citam o **dispositivo legal** (lei, decreto ou artigo) e o período de
-**vigência**. Você sempre sabe em que norma cada conferência se baseia.
+As regras fiscais do Fiscow citam o **dispositivo legal** (lei, decreto ou artigo), o período de
+**vigência** e a **fonte** onde o texto pode ser conferido (Planalto, Senado, Secretaria da Fazenda
+ou Portal SPED). Você sempre sabe em que norma cada conferência se baseia.
+
+A vigência é aplicada de verdade: cada nota é conferida pela regra que valia **na data de emissão**
+(no SPED, a data do documento). Por exemplo, as regras de PIS e COFINS valem até 31/12/2026, porque
+em 2027 essas contribuições dão lugar à CBS. Uma nota de 2027 não é conferida por elas e vai para os
+**Excluídos** com o motivo.
+
+### Dado ausente não vira zero
+Se uma nota não informa a base de cálculo, a alíquota ou o valor do imposto (por exemplo, um item
+isento), o Fiscow **não** supõe que o valor seja zero. O item aparece com o resultado **Dados
+insuficientes**, fica fora dos totais da conferência e, no Dossiê, o campo vazio aparece como "—".
 
 ---
 
@@ -413,6 +424,18 @@ O texto final diz o que a diferença pode significar (crédito a recuperar, impo
 benefício fiscal não previsto na regra). Ele é um **ponto de atenção para investigar com seu
 contador**, e não uma conclusão. A mesma explicação vale para PIS e COFINS.
 
+Cada item conferido recebe um destes resultados:
+
+| Resultado | O que significa |
+|---|---|
+| **Conforme** | A diferença está dentro da tolerância da regra. |
+| **Imposto a mais** / **Imposto a menos** | A nota destacou mais ou menos imposto do que a regra indica. |
+| **Dados insuficientes** | Falta base, alíquota ou valor na nota; não deu para conferir. O painel diz qual campo faltou. |
+
+Itens emitidos **fora da vigência** das regras e itens que não se enquadram em nenhuma regra vão para
+os **Excluídos**, cada um com o seu motivo. A frase da etapa e o Dossiê mostram quantos itens foram
+conferidos e quantos ficaram de fora, separadamente.
+
 ### Recursos da tabela
 
 | Ação | Como fazer |
@@ -428,6 +451,12 @@ contador**, e não uma conclusão. A mesma explicação vale para PIS e COFINS.
 | Entender uma linha | Clique na linha (abre o painel **Entender esta linha**) |
 | Copiar um valor | Duplo clique na célula |
 | Copiar a linha inteira | Clique na linha e use **Ctrl+C** |
+| Ver mais linhas | Em etapas grandes, clique em **Carregar mais** na faixa amarela acima do rodapé |
+
+> 📏 A tabela carrega **500 linhas por vez**. Quando a etapa tem mais do que isso, uma faixa avisa
+> quantas linhas estão carregadas: a busca, os filtros e a ordenação da tabela valem **só para as
+> linhas carregadas**. Para filtrar todas, use a ferramenta **Filtro** no fluxo ou exporte a planilha
+> CSV.
 
 ---
 
@@ -577,7 +606,8 @@ suas mudanças daquele SPED.
 ### Editando alíquotas e conferências
 
 Em **Alíquotas e conferências**, escolha um pacote (por exemplo, "PIS no Lucro Real") e ajuste a
-alíquota, a condição em que ela vale, a base legal, o início da vigência e a tolerância. Use
+alíquota, a condição em que ela vale, a base legal, a **fonte**, a vigência (**desde** e **até**;
+deixe "até" vazio se a regra continua valendo) e a tolerância. Use
 **Duplicar a última regra** para criar outra e **Salvar** para gravar. **Restaurar** volta ao padrão
 do Fiscow.
 
@@ -588,8 +618,10 @@ do Fiscow.
 > 🔒 Suas edições ficam guardadas **à parte**, na pasta de dados do Fiscow no seu computador. Os
 > arquivos originais do Fiscow não são alterados, então sempre é possível restaurar o padrão.
 
-> ⚖️ Toda regra continua com **dispositivo legal** e **vigência**. Ao mudar uma alíquota, atualize
-> também a base legal para o Dossiê citar a norma certa.
+> ⚖️ Toda regra continua com **dispositivo legal**, **vigência** e **fonte**. Ao mudar uma alíquota,
+> atualize também a base legal e a fonte para o Dossiê citar a norma certa. Quando a lei muda, prefira
+> encerrar a regra antiga (campo **até**) e criar uma nova a partir da data da mudança: assim notas
+> antigas continuam conferidas pela regra da época.
 
 ### Versões e atualização dos guias
 
@@ -791,6 +823,9 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 | "Esta consulta tenta acessar arquivos..." | Consultas SQL só podem ler as tabelas da análise (`input`) e do Data Lake. Use apenas `SELECT` ou `WITH`. |
 | "A consulta excedeu o tempo limite" | A consulta passou de 30 segundos. Filtre ou resuma os dados antes. |
 | O Explorador SPED diz "Selecione um arquivo .txt" | O SPED Fiscal é um arquivo `.txt`. Arquivos `.zip` precisam ser extraídos antes. |
+| Itens com o resultado "Dados insuficientes" | A nota não informa base, alíquota ou valor do imposto (comum em itens isentos ou com CST sem tributação). Abra **Entender esta linha** para ver o campo que faltou. |
+| Itens nos Excluídos com "Fora da vigência" | A nota foi emitida fora do período da regra (ex.: PIS/COFINS em 2027). Confira a data de emissão ou ajuste a vigência em **Guias SPED → Alíquotas e conferências**. |
+| Uma célula do CSV começa com um apóstrofo (') | É proposital: textos que começam com `=`, `+`, `-` ou `@` recebem o apóstrofo para o Excel não executá-los como fórmula. |
 | O antivírus bloqueou o Fiscow | Confira o hash no `SHA256SUMS.txt` e adicione uma exceção, se a política da sua empresa permitir. |
 
 Encontrou um erro? Abra uma *issue* na página do projeto no GitHub descrevendo o passo a passo,
@@ -842,6 +877,8 @@ procura no glossário completo. Os principais:
 | **Ferramenta** | Cada etapa do fluxo: lê os dados da etapa anterior, faz uma única coisa e entrega o resultado para a próxima. Nas versões anteriores se chamava "caixa". |
 | **Fórmula** | Regra no estilo das planilhas que cria uma coluna a partir de outras, como `SE([v_prod] > 1000; "Alto"; "Normal")`. |
 | **Valor ausente (nulo)** | Célula sem valor nenhum: diferente de zero e de texto vazio. |
+| **Situação fiscal** | O resultado da conferência de cada item: Conforme, Imposto a mais, Imposto a menos ou Dados insuficientes (faltou base, alíquota ou valor). |
+| **Vigência da regra** | O período em que a regra vale. A conferência usa a data de emissão da nota; fora desse período, o item vai para os Excluídos com o motivo. |
 | **Ranking** | A posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. |
 | **Limpeza de dados** | Tratamentos escolhidos por você para padronizar os dados; linhas removidas vão para Excluídos com o motivo. |
 | **Agregação** | Resumir muitas linhas em uma por grupo, com soma, contagem, média, mínimo ou máximo. |

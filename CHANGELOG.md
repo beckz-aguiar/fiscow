@@ -6,6 +6,41 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.2.4] - 2026-11-30
+
+Veja as [notas da release](docs/releases/v0.2.4.md), a [Spec 0015](specs/changes/0015-conferencia-honesta/spec.md) e o
+[backlog](specs/backlog.md).
+
+### Corrigido
+- **Dado ausente não vira mais zero na conferência de impostos.** Item sem base de cálculo, alíquota
+  ou valor recebe a situação nova **Dados insuficientes**, fica sem valor esperado e sem diferença e
+  não entra nos totais. Antes, podia aparecer como "Conforme" ou "Divergente". A leitura da NF-e
+  também deixa vazios `vBC`, `pICMS` e `vICMS` ausentes (ex.: itens isentos), e o Dossiê mostra "—"
+  em vez de R$ 0,00.
+- **A vigência das regras passa a ser aplicada** pela data do documento (NF-e: data de emissão;
+  SPED: `DT_DOC` do registro pai). Item emitido fora da vigência vai para os Excluídos com o motivo
+  (`FORA_DA_VIGENCIA`), ou é conferido pela próxima regra vigente do pacote.
+- **Vigências revisadas:** PIS não cumulativo desde 01/12/2002, COFINS cumulativa desde 01/02/1999,
+  PIS cumulativo desde 01/03/1996 (a confirmar), 12% interestadual desde 01/06/1989 e 7% desde
+  01/01/1990. PIS e COFINS valem até 31/12/2026 (substituídos pela CBS em 2027, EC 132/2023).
+- **CSV exportado protegido contra injeção de fórmulas:** texto que começa com `=`, `+`, `-` ou `@`
+  recebe um apóstrofo e o Excel não o executa.
+- **CNPJ alfanumérico** (IN RFB nº 2.229/2024) mantém as letras na formatação do perfil da empresa.
+
+### Alterado
+- Todas as regras distribuídas citam a **fonte** (Planalto, Senado, Fazenda-SP ou Portal SPED), e o
+  Fiscow recusa um pacote distribuído sem fonte. O editor de alíquotas ganhou os campos **até**
+  (fim da vigência) e **Fonte**. Datas de vigência precisam estar no formato AAAA-MM-DD.
+- O funil, os cartões do Dossiê e "Entender esta linha" separam os itens conferidos dos que ficaram
+  sem dados ou fora da vigência.
+- A tabela avisa quando mostra só parte das linhas (busca, filtros e ordenação valem para as linhas
+  carregadas) e ganhou o botão **Carregar mais**.
+- A conferência saiu do executor para um módulo próprio (`engine/conferencia.py`).
+- `SECURITY.md`: versão suportada 0.2.x e lista dos controles.
+- Verbetes no glossário: "Situação fiscal" (atualizado) e "Vigência da regra" (novo).
+- `PRODUCT_SPECIFICATION.md` (visão de produto) e `specs/backlog.md` (backlog, roadmap e estado
+  atual) entram no repositório.
+
 ## [0.2.3] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.3.md).
