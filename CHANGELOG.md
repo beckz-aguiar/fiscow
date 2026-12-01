@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.0] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.0.md) e a
+[Spec 0017](specs/changes/0017-raio-x-do-imposto/spec.md).
+
 ### Raio-X do imposto, Entrega 3: correção e acabamento
 - **Comparar:** em cada tributo conferido, a faixa mostra a parte comum, o que falta (tracejado) e
   o que sobra (destacado); a situação mostra "na nota → pela regra" e o total das notas não muda.

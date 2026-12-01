@@ -1,6 +1,6 @@
 # Spec 0017 — Raio-X do imposto: o caminho do dinheiro em Sankey
 
-- **Status:** Implementada (0.3, não lançada); CS-001 (teste com usuários) pendente · **Data:** 2026-11-30
+- **Status:** Implementada (v0.3.0); CS-001 (teste com usuários) pendente · **Data:** 2026-11-30
 - **Origem:** conversa com o usuário em 2026-11-30: "simplificar a visualização do processo de forma
   didática, algo disruptivo", com o Sankey como visão principal ao lado do canvas.
 - **Proposta:** [proposal.md](proposal.md)
