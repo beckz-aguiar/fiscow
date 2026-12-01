@@ -45,7 +45,8 @@ import { PrivacyBadge } from './features/privacy/PrivacyBadge';
 import { SpedExplorerModal } from './features/sped/SpedExplorerModal';
 import type { TrailTemplate } from './content/templates';
 import { fiscowApi } from './services/api';
-import { useTheme } from './theme/ThemeProvider';
+import { FAMILIAS, useTheme } from './theme/ThemeProvider';
+import { useFecharAoClicarFora } from './hooks/useFecharAoClicarFora';
 import type {
   CompanyProfile,
   DossierResult,
@@ -239,7 +240,7 @@ function signalDesktopReady(): void {
 }
 
 export const App: React.FC = () => {
-  const { theme, isDark, toggleColorMode } = useTheme();
+  const { theme, isDark, toggleColorMode, familia, setFamilia } = useTheme();
   const [graph, setGraph] = useState<GraphDefinition | null>(null);
   const [rulePacks, setRulePacks] = useState<LegalRulePack[]>([]);
   const [runId, setRunId] = useState<string | null>(null);
@@ -310,17 +311,8 @@ export const App: React.FC = () => {
   const flowFileInputRef = useRef<HTMLInputElement | null>(null);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Fecha o menu dropdown ao clicar fora
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    window.addEventListener('mousedown', handleClickOutside);
-    return () => window.removeEventListener('mousedown', handleClickOutside);
-  }, [menuOpen]);
+  // Fecha o menu ao clicar fora (inclusive no canvas) ou com Esc
+  useFecharAoClicarFora(menuOpen, menuContainerRef, () => setMenuOpen(false));
 
   const handleToggleCowGuide = useCallback((next?: boolean) => {
     setCowGuideEnabled((prev) => {
@@ -962,6 +954,32 @@ export const App: React.FC = () => {
 
                 <div className="my-1.5 border-t border-brand-border" />
                 <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+                  Aparência
+                </div>
+                <div role="radiogroup" aria-label="Paleta de cores" className="grid gap-1 px-3 pb-1.5 pt-0.5">
+                  {FAMILIAS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={familia === f.id}
+                      onClick={() => setFamilia(f.id)}
+                      className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-xs ${
+                        familia === f.id ? 'border-brand-primary font-semibold text-brand-text' : 'border-brand-border text-brand-muted hover:text-brand-text'
+                      }`}
+                    >
+                      <span aria-hidden className="flex overflow-hidden rounded">
+                        {(f.id === 'grafite-lima' ? ['#18181B', '#A3E635'] : ['#3A2214', '#4F7A1C']).map((c) => (
+                          <span key={c} className="h-3.5 w-3.5" style={{ background: c }} />
+                        ))}
+                      </span>
+                      {f.rotulo}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="my-1.5 border-t border-brand-border" />
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
                   Auditoria &amp; Dados
                 </div>
                 <button
@@ -1106,7 +1124,7 @@ export const App: React.FC = () => {
                   title={dica}
                   onClick={() => setVisao(id)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    visao === id ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'
+                    visao === id ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'
                   }`}
                 >
                   {rotulo}
@@ -1169,7 +1187,7 @@ export const App: React.FC = () => {
             type="button"
             onClick={() => void handleRunFlow()}
             disabled={running || !graph}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-background shadow-sm transition hover:opacity-95 disabled:opacity-45"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-on-primary shadow-sm transition hover:opacity-95 disabled:opacity-45"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             {running ? 'Executando...' : 'Executar fluxo'}
@@ -1179,7 +1197,7 @@ export const App: React.FC = () => {
             type="button"
             onClick={() => void handleOpenDossier()}
             disabled={!dossier}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/50 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-background disabled:opacity-35"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/50 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-35"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Dossiê</span>

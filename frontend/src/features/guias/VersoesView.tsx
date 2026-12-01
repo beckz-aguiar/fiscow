@@ -110,7 +110,7 @@ export const VersoesView: React.FC<VersoesViewProps> = ({ resumos, onChanged }) 
             type="button"
             onClick={() => void atualizar(pendentes)}
             disabled={!pendentes.length || emAndamento}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-40"
           >
             <CloudDownload className="h-3.5 w-3.5" aria-hidden />
             {pendentes.length ? `Atualizar ${pendentes.length} guia(s)` : 'Atualizar'}

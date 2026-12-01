@@ -598,7 +598,7 @@ def compile_dossier(
     css_tokens = f"""
     :root {{
       color-scheme: {color_scheme};
-      --brand-primary: {theme.brand.primary};
+      --brand-primary: {theme.brand.primaryText or theme.brand.primary};
       --brand-secondary: {theme.brand.secondary};
       --brand-accent: {theme.brand.accent};
       --brand-surface: {theme.brand.surface};

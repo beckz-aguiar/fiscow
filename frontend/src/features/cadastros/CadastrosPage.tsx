@@ -144,7 +144,7 @@ const Entrada: React.FC<{
             De vários meses e estabelecimentos, de uma vez. O Fiscow lê só os cadastros e nunca altera os arquivos.
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <button type="button" onClick={() => void escolherArquivos()} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
+            <button type="button" onClick={() => void escolherArquivos()} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-semibold text-brand-on-primary hover:opacity-90">
               <FileText className="h-3.5 w-3.5" aria-hidden /> Escolher arquivos
             </button>
             {desktop?.select_sped_folder ? (
@@ -539,7 +539,7 @@ const Mudancas: React.FC<{
             type="button"
             aria-pressed={natureza === id}
             onClick={() => setNatureza(id)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${natureza === id ? 'bg-brand-primary text-white' : 'border border-brand-border text-brand-secondary hover:border-brand-primary'}`}
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${natureza === id ? 'bg-brand-primary text-brand-on-primary' : 'border border-brand-border text-brand-secondary hover:border-brand-primary'}`}
           >
             {rotulo}
           </button>
@@ -930,7 +930,7 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setAdicionando((v) => !v)} aria-expanded={adicionando} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 font-semibold text-white hover:opacity-90">
+            <button type="button" onClick={() => setAdicionando((v) => !v)} aria-expanded={adicionando} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 font-semibold text-brand-on-primary hover:opacity-90">
               <Upload className="h-3.5 w-3.5" aria-hidden /> Adicionar arquivos
             </button>
             <button type="button" onClick={() => setMostrarArquivos(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary hover:border-brand-primary">

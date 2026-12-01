@@ -4,10 +4,10 @@
   "logoFullPath": "logo_grande.png",
   "logoCompactPath": "logo_pequeno.png",
   "logoAlt": "Logotipo Fiscow",
-  "activePreset": "modo-escuro",
+  "activePreset": "grafite-lima-escuro",
   "presets": {
     "modo-escuro": {
-      "label": "Modo Escuro",
+      "label": "Clássica · escuro",
       "description": "Grafite neutro orgânico confortável aos olhos, harmonizado com o verde folha do Fiscow.",
       "brand": {
         "primary": "#76B82A",
@@ -17,7 +17,8 @@
         "background": "#141513",
         "textPrimary": "#E2E5DF",
         "textMuted": "#949C90",
-        "border": "#2C302A"
+        "border": "#2C302A",
+        "onPrimary": "#141513"
       },
       "status": {
         "approved": "#4ADE80",
@@ -26,10 +27,12 @@
         "excludedBg": "#2C1618",
         "warning": "#FBBF24",
         "warningBg": "#2B2212"
-      }
+      },
+      "family": "classica",
+      "mode": "escuro"
     },
     "fiscow-padrao": {
-      "label": "Modo Claro",
+      "label": "Clássica · claro",
       "description": "Paleta clara orgânica derivada da identidade visual original do Fiscow.",
       "brand": {
         "primary": "#4F7A1C",
@@ -39,7 +42,8 @@
         "background": "#F7F4EC",
         "textPrimary": "#2C1A10",
         "textMuted": "#6B5749",
-        "border": "#E2D9C5"
+        "border": "#E2D9C5",
+        "onPrimary": "#F7F4EC"
       },
       "status": {
         "approved": "#157347",
@@ -48,6 +52,60 @@
         "excludedBg": "#FEECEB",
         "warning": "#9A5B00",
         "warningBg": "#FFF4DE"
+      },
+      "family": "classica",
+      "mode": "claro"
+    },
+    "grafite-lima-escuro": {
+      "label": "Grafite e lima · escuro",
+      "family": "grafite-lima",
+      "mode": "escuro",
+      "description": "Grafite neutro com a marca em lima: moderna, de alto contraste, com o verde de situação reservado para \"conforme\".",
+      "brand": {
+        "primary": "#A3E635",
+        "primaryText": "#A3E635",
+        "onPrimary": "#09090B",
+        "secondary": "#FAFAFA",
+        "accent": "#84CC16",
+        "surface": "#18181B",
+        "background": "#09090B",
+        "textPrimary": "#FAFAFA",
+        "textMuted": "#A1A1AA",
+        "border": "#27272A"
+      },
+      "status": {
+        "approved": "#4ADE80",
+        "approvedBg": "#12301F",
+        "excluded": "#F87171",
+        "excludedBg": "#3A1515",
+        "warning": "#FBBF24",
+        "warningBg": "#33250B"
+      }
+    },
+    "grafite-lima-claro": {
+      "label": "Grafite e lima · claro",
+      "family": "grafite-lima",
+      "mode": "claro",
+      "description": "Grafite claro com a marca em lima; textos na cor da marca usam um lima mais escuro para manter o contraste.",
+      "brand": {
+        "primary": "#84CC16",
+        "primaryText": "#4D7C0F",
+        "onPrimary": "#18181B",
+        "secondary": "#18181B",
+        "accent": "#65A30D",
+        "surface": "#FFFFFF",
+        "background": "#FAFAFA",
+        "textPrimary": "#18181B",
+        "textMuted": "#71717A",
+        "border": "#E4E4E7"
+      },
+      "status": {
+        "approved": "#166534",
+        "approvedBg": "#E7F6EC",
+        "excluded": "#B91C1C",
+        "excludedBg": "#FDEAEA",
+        "warning": "#B45309",
+        "warningBg": "#FDF1E0"
       }
     }
   }

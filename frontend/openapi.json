@@ -418,9 +418,29 @@
             "title": "Description",
             "type": "string"
           },
+          "family": {
+            "default": "",
+            "title": "Family",
+            "type": "string"
+          },
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "claro",
+                  "escuro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
           },
           "status": {
             "$ref": "#/components/schemas/StatusTokens"
@@ -503,10 +523,32 @@
             "title": "Border",
             "type": "string"
           },
+          "onPrimary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onprimary"
+          },
           "primary": {
             "default": "#4F7A1C",
             "title": "Primary",
             "type": "string"
+          },
+          "primaryText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primarytext"
           },
           "secondary": {
             "default": "#432818",

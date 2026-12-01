@@ -166,7 +166,7 @@ export const ToolConfigShell: React.FC<ShellProps> = ({ node, columns, localIssu
           type="button"
           onClick={() => void apply()}
           disabled={!dirty || applying}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-40"
         >
           {applying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           Aplicar
@@ -270,7 +270,7 @@ export const ColumnChips: React.FC<{
             aria-pressed={ativo}
             onClick={() => onChange(ativo ? value.filter((v) => v !== nome) : [...value, nome])}
             className={`rounded border px-1.5 py-0.5 font-mono text-[10.5px] transition ${
-              ativo ? 'border-brand-primary bg-brand-primary text-brand-background' : 'border-brand-border bg-brand-background text-brand-muted hover:text-brand-text'
+              ativo ? 'border-brand-primary bg-brand-primary text-brand-on-primary' : 'border-brand-border bg-brand-background text-brand-muted hover:text-brand-text'
             }`}
           >
             {nome}

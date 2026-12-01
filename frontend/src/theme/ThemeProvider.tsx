@@ -6,6 +6,22 @@ const MODE_STORAGE_KEY = 'fiscow.color_mode.v1';
 
 const brandConfig = rawBrandConfig as BrandConfigFile;
 
+/** Família de paleta (ex.: "classica", "grafite-lima") e modo claro/escuro de cada preset. */
+export interface FamiliaPaleta {
+  id: string;
+  rotulo: string;
+}
+
+export const FAMILIAS: FamiliaPaleta[] = [
+  { id: 'grafite-lima', rotulo: 'Grafite e lima' },
+  { id: 'classica', rotulo: 'Clássica (oliva)' },
+].filter((f) => Object.values(brandConfig.presets).some((p) => p.family === f.id));
+
+function presetDe(familia: string, modo: 'claro' | 'escuro'): string | null {
+  const achado = Object.entries(brandConfig.presets).find(([, p]) => p.family === familia && p.mode === modo);
+  return achado ? achado[0] : null;
+}
+
 function buildThemeForPreset(presetId: string): BrandTheme {
   const resolvedId = brandConfig.presets[presetId] ? presetId : brandConfig.activePreset;
   const preset = brandConfig.presets[resolvedId] ?? Object.values(brandConfig.presets)[0];
@@ -24,6 +40,10 @@ function buildThemeForPreset(presetId: string): BrandTheme {
 function applyThemeToCssVariables(theme: BrandTheme): void {
   const root = document.documentElement;
   root.style.setProperty('--brand-primary', theme.brand.primary);
+  // Cor da marca em textos e ícones (pode ser mais escura que a de preenchimento, por contraste)
+  root.style.setProperty('--brand-primary-text', theme.brand.primaryText || theme.brand.primary);
+  // Texto sobre botões cheios na cor da marca
+  root.style.setProperty('--brand-on-primary', theme.brand.onPrimary || theme.brand.background);
   root.style.setProperty('--brand-secondary', theme.brand.secondary);
   root.style.setProperty('--brand-accent', theme.brand.accent);
   root.style.setProperty('--brand-surface', theme.brand.surface);
@@ -45,7 +65,11 @@ function applyThemeToCssVariables(theme: BrandTheme): void {
 interface ThemeContextValue {
   theme: BrandTheme;
   isDark: boolean;
+  /** Família da paleta ativa (ex.: "grafite-lima"). */
+  familia: string;
   toggleColorMode: () => void;
+  /** Troca a paleta mantendo o modo (claro/escuro) atual. */
+  setFamilia: (familia: string) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -62,7 +86,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   const theme = useMemo(() => buildThemeForPreset(presetId), [presetId]);
-  const isDark = presetId === 'modo-escuro';
+  const preset = brandConfig.presets[theme.presetId];
+  const isDark = preset?.mode ? preset.mode === 'escuro' : theme.presetId === 'modo-escuro';
+  const familia = preset?.family || 'classica';
 
   useEffect(() => {
     applyThemeToCssVariables(theme);
@@ -74,12 +100,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [theme, presetId]);
 
   const toggleColorMode = useCallback(() => {
-    setPresetId((prev) => (prev === 'modo-escuro' ? 'fiscow-padrao' : 'modo-escuro'));
+    setPresetId((prev) => {
+      const atual = brandConfig.presets[prev];
+      const outro = atual?.family ? presetDe(atual.family, atual.mode === 'escuro' ? 'claro' : 'escuro') : null;
+      if (outro) return outro;
+      return prev === 'modo-escuro' ? 'fiscow-padrao' : 'modo-escuro';
+    });
   }, []);
 
+  const setFamilia = useCallback(
+    (nova: string) => setPresetId((prev) => presetDe(nova, brandConfig.presets[prev]?.mode === 'claro' ? 'claro' : 'escuro') ?? prev),
+    [],
+  );
+
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, isDark, toggleColorMode }),
-    [theme, isDark, toggleColorMode],
+    () => ({ theme, isDark, familia, toggleColorMode, setFamilia }),
+    [theme, isDark, familia, toggleColorMode, setFamilia],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -104,9 +104,7 @@ def test_full_pipeline_determinism_and_audit_trail(tmp_path: Path) -> None:
 
     # Inspeciona a Trilha de Exclusões diretamente no DuckDB persistido
     with DuckDBAuditStore(tmp_path / "run_det_1.duckdb") as store:
-        excl_filter = store.inspect_node(
-            "run_det_1", "filtro_vendas_autorizadas", kind="excluded"
-        )
+        excl_filter = store.inspect_node("run_det_1", "filtro_vendas_autorizadas", kind="excluded")
         assert excl_filter.total == 2
         motivos = [str(row["motivo_exclusao"]) for row in excl_filter.rows]
         assert any("CFOP" in m for m in motivos)
@@ -150,3 +148,36 @@ def test_dossier_inherits_white_label_brand_and_has_no_hardcoded_hex(tmp_path: P
     style_body = style_match.group(1)
     style_without_root = re.sub(r":root\s*\{.*?\}", "", style_body, flags=re.DOTALL)
     assert re.search(r"#[0-9a-fA-F]{3,6}\b", style_without_root) is None
+
+
+def test_temas_grafite_lima_tem_contraste_e_pares_claro_escuro() -> None:
+    """Rebranding: cada família tem claro e escuro; tokens novos opcionais e validados."""
+    import pytest
+    from pydantic import ValidationError
+
+    from app.config import load_raw_brand_config
+    from app.domain.models import BrandConfigFile
+
+    cfg = BrandConfigFile.model_validate(load_raw_brand_config())
+    assert cfg.activePreset == "grafite-lima-escuro"
+    pares = {(p.family, p.mode) for p in cfg.presets.values()}
+    assert pares == {
+        ("classica", "claro"),
+        ("classica", "escuro"),
+        ("grafite-lima", "claro"),
+        ("grafite-lima", "escuro"),
+    }
+    claro = cfg.presets["grafite-lima-claro"].brand
+    assert (claro.primary, claro.primaryText, claro.onPrimary) == ("#84CC16", "#4D7C0F", "#18181B")
+    # Temas antigos (sem os tokens novos) continuam válidos
+    assert BrandTokens().primaryText is None
+    with pytest.raises(ValidationError):
+        BrandTokens(primaryText="lima")
+
+
+def test_dossie_usa_a_cor_de_texto_da_marca(tmp_path: Path) -> None:
+    tema = BrandTheme(brand=BrandTokens(primary="#84CC16", primaryText="#4D7C0F"))
+    graph = build_default_example_graph()
+    result = execute_graph(graph, brand_theme=tema, runs_dir=tmp_path, run_id="run_tema")
+    assert result.dossier is not None
+    assert "--brand-primary: #4D7C0F;" in result.dossier.html

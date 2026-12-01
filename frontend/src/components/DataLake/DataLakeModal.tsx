@@ -476,7 +476,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
                     type="button"
                     onClick={() => void handleSaveQuery()}
                     disabled={savingQuery || !sql.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/60 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/60 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-40"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {savingQuery ? 'Salvando...' : 'Salvar / Compartilhar'}
@@ -486,7 +486,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
                     type="button"
                     onClick={() => void handleRunSql()}
                     disabled={runningSql || !sql.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-40"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
                     {runningSql ? 'Consultando...' : 'Executar SQL'}

@@ -264,7 +264,7 @@ export const SpedExplorerModal: React.FC<SpedExplorerModalProps> = ({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-md bg-brand-primary px-2.5 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
+              className="inline-flex items-center gap-1 rounded-md bg-brand-primary px-2.5 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95"
             >
               <FileUp className="h-3.5 w-3.5" aria-hidden />
               Abrir meu arquivo .txt

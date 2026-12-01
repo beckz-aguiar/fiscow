@@ -237,7 +237,7 @@ export const ConciliacaoView: React.FC<{ runId: string; dados: Conciliacao }> = 
           {tipos.length > 1 && (
             <span role="radiogroup" aria-label="Escrituração" className="inline-flex rounded-lg border border-brand-border p-0.5">
               {tipos.map((t) => (
-                <button key={t} type="button" role="radio" aria-checked={tipo === t} onClick={() => setTipo(t)} className={`rounded-md px-2 py-0.5 font-semibold ${tipo === t ? 'bg-brand-primary text-brand-background' : 'text-brand-muted'}`}>
+                <button key={t} type="button" role="radio" aria-checked={tipo === t} onClick={() => setTipo(t)} className={`rounded-md px-2 py-0.5 font-semibold ${tipo === t ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted'}`}>
                   {ESCRITURACAO[t] ?? t}
                 </button>
               ))}
