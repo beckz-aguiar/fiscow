@@ -6,6 +6,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.6] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.6.md).
+
+### Adicionado
+- **Explorar livremente**, na tela "Por onde começar?" do canvas vazio: uma opção sem roteiro, ao
+  lado das trilhas prontas, que começa pela base que a pessoa tem (Notas fiscais (XML), Arquivo SPED
+  ou Banco de dados). A entrada entra no canvas já selecionada, com o painel aberto para escolher os
+  arquivos, e a caixinha sugere tratamentos exploratórios para encadear depois.
+
 ## [0.3.5] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.5.md) e a

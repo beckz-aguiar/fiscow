@@ -1,7 +1,64 @@
 /** Trilhas prontas (Spec 0003, H6): começar sem medo, com um clique. */
 import React, { useEffect } from 'react';
-import { ArrowRight, Route, X } from 'lucide-react';
+import { ArrowRight, Compass, Database, FileCode2, FolderTree, Route, X } from 'lucide-react';
 import { TRAIL_TEMPLATES, type TrailTemplate } from '../../content/templates';
+
+/** Por onde a exploração livre pode começar: a ferramenta de entrada da base que a pessoa tem. */
+export type EntradaExploracao = 'ingest_nfe_xml' | 'ingest_sped' | 'ingest_database';
+
+const ENTRADAS: { tipo: EntradaExploracao; rotulo: string; icone: React.ReactNode }[] = [
+  { tipo: 'ingest_nfe_xml', rotulo: 'Notas fiscais (XML)', icone: <FileCode2 className="h-3.5 w-3.5" aria-hidden /> },
+  { tipo: 'ingest_sped', rotulo: 'Arquivo SPED', icone: <FolderTree className="h-3.5 w-3.5" aria-hidden /> },
+  { tipo: 'ingest_database', rotulo: 'Banco de dados', icone: <Database className="h-3.5 w-3.5" aria-hidden /> },
+];
+
+const SUGESTAO_TRATAMENTOS = ['Selecionar colunas', 'Limpeza de dados', 'Filtro', 'Agregação', 'Planilha (CSV)'];
+
+/**
+ * Exploração livre (sem trilha): começa pela base que a pessoa tem e deixa o tratamento por conta
+ * dela. A entrada escolhida entra no canvas já selecionada, com o painel aberto para escolher os
+ * arquivos.
+ */
+export const ExplorarLivre: React.FC<{ onComecar: (tipo: EntradaExploracao) => void }> = ({ onComecar }) => (
+  <section
+    aria-labelledby="explorar-livre"
+    className="flex flex-col rounded-xl border border-dashed border-brand-border bg-brand-background p-4 text-left"
+  >
+    <span id="explorar-livre" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-secondary">
+      <Compass className="h-4 w-4 text-brand-primary" aria-hidden /> Explorar livremente
+    </span>
+    <span className="mt-1 text-xs leading-snug text-brand-text">
+      Sem roteiro: traga as bases que você tem e trate do seu jeito, ferramenta por ferramenta.
+    </span>
+    <span className="mt-2 text-[11px] text-brand-muted">
+      Para: Quem quer investigar os próprios dados antes de decidir o que conferir.
+    </span>
+    <span className="mt-3 text-[11px] font-semibold text-brand-secondary">Comece pela sua base:</span>
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
+      {ENTRADAS.map((e) => (
+        <button
+          key={e.tipo}
+          type="button"
+          onClick={() => onComecar(e.tipo)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-surface px-2.5 py-1.5 text-[11px] font-semibold text-brand-secondary transition hover:border-brand-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
+        >
+          <span className="text-brand-primary">{e.icone}</span>
+          {e.rotulo}
+        </button>
+      ))}
+    </div>
+    <p className="mt-3 text-[10.5px] leading-snug text-brand-muted">
+      Depois, por exemplo:{' '}
+      {SUGESTAO_TRATAMENTOS.map((t, i) => (
+        <React.Fragment key={t}>
+          {i > 0 && ' → '}
+          <span className="font-semibold">{t}</span>
+        </React.Fragment>
+      ))}
+      . As ferramentas ficam na barra à esquerda; a Consulta SQL aparece no modo Especialista.
+    </p>
+  </section>
+);
 
 interface TrailsModalProps {
   open: boolean;
@@ -9,7 +66,11 @@ interface TrailsModalProps {
   onPick: (trail: TrailTemplate) => void;
 }
 
-export const TrailCards: React.FC<{ onPick: (trail: TrailTemplate) => void }> = ({ onPick }) => (
+export const TrailCards: React.FC<{
+  onPick: (trail: TrailTemplate) => void;
+  /** Com esta função, aparece também a caixinha de exploração livre (tela de início do canvas). */
+  onExplorar?: (tipo: EntradaExploracao) => void;
+}> = ({ onPick, onExplorar }) => (
   <div className="grid gap-3 md:grid-cols-3">
     {TRAIL_TEMPLATES.map((trail) => (
       <button
@@ -31,6 +92,7 @@ export const TrailCards: React.FC<{ onPick: (trail: TrailTemplate) => void }> = 
         </ol>
       </button>
     ))}
+    {onExplorar && <ExplorarLivre onComecar={onExplorar} />}
   </div>
 );
 

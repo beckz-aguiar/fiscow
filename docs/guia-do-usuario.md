@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.5 · **Aplica-se a:** Fiscow 0.3.5 para Windows
+**Versão do guia:** 0.3.6 · **Aplica-se a:** Fiscow 0.3.6 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.5-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.5-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.6-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.6-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.5-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.6-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.5-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.6-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.5-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.6-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -860,7 +860,11 @@ arquivos de exemplo e uma **anotação explicando cada passo**.
 | **Explorar meu SPED** | Abre o Explorador SPED e resume as notas declaradas por CFOP. |
 | **Conferir PIS e COFINS no SPED Contribuições** | Confere as alíquotas básicas do Lucro Real (PIS 1,65% e COFINS 7,6%) nos itens C170 e salva a conferência do PIS como tabela tratada. |
 
-Um fluxo novo e vazio (**Menu → Novo fluxo em branco**) também mostra as trilhas no canvas.
+Um fluxo novo e vazio (**Menu → Novo fluxo em branco**) também mostra as trilhas no canvas, junto
+com a caixinha **Explorar livremente**: em vez de um caminho pronto, você começa pela base que tem
+(**Notas fiscais (XML)**, **Arquivo SPED** ou **Banco de dados**). A entrada entra no canvas com o
+painel aberto para escolher os seus arquivos, e o tratamento fica por sua conta, por exemplo:
+Selecionar colunas → Limpeza de dados → Filtro → Agregação → Planilha (CSV).
 
 ---
 
