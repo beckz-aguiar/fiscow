@@ -64,6 +64,18 @@ NFE_SCHEMA: dict[str, pl.DataType] = {
     "v_icms_deson": MONEY,
     "ind_deduz_deson": pl.String(),
     "v_fcp": MONEY,
+    # 0.3.1: origem da mercadoria (4% dos importados) e base/percentual do FCP e do FCP-ST
+    "orig": pl.String(),
+    "v_bc_fcp": MONEY,
+    "p_fcp": pl.Float64(),
+    "v_bc_fcp_st": MONEY,
+    "p_fcp_st": pl.Float64(),
+    # 0.3.1: ISS do item (NF-e conjugada: grupo ISSQN, LC 116/2003)
+    "v_bc_issqn": MONEY,
+    "p_issqn": pl.Float64(),
+    "v_issqn": MONEY,
+    "c_list_serv": pl.String(),
+    "c_mun_fg": pl.String(),
     "v_bc_st": MONEY,
     "p_icms_st": pl.Float64(),
     "v_icms_st": MONEY,
@@ -259,6 +271,7 @@ def _extract_item_values(det: ET.Element) -> dict[str, Any]:
     cofins_st = _find_child(imposto, "COFINSST")
     ii = _find_child(imposto, "II")
     devol = _find_child(_find_child(det, "impostoDevol"), "IPI")
+    issqn = _find_child(imposto, "ISSQN")
     veic = _find_child(prod, "veicProd")
     ibs_cbs = _find_child(imposto, "IBSCBS")
     g_ibs_cbs = _find_child(ibs_cbs, "gIBSCBS")
@@ -275,6 +288,16 @@ def _extract_item_values(det: ET.Element) -> dict[str, Any]:
         "v_icms_deson": _m(icms, "vICMSDeson"),
         "ind_deduz_deson": _text(icms, "indDeduzDeson"),
         "v_fcp": _m(icms, "vFCP"),
+        "orig": _text(icms, "orig") or None,
+        "v_bc_fcp": _m(icms, "vBCFCP"),
+        "p_fcp": _f(icms, "pFCP"),
+        "v_bc_fcp_st": _m(icms, "vBCFCPST"),
+        "p_fcp_st": _f(icms, "pFCPST"),
+        "v_bc_issqn": _m(issqn, "vBC"),
+        "p_issqn": _f(issqn, "vAliq"),
+        "v_issqn": _m(issqn, "vISSQN"),
+        "c_list_serv": _text(issqn, "cListServ") or None,
+        "c_mun_fg": _text(issqn, "cMunFG") or None,
         "v_bc_st": _m(icms, "vBCST"),
         "p_icms_st": _f(icms, "pICMSST"),
         "v_icms_st": _m(icms, "vICMSST"),
@@ -618,9 +641,7 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
         approved_df.group_by(["chave_nfe", "arquivo", "numero_nf", "v_prod_cabecalho"])
         .agg(pl.col("v_prod").sum().alias("soma_itens_v_prod"))
         .with_columns(
-            (pl.col("v_prod_cabecalho") - pl.col("soma_itens_v_prod"))
-            .abs()
-            .alias("diferenca_abs")
+            (pl.col("v_prod_cabecalho") - pl.col("soma_itens_v_prod")).abs().alias("diferenca_abs")
         )
         .filter(pl.col("diferenca_abs") > pl.lit(Decimal("0.02"), dtype=MONEY))
         .sort("chave_nfe")
@@ -652,9 +673,7 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
         approved_df.filter(pl.col("v_nf_w16_calculado").is_not_null())
         .select(["chave_nfe", "arquivo", "numero_nf", "v_nf_cabecalho", "v_nf_w16_calculado"])
         .unique()
-        .with_columns(
-            (pl.col("v_nf_cabecalho") - pl.col("v_nf_w16_calculado")).alias("diferenca")
-        )
+        .with_columns((pl.col("v_nf_cabecalho") - pl.col("v_nf_w16_calculado")).alias("diferenca"))
         .filter(pl.col("diferenca").abs() > pl.lit(Decimal("0.02"), dtype=MONEY))
         .sort("chave_nfe")
     )

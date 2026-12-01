@@ -840,6 +840,10 @@
         "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
       },
       "colunas": [
+        "p_fcp",
+        "p_fcp_st",
+        "v_bc_fcp",
+        "v_bc_fcp_st",
         "v_fcp",
         "v_fcp_st"
       ]
@@ -951,6 +955,132 @@
         "titulo": "Lei Complementar nº 123/2006",
         "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"
       },
+      "colunas": []
+    },
+    {
+      "id": "iss",
+      "termo": "ISS (ISSQN)",
+      "simples": "Imposto municipal sobre serviços. Cada município define a alíquota, mas a lei nacional manda ficar entre 2% e 5%. Na nota de produto e serviço (NF-e conjugada) ele vem no grupo ISSQN de cada item.",
+      "exemplo": "Serviço de R$ 1.000,00 com alíquota de 3%: ISS de R$ 30,00.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 116/2003, arts. 7º, 8º e 8º-A",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm"
+      },
+      "colunas": [
+        "v_bc_issqn",
+        "p_issqn",
+        "v_issqn",
+        "c_list_serv",
+        "c_mun_fg"
+      ]
+    },
+    {
+      "id": "aliquota_modal",
+      "termo": "Alíquota geral (modal) do ICMS",
+      "simples": "A alíquota de ICMS que cada estado usa nas vendas internas quando o produto não tem uma alíquota própria. Produtos como combustíveis, energia, cesta básica e bebidas costumam ter alíquotas diferentes.",
+      "exemplo": "Em São Paulo, a alíquota geral é 18%; no Maranhão, 23%.",
+      "fonte": {
+        "titulo": "RICMS/SP (Decreto nº 45.490/2000), art. 52, I",
+        "url": "https://legislacao.fazenda.sp.gov.br"
+      },
+      "colunas": []
+    },
+    {
+      "id": "conferencia_consistencia",
+      "termo": "Conferência de consistência",
+      "simples": "Confere se a conta da nota fecha: o imposto deve ser a base de cálculo vezes a alíquota informada na própria nota. Não diz se a alíquota está certa para o produto; diz se o cálculo está certo.",
+      "exemplo": "Base de R$ 500,00 e IPI de 6,5% devem dar R$ 32,50; se a nota mostra R$ 30,00, há diferença.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "origem_mercadoria",
+      "termo": "Origem da mercadoria",
+      "simples": "Código de 0 a 8 que diz se o produto é nacional ou importado. Importados (e nacionais com muito conteúdo importado) pagam 4% de ICMS nas vendas para outro estado.",
+      "exemplo": "Origem 1: importação direta. Origem 0: nacional.",
+      "fonte": {
+        "titulo": "Resolução do Senado Federal nº 13/2012",
+        "url": "https://legis.senado.leg.br"
+      },
+      "colunas": [
+        "orig"
+      ]
+    },
+    {
+      "id": "competencia",
+      "termo": "Competência",
+      "simples": "O mês a que uma escrituração se refere. Cada arquivo SPED mensal cobre uma competência, do primeiro ao último dia do mês (campos DT_INI e DT_FIN do registro 0000).",
+      "exemplo": "Competência fev/2026: de 01/02/2026 a 28/02/2026.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI, registro 0000",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "competencia",
+        "DT_INI",
+        "DT_FIN"
+      ]
+    },
+    {
+      "id": "participante",
+      "termo": "Participante",
+      "simples": "Cliente, fornecedor ou outra pessoa com quem a empresa fez operações, cadastrado no registro 0150 do SPED com um código próprio da empresa (COD_PART).",
+      "exemplo": "F001: Fornecedor de Aço Fictício S.A., CNPJ 98.765.432/0001-10.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI, registro 0150",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "cod_part",
+        "COD_PART"
+      ]
+    },
+    {
+      "id": "estabelecimento",
+      "termo": "Estabelecimento",
+      "simples": "Cada unidade da empresa com CNPJ próprio (matriz ou filial). Na EFD ICMS/IPI cada estabelecimento entrega o próprio arquivo; na EFD-Contribuições a matriz entrega um arquivo com todos (registro 0140).",
+      "exemplo": "Matriz em SP (CNPJ terminado em 0001) e filial no RJ (terminado em 0002).",
+      "fonte": {
+        "titulo": "Guia Prático da EFD-Contribuições, registro 0140",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "cnpj_estab"
+      ]
+    },
+    {
+      "id": "tipo_item",
+      "termo": "Tipo do item",
+      "simples": "Para que o produto serve na empresa: revenda, matéria-prima, embalagem, produto acabado, uso e consumo, ativo imobilizado etc. Muda o crédito de impostos a que a empresa tem direito.",
+      "exemplo": "00 = mercadoria para revenda; 07 = material de uso e consumo.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI, registro 0200, campo TIPO_ITEM",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "tipo_item",
+        "TIPO_ITEM"
+      ]
+    },
+    {
+      "id": "retificadora",
+      "termo": "Escrituração retificadora",
+      "simples": "Um arquivo SPED enviado de novo para corrigir um anterior da mesma competência. Ele substitui o original; nos Cadastros SPED, vale a retificadora.",
+      "exemplo": "Original de jan/2026 com descrição errada; retificadora de jan/2026 com a descrição corrigida.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI, registro 0000, campo COD_FIN",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": [
+        "COD_FIN"
+      ]
+    },
+    {
+      "id": "divergencia_escrituracoes",
+      "termo": "Divergência entre escriturações",
+      "simples": "Quando o mesmo cadastro aparece diferente na EFD ICMS/IPI e na EFD-Contribuições da mesma competência. O Fisco cruza as duas, então a diferença costuma precisar de explicação.",
+      "exemplo": "Produto P004 com NCM 7326.90.90 na EFD ICMS/IPI e 7326.90.00 na EFD-Contribuições de jan/2026.",
+      "fonte": null,
       "colunas": []
     }
   ]

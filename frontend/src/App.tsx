@@ -31,6 +31,7 @@ import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage, type GuiaFocus } from './features/guias/GuiasPage';
 import type { Endereco } from './features/navigation/addresses';
+import { CadastrosPage } from './features/cadastros/CadastrosPage';
 import { RegrasTributariasPage, type RegraFocus } from './features/regras/RegrasTributariasPage';
 import { DinheiroView } from './features/dinheiro/DinheiroView';
 import { useMode } from './features/mode/ModeContext';
@@ -261,7 +262,7 @@ export const App: React.FC = () => {
   const history = useGraphHistory(graph, setGraph, activeFlowId);
   const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
-  const [activeTab, setActiveTab] = useState<'estudio' | 'guias' | 'regras'>('estudio');
+  const [activeTab, setActiveTab] = useState<'estudio' | 'guias' | 'regras' | 'cadastros'>('estudio');
   // Endereços regras/... e guias/... (Spec 0017): cada abertura cria um foco novo
   const [regraFocus, setRegraFocus] = useState<RegraFocus | null>(null);
   const [guiaFocus, setGuiaFocus] = useState<GuiaFocus | null>(null);
@@ -1039,6 +1040,7 @@ export const App: React.FC = () => {
               [
                 { id: 'guias', label: 'Guias SPED' },
                 { id: 'regras', label: 'Regras tributárias' },
+                { id: 'cadastros', label: 'Cadastros SPED' },
                 { id: 'estudio', label: 'Estúdio' },
               ] as const
             ).map((tab) => (
@@ -1200,6 +1202,10 @@ export const App: React.FC = () => {
       ) : activeTab === 'regras' ? (
         <main className="min-h-0 flex-1">
           <RegrasTributariasPage focus={regraFocus} />
+        </main>
+      ) : activeTab === 'cadastros' ? (
+        <main className="min-h-0 flex-1">
+          <CadastrosPage />
         </main>
       ) : visao === 'dinheiro' ? (
         /* Visão Dinheiro: o caminho do dinheiro em Sankey (Spec 0017) */

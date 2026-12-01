@@ -53,6 +53,26 @@ def test_pdf_route_prints_the_regenerated_dossier(monkeypatch: pytest.MonkeyPatc
     assert res.content.startswith(b"%PDF-") and "Caminho dos dados" in printed[0]
 
 
+def test_pdf_is_white_and_ignores_the_theme_colors(monkeypatch: pytest.MonkeyPatch) -> None:
+    """0.3.1: o PDF sai em A4, fundo branco, sem as cores do tema (mesmo no tema escuro)."""
+    printed: list[str] = []
+    monkeypatch.setattr(
+        "app.api.routes.html_to_pdf", lambda h, timeout_s=120: printed.append(h) or b"%PDF-"
+    )
+    escuro = {"brand": {"background": "#141513", "surface": "#1C1D1A", "primary": "#8DBF4A"}}
+    client = make_client()
+    run_id = _run_id()
+    res = client.post(f"/api/runs/{run_id}/dossier/pdf", json={"brand_theme": escuro})
+    assert res.status_code == 200
+    doc = printed[0]
+    assert "#141513" not in doc and "#1C1D1A" not in doc and "#8DBF4A" not in doc
+    assert "--brand-background: #FFFFFF" in doc and "color-scheme: light" in doc
+    assert "size: A4" in doc and "thead { display: table-header-group; }" in doc
+    # A exportação HTML continua com o tema escolhido
+    tela = client.post(f"/api/runs/{run_id}/dossier", json={"brand_theme": escuro}).json()["html"]
+    assert "#141513" in tela
+
+
 def test_pdf_without_browser_explains_the_alternative(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pdf, "find_browser", lambda: None)
     with pytest.raises(pdf.PdfUnavailableError, match="Salvar como PDF"):

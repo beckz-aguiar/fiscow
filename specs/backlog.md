@@ -5,8 +5,8 @@ Documento único de planejamento: substitui um BACKLOG, um ROADMAP e um DEVELOPM
 na especificação; as regras inegociáveis, na [Constituição](constitution.md); o processo, no
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
-- **Atualizado em:** 2026-11-30
-- **Versão publicada:** 0.3.0 (Spec 0017, Raio-X do imposto) · **Próxima:** a definir
+- **Atualizado em:** 2026-12-01
+- **Versão publicada:** 0.3.1 (Spec 0018: zoom, cobertura de regras, Cadastros SPED, PDF) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -56,6 +56,17 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-326 | Como está / como deveria ser / comparar; Sankey do item; Dossiê antes e depois | 26, 43 | Feito (Entrega 3) |
 | B-327 | Regras de PIS/COFINS para notas (hoje só SPED), com fonte e vigência | 23, 24 | Feito (Entrega 1) |
 
+### 0.3.1: Ajustes pedidos pelo usuário — Spec [0018](changes/0018-ajustes-031/spec.md)
+| ID | Item | Cap. | Estado |
+|---|---|---|---|
+| B-331 | Zoom na visão Dinheiro (ajustar à tela, −/+, Ctrl + roda, arrastar) | 9 | Feito |
+| B-332 | Cobertura de regras: ICMS interno das 27 UFs, 4% importados, IPI, ICMS-ST, FCP, ISS e a matriz "O que o Fiscow confere" | 23, 24 | Feito |
+| B-333 | Cadastros SPED consolidados (bloco 0 de vários arquivos, competências, mudanças e divergências) | 12, 21 | Feito |
+| B-334 | PDF do Dossiê em A4, fundo branco, sem cortes | 43 | Feito |
+| B-335 | Tela de inicialização centralizada | 49 | Feito |
+| B-336 | Alíquotas por produto (TIPI, TEC, MVA/ST, benefícios), ISS por município, DIFAL | 23, 24 | A fazer |
+| B-337 | Cadastros: 0220, 0300/0305, 0400/0450 e exportação Parquet para o Data Lake | 12 | A fazer |
+
 ### 0.4: Produtividade analítica (antiga 0.3, P2)
 | ID | Item | Cap. | Depende de |
 |---|---|---|---|
@@ -86,6 +97,6 @@ Mudanças já registradas que continuam valendo: 0011 (desempenho do parser SPED
 Reinf e e-Financeira em XML), 0013 (bancos de servidor).
 
 ## Próximo item
-Spec 0017 concluída (falta só o teste com usuários, CS-001). Próximos candidatos: pacotes de
-alíquota interna de ICMS por UF (a maior lacuna visível no Raio-X), a release 0.3 e a 0.4
-(produtividade analítica).
+Spec 0018 concluída (0.3.1). Falta o teste com usuários da Spec 0017 (CS-001). Próximos
+candidatos: B-336 (DIFAL é a maior lacuna visível no Raio-X), B-337 e a 0.4 (produtividade
+analítica).

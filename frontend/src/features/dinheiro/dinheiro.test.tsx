@@ -80,6 +80,31 @@ describe('SankeyChart', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: /^ICMS:/ }), { key: 'Enter' });
     expect(onSelecionar).toHaveBeenLastCalledWith(expect.objectContaining({ id: 't:icms' }));
   });
+
+  it('zoom (0.3.1): amplia, reduz, volta a ajustar à tela e aceita Ctrl + roda', () => {
+    render(<SankeyChart layout={LAYOUT} selecionado={null} onSelecionar={vi.fn()} />);
+    const svg = () => screen.getByTestId('sankey-viewport').querySelector('svg')!;
+    const ajustar = screen.getByRole('button', { name: /Ajustar à tela/ });
+    expect(ajustar.getAttribute('aria-pressed')).toBe('true');
+    // jsdom não mede a área: o ajuste cai no tamanho natural (100%)
+    expect(screen.getByText('100%')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Aumentar o zoom' }));
+    expect(screen.getByText('125%')).toBeTruthy();
+    expect(svg().getAttribute('width')).toBe(String(1100 * 1.25));
+    expect(ajustar.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Diminuir o zoom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Diminuir o zoom' }));
+    expect(screen.getByText('75%')).toBeTruthy();
+    fireEvent.wheel(screen.getByTestId('sankey-viewport'), { deltaY: -100, ctrlKey: true });
+    expect(screen.getByText('100%')).toBeTruthy();
+    fireEvent.click(ajustar);
+    expect(ajustar.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('sem a barra de zoom (Sankey do item), o gráfico só se ajusta', () => {
+    render(<SankeyChart layout={LAYOUT} selecionado={null} onSelecionar={vi.fn()} zoom={false} />);
+    expect(screen.queryByRole('toolbar', { name: 'Zoom do gráfico' })).toBeNull();
+  });
 });
 
 describe('DinheiroView', () => {

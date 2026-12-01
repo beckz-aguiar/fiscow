@@ -1,0 +1,24 @@
+pack_id: icms_st_consistencia_nfe
+nome: "ICMS-ST — valor retido confere com base ST × alíquota − ICMS próprio"
+versao: "1.0.0"
+tributo: "ICMS-ST"
+descricao: >-
+  Confere, em cada item com substituição tributária, se o ICMS-ST retido é a base da ST vezes a alíquota interna informada, menos o ICMS da própria operação. A margem (MVA) e a alíquota certas de cada produto e estado não são conferidas aqui.
+aplica_em: "Notas fiscais (XML NF-e) — itens com ICMS retido por substituição tributária"
+campo_base: v_bc_st
+campo_valor: v_icms_st
+campo_aliquota: p_icms_st
+regras:
+  - rule_id: "ICMS_ST_BASE_X_ALIQUOTA_MENOS_PROPRIO"
+    titulo: "ICMS-ST = base ST × alíquota − ICMS próprio"
+    descricao_simples: >-
+      O imposto retido por substituição é a base da ST vezes a alíquota interna do destino, menos o ICMS da operação própria. Sem o ICMS próprio informado (ex.: Simples Nacional), o item fica com dados insuficientes.
+    dispositivo_legal: 'Lei Complementar nº 87/1996, art. 8º, § 5º'
+    vigencia_inicio: "1996-09-16"
+    fonte: >-
+      Lei Complementar nº 87/1996 (Lei Kandir), art. 8º, § 5º — Planalto (https://www.planalto.gov.br); campos vBCST, pICMSST e vICMSST no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_st, operador: gt, valor: 0 }
+    aliquota_do_campo: p_icms_st
+    deduzir_campo: v_icms
+    tolerancia_valor: 0.02

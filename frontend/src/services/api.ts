@@ -25,6 +25,13 @@ import type {
   LineageResponse,
   Agrupamento,
   AnaliseLote,
+  AdicionarCadastrosResposta,
+  CadastroHistorico,
+  CadastrosPagina,
+  CadastrosResumo,
+  EntidadeCadastro,
+  FiltrosCadastro,
+  MudancasPagina,
   Cenario,
   ItensDinheiro,
   RaioXResponse,
@@ -78,6 +85,16 @@ async function authFetch(url: string, init?: RequestInit): Promise<Response> {
   sessionTokenPromise = null;
   headers.set(TOKEN_HEADER, await getSessionToken());
   return fetch(url, { ...init, headers });
+}
+
+function filtrosQuery(f: FiltrosCadastro): string {
+  const q = new URLSearchParams();
+  if (f.busca) q.set('busca', f.busca);
+  if (f.cnpj_estab) q.set('cnpj_estab', f.cnpj_estab);
+  if (f.tipo_item) q.set('tipo_item', f.tipo_item);
+  if (f.so_mudancas) q.set('so_mudancas', 'true');
+  if (f.revelar) q.set('revelar', 'true');
+  return q.toString();
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -278,6 +295,50 @@ export const fiscowApi = {
       throw new Error(detail);
     }
     return (await response.json()) as SpedUploadResponse;
+  },
+
+  // --- Cadastros SPED consolidados (0.3.1, Spec 0018) ---
+  getCadastros: () => requestJson<CadastrosResumo>('/api/cadastros'),
+
+  adicionarCadastros: (body: { fontes?: string[]; pasta?: string; exemplo?: boolean }) =>
+    requestJson<AdicionarCadastrosResposta>('/api/cadastros/arquivos', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  removerArquivoCadastro: (sha: string) =>
+    requestJson<CadastrosResumo>(`/api/cadastros/arquivos/${encodeURIComponent(sha)}`, { method: 'DELETE' }),
+
+  limparCadastros: () => requestJson<CadastrosResumo>('/api/cadastros', { method: 'DELETE' }),
+
+  listarCadastros: (entidade: EntidadeCadastro, filtros: FiltrosCadastro, offset = 0, limit = 100) =>
+    requestJson<CadastrosPagina>(
+      `/api/cadastros/${entidade}?${filtrosQuery(filtros)}&offset=${offset}&limit=${limit}`,
+    ),
+
+  historicoCadastro: (entidade: EntidadeCadastro, chave: string, revelar = false) =>
+    requestJson<CadastroHistorico>(
+      `/api/cadastros/${entidade}/historico?chave=${encodeURIComponent(chave)}&revelar=${revelar}`,
+    ),
+
+  mudancasCadastros: (
+    f: { entidade?: EntidadeCadastro | ''; cnpj_estab?: string; natureza?: '' | 'mudanca' | 'divergencia'; so_fiscais?: boolean; revelar?: boolean },
+    offset = 0,
+    limit = 500,
+  ) => {
+    const q = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+    if (f.entidade) q.set('entidade', f.entidade);
+    if (f.cnpj_estab) q.set('cnpj_estab', f.cnpj_estab);
+    if (f.natureza) q.set('natureza', f.natureza);
+    if (f.so_fiscais) q.set('so_fiscais', 'true');
+    if (f.revelar) q.set('revelar', 'true');
+    return requestJson<MudancasPagina>(`/api/cadastros/mudancas?${q.toString()}`);
+  },
+
+  exportarCadastrosCsv: async (entidade: EntidadeCadastro, filtros: FiltrosCadastro): Promise<string> => {
+    const response = await authFetch(`/api/cadastros/${entidade}/csv?${filtrosQuery(filtros)}`);
+    if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
+    return response.text();
   },
 
   openSped: (sourcePath: string) =>

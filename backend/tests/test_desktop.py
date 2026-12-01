@@ -54,3 +54,14 @@ def test_app_ready_signal_from_the_interface() -> None:
     UI_READY.clear()
     assert make_client().post("/api/app/ready").json() == {"ok": True}
     assert UI_READY.is_set()
+
+
+def test_splash_centralizada_na_tela() -> None:
+    """0.3.1: a tela de inicialização abre no centro do monitor, não no canto superior esquerdo."""
+    from app.desktop_splash import posicao_central
+
+    assert posicao_central((0, 0, 1920, 1080), 460, 300) == (730, 390)
+    assert posicao_central((1920, 0, 2560, 1440), 460, 300) == (1920 + 1050, 570)
+    # janela maior que a tela: encosta no canto, nunca fica com coordenada negativa
+    assert posicao_central((0, 0, 1280, 720), 1380, 860) == (0, 0)
+    assert posicao_central(None, 460, 300) is None

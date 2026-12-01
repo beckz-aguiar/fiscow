@@ -493,7 +493,9 @@ def inspect_node_records(
 
 
 @router.post("/runs/{run_id}/dossier", response_model=DossierResult)
-def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierResult:
+def regenerate_dossier(
+    run_id: str, payload: DossierExportRequest, impressao: bool = False
+) -> DossierResult:
     """Recompila o Dossiê (HTML + Markdown) de uma execução existente aplicando o tema ativo."""
     db_path = _get_run_db_path(run_id)
     try:
@@ -508,6 +510,7 @@ def regenerate_dossier(run_id: str, payload: DossierExportRequest) -> DossierRes
                 brand_theme=payload.brand_theme,
                 title=payload.title,
                 secoes=payload.secoes,
+                impressao=impressao,
             )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -540,7 +543,7 @@ def list_dossier_sections() -> list[DossierSection]:
 @router.post("/runs/{run_id}/dossier/pdf")
 def dossier_pdf(run_id: str, payload: DossierExportRequest) -> Response:
     """Dossiê em PDF: regenerado a partir da execução e impresso pelo Edge local (sem rede)."""
-    dossier = regenerate_dossier(run_id, payload)
+    dossier = regenerate_dossier(run_id, payload, impressao=True)
     try:
         data = html_to_pdf(dossier.html)
     except PdfUnavailableError as exc:

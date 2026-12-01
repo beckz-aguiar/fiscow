@@ -6,6 +6,43 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.1] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.1.md) e a
+[Spec 0018](specs/changes/0018-ajustes-031/spec.md).
+
+### Adicionado
+- **Cadastros SPED:** nova aba que junta o bloco 0 de vários arquivos SPED (EFD ICMS/IPI e
+  EFD-Contribuições) numa base local única: estabelecimentos (0000/0140), participantes (0150),
+  unidades (0190) e produtos (0200/0205) ao longo das competências. Mostra as competências que
+  faltam por estabelecimento, a versão mais recente de cada cadastro, o histórico com o campo que
+  mudou, as **mudanças fiscais** (NCM, tipo do item, CEST...) e as **divergências** entre EFD
+  ICMS/IPI e EFD-Contribuições; busca, filtros e exportação CSV. Retificadora vale sobre a original;
+  arquivo repetido não entra; CPF mascarado. Exemplo fictício em
+  `backend/tests/fixtures/sped/cadastros` (`scripts/gerar_exemplo_cadastros.py`).
+- **Regras tributárias → O que o Fiscow confere:** matriz tributo × fonte com o nível de cada
+  conferência (alíquota da lei, cálculo da nota, ainda não confere) e o que falta.
+- **Pacotes novos:** `icms_interno_uf` (alíquota geral de ICMS dos 27 estados, com vigência e base
+  legal por estado), `ipi_consistencia_nfe`, `fcp_consistencia_nfe`, `icms_st_consistencia_nfe`
+  (base ST × alíquota − ICMS próprio) e `iss_nfe` (limites de 2% e 5% da LC 116/2003 e cálculo).
+  `icms_interestadual` 1.1.0 ganhou os **4% dos importados** (Res. SF 13/2012).
+- Motor de conferência: `deduzir_campo` (valor a descontar do esperado).
+- Leitura da NF-e: origem da mercadoria, base e percentual do FCP/FCP-ST e o grupo ISSQN do item.
+- **Zoom na visão Dinheiro:** abre ajustado à tela; −/+, Ctrl + roda do mouse e arrastar para navegar.
+- Verbetes: ISS, alíquota geral (modal), conferência de consistência, origem da mercadoria,
+  competência, participante, estabelecimento, tipo do item, retificadora e divergência entre
+  escriturações.
+
+### Alterado
+- O Raio-X confere o ICMS interno de todos os estados (antes só SP) e o cálculo de IPI, ICMS-ST e FCP.
+- **PDF do Dossiê:** A4, fundo branco e cores neutras em qualquer tema; seções sem páginas meio
+  vazias, cartões, linhas e gráficos inteiros, cabeçalho de tabela repetido, nada cortado na
+  lateral e rótulos do Sankey legíveis no papel.
+
+### Corrigido
+- A tela de inicialização (e a janela principal) abria no canto superior esquerdo em telas com
+  escala; agora abre centralizada.
+
 ## [0.3.0] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.0.md) e a

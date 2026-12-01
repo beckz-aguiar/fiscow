@@ -1,6 +1,77 @@
 {
   "components": {
     "schemas": {
+      "AdicionarCadastrosRequest": {
+        "description": "Arquivos a juntar na base: caminhos locais (ou enviados), uma pasta, ou o exemplo.",
+        "properties": {
+          "exemplo": {
+            "default": false,
+            "title": "Exemplo",
+            "type": "boolean"
+          },
+          "fontes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Fontes",
+            "type": "array"
+          },
+          "pasta": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pasta"
+          }
+        },
+        "required": [
+          "fontes"
+        ],
+        "title": "AdicionarCadastrosRequest",
+        "type": "object"
+      },
+      "AdicionarCadastrosResposta": {
+        "properties": {
+          "adicionados": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Adicionados",
+            "type": "array"
+          },
+          "erros": {
+            "items": {
+              "$ref": "#/components/schemas/ErroArquivo"
+            },
+            "title": "Erros",
+            "type": "array"
+          },
+          "repetidos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Repetidos",
+            "type": "array"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/CadastrosResumo"
+          }
+        },
+        "required": [
+          "adicionados",
+          "erros",
+          "repetidos",
+          "resumo"
+        ],
+        "title": "AdicionarCadastrosResposta",
+        "type": "object"
+      },
       "AnaliseLote": {
         "properties": {
           "crt": {
@@ -380,6 +451,356 @@
           }
         },
         "title": "BrandTokens",
+        "type": "object"
+      },
+      "CadastroArquivo": {
+        "description": "Um arquivo SPED na base. ``vigente`` é falso quando uma retificadora o substituiu.",
+        "properties": {
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "dt_fin": {
+            "title": "Dt Fin",
+            "type": "string"
+          },
+          "dt_ini": {
+            "title": "Dt Ini",
+            "type": "string"
+          },
+          "importado_em": {
+            "title": "Importado Em",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "nome_empresa": {
+            "title": "Nome Empresa",
+            "type": "string"
+          },
+          "retificadora": {
+            "title": "Retificadora",
+            "type": "boolean"
+          },
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          },
+          "vigente": {
+            "title": "Vigente",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cnpj",
+          "competencia",
+          "dt_fin",
+          "dt_ini",
+          "importado_em",
+          "nome",
+          "nome_empresa",
+          "retificadora",
+          "sha",
+          "tipo",
+          "uf",
+          "vigente"
+        ],
+        "title": "CadastroArquivo",
+        "type": "object"
+      },
+      "CadastroHistorico": {
+        "properties": {
+          "alteracoes_0205": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Alteracoes 0205",
+            "type": "array"
+          },
+          "mudancas": {
+            "items": {
+              "$ref": "#/components/schemas/CadastroMudanca"
+            },
+            "title": "Mudancas",
+            "type": "array"
+          },
+          "versoes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Versoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alteracoes_0205",
+          "mudancas",
+          "versoes"
+        ],
+        "title": "CadastroHistorico",
+        "type": "object"
+      },
+      "CadastroMudanca": {
+        "description": "Um campo que mudou entre competências ou que diverge entre as escriturações.",
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "chave": {
+            "title": "Chave",
+            "type": "string"
+          },
+          "cnpj_estab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj Estab"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "competencia_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competencia Anterior"
+          },
+          "entidade": {
+            "enum": [
+              "estabelecimentos",
+              "participantes",
+              "produtos"
+            ],
+            "title": "Entidade",
+            "type": "string"
+          },
+          "fiscal": {
+            "title": "Fiscal",
+            "type": "boolean"
+          },
+          "natureza": {
+            "enum": [
+              "mudanca",
+              "divergencia"
+            ],
+            "title": "Natureza",
+            "type": "string"
+          },
+          "rotulo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotulo"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_novo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Novo"
+          }
+        },
+        "required": [
+          "campo",
+          "chave",
+          "cnpj_estab",
+          "competencia",
+          "competencia_anterior",
+          "entidade",
+          "fiscal",
+          "natureza",
+          "rotulo",
+          "tipo",
+          "valor_anterior",
+          "valor_novo"
+        ],
+        "title": "CadastroMudanca",
+        "type": "object"
+      },
+      "CadastrosPagina": {
+        "description": "Versão mais recente de cada cadastro (campos do registro, em minúsculas) + resumo.",
+        "properties": {
+          "itens": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total"
+        ],
+        "title": "CadastrosPagina",
+        "type": "object"
+      },
+      "CadastrosResumo": {
+        "properties": {
+          "arquivos": {
+            "items": {
+              "$ref": "#/components/schemas/CadastroArquivo"
+            },
+            "title": "Arquivos",
+            "type": "array"
+          },
+          "campos_fiscais": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Campos Fiscais",
+            "type": "array"
+          },
+          "cobertura": {
+            "items": {
+              "$ref": "#/components/schemas/CoberturaCompetencia"
+            },
+            "title": "Cobertura",
+            "type": "array"
+          },
+          "competencias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Competencias",
+            "type": "array"
+          },
+          "contagens": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Contagens",
+            "type": "object"
+          },
+          "divergencias": {
+            "title": "Divergencias",
+            "type": "integer"
+          },
+          "mudancas": {
+            "title": "Mudancas",
+            "type": "integer"
+          },
+          "mudancas_fiscais": {
+            "title": "Mudancas Fiscais",
+            "type": "integer"
+          },
+          "rotulos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Rotulos",
+            "type": "object"
+          },
+          "tipos_item": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Tipos Item",
+            "type": "object"
+          }
+        },
+        "required": [
+          "arquivos",
+          "campos_fiscais",
+          "cobertura",
+          "competencias",
+          "contagens",
+          "divergencias",
+          "mudancas",
+          "mudancas_fiscais",
+          "rotulos",
+          "tipos_item"
+        ],
+        "title": "CadastrosResumo",
+        "type": "object"
+      },
+      "CoberturaCompetencia": {
+        "description": "Um estabelecimento numa competência, com as escriturações que a base tem dele.",
+        "properties": {
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tipos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cnpj",
+          "competencia",
+          "nome",
+          "tipos"
+        ],
+        "title": "CoberturaCompetencia",
         "type": "object"
       },
       "ColunaInfo": {
@@ -819,6 +1240,24 @@
           "razao_social"
         ],
         "title": "EmpresaCandidata",
+        "type": "object"
+      },
+      "ErroArquivo": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivo",
+          "motivo"
+        ],
+        "title": "ErroArquivo",
         "type": "object"
       },
       "EsquemaEntrada": {
@@ -1975,6 +2414,17 @@
             "title": "Condicoes",
             "type": "array"
           },
+          "deduzir_campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deduzir Campo"
+          },
           "descricao_simples": {
             "title": "Descricao Simples",
             "type": "string"
@@ -2351,6 +2801,27 @@
           "versao_original"
         ],
         "title": "MigrateFlowResponse",
+        "type": "object"
+      },
+      "MudancasPagina": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/CadastroMudanca"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total"
+        ],
+        "title": "MudancasPagina",
         "type": "object"
       },
       "NodeDefinition": {
@@ -4733,6 +5204,545 @@
         ]
       }
     },
+    "/api/cadastros": {
+      "delete": {
+        "description": "Esvazia a base consolidada (os arquivos originais não são tocados).",
+        "operationId": "limpar_base_api_cadastros_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastrosResumo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Limpar Base",
+        "tags": [
+          "cadastros"
+        ]
+      },
+      "get": {
+        "description": "Arquivos na base, competências por estabelecimento e quantos cadastros e mudanças há.",
+        "operationId": "get_resumo_api_cadastros_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastrosResumo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Resumo",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/arquivos": {
+      "post": {
+        "description": "Junta arquivos SPED na base (lê só o bloco 0). Arquivo repetido não entra de novo.",
+        "operationId": "adicionar_arquivos_api_cadastros_arquivos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdicionarCadastrosRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdicionarCadastrosResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adicionar Arquivos",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/arquivos/{sha}": {
+      "delete": {
+        "description": "Tira um arquivo da base (o arquivo original não é tocado).",
+        "operationId": "remover_arquivo_api_cadastros_arquivos__sha__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sha",
+            "required": true,
+            "schema": {
+              "title": "Sha",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastrosResumo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remover Arquivo",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/mudancas": {
+      "get": {
+        "description": "O que mudou entre competências e o que diverge entre EFD ICMS/IPI e EFD-Contribuições.",
+        "operationId": "get_mudancas_api_cadastros_mudancas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "entidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "estabelecimentos",
+                    "participantes",
+                    "produtos"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entidade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj_estab",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 20,
+              "title": "Cnpj Estab",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "natureza",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|mudanca|divergencia)$",
+              "title": "Natureza",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "so_fiscais",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "So Fiscais",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MudancasPagina"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Mudancas",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/{entidade}": {
+      "get": {
+        "description": "Versão mais recente de cada cadastro, com primeira e última competência e mudanças.",
+        "operationId": "listar_cadastros_api_cadastros__entidade__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entidade",
+            "required": true,
+            "schema": {
+              "enum": [
+                "estabelecimentos",
+                "participantes",
+                "produtos"
+              ],
+              "title": "Entidade",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Busca",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj_estab",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 20,
+              "title": "Cnpj Estab",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo_item",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 2,
+              "title": "Tipo Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "so_mudancas",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "So Mudancas",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastrosPagina"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar Cadastros",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/{entidade}/csv": {
+      "get": {
+        "description": "Os cadastros consolidados (com os filtros da tela) em CSV separado por ponto e vírgula.",
+        "operationId": "exportar_cadastros_api_cadastros__entidade__csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entidade",
+            "required": true,
+            "schema": {
+              "enum": [
+                "estabelecimentos",
+                "participantes",
+                "produtos"
+              ],
+              "title": "Entidade",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Busca",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj_estab",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 20,
+              "title": "Cnpj Estab",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo_item",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 2,
+              "title": "Tipo Item",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "so_mudancas",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "So Mudancas",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exportar Cadastros",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/{entidade}/historico": {
+      "get": {
+        "description": "Cada competência em que o cadastro aparece, o que mudou e as alterações do 0205.",
+        "operationId": "historico_cadastro_api_cadastros__entidade__historico_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entidade",
+            "required": true,
+            "schema": {
+              "enum": [
+                "estabelecimentos",
+                "participantes",
+                "produtos"
+              ],
+              "title": "Entidade",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "chave",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Chave",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastroHistorico"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historico Cadastro",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
     "/api/database/sqlite/inspect": {
       "post": {
         "description": "Conecta (somente leitura) a um banco SQLite e lista tabelas, colunas e linhas.",
@@ -6375,6 +7385,16 @@
             "schema": {
               "title": "Run Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "impressao",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Impressao",
+              "type": "boolean"
             }
           }
         ],

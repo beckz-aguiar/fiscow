@@ -42,11 +42,16 @@ def cores(dark: bool, approved: str, warning: str, excluded: str) -> dict[str, s
     }
 
 
-def sankey_svg(layout: SankeyLayout, cores: dict[str, str]) -> str:
-    """SVG estático do Sankey (mesmas coordenadas da tela)."""
+def sankey_svg(layout: SankeyLayout, cores: dict[str, str], fonte: float = 1.0) -> str:
+    """SVG estático do Sankey (mesmas coordenadas da tela).
+
+    ``fonte`` amplia os rótulos: no papel A4 o desenho encolhe e o texto de 12 px ficaria ilegível.
+    """
     margem = 14
+    lateral = margem + 150 * (fonte - 1)  # rótulos maiores precisam de mais espaço nas bordas
     partes: list[str] = [
-        f"<svg viewBox='0 {-margem} {layout.largura:.0f} {layout.altura + 2 * margem:.0f}' "
+        f"<svg viewBox='{-lateral:.0f} {-margem} {layout.largura + 2 * lateral:.0f} "
+        f"{layout.altura + 2 * margem:.0f}' "
         "role='img' style='width:100%;height:auto' "
         f"aria-label='Caminho do dinheiro: total de {html.escape(_brl(layout.resumo.total))}'>"
     ]
@@ -74,7 +79,7 @@ def sankey_svg(layout: SankeyLayout, cores: dict[str, str]) -> str:
         texto = f"{rotulo} · {_brl(n.valor)}" if n.coluna == 3 or n.altura < 22 else rotulo
         anchor = "end" if esquerda else "start"
         estilo = (
-            f"font-size:12px;font-weight:600;fill:{cores['texto']};"
+            f"font-size:{12 * fonte:.1f}px;font-weight:600;fill:{cores['texto']};"
             f"paint-order:stroke;stroke:{cores['fundo']};stroke-width:3px"
         )
         partes.append(
@@ -83,8 +88,9 @@ def sankey_svg(layout: SankeyLayout, cores: dict[str, str]) -> str:
         )
         if n.coluna != 3 and n.altura >= 22:
             partes.append(
-                f"<text x='{tx:.1f}' y='{cy + 18:.1f}' text-anchor='{anchor}' "
-                f"style='font-size:11px;fill:{cores['neutro']}'>{html.escape(_brl(n.valor))}</text>"
+                f"<text x='{tx:.1f}' y='{cy + 4 + 14 * fonte:.1f}' text-anchor='{anchor}' "
+                f"style='font-size:{11 * fonte:.1f}px;fill:{cores['neutro']}'>"
+                f"{html.escape(_brl(n.valor))}</text>"
             )
     partes.append("</svg>")
     return "".join(partes)
@@ -100,7 +106,9 @@ def _exemplos(df: pl.DataFrame) -> list[dict[str, Any]]:
     return exemplos
 
 
-def secao_raiox(store: DuckDBAuditStore, cores: dict[str, str]) -> tuple[str, list[str]]:
+def secao_raiox(
+    store: DuckDBAuditStore, cores: dict[str, str], fonte: float = 1.0
+) -> tuple[str, list[str]]:
     """(html, linhas de Markdown) da seção; vazio quando a análise não lê notas nem C170."""
     try:
         df, _ = fatias_do_store(store)
@@ -155,9 +163,10 @@ def secao_raiox(store: DuckDBAuditStore, cores: dict[str, str]) -> tuple[str, li
             md += [f"> {ori.titulo}. {ori.texto} Fontes: {fontes}.", ""]
     md.append("_O gráfico do caminho do dinheiro está na versão HTML/PDF do Dossiê._")
     corpo = (
-        "<section class='section'><h2>Caminho do dinheiro (Raio-X)</h2>"
+        # Título, resumo e gráfico ficam juntos na mesma página do PDF
+        "<section class='section'><div class='raiox-fig'><h2>Caminho do dinheiro (Raio-X)</h2>"
         f"<p class='sub'>{html.escape(resumo_txt)}</p>"
-        f"{sankey_svg(layout, cores)}"
+        f"{sankey_svg(layout, cores, fonte)}</div>"
         + (f"<div class='chart-grid'>{''.join(html_ex)}</div>" if html_ex else "")
         + "</section>"
     )

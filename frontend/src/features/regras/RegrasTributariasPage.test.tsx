@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fiscowApi } from '../../services/api';
 import type { LegalRulePack } from '../../types/fiscow';
 import { GuiasPage } from '../guias/GuiasPage';
+import { COBERTURA } from './CoberturaView';
 import { RegrasTributariasPage } from './RegrasTributariasPage';
 
 const regra = (rule_id: string, titulo: string) => ({
@@ -17,6 +18,7 @@ const regra = (rule_id: string, titulo: string) => ({
   condicoes: [],
   aliquota_esperada: 18,
   aliquota_do_campo: null,
+  deduzir_campo: null,
   tolerancia_valor: 0.02,
   tributo: null,
   campo_base: null,
@@ -73,6 +75,27 @@ describe('Regras tributárias (Spec 0017)', () => {
     render(<RegrasTributariasPage />);
     expect(screen.getByText(/quanto o imposto deveria ser/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /reforma tributária/i })).toBeTruthy();
+  });
+});
+
+describe('O que o Fiscow confere (0.3.1, Spec 0018)', () => {
+  it('abre na matriz de cobertura, com nível em texto e não só em cor', () => {
+    render(<RegrasTributariasPage />);
+    expect(screen.getByRole('heading', { name: 'O que o Fiscow confere' })).toBeTruthy();
+    const tributos = screen.getAllByRole('rowheader').map((th) => th.textContent);
+    for (const t of ['ICMS', 'ICMS-ST', 'IPI', 'PIS', 'COFINS', 'ISS', 'DIFAL']) expect(tributos).toContain(t);
+    expect(screen.getAllByText('Ainda não confere').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Cálculo da nota').length).toBeGreaterThan(0);
+  });
+
+  it('o pacote citado abre a regra em Alíquotas e conferências', async () => {
+    render(<RegrasTributariasPage />);
+    screen.getAllByRole('button', { name: 'icms_interno_uf' })[0].click();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Pacote A' })).toBeTruthy());
+  });
+
+  it('toda linha diz o que ainda falta', () => {
+    for (const l of COBERTURA) expect(l.falta.length).toBeGreaterThan(10);
   });
 });
 

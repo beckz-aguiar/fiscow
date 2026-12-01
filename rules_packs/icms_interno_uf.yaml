@@ -1,0 +1,437 @@
+pack_id: icms_interno_uf
+nome: "ICMS interno — alíquota geral de cada estado (27 UFs)"
+versao: "1.0.0"
+tributo: "ICMS"
+descricao: >-
+  Confere a alíquota de ICMS das vendas dentro do mesmo estado (emitente e destinatário na mesma
+  UF) pela alíquota geral (modal) de cada estado. Produtos com alíquota própria (cesta básica,
+  combustíveis, energia, bebidas, fumo, medicamentos etc.) e benefícios fiscais aparecem como
+  divergência a analisar: a regra não os conhece. O adicional de fundo de pobreza (FCP) não entra
+  aqui, porque a NF-e o informa em campo próprio. As alíquotas vêm de levantamento secundário,
+  com a base legal de cada estado: confirme na legislação estadual antes de usar o resultado.
+aplica_em: "Notas fiscais (XML NF-e) — vendas internas (CFOP 5.1xx), com base de ICMS"
+campo_base: v_bc_icms
+campo_valor: v_icms
+campo_aliquota: p_icms
+regras:
+  - rule_id: "ICMS_INTERNA_AC_19"
+    titulo: "Venda interna em AC — 19%"
+    descricao_simples: >-
+      Nas vendas dentro de Acre, a alíquota geral de ICMS é 19% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei Complementar estadual nº 55/1997, art. 18, I (redação da LC nº 422/2022)'
+    vigencia_inicio: "2023-04-01"
+    fonte: >-
+      Lei Complementar estadual nº 55/1997, art. 18, I (redação da LC nº 422/2022). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: AC }
+      - { campo: uf_dest, operador: eq, valor: AC }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_AL_19_ATE_2026"
+    titulo: "Venda interna em AL — 19% (até 31/03/2026)"
+    descricao_simples: >-
+      Nas vendas dentro de Alagoas, a alíquota geral de ICMS é 19% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 5.900/1996, art. 17, I, "b"'
+    vigencia_inicio: "2023-04-01"
+    vigencia_fim: "2026-03-31"
+    fonte: >-
+      Lei estadual nº 5.900/1996, art. 17, I, "b". Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: AL }
+      - { campo: uf_dest, operador: eq, valor: AL }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_AL_20_5"
+    titulo: "Venda interna em AL — 20,5% (a partir de 01/04/2026)"
+    descricao_simples: >-
+      Nas vendas dentro de Alagoas, a alíquota geral de ICMS é 20,5% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 5.900/1996, art. 17, I, "b" (redação da Lei nº 9.776/2025)'
+    vigencia_inicio: "2026-04-01"
+    fonte: >-
+      Lei estadual nº 5.900/1996, art. 17, I, "b" (redação da Lei nº 9.776/2025). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: AL }
+      - { campo: uf_dest, operador: eq, valor: AL }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_AM_20"
+    titulo: "Venda interna em AM — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Amazonas, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei Complementar estadual nº 19/1997, art. 12, I, "b" (redação das LC nº 242/2022 e nº 244/2023)'
+    vigencia_inicio: "2023-04-01"
+    fonte: >-
+      Lei Complementar estadual nº 19/1997, art. 12, I, "b" (redação das LC nº 242/2022 e nº 244/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: AM }
+      - { campo: uf_dest, operador: eq, valor: AM }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_AP_18"
+    titulo: "Venda interna em AP — 18%"
+    descricao_simples: >-
+      Nas vendas dentro de Amapá, a alíquota geral de ICMS é 18% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 400/1997 (Código Tributário do Amapá), art. 37, III, "i" (redação da Lei nº 1.949/2015)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 400/1997 (Código Tributário do Amapá), art. 37, III, "i" (redação da Lei nº 1.949/2015). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: AP }
+      - { campo: uf_dest, operador: eq, valor: AP }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 18.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_BA_20_5"
+    titulo: "Venda interna em BA — 20,5%"
+    descricao_simples: >-
+      Nas vendas dentro de Bahia, a alíquota geral de ICMS é 20,5% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 7.014/1996, art. 15, I (redação da Lei nº 14.629/2023)'
+    vigencia_inicio: "2024-03-01"
+    fonte: >-
+      Lei estadual nº 7.014/1996, art. 15, I (redação da Lei nº 14.629/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: BA }
+      - { campo: uf_dest, operador: eq, valor: BA }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_CE_20"
+    titulo: "Venda interna em CE — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Ceará, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 12.670/1996, art. 44, I, "c"'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 12.670/1996, art. 44, I, "c". Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: CE }
+      - { campo: uf_dest, operador: eq, valor: CE }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_DF_20"
+    titulo: "Venda interna em DF — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Distrito Federal, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei distrital nº 1.254/1996, art. 18, II, "c" (redação da Lei nº 7.326/2023)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei distrital nº 1.254/1996, art. 18, II, "c" (redação da Lei nº 7.326/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: DF }
+      - { campo: uf_dest, operador: eq, valor: DF }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_ES_17"
+    titulo: "Venda interna em ES — 17%"
+    descricao_simples: >-
+      Nas vendas dentro de Espírito Santo, a alíquota geral de ICMS é 17% sobre a base de cálculo do item.
+    dispositivo_legal: 'Legislação do ICMS do Espírito Santo (alíquota geral; dispositivo a confirmar no RICMS/ES)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Legislação do ICMS do Espírito Santo (alíquota geral; dispositivo a confirmar no RICMS/ES). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: ES }
+      - { campo: uf_dest, operador: eq, valor: ES }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 17.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_GO_19"
+    titulo: "Venda interna em GO — 19%"
+    descricao_simples: >-
+      Nas vendas dentro de Goiás, a alíquota geral de ICMS é 19% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 11.651/1991 (Código Tributário de Goiás), art. 27, I (redação da Lei nº 22.460/2023)'
+    vigencia_inicio: "2024-04-01"
+    fonte: >-
+      Lei estadual nº 11.651/1991 (Código Tributário de Goiás), art. 27, I (redação da Lei nº 22.460/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: GO }
+      - { campo: uf_dest, operador: eq, valor: GO }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_MA_23"
+    titulo: "Venda interna em MA — 23%"
+    descricao_simples: >-
+      Nas vendas dentro de Maranhão, a alíquota geral de ICMS é 23% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 7.799/2002, art. 23, III (redação da Lei nº 12.426/2024)'
+    vigencia_inicio: "2025-02-23"
+    fonte: >-
+      Lei estadual nº 7.799/2002, art. 23, III (redação da Lei nº 12.426/2024). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: MA }
+      - { campo: uf_dest, operador: eq, valor: MA }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 23.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_MG_18"
+    titulo: "Venda interna em MG — 18%"
+    descricao_simples: >-
+      Nas vendas dentro de Minas Gerais, a alíquota geral de ICMS é 18% sobre a base de cálculo do item.
+    dispositivo_legal: 'RICMS/MG (Decreto nº 48.589/2023), Anexo I, item 7.1'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      RICMS/MG (Decreto nº 48.589/2023), Anexo I, item 7.1. Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: MG }
+      - { campo: uf_dest, operador: eq, valor: MG }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 18.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_MS_17"
+    titulo: "Venda interna em MS — 17%"
+    descricao_simples: >-
+      Nas vendas dentro de Mato Grosso do Sul, a alíquota geral de ICMS é 17% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 1.810/1997, art. 41, III, "a" (redação da Lei nº 3.477/2007)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 1.810/1997, art. 41, III, "a" (redação da Lei nº 3.477/2007). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: MS }
+      - { campo: uf_dest, operador: eq, valor: MS }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 17.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_MT_17"
+    titulo: "Venda interna em MT — 17%"
+    descricao_simples: >-
+      Nas vendas dentro de Mato Grosso, a alíquota geral de ICMS é 17% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 7.098/1998, art. 14, I'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 7.098/1998, art. 14, I. Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: MT }
+      - { campo: uf_dest, operador: eq, valor: MT }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 17.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_PA_19"
+    titulo: "Venda interna em PA — 19%"
+    descricao_simples: >-
+      Nas vendas dentro de Pará, a alíquota geral de ICMS é 19% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 5.530/1989, art. 12, VII (redação da Lei nº 9.755/2022)'
+    vigencia_inicio: "2023-04-01"
+    fonte: >-
+      Lei estadual nº 5.530/1989, art. 12, VII (redação da Lei nº 9.755/2022). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: PA }
+      - { campo: uf_dest, operador: eq, valor: PA }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_PB_20"
+    titulo: "Venda interna em PB — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Paraíba, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 6.379/1996, art. 11, I (redação da Lei nº 12.788/2023)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 6.379/1996, art. 11, I (redação da Lei nº 12.788/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: PB }
+      - { campo: uf_dest, operador: eq, valor: PB }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_PE_20_5"
+    titulo: "Venda interna em PE — 20,5%"
+    descricao_simples: >-
+      Nas vendas dentro de Pernambuco, a alíquota geral de ICMS é 20,5% sobre a base de cálculo do item; uma das tabelas consultadas traz 20%: confirme.
+    dispositivo_legal: 'Lei estadual nº 15.730/2016, art. 15, VII'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 15.730/2016, art. 15, VII. Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: PE }
+      - { campo: uf_dest, operador: eq, valor: PE }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_PI_22_5"
+    titulo: "Venda interna em PI — 22,5%"
+    descricao_simples: >-
+      Nas vendas dentro de Piauí, a alíquota geral de ICMS é 22,5% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 4.257/1989, art. 23, I, "c" (redação da Lei nº 8.558/2024)'
+    vigencia_inicio: "2025-04-01"
+    fonte: >-
+      Lei estadual nº 4.257/1989, art. 23, I, "c" (redação da Lei nº 8.558/2024). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: PI }
+      - { campo: uf_dest, operador: eq, valor: PI }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 22.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_PR_19_5"
+    titulo: "Venda interna em PR — 19,5%"
+    descricao_simples: >-
+      Nas vendas dentro de Paraná, a alíquota geral de ICMS é 19,5% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 11.580/1996, art. 14, VIII (redação da Lei nº 21.850/2023)'
+    vigencia_inicio: "2024-03-18"
+    fonte: >-
+      Lei estadual nº 11.580/1996, art. 14, VIII (redação da Lei nº 21.850/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: PR }
+      - { campo: uf_dest, operador: eq, valor: PR }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_RJ_20"
+    titulo: "Venda interna em RJ — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Rio de Janeiro, a alíquota geral de ICMS é 20% sobre a base de cálculo do item; o adicional de 2 pontos do FECP vai no campo próprio (vFCP).
+    dispositivo_legal: 'Lei estadual nº 2.657/1996, art. 14, I (redação da Lei nº 10.253/2023)'
+    vigencia_inicio: "2024-03-20"
+    fonte: >-
+      Lei estadual nº 2.657/1996, art. 14, I (redação da Lei nº 10.253/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: RJ }
+      - { campo: uf_dest, operador: eq, valor: RJ }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_RN_20"
+    titulo: "Venda interna em RN — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Rio Grande do Norte, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 6.968/1996, art. 27, I, "a" (redação da Lei nº 11.999/2024)'
+    vigencia_inicio: "2025-04-01"
+    fonte: >-
+      Lei estadual nº 6.968/1996, art. 27, I, "a" (redação da Lei nº 11.999/2024). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: RN }
+      - { campo: uf_dest, operador: eq, valor: RN }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_RO_19_5"
+    titulo: "Venda interna em RO — 19,5%"
+    descricao_simples: >-
+      Nas vendas dentro de Rondônia, a alíquota geral de ICMS é 19,5% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 688/1996, art. 27, I, "c" (redação da Lei nº 5.634/2023)'
+    vigencia_inicio: "2024-01-12"
+    fonte: >-
+      Lei estadual nº 688/1996, art. 27, I, "c" (redação da Lei nº 5.634/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: RO }
+      - { campo: uf_dest, operador: eq, valor: RO }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.5
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_RR_20"
+    titulo: "Venda interna em RR — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Roraima, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 59/1993, art. 32, I, "d" (redação da Lei nº 1.767/2022)'
+    vigencia_inicio: "2023-03-30"
+    fonte: >-
+      Lei estadual nº 59/1993, art. 32, I, "d" (redação da Lei nº 1.767/2022). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: RR }
+      - { campo: uf_dest, operador: eq, valor: RR }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_RS_17"
+    titulo: "Venda interna em RS — 17%"
+    descricao_simples: >-
+      Nas vendas dentro de Rio Grande do Sul, a alíquota geral de ICMS é 17% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 8.820/1989 (alíquota geral; dispositivo a confirmar no RICMS/RS)'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      Lei estadual nº 8.820/1989 (alíquota geral; dispositivo a confirmar no RICMS/RS). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: RS }
+      - { campo: uf_dest, operador: eq, valor: RS }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 17.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_SC_17"
+    titulo: "Venda interna em SC — 17%"
+    descricao_simples: >-
+      Nas vendas dentro de Santa Catarina, a alíquota geral de ICMS é 17% sobre a base de cálculo do item; vendas a contribuintes de certas mercadorias usam 12% (art. 26, III): ficam como divergência a analisar.
+    dispositivo_legal: 'RICMS/SC, art. 26, I'
+    vigencia_inicio: "2024-01-01"
+    fonte: >-
+      RICMS/SC, art. 26, I. Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: SC }
+      - { campo: uf_dest, operador: eq, valor: SC }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 17.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_SE_19"
+    titulo: "Venda interna em SE — 19%"
+    descricao_simples: >-
+      Nas vendas dentro de Sergipe, a alíquota geral de ICMS é 19% sobre a base de cálculo do item; o adicional de 1 ponto do FECOEP, quando houver, vai no campo próprio (vFCP).
+    dispositivo_legal: 'Lei estadual nº 3.796/1996, art. 18, I, "j" (redação da Lei nº 9.176/2023)'
+    vigencia_inicio: "2023-04-01"
+    fonte: >-
+      Lei estadual nº 3.796/1996, art. 18, I, "j" (redação da Lei nº 9.176/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: SE }
+      - { campo: uf_dest, operador: eq, valor: SE }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 19.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_SP_18"
+    titulo: "Venda interna em SP — 18%"
+    descricao_simples: >-
+      Nas vendas dentro de São Paulo, a alíquota geral de ICMS é 18% sobre a base de cálculo do item.
+    dispositivo_legal: 'RICMS/SP (Decreto nº 45.490/2000), art. 52, I'
+    vigencia_inicio: "2000-11-30"
+    fonte: >-
+      RICMS/SP (Decreto nº 45.490/2000), art. 52, I. Portal da legislação da Secretaria da Fazenda de SP (https://legislacao.fazenda.sp.gov.br).
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: SP }
+      - { campo: uf_dest, operador: eq, valor: SP }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 18.0
+    tolerancia_valor: 0.02
+  - rule_id: "ICMS_INTERNA_TO_20"
+    titulo: "Venda interna em TO — 20%"
+    descricao_simples: >-
+      Nas vendas dentro de Tocantins, a alíquota geral de ICMS é 20% sobre a base de cálculo do item.
+    dispositivo_legal: 'Lei estadual nº 1.287/2001, art. 27, II (redação da Lei nº 4.141/2023)'
+    vigencia_inicio: "2023-07-01"
+    fonte: >-
+      Lei estadual nº 1.287/2001, art. 27, II (redação da Lei nº 4.141/2023). Levantamento de alíquotas modais 2026 (tabela por UF com a base legal, Barbieri Advogados, atualizada em nov/2026, conferida com a tabela da Jettax, out/2026). Fonte secundária: confirme na lei estadual ou no RICMS antes de usar o resultado em autuação ou pedido de restituição.
+    condicoes:
+      - { campo: uf_emit, operador: eq, valor: TO }
+      - { campo: uf_dest, operador: eq, valor: TO }
+      - { campo: cfop, operador: in, valor: ["5101", "5102", "5103", "5104", "5105", "5106", "5109", "5110", "5111", "5116", "5117", "5118", "5119", "5120", "5122", "5123", "5124", "5125"] }
+      - { campo: v_bc_icms, operador: gt, valor: 0 }
+    aliquota_esperada: 20.0
+    tolerancia_valor: 0.02

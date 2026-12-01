@@ -15,7 +15,7 @@ visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e
 |---|---|---|
 | 1 | Dado um lote de notas, quando o usuário as envia, então o Fiscow deduz empresa, CRT e alíquotas e pergunta só o que falta (no máximo duas perguntas), uma vez por empresa | `backend/tests/test_raiox_api.py`, `frontend/src/features/dinheiro/dinheiro.test.tsx` |
 | 2 | Dada uma sugestão (ex.: PIS de 1,65% → Lucro Real), então ela aparece marcada com o motivo e só vale depois da escolha do usuário | `dinheiro.test.tsx` |
-| 3 | Dado o fluxo automático, então ele confere ICMS (interestadual e SP) e PIS/COFINS conforme o regime; com "Não sei", PIS/COFINS ficam "aguardando o regime"; no Simples, "recolhido no DAS" | `test_raiox_api.py` |
+| 3 | Dado o fluxo automático, então ele confere ICMS (interestadual, com 4% dos importados, e interno pela alíquota geral dos 27 estados), o cálculo de IPI, ICMS-ST e FCP e PIS/COFINS conforme o regime; com "Não sei", PIS/COFINS ficam "aguardando o regime"; no Simples, "recolhido no DAS" | `test_raiox_api.py` |
 | 4 | Dada uma nota, então as fatias somam o total: mercadoria líquida (desconto e desoneração deduzida), tributos por dentro, por fora e acréscimos; o que sobra é "não explicado" | `test_raiox_fatias.py` |
 | 5 | Dado um campo ausente, então não há faixa (o vazio não vira zero) e o resumo conta o item | `test_raiox_fatias.py` |
 | 6 | Dado o cenário "Como deveria ser", então os impostos vêm da regra e o preço fica fixo (muda o "valor sem tributos") | `test_raiox_fatias.py`, `test_raiox_layout.py` |
@@ -26,6 +26,7 @@ visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e
 | 11 | Dada uma situação de diferença, então a tela e o Dossiê mostram a mesma orientação, com fontes | `test_raiox_api.py`, `dinheiro.test.tsx` |
 | 12 | Dado um item em "Entender esta linha", então aparece o Sankey do item; sem notas no fluxo, voltam as barras | `dinheiro.test.tsx` |
 | 13 | Dado o Dossiê, então a seção "Caminho do dinheiro" traz o Sankey (SVG) e um exemplo de antes e depois por tipo de diferença | `test_raiox_api.py`, `test_dossier_visual.py` |
+| 14 | Dado o gráfico, então ele abre ajustado à tela e o zoom (botões ou Ctrl + roda) amplia com rolagem e arrasto | `dinheiro.test.tsx` |
 
 ## Desempenho (máquina de referência i5-10400F, 16 GB; `scripts/benchmark_raiox.py`)
 
@@ -37,6 +38,8 @@ visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e
 
 ## Limites conhecidos
 
-- Conferências de ICMS só para SP (interna) e interestadual; o resto aparece como "sem regra".
+- ICMS interno pela alíquota geral de cada estado: produtos com alíquota própria e benefícios
+  fiscais aparecem como diferença a analisar. IPI, ICMS-ST e FCP: só o cálculo (base × alíquota
+  informada), não a alíquota do produto. DIFAL e II: só informativos.
 - Pelo SPED, frete, seguro e o total do documento (C100) não entram; não há "não explicado".
 - Simulação de oportunidades e conciliação entre fontes: ainda não.

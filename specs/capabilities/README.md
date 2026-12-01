@@ -18,7 +18,8 @@ Quando uma mudança de `changes/` é concluída, o arquivo da capacidade é atua
 | Explorador SPED e parser (EFD ICMS/IPI e EFD-Contribuições) | `explorador-sped.md` | A documentar (cenários na Spec 0002 e 0004) |
 | Guias SPED: catálogo, regras e alíquotas editáveis | `guias-sped.md` | A documentar (cenários na Spec 0004) |
 | Tabela tratada e rota de tratamento | `tabela-tratada.md` | A documentar (cenários na Spec 0005) |
-| Raio-X do imposto (visão Dinheiro) | [`raio-x-do-imposto.md`](raio-x-do-imposto.md) | Documentada (Spec 0017) |
+| Raio-X do imposto (visão Dinheiro) | [`raio-x-do-imposto.md`](raio-x-do-imposto.md) | Documentada (Spec 0017, 0018) |
+| Cadastros SPED consolidados | [`cadastros-sped.md`](cadastros-sped.md) | Documentada (Spec 0018) |
 
 **Backfill:** documentar uma capacidade existente é uma boa primeira tarefa. Leia o código e os
 testes, escreva os cenários Dado/Quando/Então que eles cobrem e marque como lacuna o que não tem teste.
