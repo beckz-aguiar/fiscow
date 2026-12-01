@@ -26,6 +26,8 @@ from app.reporting.charts import (
     flow_meters,
 )
 from app.reporting.didactic import DIDACTIC_CSS, didactic_html, didactic_markdown
+from app.reporting.raiox_dossie import cores as raiox_cores
+from app.reporting.raiox_dossie import secao_raiox
 from app.reporting.sections import resolve_sections
 from app.rules.opportunities import (
     FEATURE_LABELS,
@@ -163,6 +165,20 @@ def compile_dossier(
     """
     incluir = resolve_sections(secoes, graph)
     theme = brand_theme or resolve_default_brand_theme()
+    # Caminho do dinheiro (Spec 0017, H9): mesmo layout da tela, em SVG estático
+    raiox_html, raiox_md = (
+        secao_raiox(
+            store,
+            raiox_cores(
+                _is_dark_hex(theme.brand.background),
+                theme.status.approved,
+                theme.status.warning,
+                theme.status.excluded,
+            ),
+        )
+        if "raiox" in incluir
+        else ("", [])
+    )
     generated_at = datetime.now(UTC).strftime("%d/%m/%Y às %H:%M UTC")
     report_title = title or f"Dossiê Fiscal — {graph.name}"
 
@@ -244,6 +260,9 @@ def compile_dossier(
             md_lines.append(
                 f"| {s.label} | {s.input_count} | {s.approved_count} | {s.excluded_count} | {legal_ref} |"
             )
+
+    if raiox_md:
+        md_lines.extend(["", titulo_md("Caminho do Dinheiro (Raio-X)"), "", *raiox_md])
 
     if opportunities and "oportunidades" in incluir:
         md_lines.extend(["", titulo_md("Oportunidades Fiscais Identificadas"), ""])
@@ -749,6 +768,7 @@ def compile_dossier(
 
     {top_kpis}
     {charts_html}
+    {raiox_html}
     {opportunities_html}
     {calc_html}
 

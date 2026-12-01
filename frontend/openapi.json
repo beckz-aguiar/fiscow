@@ -916,6 +916,24 @@
         "title": "FilterCondition",
         "type": "object"
       },
+      "Fonte": {
+        "properties": {
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo",
+          "url"
+        ],
+        "title": "Fonte",
+        "type": "object"
+      },
       "FuncaoFormula": {
         "properties": {
           "descricao": {
@@ -2512,6 +2530,37 @@
         "title": "NodePosition",
         "type": "object"
       },
+      "Orientacao": {
+        "properties": {
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/Fonte"
+            },
+            "title": "Fontes",
+            "type": "array"
+          },
+          "situacao": {
+            "title": "Situacao",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fontes",
+          "situacao",
+          "texto",
+          "titulo"
+        ],
+        "title": "Orientacao",
+        "type": "object"
+      },
       "PublishLakeTableRequest": {
         "description": "Requisição para publicar a saída de um nó executado como tabela Parquet no Data Lake.",
         "properties": {
@@ -3428,6 +3477,20 @@
           "altura": {
             "title": "Altura",
             "type": "number"
+          },
+          "campo_guia": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo Guia"
           },
           "coluna": {
             "title": "Coluna",
@@ -5921,6 +5984,32 @@
           }
         },
         "summary": "Analisar",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
+    "/api/raiox/orientacoes": {
+      "get": {
+        "description": "Orientações didáticas por tipo de diferença (as mesmas do Dossiê).",
+        "operationId": "orientacoes_api_raiox_orientacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Orientacao"
+                  },
+                  "title": "Response Orientacoes Api Raiox Orientacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Orientacoes",
         "tags": [
           "raio-x"
         ]

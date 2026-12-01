@@ -87,6 +87,8 @@ class SankeyNo(BaseModel):
     #: Para nós da coluna 0: o filtro que "entra" neste grupo (trilha de navegação)
     filtro: dict[str, str] | None = None
     regras: list[RegraRef] = Field(default_factory=list)
+    #: Origem do valor no Guia SPED, quando a entrada é o SPED: {sped, registro, campo} (H7.5)
+    campo_guia: dict[str, str] | None = None
 
 
 class SankeyFaixa(BaseModel):
@@ -172,10 +174,32 @@ def _d(v: Any) -> Decimal:
     return v if isinstance(v, Decimal) else Decimal(str(v or 0))
 
 
+_COMP = {c.id: c for c in COMPONENTES}
+
+
+def _campo_guia(no_id: str, fonte_sped: str | None) -> dict[str, str] | None:
+    """Campo do Guia SPED de onde vem o valor de um nó de composição ou de tributo."""
+    if not fonte_sped or no_id[:2] not in {"c:", "t:"}:
+        return None
+    comp = _COMP.get(no_id[2:])
+    if comp is None:
+        return None
+    if comp.sped_item:
+        return {"sped": fonte_sped, "registro": "C170", "campo": comp.sped_item}
+    if comp.sped_doc:
+        return {"sped": fonte_sped, "registro": "C100", "campo": comp.sped_doc}
+    return None
+
+
 def calcular_layout(
-    fatias: pl.DataFrame, agrupamento: Agrupamento = "operacao", cenario: Cenario = "declarado"
+    fatias: pl.DataFrame,
+    agrupamento: Agrupamento = "operacao",
+    cenario: Cenario = "declarado",
+    fonte_sped: str | None = None,
 ) -> SankeyLayout:
-    usar = "valor_esperado" if cenario == "esperado" else "valor_declarado"
+    # "comparar": o valor das notas não muda (grupos, composição e tributos seguem o declarado);
+    # só as faixas tributo → situação ganham a largura do maior entre declarado e esperado, para
+    # a tela dividi-las em parte comum + diferença (a mais ou a menos)
     fluxo = fatias.filter(~pl.col("coluna1").str.starts_with("info:"))
     info = fatias.filter(pl.col("coluna1").str.starts_with("info:"))
 
@@ -190,8 +214,9 @@ def calcular_layout(
 
     for row in fluxo.iter_rows(named=True):
         decl, esp = _d(row["valor_declarado"]), _d(row["valor_esperado"])
-        val = decl if usar == "valor_declarado" else esp
+        val = esp if cenario == "esperado" else decl
         trio = (val, decl, esp)
+        trio_situacao = (max(decl, esp), decl, esp) if cenario == "comparar" else trio
         gk, gr, gf = _grupo(row, agrupamento)
         g, c1 = f"g:{gk}", f"c:{row['coluna1']}"
         rotulos[g], filtros[g] = gr, gf
@@ -206,7 +231,7 @@ def calcular_layout(
                 s = f"s:{sit}"
                 rotulos[s] = ROTULO_SITUACAO.get(str(sit), str(sit))
                 situacao_no[s] = str(sit)
-                _soma(faixas_val, (c2, s), trio)
+                _soma(faixas_val, (c2, s), trio_situacao)
                 if row.get("regra_id"):
                     rk = (
                         str(row["regra_node_id"]),
@@ -288,6 +313,7 @@ def calcular_layout(
                 situacao=situacao_no.get(n),
                 filtro=filtros.get(n),
                 regras=[RegraRef(**r) for _, r in sorted(regras_no.get(n, {}).items())],
+                campo_guia=_campo_guia(n, fonte_sped),
             )
             y += h + ESPACO
 

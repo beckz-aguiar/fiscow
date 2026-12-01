@@ -83,7 +83,7 @@ export const RowInsightPanel: React.FC<RowInsightPanelProps> = ({ runId, row, ro
       </div>
       <div role="tabpanel" className="flex-1 overflow-y-auto p-3 text-xs">
         {tab === 'origem' && key && <LineageView runId={runId} rowKey={key} />}
-        {tab === 'calculo' && hasCalc && <CalculationView row={row} />}
+        {tab === 'calculo' && hasCalc && <CalculationView row={row} runId={runId} />}
         {!key && !hasCalc && (
           <p className="text-brand-muted">
             Esta linha é um resumo (total de várias linhas), por isso não tem um caminho individual.

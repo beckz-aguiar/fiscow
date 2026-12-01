@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from app.api.routes import _get_run_db_path
 from app.config import resolve_data_directory
 from app.domain.models import GraphDefinition, RunFlowResponse
+from app.domain.orientacoes import ORIENTACOES, Orientacao
 from app.engine.dag import GraphValidationError
 from app.engine.executor import execute_graph
 from app.engine.raiox.fluxo import (
@@ -67,6 +68,12 @@ def analisar(payload: LoteRequest) -> AnaliseLote:
     return analisar_lote(_pasta(payload.source_dir))
 
 
+@router.get("/raiox/orientacoes", response_model=list[Orientacao])
+def orientacoes() -> list[Orientacao]:
+    """Orientações didáticas por tipo de diferença (as mesmas do Dossiê)."""
+    return list(ORIENTACOES)
+
+
 @router.get("/empresas/{cnpj}/respostas", response_model=RespostasEmpresa | None)
 def obter_respostas(cnpj: str) -> RespostasEmpresa | None:
     try:
@@ -109,8 +116,13 @@ def dinheiro(
     """Sankey do caminho do dinheiro desta execução, no escopo dos filtros (trilha)."""
     db = _get_run_db_path(run_id)
     try:
-        df, _ = fatias_da_execucao(db)
-        return calcular_layout(aplicar_filtros(df, parse_filtros(filtros)), agrupamento, cenario)
+        df, resumo = fatias_da_execucao(db)
+        return calcular_layout(
+            aplicar_filtros(df, parse_filtros(filtros)),
+            agrupamento,
+            cenario,
+            fonte_sped=resumo.get("fonte_sped"),
+        )
     except SemNotasError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:

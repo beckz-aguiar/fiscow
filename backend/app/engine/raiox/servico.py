@@ -42,57 +42,142 @@ def _tabela_existe(store: DuckDBAuditStore, nome: str) -> bool:
     return bool(rows and rows[0][0])
 
 
+#: Campos do C170 (e do C100 pai) → colunas no formato das notas (Spec 0017, T-019b)
+_SPED_PARA_NFE = {
+    "VL_ITEM": "v_prod",
+    "VL_DESC": "v_desc",
+    "VL_ICMS": "v_icms",
+    "VL_ICMS_ST": "v_icms_st",
+    "VL_IPI": "v_ipi",
+    "VL_PIS": "v_pis",
+    "VL_COFINS": "v_cofins",
+}
+
+
+def _texto(df: pl.DataFrame, col: str) -> pl.Expr:
+    return pl.col(col).cast(pl.String) if col in df.columns else pl.lit(None, dtype=pl.String)
+
+
+def itens_do_sped(df: pl.DataFrame) -> pl.DataFrame:
+    """Registro C170 no formato das notas, com ``linha`` para ligar às conferências.
+
+    Frete, seguro e outras despesas só existem no C100 (documento) e não entram; o total do
+    documento também não, então não há fatia "não explicado" para o SPED.
+    """
+    chave = pl.coalesce(
+        pl.when(_texto(df, "c100_CHV_NFE").str.len_chars() > 0).then(_texto(df, "c100_CHV_NFE")),
+        pl.format("Linha {}", _texto(df, "linha_pai")),
+    )
+    cod_sit = _texto(df, "c100_COD_SIT")
+    out = df.select(
+        chave.alias("chave_nfe"),
+        pl.col("NUM_ITEM").cast(pl.Int64, strict=False).fill_null(pl.col("linha")).alias("n_item")
+        if "NUM_ITEM" in df.columns
+        else pl.col("linha").cast(pl.Int64).alias("n_item"),
+        _texto(df, "c100_NUM_DOC").cast(pl.Int64, strict=False).alias("numero_nf"),
+        _texto(df, "c100_DT_DOC").alias("data_emissao"),
+        _texto(df, "CFOP").alias("cfop"),
+        _texto(df, "COD_ITEM").alias("c_prod"),
+        pl.coalesce(_texto(df, "DESCR_COMPL"), _texto(df, "COD_ITEM")).alias("x_prod"),
+        _texto(df, "c100_COD_PART").alias("cnpj_dest"),
+        pl.when(cod_sit.is_in(["02", "03"]))
+        .then(pl.lit("CANCELADA"))
+        .when(cod_sit == "04")
+        .then(pl.lit("DENEGADA"))
+        .otherwise(pl.lit("AUTORIZADA"))
+        .alias("status_nfe"),
+        *[
+            (pl.col(campo) if campo in df.columns else pl.lit(None))
+            .cast(pl.Decimal(18, 2), strict=False)
+            .alias(nfe)
+            for campo, nfe in _SPED_PARA_NFE.items()
+        ],
+        pl.col("linha").cast(pl.Int64).alias("linha"),
+    )
+    return out
+
+
+def _ligar_por_linha(conf: pl.DataFrame, mapa: pl.DataFrame) -> pl.DataFrame:
+    """Dá às linhas de uma conferência sobre o SPED a mesma chave (nota, item) das fatias."""
+    if "linha" not in conf.columns:
+        return conf
+    base = conf.drop([c for c in ("chave_nfe", "n_item") if c in conf.columns])
+    return base.with_columns(pl.col("linha").cast(pl.Int64)).join(mapa, on="linha", how="left")
+
+
 def fatias_da_execucao(db_path: Path) -> tuple[pl.DataFrame, dict[str, Any]]:
     """Fatias de valor da execução (montadas na primeira consulta e guardadas)."""
     with DuckDBAuditStore(db_path) as store:
-        if _tabela_existe(store, "raiox_fatias"):
-            df = store.conn.sql("SELECT * FROM raiox_fatias ORDER BY ordem").pl().drop("ordem")
-            rows = store.conn.execute("SELECT resumo_json FROM raiox_meta").fetchall()
-            resumo = json.loads(str(rows[0][0])) if rows else {}
-            return df.cast(FATIAS_SCHEMA), resumo
+        return fatias_do_store(store)
 
-        _, _, graph, ordem, _ = store.load_run_state()
-        by_id = {n.id: n for n in graph.nodes}
-        entrada = next((n for n in ordem if by_id[n].type == "ingest_nfe_xml"), None)
-        if entrada is None:
-            raise SemNotasError(
-                "A visão Dinheiro funciona com notas fiscais (XML). Este fluxo não tem uma "
-                "entrada de notas."
-            )
-        itens = store.read_node_table(entrada, kind="approved")
-        snapshots = {nid: pj for nid, _p, _v, _s, pj in store.load_rule_pack_snapshots()}
-        conferencias: list[Conferencia] = []
-        for nid in ordem:
-            node = by_id[nid]
-            if node.type != "legal_rule_apply":
-                continue
-            pack = (
-                LegalRulePack.model_validate_json(snapshots[nid])
-                if nid in snapshots
-                else load_rule_pack(str(node.config.get("rule_pack", "exemplo_revisao_icms")))
-            )
-            comp = componente_do_campo(pack.campo_valor)
-            if comp is None:
-                continue
-            conferencias.append(
-                Conferencia(
-                    node_id=nid,
-                    pack_id=pack.pack_id,
-                    componente=comp.id,
-                    approved=store.read_node_table(nid, kind="approved"),
-                    excluded=store.read_node_table(nid, kind="excluded"),
-                )
-            )
-        regime = graph.raiox.regime if graph.raiox else None
-        df, resumo = montar_fatias(itens, conferencias, _sem_conferencia(regime))
 
-        resumo_json = json.dumps(resumo, default=str, sort_keys=True)
-        store.conn.register("_fatias", df.with_row_index("ordem").to_arrow())
-        store.conn.execute("CREATE TABLE raiox_fatias AS SELECT * FROM _fatias")
-        store.conn.unregister("_fatias")
-        store.conn.execute("CREATE TABLE raiox_meta (resumo_json VARCHAR)")
-        store.conn.execute("INSERT INTO raiox_meta VALUES (?)", [resumo_json])
-        return df, json.loads(resumo_json)
+def fatias_do_store(store: DuckDBAuditStore) -> tuple[pl.DataFrame, dict[str, Any]]:
+    """Como ``fatias_da_execucao``, com a conexão já aberta (ex.: o Dossiê, durante a execução)."""
+    if _tabela_existe(store, "raiox_fatias"):
+        df = store.conn.sql("SELECT * FROM raiox_fatias ORDER BY ordem").pl().drop("ordem")
+        rows = store.conn.execute("SELECT resumo_json FROM raiox_meta").fetchall()
+        resumo = json.loads(str(rows[0][0])) if rows else {}
+        return df.cast(FATIAS_SCHEMA), resumo
+
+    _, _, graph, ordem, _ = store.load_run_state()
+    by_id = {n.id: n for n in graph.nodes}
+    entrada = next(
+        (n for n in ordem if by_id[n].type in {"ingest_nfe_xml", "ingest_sped"}), None
+    )
+    if entrada is None or (
+        by_id[entrada].type == "ingest_sped"
+        and str(by_id[entrada].config.get("registro", "C170")).upper() != "C170"
+    ):
+        raise SemNotasError(
+            "A visão Dinheiro funciona com notas fiscais (XML) ou com os itens do SPED "
+            "(registro C170). Este fluxo não tem uma dessas entradas."
+        )
+    itens = store.read_node_table(entrada, kind="approved")
+    fonte_sped: str | None = None
+    mapa: pl.DataFrame | None = None
+    if by_id[entrada].type == "ingest_sped":
+        resumos = store.load_run_state()[4]
+        fonte_sped = str(resumos[entrada].metrics.get("sped_kind") or "efd_icms_ipi")
+        itens = itens_do_sped(itens)
+        mapa = itens.select("linha", "chave_nfe", "n_item")
+    snapshots = {nid: pj for nid, _p, _v, _s, pj in store.load_rule_pack_snapshots()}
+    conferencias: list[Conferencia] = []
+    for nid in ordem:
+        node = by_id[nid]
+        if node.type != "legal_rule_apply":
+            continue
+        pack = (
+            LegalRulePack.model_validate_json(snapshots[nid])
+            if nid in snapshots
+            else load_rule_pack(str(node.config.get("rule_pack", "exemplo_revisao_icms")))
+        )
+        comp = componente_do_campo(pack.campo_valor)
+        if comp is None:
+            continue
+        conferencias.append(
+            Conferencia(
+                node_id=nid,
+                pack_id=pack.pack_id,
+                componente=comp.id,
+                approved=_ligado(store.read_node_table(nid, kind="approved"), mapa),
+                excluded=_ligado(store.read_node_table(nid, kind="excluded"), mapa),
+            )
+        )
+    regime = graph.raiox.regime if graph.raiox else None
+    df, resumo = montar_fatias(itens, conferencias, _sem_conferencia(regime))
+    resumo["fonte_sped"] = fonte_sped
+
+    resumo_json = json.dumps(resumo, default=str, sort_keys=True)
+    store.conn.register("_fatias", df.with_row_index("ordem").to_arrow())
+    store.conn.execute("CREATE TABLE raiox_fatias AS SELECT * FROM _fatias")
+    store.conn.unregister("_fatias")
+    store.conn.execute("CREATE TABLE raiox_meta (resumo_json VARCHAR)")
+    store.conn.execute("INSERT INTO raiox_meta VALUES (?)", [resumo_json])
+    return df, json.loads(resumo_json)
+
+
+def _ligado(conf: pl.DataFrame, mapa: pl.DataFrame | None) -> pl.DataFrame:
+    return _ligar_por_linha(conf, mapa) if mapa is not None else conf
 
 
 def parse_filtros(texto: str | None) -> list[tuple[str, str]]:

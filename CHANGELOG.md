@@ -6,6 +6,28 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.0] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.0.md) e a
+[Spec 0017](specs/changes/0017-raio-x-do-imposto/spec.md).
+
+### Raio-X do imposto, Entrega 3: correção e acabamento
+- **Comparar:** em cada tributo conferido, a faixa mostra a parte comum, o que falta (tracejado) e
+  o que sobra (destacado); a situação mostra "na nota → pela regra" e o total das notas não muda.
+- **Orientação por tipo de diferença**, com fontes (Convênio SINIEF, CTN, IN RFB 2.055/2021), igual
+  na tela e no Dossiê; ao escolher uma faixa, a tela rola até os detalhes.
+- **Visão Dinheiro a partir do SPED** (registro C170), com o link **O que é este campo no Guia
+  SPED**, que abre o campo exato por cima da análise.
+- **Sankey do item** em "Entender esta linha" (volta às barras quando o fluxo não lê notas).
+- **Foco a partir do Processo:** com uma etapa "Conferir impostos" selecionada, a visão Dinheiro
+  abre com o tributo dela selecionado.
+- **Dossiê:** nova seção "Caminho do dinheiro (Raio-X)", com o Sankey em SVG e um exemplo de antes
+  e depois para cada tipo de diferença.
+- **Desempenho:** cada XML é lido uma vez só (o hash do manifesto sai da mesma leitura): 1.000
+  notas até o primeiro gráfico em 4,5 s (antes 8,9 s). `scripts/benchmark_raiox.py` mede isso.
+- Capacidade documentada em `specs/capabilities/raio-x-do-imposto.md`; protocolo do teste com
+  usuários em `specs/changes/0017-raio-x-do-imposto/teste-usuarios.md`.
+
 ### Raio-X do imposto, Entrega 2: a visão Dinheiro
 - **Duas visões da mesma análise no Estúdio:** **Processo** (o canvas) e **Dinheiro** (o Raio-X). No
   modo Essencial, o Estúdio abre em Dinheiro.

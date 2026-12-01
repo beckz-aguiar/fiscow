@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-11-30
-- **Versão publicada:** 0.2.5 (Spec 0016) · **Próxima:** 0.3 (produtividade analítica)
+- **Versão publicada:** 0.3.0 (Spec 0017, Raio-X do imposto) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -51,9 +51,9 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-321 | Leitura completa dos valores da NF-e e do C170 (PIS, COFINS, IPI, ST, frete, desconto, CRT...) | 12 | Feito (Entrega 1) |
 | B-322 | Abas separadas: Guias SPED × Regras tributárias, com endereço por regra | 21, 24 | Feito (Entrega 1) |
 | B-323 | Subiu-viu: upload gera a análise sozinho, com até duas perguntas didáticas por empresa | 6, 13 | Feito (Entrega 2) |
-| B-324 | Visão Dinheiro (Sankey) ao lado do canvas: escopo, agrupamento, trilha, filtro da tabela | 9, 10 | Feito (Entrega 2, só NF-e) |
+| B-324 | Visão Dinheiro (Sankey) ao lado do canvas: escopo, agrupamento, trilha, filtro da tabela | 9, 10 | Feito (Entregas 2 e 3; NF-e e SPED C170) |
 | B-325 | Faixa → regra na versão do cálculo (painel por cima) | 24, 27 | Feito (Entrega 2) |
-| B-326 | Como está / como deveria ser / comparar; Sankey do item; Dossiê antes e depois | 26, 43 | B-324 |
+| B-326 | Como está / como deveria ser / comparar; Sankey do item; Dossiê antes e depois | 26, 43 | Feito (Entrega 3) |
 | B-327 | Regras de PIS/COFINS para notas (hoje só SPED), com fonte e vigência | 23, 24 | Feito (Entrega 1) |
 
 ### 0.4: Produtividade analítica (antiga 0.3, P2)
@@ -86,5 +86,6 @@ Mudanças já registradas que continuam valendo: 0011 (desempenho do parser SPED
 Reinf e e-Financeira em XML), 0013 (bancos de servidor).
 
 ## Próximo item
-Entrega 3 da Spec 0017: como deveria ser × comparar, Sankey do item em "Entender esta linha",
-Dossiê com antes e depois, visão Dinheiro a partir do SPED e benchmark com XMLs sintéticos.
+Spec 0017 concluída (falta só o teste com usuários, CS-001). Próximos candidatos: pacotes de
+alíquota interna de ICMS por UF (a maior lacuna visível no Raio-X), a release 0.3 e a 0.4
+(produtividade analítica).

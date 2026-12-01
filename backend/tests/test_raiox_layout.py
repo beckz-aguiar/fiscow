@@ -119,3 +119,16 @@ def test_pis_cofins_band_and_informatives(tmp_path: Path) -> None:
     lay = calcular_layout(fatias)
     sit = {n.id: n.valor for n in lay.nos if n.coluna == 3}
     assert sit == {"s:conforme": D("16.50"), "s:sem_regra": D("76.00")}
+
+
+def test_compare_keeps_note_totals_and_widens_only_situation_links(tmp_path: Path) -> None:
+    fatias = _fatias(tmp_path, 4, divergente=True)
+    decl = calcular_layout(fatias, "operacao", "declarado")
+    comp = calcular_layout(fatias, "operacao", "comparar")
+    assert _por_coluna(comp)[0] == _por_coluna(decl)[0] == comp.resumo.total  # total não muda
+    assert _por_coluna(comp)[1] == _por_coluna(decl)[1]
+    for f in comp.faixas:
+        if f.destino.startswith("s:"):
+            assert f.valor == max(f.valor_declarado, f.valor_esperado)
+        else:
+            assert f.valor == f.valor_declarado

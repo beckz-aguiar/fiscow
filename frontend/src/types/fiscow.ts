@@ -205,3 +205,4 @@ export type RaioXResponse = Schemas['RaioXResponse'];
 export type ItensDinheiro = Schemas['ItensDinheiro'];
 export type ItemDinheiro = Schemas['ItemDinheiro'];
 export type RegraNaExecucao = Schemas['RegraNaExecucao'];
+export type Orientacao = Schemas['Orientacao'];
