@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.domain.models import LakeTableInfo, SavedQuery
+
 EntidadeCadastro = Literal["estabelecimentos", "participantes", "produtos"]
 
 
@@ -96,6 +98,18 @@ class CadastroHistorico(BaseModel):
     versoes: list[dict[str, Any]]
     mudancas: list[CadastroMudanca]
     alteracoes_0205: list[dict[str, Any]]
+
+
+class EnviarLakeRequest(BaseModel):
+    """Pasta do Data Lake (a mesma escolhida na tela do Data Lake; vazio = a pasta padrão)."""
+
+    lake_dir: str | None = Field(default=None, max_length=1024)
+
+
+class EnviarLakeResposta(BaseModel):
+    lake_dir: str
+    tabelas: list[LakeTableInfo]
+    consultas: list[SavedQuery]
 
 
 class MudancasPagina(BaseModel):

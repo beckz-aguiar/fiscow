@@ -9,7 +9,7 @@ import re
 
 #: Colunas que contêm documento de pessoa física (CPF) em qualquer tabela do Fiscow.
 PERSONAL_DOCUMENT_COLUMNS: frozenset[str] = frozenset(
-    {"cpf_emit", "cpf_dest", "cpf_participante", "CPF"}
+    {"cpf_emit", "cpf_dest", "cpf_participante", "CPF", "cpf"}
 )
 
 _DIGITS_RE = re.compile(r"\D")

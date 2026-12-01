@@ -31,6 +31,10 @@ competências que faltam, o histórico, **o que mudou** e o que diverge entre as
 | 4 | Leituras e gravações em paralelo não falham | idem |
 | 5 | Tela: entrada, matriz, lista, histórico e mudanças | `frontend/src/features/cadastros/cadastros.test.tsx` |
 
+| 6 | Enviar para o Data Lake: seis tabelas com rota (SHA-256 dos SPED), CPF mascarado, consultas prontas (Spec 0021) | `backend/tests/test_cadastros_sped.py`, `cadastros.test.tsx` |
+
 ## Limites conhecidos
 - Não lê 0220, 0300/0305, 0400/0450 nem ECD/ECF.
+- No Data Lake, os cadastros são cruzados por SQL; ler uma tabela do Lake dentro de um fluxo do
+  Estúdio ainda não existe.
 - Base única por instalação (separe por estabelecimento com o filtro).

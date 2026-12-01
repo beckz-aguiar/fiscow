@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.3 · **Aplica-se a:** Fiscow 0.3.3 para Windows
+**Versão do guia:** 0.3.4 · **Aplica-se a:** Fiscow 0.3.4 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.3-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.3-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.4-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.4-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.3-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.4-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.3-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.4-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.3-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.4-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -646,6 +646,43 @@ fiscal ao longo das competências.
 ![Cadastros SPED: competências, alerta de mudanças e produtos](img/33-cadastros-sped.png)
 
 ![Histórico de um produto: o NCM mudou em fevereiro](img/34-cadastros-historico.png)
+
+#### Enviar os cadastros para o Data Lake
+
+O botão **Enviar para o Data Lake** grava a base na pasta do Data Lake escolhida no Fiscow (Menu →
+Data Lake), em seis tabelas:
+
+| Tabela | O que tem |
+|---|---|
+| `cadastros_produtos` | Cada produto na versão mais recente (NCM, tipo do item, CEST...), com a primeira e a última competência e quantas mudanças teve |
+| `cadastros_participantes` | Cada cliente e fornecedor na versão mais recente |
+| `cadastros_estabelecimentos` | Cada CNPJ da empresa |
+| `cadastros_produtos_por_competencia` | Cada produto, mês a mês e por escrituração, com o arquivo de origem |
+| `cadastros_participantes_por_competencia` | Cada participante, mês a mês |
+| `cadastros_mudancas` | O que mudou entre competências e o que diverge entre as escriturações |
+
+Cada tabela leva a **rota de tratamento** (os arquivos SPED de origem, com a impressão digital), e o
+Lake ganha **consultas prontas**: produtos que mudaram de NCM, mudanças fiscais por competência,
+divergências entre escriturações, produtos sem NCM válido e produtos por tipo do item. Cada envio
+substitui as tabelas anteriores pela foto atual da base. O CPF sai sempre mascarado.
+
+![Cadastros enviados ao Data Lake, com as consultas prontas](img/36-cadastros-data-lake.png)
+
+Para **cruzar o cadastro com as notas**, publique a tabela tratada das notas por um fluxo (ferramenta
+**Tabela tratada**) e use o SQL do Data Lake. Por exemplo, para notas de saída cujo NCM é diferente do
+NCM do cadastro do produto (troque `icms_saidas_conferido` pelo nome da sua tabela):
+
+```sql
+SELECT n.chave_nfe, n.n_item, n.c_prod, n.ncm AS ncm_na_nota,
+       p.cod_ncm AS ncm_no_cadastro, p.descr_item
+FROM icms_saidas_conferido n
+JOIN cadastros_produtos p
+  ON p.estabelecimento = n.cnpj_emit AND p.cod_item = n.c_prod
+WHERE n.ncm <> p.cod_ncm
+```
+
+> ℹ️ O código do produto só coincide nas notas emitidas pela própria empresa: nas notas de compra,
+> o código que aparece é o do fornecedor.
 
 > 🔒 O CPF de participantes pessoa física aparece mascarado na tela e no CSV; use **Mostrar CPF**
 > só quando precisar. A base fica no seu computador; **Arquivos na base → Esvaziar a base** apaga a

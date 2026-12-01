@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  Database,
   Download,
   Eye,
   EyeOff,
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react';
 import { Term } from '../../components/Glossary/Term';
 import { fiscowApi } from '../../services/api';
+import { EnviarLake } from './EnviarLake';
 import type {
   AdicionarCadastrosResposta,
   CadastroHistorico,
@@ -801,7 +803,8 @@ const ArquivosPainel: React.FC<{
   </div>
 );
 
-export const CadastrosPage: React.FC = () => {
+export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => void }> = ({ lakeDir = '', onAbrirLake }) => {
+  const [enviarLake, setEnviarLake] = useState(false);
   const [resumo, setResumo] = useState<CadastrosResumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<AdicionarCadastrosResposta | null>(null);
@@ -933,6 +936,9 @@ export const CadastrosPage: React.FC = () => {
             <button type="button" onClick={() => setMostrarArquivos(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary hover:border-brand-primary">
               <FileText className="h-3.5 w-3.5" aria-hidden /> Arquivos na base
             </button>
+            <button type="button" onClick={() => setEnviarLake(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary hover:border-brand-primary">
+              <Database className="h-3.5 w-3.5" aria-hidden /> Enviar para o Data Lake
+            </button>
           </div>
         </header>
         {adicionando && entrada(true)}
@@ -1027,6 +1033,19 @@ export const CadastrosPage: React.FC = () => {
 
       {aberto && (
         <Historico entidade={aberto.entidade} linha={aberto.linha} resumo={resumo} revelar={revelar} onFechar={() => setAberto(null)} />
+      )}
+      {enviarLake && (
+        <EnviarLake
+          lakeDir={lakeDir}
+          onFechar={() => setEnviarLake(false)}
+          onAbrirLake={
+            onAbrirLake &&
+            (() => {
+              setEnviarLake(false);
+              onAbrirLake();
+            })
+          }
+        />
       )}
       {mostrarArquivos && (
         <ArquivosPainel

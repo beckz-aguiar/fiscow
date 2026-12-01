@@ -160,3 +160,35 @@ describe('CadastrosPage', () => {
     await waitFor(() => expect(hist).toHaveBeenCalledWith('produtos', '12345678000195|P002', false));
   });
 });
+
+describe('Enviar para o Data Lake (0.3.4)', () => {
+  it('explica as tabelas, envia para a pasta escolhida e lista as consultas prontas', async () => {
+    vi.spyOn(fiscowApi, 'getCadastros').mockResolvedValue(CHEIO);
+    vi.spyOn(fiscowApi, 'listarCadastros').mockResolvedValue({ total: 0, itens: [] });
+    const enviar = vi.spyOn(fiscowApi, 'enviarCadastrosParaLake').mockResolvedValue({
+      lake_dir: 'C:/lake',
+      tabelas: [
+        {
+          table_name: 'cadastros_produtos',
+          file_path: 'C:/lake/tables/cadastros_produtos.parquet',
+          row_count: 8,
+          columns: [],
+          published_at: '2026-12-01T10:00:00Z',
+        },
+      ],
+      consultas: [{ query_id: 'cadastros_ncm_alterado', titulo: 'Produtos que mudaram de NCM', descricao: 'Antes e depois.', sql: 'SELECT 1' }],
+    } as never);
+    const abrirLake = vi.fn();
+    render(<CadastrosPage lakeDir="C:/lake" onAbrirLake={abrirLake} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Enviar para o Data Lake/ }));
+    const painel = screen.getByRole('dialog', { name: 'Enviar para o Data Lake' });
+    expect(within(painel).getByText('cadastros_mudancas')).toBeTruthy();
+    expect(within(painel).getByText(/CPF de participantes sai sempre mascarado/)).toBeTruthy();
+    fireEvent.click(within(painel).getByRole('button', { name: 'Enviar para o Data Lake' }));
+    await waitFor(() => expect(enviar).toHaveBeenCalledWith('C:/lake'));
+    expect(await within(painel).findByText('Produtos que mudaram de NCM')).toBeTruthy();
+    expect(within(painel).getByText('8 linha(s)')).toBeTruthy();
+    fireEvent.click(within(painel).getByRole('button', { name: 'Abrir o Data Lake' }));
+    expect(abrirLake).toHaveBeenCalled();
+  });
+});
