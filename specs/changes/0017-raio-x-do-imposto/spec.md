@@ -171,6 +171,11 @@ correção.
    Dossiê e de "Entender esta linha".
 4. As funções atuais (editar, restaurar padrão, atualizar guias) continuam disponíveis, cada uma na
    aba certa.
+5. **Dado** uma faixa ou um valor que veio de um arquivo SPED, **Quando** o usuário pede a origem do
+   dado, **Então** um link "o que é este campo" abre, **por cima da análise**, o registro e o campo
+   exatos no Guia SPED (ex.: C170 › VL_BC_ICMS), com a explicação, o formato e as validações; o
+   botão "Abrir em Guias SPED" leva à aba completa. O Guia SPED é material de consulta acessado no
+   contexto, não um passo obrigatório do caminho principal.
 
 ### H8 — Entender esta linha com o Sankey do item (P2)
 1. **Dado** um item clicado na tabela, **Então** o painel lateral mostra o Sankey do item (escopo =

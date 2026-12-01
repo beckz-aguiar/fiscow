@@ -6,6 +6,32 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+Raio-X do imposto, Entrega 1 (fundação). Veja a [Spec 0017](specs/changes/0017-raio-x-do-imposto/spec.md).
+
+### Adicionado
+- **Leitura completa do valor da NF-e:** além do ICMS, o Fiscow passa a ler desconto, frete, seguro,
+  outras despesas, ICMS-ST, FCP e FCP-ST, ICMS desonerado e monofásico, IPI (e IPI devolvido), PIS e
+  COFINS (com CST), PIS-ST e COFINS-ST, DIFAL, Imposto de Importação, IBS e CBS (ano de teste de
+  2026), o regime do emitente (CRT), o tipo e a finalidade da nota. Campo ausente continua vazio.
+- **Check-up "Total da nota não fecha":** refaz o total pela regra W16-10 do Manual da NF-e (MOC 7.00,
+  Anexo I, na redação da NT 2023.004 v1.11), com as exceções oficiais (desoneração não deduzida,
+  importação, veículo novo), e avisa quando o total informado é diferente.
+- **Conferência de PIS e COFINS nas notas fiscais** (antes só no SPED): pacotes `pis_nfe_*` e
+  `cofins_nfe_*`, com a mesma base legal, vigência e fonte dos pacotes do SPED.
+- Mapa dos componentes do valor (NF-e e SPED C170/C100), base do Raio-X.
+- Verbetes no glossário: imposto por dentro e por fora, composição do total da nota, IPI, CRT, tipo e
+  finalidade da nota, FCP, ICMS desonerado, ICMS monofásico, Imposto de Importação, nota fiscal
+  complementar, Carta de Correção e diagrama de Sankey; as colunas novas ganharam nomes simples e
+  oficiais.
+
+### Alterado
+- **A aba Guias SPED foi dividida em duas:** **Guias SPED** (como preencher o arquivo: registros,
+  campos, validações e versões) e **Regras tributárias** (quanto o imposto deveria ser: alíquotas,
+  conferências e a Reforma Tributária).
+- No painel de **Conferir impostos**, a base legal de cada regra abre a regra destacada em Regras
+  tributárias. Cada regra e cada campo do Guia ganharam um endereço próprio, que os links do Raio-X
+  vão usar.
+
 ## [0.2.5] - 2026-11-30
 
 Veja as [notas da release](docs/releases/v0.2.5.md) e a

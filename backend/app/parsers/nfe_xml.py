@@ -50,6 +50,55 @@ NFE_SCHEMA: dict[str, pl.DataType] = {
     "v_icms": MONEY,
     "v_prod_cabecalho": MONEY,
     "v_nf_cabecalho": MONEY,
+    # --- Composição completa do valor (Spec 0017, H10) — campo ausente fica vazio, nunca zero
+    "crt": pl.String(),
+    "tp_nf": pl.String(),
+    "fin_nfe": pl.String(),
+    "tp_op": pl.String(),
+    "v_desc": MONEY,
+    "v_frete": MONEY,
+    "v_seg": MONEY,
+    "v_outro": MONEY,
+    "p_red_bc_icms": pl.Float64(),
+    "v_icms_deson": MONEY,
+    "ind_deduz_deson": pl.String(),
+    "v_fcp": MONEY,
+    "v_bc_st": MONEY,
+    "p_icms_st": pl.Float64(),
+    "v_icms_st": MONEY,
+    "v_fcp_st": MONEY,
+    "v_icms_mono_reten": MONEY,
+    "cst_ipi": pl.String(),
+    "v_bc_ipi": MONEY,
+    "p_ipi": pl.Float64(),
+    "v_ipi": MONEY,
+    "v_ipi_devol": MONEY,
+    "cst_pis": pl.String(),
+    "v_bc_pis": MONEY,
+    "p_pis": pl.Float64(),
+    "v_pis": MONEY,
+    "v_pis_st": MONEY,
+    "ind_soma_pis_st": pl.String(),
+    "cst_cofins": pl.String(),
+    "v_bc_cofins": MONEY,
+    "p_cofins": pl.Float64(),
+    "v_cofins": MONEY,
+    "v_cofins_st": MONEY,
+    "ind_soma_cofins_st": pl.String(),
+    "v_ii": MONEY,
+    "v_icms_uf_dest": MONEY,
+    "v_icms_uf_remet": MONEY,
+    "v_fcp_uf_dest": MONEY,
+    "v_bc_ibs_cbs": MONEY,
+    "p_ibs_uf": pl.Float64(),
+    "v_ibs_uf": MONEY,
+    "p_ibs_mun": pl.Float64(),
+    "v_ibs_mun": MONEY,
+    "p_cbs": pl.Float64(),
+    "v_cbs": MONEY,
+    # Totais da nota usados na conferência W16-10 (MOC 7.00, Anexo I; NT 2023.004 v1.11)
+    "v_serv_cabecalho": MONEY,
+    "v_nf_w16_calculado": MONEY,
 }
 
 EXCLUDED_NFE_SCHEMA: dict[str, pl.DataType] = {
@@ -175,6 +224,135 @@ def _extract_icms_fields(
     return (cst, v_bc, p_icms, v_icms)
 
 
+def _group(parent: ET.Element | None, name: str) -> ET.Element | None:
+    """Primeiro subgrupo de um grupo de imposto (ex.: ICMS → ICMS10, PIS → PISAliq)."""
+    el = _find_child(parent, name)
+    if el is None or len(el) == 0:
+        return None
+    return el[0]
+
+
+def _m(el: ET.Element | None, tag: str) -> Decimal | None:
+    return _optional_money(_text(el, tag))
+
+
+def _f(el: ET.Element | None, tag: str) -> float | None:
+    return _optional_float(_text(el, tag))
+
+
+def _extract_item_values(det: ET.Element) -> dict[str, Any]:
+    """Composição completa do valor de um item (Spec 0017, H10). Ausente = vazio, nunca zero."""
+    prod = _find_child(det, "prod")
+    imposto = _find_child(det, "imposto")
+    icms = _group(imposto, "ICMS")
+    icms_uf_dest = _find_child(imposto, "ICMSUFDest")
+    ipi = _find_child(imposto, "IPI")
+    ipi_trib = _find_child(ipi, "IPITrib")
+    ipi_cst_el = ipi_trib if ipi_trib is not None else _find_child(ipi, "IPINT")
+    pis = _group(imposto, "PIS")
+    pis_st = _find_child(imposto, "PISST")
+    cofins = _group(imposto, "COFINS")
+    cofins_st = _find_child(imposto, "COFINSST")
+    ii = _find_child(imposto, "II")
+    devol = _find_child(_find_child(det, "impostoDevol"), "IPI")
+    veic = _find_child(prod, "veicProd")
+    ibs_cbs = _find_child(imposto, "IBSCBS")
+    g_ibs_cbs = _find_child(ibs_cbs, "gIBSCBS")
+    g_ibs_uf = _find_child(g_ibs_cbs, "gIBSUF")
+    g_ibs_mun = _find_child(g_ibs_cbs, "gIBSMun")
+    g_cbs = _find_child(g_ibs_cbs, "gCBS")
+    return {
+        "tp_op": _text(veic, "tpOp"),
+        "v_desc": _m(prod, "vDesc"),
+        "v_frete": _m(prod, "vFrete"),
+        "v_seg": _m(prod, "vSeg"),
+        "v_outro": _m(prod, "vOutro"),
+        "p_red_bc_icms": _f(icms, "pRedBC"),
+        "v_icms_deson": _m(icms, "vICMSDeson"),
+        "ind_deduz_deson": _text(icms, "indDeduzDeson"),
+        "v_fcp": _m(icms, "vFCP"),
+        "v_bc_st": _m(icms, "vBCST"),
+        "p_icms_st": _f(icms, "pICMSST"),
+        "v_icms_st": _m(icms, "vICMSST"),
+        "v_fcp_st": _m(icms, "vFCPST"),
+        "v_icms_mono_reten": _m(icms, "vICMSMonoReten"),
+        "cst_ipi": _text(ipi_cst_el, "CST"),
+        "v_bc_ipi": _m(ipi_trib, "vBC"),
+        "p_ipi": _f(ipi_trib, "pIPI"),
+        "v_ipi": _m(ipi_trib, "vIPI"),
+        "v_ipi_devol": _m(devol, "vIPIDevol"),
+        "cst_pis": _text(pis, "CST"),
+        "v_bc_pis": _m(pis, "vBC"),
+        "p_pis": _f(pis, "pPIS"),
+        "v_pis": _m(pis, "vPIS"),
+        "v_pis_st": _m(pis_st, "vPIS"),
+        "ind_soma_pis_st": _text(pis_st, "indSomaPISST"),
+        "cst_cofins": _text(cofins, "CST"),
+        "v_bc_cofins": _m(cofins, "vBC"),
+        "p_cofins": _f(cofins, "pCOFINS"),
+        "v_cofins": _m(cofins, "vCOFINS"),
+        "v_cofins_st": _m(cofins_st, "vCOFINS"),
+        "ind_soma_cofins_st": _text(cofins_st, "indSomaCOFINSST"),
+        "v_ii": _m(ii, "vII"),
+        "v_icms_uf_dest": _m(icms_uf_dest, "vICMSUFDest"),
+        "v_icms_uf_remet": _m(icms_uf_dest, "vICMSUFRemet"),
+        "v_fcp_uf_dest": _m(icms_uf_dest, "vFCPUFDest"),
+        "v_bc_ibs_cbs": _m(g_ibs_cbs, "vBC"),
+        "p_ibs_uf": _f(g_ibs_uf, "pIBSUF"),
+        "v_ibs_uf": _m(g_ibs_uf, "vIBSUF"),
+        "p_ibs_mun": _f(g_ibs_mun, "pIBSMun"),
+        "v_ibs_mun": _m(g_ibs_mun, "vIBSMun"),
+        "p_cbs": _f(g_cbs, "pCBS"),
+        "v_cbs": _m(g_cbs, "vCBS"),
+    }
+
+
+def _zero(v: Decimal | None) -> Decimal:
+    """Na soma da W16-10, campo ausente não soma nada (a regra soma os totais informados)."""
+    return v if v is not None else Decimal("0.00")
+
+
+def w16_expected_total(
+    icms_tot: ET.Element | None, v_serv: Decimal | None, items: list[dict[str, Any]]
+) -> Decimal | None:
+    """Valor total da nota esperado pela regra W16-10 (MOC 7.00, Anexo I; NT 2023.004 v1.11).
+
+    vNF = vProd − vDesc − vICMSDeson(*) + vST + vFCPST + vICMSMonoReten + vFrete + vSeg + vOutro
+    + vII + vIPI + vIPIDevol + vServ (+ PIS-ST se indSomaPISST=1) (+ COFINS-ST se
+    indSomaCOFINSST=1).
+    (*) Exceção 4: só deduz o ICMS desonerado dos itens com indDeduzDeson = 1.
+    Exceção 1: faturamento direto de veículo novo (tpOp = 2) não soma vST, vFCPST nem vIPIDevol.
+    Exceção 2: não se aplica a importação (CFOP iniciado por 3) → devolve None.
+    """
+    if icms_tot is None or any(str(i.get("cfop", "")).startswith("3") for i in items):
+        return None
+    tot = {
+        tag: _zero(_optional_money(_text(icms_tot, tag)))
+        for tag in (
+            "vProd", "vDesc", "vST", "vFCPST", "vICMSMonoReten", "vFrete", "vSeg",
+            "vOutro", "vII", "vIPI", "vIPIDevol",
+        )
+    }  # fmt: skip
+    deson = sum(
+        (_zero(i["v_icms_deson"]) for i in items if i.get("ind_deduz_deson") == "1"),
+        Decimal("0.00"),
+    )
+    pis_st = sum(
+        (_zero(i["v_pis_st"]) for i in items if i.get("ind_soma_pis_st") == "1"), Decimal("0.00")
+    )
+    cofins_st = sum(
+        (_zero(i["v_cofins_st"]) for i in items if i.get("ind_soma_cofins_st") == "1"),
+        Decimal("0.00"),
+    )
+    veiculo_novo = any(i.get("tp_op") == "2" for i in items)
+    total = tot["vProd"] - tot["vDesc"] - deson + tot["vICMSMonoReten"] + tot["vFrete"]
+    total += tot["vSeg"] + tot["vOutro"] + tot["vII"] + tot["vIPI"] + _zero(v_serv)
+    total += pis_st + cofins_st
+    if not veiculo_novo:
+        total += tot["vST"] + tot["vFCPST"] + tot["vIPIDevol"]
+    return total.quantize(_CENT)
+
+
 def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
     """Extrai todos os itens de um arquivo XML de NF-e em dicionários planos."""
     if xml_path.stat().st_size > MAX_XML_FILE_BYTES:
@@ -224,6 +402,13 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
 
     v_prod_cabecalho = _to_money(_text(icms_tot, "vProd"))
     v_nf_cabecalho = _to_money(_text(icms_tot, "vNF"))
+    v_serv_cabecalho = _optional_money(_text(_find_child(total, "ISSQNtot"), "vServ"))
+    nota = {
+        "crt": _text(emit, "CRT"),
+        "tp_nf": _text(ide, "tpNF"),
+        "fin_nfe": _text(ide, "finNFe"),
+        "v_serv_cabecalho": v_serv_cabecalho,
+    }
 
     rows: list[dict[str, Any]] = []
     for det in _find_children(inf_nfe, "det"):
@@ -234,6 +419,8 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
 
         rows.append(
             {
+                **nota,
+                **_extract_item_values(det),
                 "arquivo": xml_path.name,
                 "chave_nfe": chave_nfe,
                 "numero_nf": numero_nf,
@@ -264,6 +451,9 @@ def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
             }
         )
 
+    esperado = w16_expected_total(icms_tot, v_serv_cabecalho, rows)
+    for row in rows:
+        row["v_nf_w16_calculado"] = esperado
     return rows
 
 
@@ -439,7 +629,43 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
             )
         )
 
-    # 4. Check-up de lacunas de numeração por emitente e série
+    # 4. Total da nota não fecha com a regra W16-10 (facultativa na SEFAZ: notas autorizadas podem
+    #    não fechar). Vira alerta e, no Raio-X, a faixa "não explicado" (Spec 0017).
+    w16_check = (
+        approved_df.filter(pl.col("v_nf_w16_calculado").is_not_null())
+        .select(["chave_nfe", "arquivo", "numero_nf", "v_nf_cabecalho", "v_nf_w16_calculado"])
+        .unique()
+        .with_columns(
+            (pl.col("v_nf_cabecalho") - pl.col("v_nf_w16_calculado")).alias("diferenca")
+        )
+        .filter(pl.col("diferenca").abs() > pl.lit(Decimal("0.02"), dtype=MONEY))
+        .sort("chave_nfe")
+    )
+    for row in w16_check.iter_rows(named=True):
+        issues.append(
+            DataQualityIssue(
+                severidade="warning",
+                codigo="TOTAL_NF_NAO_FECHA",
+                titulo="Total da nota não fecha com a soma dos seus componentes",
+                descricao=(
+                    f"Na NF-e nº {row['numero_nf']} ({row['arquivo']}), o total informado "
+                    f"(R$ {row['v_nf_cabecalho']:.2f}) difere da soma dos componentes pela regra "
+                    f"W16-10 do Manual da NF-e (R$ {row['v_nf_w16_calculado']:.2f}) em "
+                    f"R$ {row['diferenca']:.2f}. A SEFAZ pode autorizar a nota mesmo assim (a "
+                    "regra é facultativa); vale conferir frete, desconto, IPI e ST."
+                ),
+                chave_nfe=row["chave_nfe"],
+                arquivo=row["arquivo"],
+                detalhes={
+                    "v_nf_informado": float(row["v_nf_cabecalho"]),
+                    "v_nf_calculado_w16": float(row["v_nf_w16_calculado"]),
+                    "diferenca": float(row["diferenca"]),
+                    "regra": "MOC 7.00 Anexo I, W16-10 (NT 2023.004 v1.11), rejeição 610",
+                },
+            )
+        )
+
+    # 5. Check-up de lacunas de numeração por emitente e série
     seq_df = (
         approved_df.select(
             pl.when(pl.col("cnpj_emit") != "")

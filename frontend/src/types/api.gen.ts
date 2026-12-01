@@ -1765,7 +1765,7 @@ export interface components {
         };
         /**
          * LegalRulePack
-         * @description Pacote versionado de regras tributárias em YAML (editável na aba Guias SPED).
+         * @description Pacote versionado de regras tributárias em YAML (editável na aba Regras tributárias).
          */
         LegalRulePack: {
             /**

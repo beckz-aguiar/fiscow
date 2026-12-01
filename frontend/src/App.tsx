@@ -29,7 +29,9 @@ import { DataLakeModal } from './components/DataLake/DataLakeModal';
 import { DossierModal } from './components/DossierModal/DossierModal';
 import { DataPreviewDrawer } from './components/Inspector/DataPreviewDrawer';
 import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
-import { GuiasPage } from './features/guias/GuiasPage';
+import { GuiasPage, type GuiaFocus } from './features/guias/GuiasPage';
+import type { Endereco } from './features/navigation/addresses';
+import { RegrasTributariasPage, type RegraFocus } from './features/regras/RegrasTributariasPage';
 import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
 import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
@@ -256,7 +258,19 @@ export const App: React.FC = () => {
   const history = useGraphHistory(graph, setGraph, activeFlowId);
   const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
-  const [activeTab, setActiveTab] = useState<'estudio' | 'guias'>('estudio');
+  const [activeTab, setActiveTab] = useState<'estudio' | 'guias' | 'regras'>('estudio');
+  // Endereços regras/... e guias/... (Spec 0017): cada abertura cria um foco novo
+  const [regraFocus, setRegraFocus] = useState<RegraFocus | null>(null);
+  const [guiaFocus, setGuiaFocus] = useState<GuiaFocus | null>(null);
+  const abrirEndereco = useCallback((e: Endereco) => {
+    if (e.area === 'regras') {
+      setRegraFocus({ packId: e.packId, ruleId: e.ruleId });
+      setActiveTab('regras');
+    } else {
+      setGuiaFocus({ sped: e.sped, registro: e.registro, campo: e.campo });
+      setActiveTab('guias');
+    }
+  }, []);
   const [spedExplorer, setSpedExplorer] = useState<{ open: boolean; source: string }>({
     open: false,
     source: 'exemplo',
@@ -997,6 +1011,7 @@ export const App: React.FC = () => {
             {(
               [
                 { id: 'guias', label: 'Guias SPED' },
+                { id: 'regras', label: 'Regras tributárias' },
                 { id: 'estudio', label: 'Estúdio' },
               ] as const
             ).map((tab) => (
@@ -1007,7 +1022,7 @@ export const App: React.FC = () => {
                 aria-selected={activeTab === tab.id}
                 onClick={() => {
                   setActiveTab(tab.id);
-                  // Regras e alíquotas podem ter sido editadas nos Guias
+                  // Regras e alíquotas podem ter sido editadas em Regras tributárias
                   if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
                 }}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
@@ -1125,10 +1140,15 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Aba "Guias SPED": consulta didática e edição das regras que rodam no Estúdio */}
+      {/* Abas de consulta: Guias SPED (como preencher o arquivo) e Regras tributárias (quanto o
+          imposto deveria ser, editáveis e usadas no Estúdio) — Spec 0017, H7 */}
       {activeTab === 'guias' ? (
         <main className="min-h-0 flex-1">
-          <GuiasPage />
+          <GuiasPage focus={guiaFocus} />
+        </main>
+      ) : activeTab === 'regras' ? (
+        <main className="min-h-0 flex-1">
+          <RegrasTributariasPage focus={regraFocus} />
         </main>
       ) : (
       /* Corpo Principal: Paleta Esquerda + Canvas Central/Gaveta de Dados + Inspetor Direito */
@@ -1225,7 +1245,7 @@ export const App: React.FC = () => {
             }}
             onOpenDossier={() => void handleOpenDossier()}
             onOpenSpedExplorer={(source) => setSpedExplorer({ open: true, source })}
-            onOpenGuias={() => setActiveTab('guias')}
+            onOpenRegra={(packId, ruleId) => abrirEndereco({ area: 'regras', packId, ruleId })}
           />
         )}
       </div>

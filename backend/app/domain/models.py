@@ -244,7 +244,7 @@ class LegalRule(BaseModel):
 
 
 class LegalRulePack(BaseModel):
-    """Pacote versionado de regras tributárias em YAML (editável na aba Guias SPED)."""
+    """Pacote versionado de regras tributárias em YAML (editável na aba Regras tributárias)."""
 
     pack_id: str = Field(min_length=1, max_length=80, pattern=r"^[a-z0-9_]+$")
     nome: str = Field(min_length=1, max_length=160)
@@ -255,7 +255,7 @@ class LegalRulePack(BaseModel):
     campo_base: str = "v_bc_icms"
     campo_valor: str = "v_icms"
     campo_aliquota: str | None = "p_icms"
-    #: Onde o pacote se aplica (ajuda didática na aba Guias SPED)
+    #: Onde o pacote se aplica (ajuda didática na aba Regras tributárias)
     aplica_em: str = "Notas fiscais (XML NF-e)"
     regras: list[LegalRule]
     editado_em: str | None = None

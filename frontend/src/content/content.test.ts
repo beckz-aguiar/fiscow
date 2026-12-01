@@ -81,6 +81,14 @@ describe('glossário central (Constituição Art. VII §2)', () => {
     'n_item', 'c_prod', 'x_prod', 'ncm', 'cfop', 'cst_icms', 'v_prod', 'v_bc_icms', 'p_icms',
     'v_icms', 'v_prod_cabecalho', 'v_nf_cabecalho', 'motivo_exclusao', 'regra_id',
     'valor_esperado', 'diferenca', 'situacao_fiscal', 'aliquota_esperada',
+    // Composição completa do valor (Spec 0017, H10)
+    'crt', 'tp_nf', 'fin_nfe', 'tp_op', 'v_desc', 'v_frete', 'v_seg', 'v_outro', 'p_red_bc_icms',
+    'v_icms_deson', 'ind_deduz_deson', 'v_fcp', 'v_bc_st', 'p_icms_st', 'v_icms_st', 'v_fcp_st',
+    'v_icms_mono_reten', 'cst_ipi', 'v_bc_ipi', 'p_ipi', 'v_ipi', 'v_ipi_devol', 'cst_pis', 'v_bc_pis',
+    'p_pis', 'v_pis', 'v_pis_st', 'ind_soma_pis_st', 'cst_cofins', 'v_bc_cofins', 'p_cofins', 'v_cofins',
+    'v_cofins_st', 'ind_soma_cofins_st', 'v_ii', 'v_icms_uf_dest', 'v_icms_uf_remet', 'v_fcp_uf_dest',
+    'v_bc_ibs_cbs', 'p_ibs_uf', 'v_ibs_uf', 'p_ibs_mun', 'v_ibs_mun', 'p_cbs', 'v_cbs', 'v_serv_cabecalho',
+    'v_nf_w16_calculado',
   ];
 
   it('cobre pelo menos 90% das colunas da NF-e (CS-002)', () => {
