@@ -16,9 +16,11 @@
    (cópias oficiais na SVRS). Como a regra é facultativa, notas autorizadas podem não fechar: o
    Fiscow mostra a diferença como faixa "não explicado" e achado no check-up (RF-004), sem bloquear.
 2. **Metas de desempenho.** Mantidas como metas (1 nota ≤ 1 s; 1.000 notas ≤ 5 s até o "Como está").
-   Medidas por uma extensão do `scripts/benchmark_sintetico.py` que gera XMLs fictícios e
-   determinísticos (T-020). Se a meta não for atingida, o plano registra o número real e a causa
-   antes de seguir.
+   Medidas por `scripts/benchmark_raiox.py` (XMLs fictícios e determinísticos, T-020), em
+   2026-12-01: **1 nota: 0,55 s; 1.000 notas (5.000 itens): 4,5 s** com arquivos recém-criados e
+   cerca de 2,6 s com arquivos já lidos. A primeira medição deu 8,9 s: o perfil mostrou 4,8 s só
+   abrindo arquivos (varredura de arquivos novos pelo Windows) e cada XML aberto duas vezes (parse
+   e hash do manifesto). Corrigido lendo cada XML uma vez só (o hash sai da mesma leitura).
 3. **CS-001 (usuário leigo).** Teste guiado com 5 pessoas sem formação fiscal, tarefa "descubra quanto
    de ICMS há nas suas notas e se está certo", cronometrado, sem instrução. Registro em
    `specs/changes/0017-raio-x-do-imposto/teste-usuarios.md`. Não bloqueia a entrega técnica.

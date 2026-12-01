@@ -30,6 +30,7 @@ import type {
   RaioXResponse,
   RegimeRaioX,
   RegraNaExecucao,
+  Orientacao,
   SankeyLayout,
   MigrateFlowResponse,
   RunManifest,
@@ -170,6 +171,8 @@ export const fiscowApi = {
     requestJson<ItensDinheiro>(
       `/api/runs/${encodeURIComponent(runId)}/dinheiro/itens?no=${encodeURIComponent(no)}&filtros=${encodeURIComponent(filtros)}`,
     ),
+
+  getOrientacoes: () => requestJson<Orientacao[]>('/api/raiox/orientacoes'),
 
   getRegraNaExecucao: (runId: string, packId: string, ruleId: string) =>
     requestJson<RegraNaExecucao>(

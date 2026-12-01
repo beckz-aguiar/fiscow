@@ -5,10 +5,11 @@
  * Trilha (lote › grupo › ...), "Ver por" (agrupamento), cenário (Como está / Como deveria ser),
  * resumo em números, gráfico, regras da faixa (painel por cima), itens da faixa e tabela equivalente.
  */
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, Scale, Table2, Upload, Workflow } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, ChevronRight, Lightbulb, Scale, Table2, Upload, Workflow } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
-import type { Agrupamento, Cenario, ItensDinheiro, RaioXResponse, SankeyLayout, SankeyNo } from '../../types/fiscow';
+import type { Agrupamento, Cenario, ItensDinheiro, Orientacao, RaioXResponse, SankeyLayout, SankeyNo, SpedKind } from '../../types/fiscow';
+import { GuiaCampoPainel } from './GuiaCampoPainel';
 import { brl, pct, SITUACAO } from './format';
 import { RaioXEntrada } from './RaioXEntrada';
 import { RegraPainel } from './RegraPainel';
@@ -46,9 +47,12 @@ interface Props {
   onPronto: (resultado: RaioXResponse) => void;
   onAbrirRegra: (packId: string, ruleId: string) => void;
   onVerNoProcesso: (nodeId: string) => void;
+  onAbrirGuia: (sped: SpedKind, registro: string, campo: string) => void;
+  /** Etapa "Conferir impostos" selecionada no Processo: o gráfico abre focado nela (H3.2). */
+  focoNodeId?: string | null;
 }
 
-export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, onVerNoProcesso }) => {
+export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, onVerNoProcesso, onAbrirGuia, focoNodeId }) => {
   const [agrupamento, setAgrupamento] = useState<Agrupamento>('operacao');
   const [cenario, setCenario] = useState<Cenario>('declarado');
   const [trilha, setTrilha] = useState<Passo[]>([]);
@@ -60,6 +64,19 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
   const [itens, setItens] = useState<ItensDinheiro | null>(null);
   const [regra, setRegra] = useState<{ pack: string; rule: string } | null>(null);
   const [tabela, setTabela] = useState(false);
+  const [orientacoes, setOrientacoes] = useState<Orientacao[]>([]);
+  const [guiaCampo, setGuiaCampo] = useState<Record<string, string> | null>(null);
+  const focoAplicado = useRef<string | null>(null);
+  const detalhes = useRef<HTMLElement>(null);
+
+  // Ao escolher uma faixa, leva o olhar aos detalhes (regra, orientação e itens) logo abaixo
+  useEffect(() => {
+    if (selecionado) detalhes.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [selecionado]);
+
+  useEffect(() => {
+    void fiscowApi.getOrientacoes().then(setOrientacoes).catch(() => setOrientacoes([]));
+  }, []);
   const filtros = trilha.map((p) => `${p.campo}:${p.valor}`).join(',');
 
   // Nova execução: volta ao lote inteiro
@@ -109,6 +126,16 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
   );
 
   /** Volta a um nível da trilha (-1 = todas as notas), com o recorte que estava em uso nele. */
+  // Foco vindo do Processo: seleciona o tributo conferido pela etapa escolhida no canvas
+  useEffect(() => {
+    if (!layout || !focoNodeId || focoAplicado.current === focoNodeId) return;
+    const alvo = layout.nos.find((n) => n.coluna === 2 && n.regras.some((r) => r.node_id === focoNodeId));
+    if (alvo) {
+      focoAplicado.current = focoNodeId;
+      selecionar(alvo);
+    }
+  }, [layout, focoNodeId, selecionar]);
+
   const voltarPara = (indice: number) => {
     setAgrupamento(trilha[indice + 1]?.agrupamentoAnterior ?? agrupamento);
     setTrilha(trilha.slice(0, indice + 1));
@@ -176,6 +203,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
             [
               ['declarado', 'Como está'],
               ['esperado', 'Como deveria ser'],
+              ['comparar', 'Comparar'],
             ] as const
           ).map(([id, rotulo]) => (
             <button
@@ -235,6 +263,14 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
             As situações continuam marcando onde estava a diferença.
           </p>
         )}
+        {cenario === 'comparar' && (
+          <p role="note" className="mb-2 rounded-lg bg-brand-surface px-3 py-2 text-brand-text ring-1 ring-brand-border">
+            <b>Comparar:</b> em cada tributo conferido, a parte cheia é o que a nota e a regra têm em
+            comum; o <b>tracejado</b> é o que falta pela regra (imposto a menos) e a parte{' '}
+            <b>destacada</b> é o que sobra (imposto a mais). Se corrigido: {brl(r?.a_regularizar ?? 0)} a
+            regularizar e {brl(r?.a_recuperar ?? 0)} a recuperar.
+          </p>
+        )}
         {layout && !tabela && <SankeyChart layout={layout} selecionado={selecionado?.id ?? null} onSelecionar={selecionar} />}
         {layout && tabela && <TabelaEquivalente layout={layout} total={total} onSelecionar={selecionar} />}
         {layout && layout.nos.length === 0 && <p className="text-center text-brand-muted">Nada a mostrar neste recorte.</p>}
@@ -242,7 +278,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
       </div>
 
       {selecionado && (
-        <section aria-label={`Detalhes de ${selecionado.rotulo}`} className="mx-4 mb-4 space-y-3 rounded-xl border border-brand-border bg-brand-surface p-3">
+        <section ref={detalhes} aria-label={`Detalhes de ${selecionado.rotulo}`} className="mx-4 mb-4 space-y-3 rounded-xl border border-brand-border bg-brand-surface p-3">
           <header className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-bold text-brand-secondary">
               {selecionado.situacao ? `${SITUACAO[selecionado.situacao]?.icone ?? ''} ` : ''}
@@ -251,6 +287,41 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
             <span className="text-brand-muted">{pct(Number(selecionado.valor), total)} do total</span>
           </header>
           {selecionado.situacao && <p className="text-brand-text">{SITUACAO[selecionado.situacao]?.explicacao}</p>}
+          {(() => {
+            const o = orientacoes.find((x) => x.situacao === selecionado.situacao);
+            if (!o) return null;
+            return (
+              <div role="note" className="rounded-lg border border-brand-border bg-brand-background p-2.5">
+                <p className="flex items-center gap-1 font-bold text-brand-secondary">
+                  <Lightbulb className="h-3.5 w-3.5 text-brand-accent" aria-hidden /> {o.titulo}
+                </p>
+                <p className="mt-1 leading-snug text-brand-text">{o.texto}</p>
+                {o.fontes.length > 0 && (
+                  <p className="mt-1 text-[11px] text-brand-muted">
+                    Fontes:{' '}
+                    {o.fontes.map((f, i) => (
+                      <React.Fragment key={f.titulo}>
+                        {i > 0 && '; '}
+                        <a href={f.url} target="_blank" rel="noreferrer" className="hover:text-brand-primary hover:underline">
+                          {f.titulo}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+          {selecionado.campo_guia && (
+            <button
+              type="button"
+              onClick={() => setGuiaCampo(selecionado.campo_guia ?? null)}
+              className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-2.5 py-1 font-semibold text-brand-secondary hover:border-brand-primary"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-brand-primary" aria-hidden />
+              O que é este campo no Guia SPED ({selecionado.campo_guia.registro} › {selecionado.campo_guia.campo})
+            </button>
+          )}
           {selecionado.regras.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selecionado.regras.map((rg) => (
@@ -301,6 +372,20 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
             </div>
           )}
         </section>
+      )}
+
+      {guiaCampo && (
+        <GuiaCampoPainel
+          sped={guiaCampo.sped as SpedKind}
+          registro={guiaCampo.registro}
+          campo={guiaCampo.campo}
+          onFechar={() => setGuiaCampo(null)}
+          onAbrirEmGuias={() => {
+            const g = guiaCampo;
+            setGuiaCampo(null);
+            onAbrirGuia(g.sped as SpedKind, g.registro, g.campo);
+          }}
+        />
       )}
 
       {regra && runId && (

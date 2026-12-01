@@ -536,6 +536,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raiox/orientacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orientacoes
+         * @description Orientações didáticas por tipo de diferença (as mesmas do Dossiê).
+         */
+        get: operations["orientacoes_api_raiox_orientacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules-packs": {
         parameters: {
             query?: never;
@@ -1475,6 +1495,13 @@ export interface components {
             /** Valor */
             valor?: unknown;
         };
+        /** Fonte */
+        Fonte: {
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+        };
         /** FuncaoFormula */
         FuncaoFormula: {
             /** Descricao */
@@ -2162,6 +2189,17 @@ export interface components {
              */
             y: number;
         };
+        /** Orientacao */
+        Orientacao: {
+            /** Fontes */
+            fontes: components["schemas"]["Fonte"][];
+            /** Situacao */
+            situacao: string;
+            /** Texto */
+            texto: string;
+            /** Titulo */
+            titulo: string;
+        };
         /**
          * PublishLakeTableRequest
          * @description Requisição para publicar a saída de um nó executado como tabela Parquet no Data Lake.
@@ -2539,6 +2577,10 @@ export interface components {
         SankeyNo: {
             /** Altura */
             altura: number;
+            /** Campo Guia */
+            campo_guia?: {
+                [key: string]: string;
+            } | null;
             /** Coluna */
             coluna: number;
             /** Filtro */
@@ -3959,6 +4001,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orientacoes_api_raiox_orientacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Orientacao"][];
                 };
             };
         };

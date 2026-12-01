@@ -45,7 +45,7 @@ def _execute_ingest_nfe(
         duration_ms=duration_ms,
         metrics={
             "source_dir": source_dir_str,
-            "lote_sha256": _lote_sha256(directory, node.id, sink),
+            "lote_sha256": _lote_sha256(output.arquivos_sha256, node.id, sink),
             "arquivos_lidos": output.data_quality.arquivos_lidos,
             "notas_unicas": output.data_quality.notas_unicas,
             "total_erros_dq": output.data_quality.total_erros,
@@ -89,6 +89,7 @@ def _execute_ingest_sped(
             "alertas_estruturais_arquivo": summary.total_alertas,
             "sha256": summary.sha256,
             "sped_nome": summary.layout_nome,
+            "sped_kind": summary.sped,
         },
     )
 
@@ -128,21 +129,21 @@ def _execute_ingest_database(
 
 
 def _lote_sha256(
-    directory: Path, node_id: str = "", sink: list[ManifestInput] | None = None
+    arquivos: tuple[tuple[str, str], ...],
+    node_id: str = "",
+    sink: list[ManifestInput] | None = None,
 ) -> str:
     """Hash determinístico do lote: SHA-256 dos hashes dos XMLs, em ordem de nome.
 
-    Com ``sink``, registra também o hash de cada arquivo para o manifesto de execução.
+    Os hashes vêm da própria leitura do parser (cada XML é aberto uma vez só). Com ``sink``,
+    registra também o hash de cada arquivo para o manifesto de execução.
     """
     digest = hashlib.sha256()
-    for xml in sorted(directory.glob("*.xml"), key=lambda p: p.name.lower()):
-        file_digest = hashlib.sha256(xml.read_bytes())
-        digest.update(xml.name.encode("utf-8"))
-        digest.update(file_digest.digest())
+    for nome, sha in sorted(arquivos, key=lambda a: a[0].lower()):
+        digest.update(nome.encode("utf-8"))
+        digest.update(bytes.fromhex(sha))
         if sink is not None:
-            sink.append(
-                ManifestInput(node_id=node_id, arquivo=xml.name, sha256=file_digest.hexdigest())
-            )
+            sink.append(ManifestInput(node_id=node_id, arquivo=nome, sha256=sha))
     return digest.hexdigest()
 
 

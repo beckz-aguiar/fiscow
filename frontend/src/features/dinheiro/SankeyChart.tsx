@@ -18,9 +18,25 @@ interface Props {
   onSelecionar: (no: SankeyNo) => void;
 }
 
-function caminho(f: SankeyFaixa): string {
+function caminho(f: SankeyFaixa, deslocamento = 0): string {
   const xm = (f.x0 + f.x1) / 2;
-  return `M${f.x0},${f.y0} C${xm},${f.y0} ${xm},${f.y1} ${f.x1},${f.y1}`;
+  const y0 = f.y0 + deslocamento;
+  const y1 = f.y1 + deslocamento;
+  return `M${f.x0},${y0} C${xm},${y0} ${xm},${y1} ${f.x1},${y1}`;
+}
+
+/**
+ * Modo "Comparar" (Spec 0017, H6.3): a faixa tem a largura do maior valor e se divide em parte
+ * comum (cheia), o que falta pela regra (tracejado: imposto a menos) e o que sobra (destacado:
+ * imposto a mais).
+ */
+function partesComparar(f: SankeyFaixa): { comum: number; diferenca: number; falta: boolean } | null {
+  const decl = Number(f.valor_declarado);
+  const esp = Number(f.valor_esperado);
+  const total = Number(f.valor);
+  if (!total || Math.abs(decl - esp) < 0.005) return null;
+  const k = f.espessura / total;
+  return { comum: Math.min(decl, esp) * k, diferenca: Math.abs(decl - esp) * k, falta: esp > decl };
 }
 
 function corDoNo(no: SankeyNo): string {
@@ -124,6 +140,28 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
           {desenho.faixas.map((f) => {
             const sit = f.situacao ? SITUACAO[f.situacao] : null;
             const realce = ligadas ? ligadas.has(f.id) : false;
+            const partes = layout.cenario === 'comparar' && f.situacao ? partesComparar(f) : null;
+            if (partes) {
+              const topo = -f.espessura / 2;
+              const cor = sit ? sit.cor : 'var(--brand-text-muted)';
+              return (
+                <g key={f.id} opacity={ligadas && !realce ? 0.25 : 1}>
+                  {partes.comum > 0 && (
+                    <path d={caminho(f, topo + partes.comum / 2)} fill="none" stroke={cor} strokeOpacity={0.3} strokeWidth={Math.max(partes.comum, 1)} />
+                  )}
+                  <path
+                    d={caminho(f, topo + partes.comum + partes.diferenca / 2)}
+                    fill="none"
+                    stroke={cor}
+                    strokeWidth={Math.max(partes.diferenca, 1.5)}
+                    strokeOpacity={partes.falta ? 0.55 : 0.75}
+                    strokeDasharray={partes.falta ? '8 5' : undefined}
+                  >
+                    <title>{`${partes.falta ? 'Falta pela regra' : 'Sobra em relação à regra'}: ${brl(Math.abs(Number(f.valor_esperado) - Number(f.valor_declarado)))}`}</title>
+                  </path>
+                </g>
+              );
+            }
             return (
               <path
                 key={f.id}
@@ -156,6 +194,13 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
             const mostraRotulo = no.coluna === 3 || no.altura >= 9;
             const mostraValor = !umaLinha && no.altura >= 22;
             const rotulo = `${sit ? `${sit.icone} ` : ''}${no.rotulo}`;
+            // Comparar: a situação mostra "na nota → pela regra"
+            const decl = Number(no.valor_declarado);
+            const esp = Number(no.valor_esperado);
+            const valorTexto =
+              layout.cenario === 'comparar' && no.coluna === 3 && Math.abs(decl - esp) >= 0.005
+                ? `${brlCompacto(decl)} → ${brlCompacto(esp)}`
+                : brlCompacto(Number(no.valor));
             return (
               <g
                 key={no.id}
@@ -209,7 +254,7 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
                     stroke="var(--brand-surface)"
                     strokeWidth={3}
                   >
-                    {umaLinha ? `${rotulo} · ${brlCompacto(Number(no.valor))}` : rotulo.length > 34 ? `${rotulo.slice(0, 33)}…` : rotulo}
+                    {umaLinha ? `${rotulo} · ${valorTexto}` : rotulo.length > 34 ? `${rotulo.slice(0, 33)}…` : rotulo}
                   </text>
                 )}
                 {mostraValor && (
@@ -223,7 +268,7 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
                     stroke="var(--brand-surface)"
                     strokeWidth={3}
                   >
-                    {brlCompacto(Number(no.valor))}
+                    {valorTexto}
                   </text>
                 )}
               </g>

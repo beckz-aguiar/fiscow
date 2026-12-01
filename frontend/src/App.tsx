@@ -1212,6 +1212,10 @@ export const App: React.FC = () => {
               setVisao('processo');
               setSelectedNodeId(nodeId);
             }}
+            onAbrirGuia={(sped, registro, campo) => abrirEndereco({ area: 'guias', sped, registro, campo })}
+            focoNodeId={
+              graph?.nodes.find((n) => n.id === selectedNodeId)?.type === 'legal_rule_apply' ? selectedNodeId : null
+            }
           />
         </main>
       ) : (

@@ -34,6 +34,12 @@ DOSSIER_SECTIONS: tuple[DossierSection, ...] = (
         descricao="Resultado das conferências, onde está a diferença e caminho dos dados.",
     ),
     DossierSection(
+        id="raiox",
+        titulo="Caminho do dinheiro (Raio-X)",
+        descricao="O valor das notas dividido em mercadoria e impostos, com a situação de cada "
+        "conferência e exemplos de como está e como deveria ser.",
+    ),
+    DossierSection(
         id="oportunidades",
         titulo="Oportunidades fiscais",
         descricao="Oportunidades compatíveis com o perfil da empresa, com a base legal.",

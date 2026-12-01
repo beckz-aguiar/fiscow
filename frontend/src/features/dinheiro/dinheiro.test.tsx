@@ -113,7 +113,7 @@ describe('DinheiroView', () => {
       },
     });
     const onAbrirRegra = vi.fn();
-    render(<DinheiroView runId="run_1" onPronto={vi.fn()} onAbrirRegra={onAbrirRegra} onVerNoProcesso={vi.fn()} />);
+    render(<DinheiroView runId="run_1" onPronto={vi.fn()} onAbrirRegra={onAbrirRegra} onVerNoProcesso={vi.fn()} onAbrirGuia={vi.fn()} />);
     await waitFor(() => expect(screen.getByText('R$ 20,00')).toBeTruthy()); // a regularizar
 
     fireEvent.click(screen.getByRole('button', { name: /^Saídas no estado:/ }));
@@ -129,7 +129,7 @@ describe('DinheiroView', () => {
   });
 
   it('sem execução, mostra a entrada para arrastar as notas', () => {
-    render(<DinheiroView runId={null} onPronto={vi.fn()} onAbrirRegra={vi.fn()} onVerNoProcesso={vi.fn()} />);
+    render(<DinheiroView runId={null} onPronto={vi.fn()} onAbrirRegra={vi.fn()} onVerNoProcesso={vi.fn()} onAbrirGuia={vi.fn()} />);
     expect(screen.getByRole('region', { name: /arrastar as notas/i })).toBeTruthy();
   });
 });
@@ -173,5 +173,79 @@ describe('RaioXEntrada (perguntas didáticas)', () => {
     render(<RaioXEntrada onPronto={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /usar notas de exemplo/i }));
     await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/nfe', '12345678000195', 'cumulativo', 'EMPRESA FICTICIA'));
+  });
+});
+
+describe('Entrega 3 (Spec 0017)', () => {
+  it('Comparar divide a faixa em parte comum e o que falta (tracejado)', () => {
+    const comparar: SankeyLayout = {
+      ...LAYOUT,
+      cenario: 'comparar',
+      faixas: LAYOUT.faixas.map((f) => (f.id === 't->s' ? { ...f, valor: '180.00', espessura: 36 } : f)),
+    };
+    const { container } = render(<SankeyChart layout={comparar} selecionado={null} onSelecionar={vi.fn()} />);
+    const tracejado = container.querySelector('path[stroke-dasharray]');
+    expect(tracejado).toBeTruthy();
+    expect(tracejado?.querySelector('title')?.textContent).toMatch(/Falta pela regra: R\$\s?20,00/);
+  });
+
+  it('mostra a orientação da situação, abre o campo do Guia e foca a etapa do canvas', async () => {
+    const comGuia: SankeyLayout = {
+      ...LAYOUT,
+      nos: LAYOUT.nos.map((n) =>
+        n.id === 't:icms' ? { ...n, campo_guia: { sped: 'efd_icms_ipi', registro: 'C170', campo: 'VL_ICMS' } } : n,
+      ),
+    };
+    vi.spyOn(fiscowApi, 'getDinheiro').mockResolvedValue(comGuia);
+    vi.spyOn(fiscowApi, 'getDinheiroItens').mockResolvedValue({ total: 0, itens: [] });
+    vi.spyOn(fiscowApi, 'getOrientacoes').mockResolvedValue([
+      { situacao: 'a_menos', titulo: 'Imposto destacado a menos: como costuma ser acertado', texto: 'Nota complementar.', fontes: [{ titulo: 'Convênio SINIEF', url: 'https://www.confaz.fazenda.gov.br' }] },
+    ]);
+    vi.spyOn(fiscowApi, 'getGuiaRegistros').mockResolvedValue([]);
+    vi.spyOn(fiscowApi, 'getGuiaRegistro').mockResolvedValue({
+      codigo: 'C170', titulo: 'Itens', descricao: '', ocorrencia: '1:N', orientacoes: '', validacao_registro: '', regras: [], campos: [],
+    });
+    const onAbrirGuia = vi.fn();
+    render(
+      <DinheiroView runId="run_2" onPronto={vi.fn()} onAbrirRegra={vi.fn()} onVerNoProcesso={vi.fn()} onAbrirGuia={onAbrirGuia} focoNodeId="icms_interno_sp" />,
+    );
+    // Foco vindo do canvas: o ICMS (conferido pela etapa) já vem selecionado
+    expect(await screen.findByRole('region', { name: /Detalhes de ICMS/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /O que é este campo no Guia SPED \(C170 › VL_ICMS\)/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Abrir em Guias SPED/ }));
+    expect(onAbrirGuia).toHaveBeenCalledWith('efd_icms_ipi', 'C170', 'VL_ICMS');
+
+    fireEvent.click(screen.getByRole('button', { name: /▼ Imposto a menos:/ }));
+    expect(await screen.findByText(/como costuma ser acertado/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Convênio SINIEF' })).toBeTruthy();
+  });
+});
+
+describe('Sankey do item em "Entender esta linha" (H8)', () => {
+  const linha = {
+    chave_nfe: '3'.repeat(44),
+    n_item: 1,
+    tributo: 'ICMS',
+    base_calculo: 1000,
+    aliquota_esperada: 18,
+    valor_esperado: 180,
+    valor_destacado: 160,
+    diferenca: -20,
+    situacao_fiscal: 'DIVERGENTE_A_MENOR',
+  };
+
+  it('mostra o caminho do dinheiro do item', async () => {
+    const { CalculationView } = await import('../insight/CalculationView');
+    const get = vi.spyOn(fiscowApi, 'getDinheiro').mockResolvedValue(LAYOUT);
+    render(<CalculationView row={linha} runId="run_3" />);
+    expect(await screen.findByRole('figure', { name: /Caminho do dinheiro deste item/ })).toBeTruthy();
+    expect(get).toHaveBeenCalledWith('run_3', 'item', 'declarado', `item:${linha.chave_nfe}#1`);
+  });
+
+  it('sem gráfico (fluxo sem notas), volta para as barras', async () => {
+    const { CalculationView } = await import('../insight/CalculationView');
+    vi.spyOn(fiscowApi, 'getDinheiro').mockRejectedValue(new Error('sem notas'));
+    render(<CalculationView row={linha} runId="run_4" />);
+    await waitFor(() => expect(screen.getByRole('img', { name: /Base de cálculo do item/ })).toBeTruthy());
   });
 });

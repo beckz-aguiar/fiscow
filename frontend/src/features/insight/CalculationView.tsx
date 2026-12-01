@@ -3,8 +3,9 @@
  * conferido (ICMS, PIS, COFINS). Base → × alíquota esperada → valor esperado → valor na nota →
  * diferença, cada passo com a fórmula em texto. SVG acessível, cores sempre acompanhadas de texto.
  */
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { SITUACAO_TEXT } from '../../content/labels';
+import { ItemSankey } from '../dinheiro/ItemSankey';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const pct = (v: number) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}%`;
@@ -15,7 +16,13 @@ export function canExplainCalculation(row: Record<string, unknown>): boolean {
   );
 }
 
-export const CalculationView: React.FC<{ row: Record<string, unknown> }> = ({ row }) => {
+export const CalculationView: React.FC<{ row: Record<string, unknown>; runId?: string }> = ({ row, runId }) => {
+  // Sankey do item (Spec 0017, H8) no lugar das barras, quando o fluxo lê notas fiscais
+  const [sankeyOk, setSankeyOk] = useState(true);
+  const indisponivel = useCallback(() => setSankeyOk(false), []);
+  const chave = typeof row.chave_nfe === 'string' ? row.chave_nfe : null;
+  const nItem = typeof row.n_item === 'number' ? row.n_item : null;
+  const usarSankey = Boolean(runId && chave && nItem !== null && sankeyOk);
   const tributo = String(row.tributo ?? 'Imposto');
   const base = Number(row.base_calculo);
   const aliqEsp = Number(row.aliquota_esperada);
@@ -72,6 +79,9 @@ export const CalculationView: React.FC<{ row: Record<string, unknown> }> = ({ ro
 
   return (
     <div className="space-y-3">
+      {usarSankey && runId && chave && nItem !== null ? (
+        <ItemSankey runId={runId} chave={chave} nItem={nItem} onIndisponivel={indisponivel} />
+      ) : (
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={steps.join(' ')} className="w-full">
         <line x1="0" y1={H - 20} x2={W} y2={H - 20} stroke="var(--brand-border)" />
         {bars.map((bar, idx) => {
@@ -91,6 +101,7 @@ export const CalculationView: React.FC<{ row: Record<string, unknown> }> = ({ ro
           );
         })}
       </svg>
+      )}
       <ol className="list-decimal space-y-1 pl-4 text-brand-text">
         {steps.map((s) => (
           <li key={s}>{s}</li>

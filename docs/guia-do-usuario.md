@@ -414,10 +414,25 @@ fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre 
 | Ver a regra aplicada | Clique num tributo e depois na regra: ela abre **por cima**, na versão usada no cálculo, com um aviso se mudou depois |
 | Ver os itens de uma faixa | Clique na faixa: a tabela logo abaixo lista as notas e os itens dela |
 | Ver o gráfico corrigido | **Como deveria ser**: os impostos pelos valores da regra; o preço fica igual e muda o **valor sem tributos** |
+| Ver a diferença no próprio gráfico | **Comparar**: em cada tributo conferido, a parte cheia é o que a nota e a regra têm em comum, o **tracejado** é o que falta (imposto a menos) e a parte **destacada** é o que sobra (imposto a mais); a situação mostra "na nota → pela regra" |
+| Saber como uma diferença costuma ser resolvida | Clique na situação (por exemplo, ▼ Imposto a menos): aparece a orientação, com as fontes |
+| Ver de onde veio um valor do SPED | Com o SPED como entrada, clique no tributo e em **O que é este campo no Guia SPED**: o campo exato abre por cima da análise |
+| Abrir o gráfico pela etapa | Selecione uma etapa **Conferir impostos** no Processo e mude para Dinheiro: o tributo conferido por ela já vem selecionado |
 | Ler tudo sem o gráfico | **Ver em tabela** |
 | Ver a etapa que conferiu | No chip da regra, o ícone de fluxo leva à etapa na visão **Processo** |
 
 ![Perguntas antes de gerar o gráfico](img/29-raiox-perguntas.png)
+
+![Comparar: o que falta e o que sobra em cada tributo](img/30-raiox-comparar.png)
+
+*No modo Comparar, o total das notas não muda; a situação mostra o valor na nota e pela regra.*
+
+O caminho do dinheiro também aparece em **Entender esta linha** (aba "Como foi calculado"),
+para um item só, e no **Dossiê**, na seção **Caminho do dinheiro (Raio-X)**, com um exemplo de
+"como está × como deveria ser" para cada tipo de diferença e a orientação com as fontes.
+
+> ℹ️ A visão Dinheiro lê notas fiscais (XML) ou os itens do SPED (registro C170). Pelo SPED, frete,
+> seguro e o total do documento ficam no registro C100 e ainda não entram no gráfico.
 
 > ℹ️ Hoje as conferências cobrem o ICMS interestadual, o ICMS interno de SP e o PIS e a COFINS de
 > alíquota básica. O resto aparece como **sem regra**, à vista, nunca escondido. DIFAL, IBS e CBS

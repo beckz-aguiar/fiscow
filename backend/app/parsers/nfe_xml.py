@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -116,6 +117,9 @@ class NFeIngestionOutput:
     excluded_df: pl.DataFrame
     data_quality: DataQualityReport
     total_input_rows: int
+    #: (nome do arquivo, SHA-256) de cada XML lido, na ordem de leitura: o hash sai da mesma
+    #: leitura do parse (cada arquivo é aberto uma vez só; Spec 0017, T-020)
+    arquivos_sha256: tuple[tuple[str, str], ...] = ()
 
 
 def _local_name(tag: str) -> str:
@@ -353,15 +357,21 @@ def w16_expected_total(
     return total.quantize(_CENT)
 
 
-def parse_single_nfe_xml(xml_path: Path) -> list[dict[str, Any]]:
-    """Extrai todos os itens de um arquivo XML de NF-e em dicionários planos."""
-    if xml_path.stat().st_size > MAX_XML_FILE_BYTES:
+def parse_single_nfe_xml(xml_path: Path, conteudo: bytes | None = None) -> list[dict[str, Any]]:
+    """Extrai todos os itens de um arquivo XML de NF-e em dicionários planos.
+
+    ``conteudo``: os bytes já lidos do arquivo (evita abrir o mesmo arquivo de novo).
+    """
+    tamanho = len(conteudo) if conteudo is not None else xml_path.stat().st_size
+    if tamanho > MAX_XML_FILE_BYTES:
         raise ValueError(
             f"Arquivo maior que o limite de {MAX_XML_FILE_BYTES // (1024 * 1024)} MB para NF-e."
         )
     # defusedxml bloqueia DTD, entidades externas e expansão de entidades ("billion laughs")
-    tree = SafeET.parse(xml_path, forbid_dtd=True)
-    root = tree.getroot()
+    if conteudo is None:
+        root = SafeET.parse(xml_path, forbid_dtd=True).getroot()
+    else:
+        root = SafeET.fromstring(conteudo, forbid_dtd=True)
 
     inf_nfe = _find_descendant(root, "infNFe")
     if inf_nfe is None:
@@ -466,9 +476,15 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
     issues: list[DataQualityIssue] = []
     all_rows: list[dict[str, Any]] = []
 
+    hashes: list[tuple[str, str]] = []
     for xml_path in xml_files:
         try:
-            file_rows = parse_single_nfe_xml(xml_path)
+            if xml_path.stat().st_size > MAX_XML_FILE_BYTES:
+                file_rows = parse_single_nfe_xml(xml_path)  # recusa com a mensagem de limite
+            else:
+                conteudo = xml_path.read_bytes()
+                hashes.append((xml_path.name, hashlib.sha256(conteudo).hexdigest()))
+                file_rows = parse_single_nfe_xml(xml_path, conteudo)
             all_rows.extend(file_rows)
         except DefusedXmlException:
             issues.append(
@@ -511,6 +527,7 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
             excluded_df=empty_excluded,
             data_quality=report,
             total_input_rows=0,
+            arquivos_sha256=tuple(hashes),
         )
 
     raw_df = pl.DataFrame(all_rows, schema=NFE_SCHEMA).sort(["arquivo", "chave_nfe", "n_item"])
@@ -728,4 +745,5 @@ def parse_nfe_directory(directory: Path) -> NFeIngestionOutput:
         excluded_df=excluded_df,
         data_quality=report,
         total_input_rows=raw_df.height,
+        arquivos_sha256=tuple(hashes),
     )

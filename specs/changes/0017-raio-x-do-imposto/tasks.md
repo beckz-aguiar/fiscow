@@ -31,18 +31,19 @@ contrato OpenAPI regenerado, glossário e Guia do Usuário atualizados.
       equivalente; alternância [Processo] [Dinheiro] com seleção sincronizada.
 - [x] **T-019** Painel da regra por cima da análise (versão do cálculo, aviso de mudança, abrir em
       Regras tributárias).
-- [ ] **T-019a** (adiada: a visão Dinheiro ainda só lê NF-e; entra junto com a entrada pelo SPED) Link "o que é este campo" em faixas e valores vindos do SPED: endereço
+- [x] **T-019a** (feita na Entrega 3, junto com a entrada pelo SPED) Link "o que é este campo" em faixas e valores vindos do SPED: endereço
       `guias/{sped}/{registro}/{campo}` e o mesmo painel por cima, abrindo o campo no Guia SPED.
 
-## Entrega 3 — Correção e acabamento
-- [ ] **T-019b** Visão Dinheiro a partir do SPED (C170), com o link T-019a.
-- [ ] **T-019c** Etapa "Conferir impostos" selecionada no canvas abre a visão Dinheiro focada nela (H3.2).
-- [ ] **T-020** Benchmark com XMLs sintéticos: medir 1 e 1.000 notas até o "Como está".
-- [ ] **T-021** Cenários "Como deveria ser" e "Comparar" (faixa extra / fantasma tracejada) + resumo.
-- [ ] **T-022** Animação entre cenários (interpolação por identidade de faixa; respeitar
+## Entrega 3 — Correção e acabamento (concluída em 2026-12-01)
+- [x] **T-019b** Visão Dinheiro a partir do SPED (C170), com o link T-019a.
+- [x] **T-019c** Etapa "Conferir impostos" selecionada no canvas abre a visão Dinheiro focada nela (H3.2).
+- [x] **T-020** Benchmark com XMLs sintéticos: medir 1 e 1.000 notas até o "Como está".
+- [x] **T-021** Cenários "Como deveria ser" e "Comparar" (faixa extra / fantasma tracejada) + resumo.
+- [x] **T-022** Animação entre cenários (interpolação por identidade de faixa; respeitar
       "movimento reduzido" do sistema).
-- [ ] **T-023** Orientação de solução por tipo de diferença, com fonte.
-- [ ] **T-024** Sankey do item em "Entender esta linha".
-- [ ] **T-025** Dossiê: Sankey estático + exemplos antes/depois.
-- [ ] **T-026** Guia do Usuário (capturas novas), README, CHANGELOG, capabilities; teste com
-      usuários (CS-001) agendado.
+- [x] **T-023** Orientação de solução por tipo de diferença, com fonte.
+- [x] **T-024** Sankey do item em "Entender esta linha".
+- [x] **T-025** Dossiê: Sankey estático + exemplos antes/depois.
+- [x] **T-026** Guia do Usuário (capturas novas), README, CHANGELOG, capabilities; teste com
+      usuários (CS-001) agendado — protocolo em [teste-usuarios.md](teste-usuarios.md), ainda
+      não realizado.

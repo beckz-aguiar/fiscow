@@ -69,6 +69,7 @@ def test_pdf_without_browser_explains_the_alternative(monkeypatch: pytest.Monkey
 MARCAS = {
     "indicadores": "Base de cálculo analisada",
     "graficos": "Resultado das conferências",
+    "raiox": "Caminho do dinheiro (Raio-X)",
     "oportunidades": "Oportunidades Fiscais &amp; Perfil da Empresa",
     "memoria_calculo": "Memória de Cálculo (Item a Item)",
     "etapas": "Etapas da Revisão",
