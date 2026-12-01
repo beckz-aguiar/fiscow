@@ -141,6 +141,7 @@ export type RegraEdicao = Schemas['RegraEdicao'];
 // Cadastros SPED consolidados (0.3.1, Spec 0018)
 export type EntidadeCadastro = 'estabelecimentos' | 'participantes' | 'produtos';
 export type CadastrosResumo = Schemas['CadastrosResumo'];
+export type EnviarLakeResposta = Schemas['EnviarLakeResposta'];
 export type CadastroArquivo = Schemas['CadastroArquivo'];
 export type CoberturaCompetencia = Schemas['CoberturaCompetencia'];
 export type CadastroMudanca = Schemas['CadastroMudanca'];

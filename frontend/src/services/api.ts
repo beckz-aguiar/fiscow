@@ -32,6 +32,7 @@ import type {
   CadastrosPagina,
   CadastrosResumo,
   EntidadeCadastro,
+  EnviarLakeResposta,
   FiltrosCadastro,
   MudancasPagina,
   Cenario,
@@ -319,6 +320,12 @@ export const fiscowApi = {
 
   removerArquivoCadastro: (sha: string) =>
     requestJson<CadastrosResumo>(`/api/cadastros/arquivos/${encodeURIComponent(sha)}`, { method: 'DELETE' }),
+
+  enviarCadastrosParaLake: (lakeDir?: string) =>
+    requestJson<EnviarLakeResposta>('/api/cadastros/lake', {
+      method: 'POST',
+      body: JSON.stringify({ lake_dir: lakeDir ?? null }),
+    }),
 
   limparCadastros: () => requestJson<CadastrosResumo>('/api/cadastros', { method: 'DELETE' }),
 

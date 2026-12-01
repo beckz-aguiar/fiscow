@@ -6,6 +6,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.4] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.4.md) e a
+[Spec 0021](specs/changes/0021-cadastros-no-data-lake/spec.md).
+
+### Adicionado
+- **Cadastros SPED → Data Lake:** o botão "Enviar para o Data Lake" grava a base consolidada em seis
+  tabelas Parquet (`cadastros_produtos`, `cadastros_participantes`, `cadastros_estabelecimentos`,
+  `cadastros_produtos_por_competencia`, `cadastros_participantes_por_competencia` e
+  `cadastros_mudancas`), cada uma com a rota de tratamento (arquivos SPED de origem com SHA-256), e
+  cinco consultas SQL prontas (NCM alterado, mudanças fiscais por mês, divergências entre
+  escriturações, produtos sem NCM válido, produtos por tipo do item). `POST /api/cadastros/lake`.
+
+### Alterado
+- O Data Lake passa a mascarar também a coluna `cpf` (antes só `cpf_emit`, `cpf_dest`,
+  `cpf_participante` e `CPF`).
+
+
 ## [0.3.3] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.3.md) e a

@@ -128,6 +128,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cadastros/lake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar Para Lake
+         * @description Publica a base no Data Lake (tabelas Parquet com rota + consultas prontas). CPF mascarado.
+         */
+        post: operations["enviar_para_lake_api_cadastros_lake_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cadastros/mudancas": {
         parameters: {
             query?: never;
@@ -1910,6 +1930,23 @@ export interface components {
             notas: number;
             /** Razao Social */
             razao_social: string;
+        };
+        /**
+         * EnviarLakeRequest
+         * @description Pasta do Data Lake (a mesma escolhida na tela do Data Lake; vazio = a pasta padrão).
+         */
+        EnviarLakeRequest: {
+            /** Lake Dir */
+            lake_dir?: string | null;
+        };
+        /** EnviarLakeResposta */
+        EnviarLakeResposta: {
+            /** Consultas */
+            consultas: components["schemas"]["SavedQuery"][];
+            /** Lake Dir */
+            lake_dir: string;
+            /** Tabelas */
+            tabelas: components["schemas"]["LakeTableInfo"][];
         };
         /** ErroArquivo */
         ErroArquivo: {
@@ -3794,6 +3831,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CadastrosResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enviar_para_lake_api_cadastros_lake_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnviarLakeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnviarLakeResposta"];
                 };
             };
             /** @description Validation Error */

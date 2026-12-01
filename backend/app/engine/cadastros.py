@@ -880,6 +880,34 @@ class BaseCadastros:
             "itens": [self._mudanca_protegida(r, revelar) for r in linhas.to_dicts()],
         }
 
+    def por_competencia(self, entidade: str, revelar: bool = False) -> pl.DataFrame:
+        """Todas as versões de cada cadastro, competência a competência (só arquivos vigentes),
+        com o nome do arquivo de origem. CPF mascarado. Ordem estável (Data Lake, 0.3.4)."""
+        cfg = ENTIDADES[entidade]
+        ordem = ", ".join(f"t.{c}" for c in (*cfg.chave, "competencia", "tipo"))
+        with self._conn() as conn:
+            df = _tabela(
+                conn,
+                f"SELECT t.* EXCLUDE (sha), a.nome AS arquivo FROM {cfg.tabela} t "
+                f"JOIN arquivos_vigentes a USING (sha) ORDER BY {ordem}, a.nome",
+            )
+        if "cpf" in df.columns and not revelar:
+            df = df.with_columns(
+                pl.col("cpf").map_elements(lambda v: mask_cpf(v), return_dtype=pl.String)
+            )
+        return df
+
+    def arquivos(self) -> list[dict[str, Any]]:
+        """Arquivos da base (com o SHA-256), em ordem estável."""
+        with self._conn() as conn:
+            df = _tabela(
+                conn,
+                "SELECT a.*, (v.sha IS NOT NULL) AS vigente FROM arquivos a "
+                "LEFT JOIN arquivos_vigentes v USING (sha) "
+                "ORDER BY a.cnpj, a.competencia, a.tipo, a.nome",
+            )
+        return df.to_dicts()
+
     def exportar_csv(self, entidade: str, revelar: bool = False, **filtros: Any) -> str:
         """Todos os cadastros consolidados da entidade (com os filtros da tela) em CSV (;)."""
         dados = self.listar(entidade, offset=0, limit=10_000_000, revelar=revelar, **filtros)

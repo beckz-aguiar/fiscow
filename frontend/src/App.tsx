@@ -1205,7 +1205,7 @@ export const App: React.FC = () => {
         </main>
       ) : activeTab === 'cadastros' ? (
         <main className="min-h-0 flex-1">
-          <CadastrosPage />
+          <CadastrosPage lakeDir={lakeDir} onAbrirLake={() => setLakeModalOpen(true)} />
         </main>
       ) : visao === 'dinheiro' ? (
         /* Visão Dinheiro: o caminho do dinheiro em Sankey (Spec 0017) */

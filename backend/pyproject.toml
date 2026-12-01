@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fiscow-backend"
-version = "0.3.3"
+version = "0.3.4"
 description = "Engine determinística de Tax Analytics em Polars + DuckDB para o Fiscow"
 requires-python = ">=3.11"
 license = { text = "MIT" }

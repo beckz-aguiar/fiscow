@@ -169,3 +169,62 @@ def test_consultas_e_gravacoes_em_paralelo_nao_se_atrapalham(tmp_path: Path) -> 
     with ThreadPoolExecutor(max_workers=8) as ex:
         resultados = list(ex.map(tarefa, range(20)))
     assert len(resultados) == 20
+
+
+def test_envia_para_o_data_lake_com_rota_e_consultas_prontas(
+    tmp_path: Path, base: BaseCadastros
+) -> None:
+    """0.3.4: tabelas Parquet com rota (arquivos SPED e SHA-256), CPF mascarado, consultas SQL."""
+    import polars as pl
+
+    from app.engine.cadastros_lake import exportar_para_lake
+    from app.engine.datalake import execute_lake_sql, list_lake_catalog, read_table_route
+
+    lake = str(tmp_path / "lake")
+    res = exportar_para_lake(base, lake)
+    nomes = {t.table_name: t.row_count for t in res.tabelas}
+    assert nomes == {
+        "cadastros_produtos": 8,
+        "cadastros_participantes": 8,
+        "cadastros_estabelecimentos": 2,
+        "cadastros_produtos_por_competencia": 28,
+        "cadastros_participantes_por_competencia": 24,
+        "cadastros_mudancas": 8,
+    }
+    tabelas = Path(lake) / "tables"
+    for nome in ("cadastros_participantes", "cadastros_participantes_por_competencia"):
+        cpfs = set(pl.read_parquet(tabelas / f"{nome}.parquet")["cpf"].to_list())
+        assert "12345678909" not in cpfs and "***.456.789-**" in cpfs
+    rota = read_table_route("cadastros_produtos", lake)
+    assert len(rota.origens) == 6 and all(len(o.sha256) == 64 for o in rota.origens)
+    assert [p.titulo for p in rota.passos][:2] == ["Leitura do bloco 0", "Consolidação"]
+    # Consultas prontas no catálogo e rodando no SQL do Lake
+    catalogo = list_lake_catalog(lake)
+    assert {q.query_id for q in catalogo.queries} >= {"cadastros_ncm_alterado"}
+    ncm = execute_lake_sql(sql=res.consultas[0].sql, lake_dir=lake, limit=50)
+    assert ncm.row_count == 2
+
+
+def test_lake_deterministico_e_substitui_a_foto(tmp_path: Path, base: BaseCadastros) -> None:
+    import polars as pl
+
+    from app.engine.cadastros_lake import exportar_para_lake
+
+    lake = str(tmp_path / "lake")
+    exportar_para_lake(base, lake)
+    antes = pl.read_parquet(Path(lake) / "tables" / "cadastros_produtos.parquet")
+    exportar_para_lake(base, lake)
+    depois = pl.read_parquet(Path(lake) / "tables" / "cadastros_produtos.parquet")
+    assert antes.equals(depois)
+
+
+def test_api_envia_para_o_lake_e_recusa_base_vazia(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cadastros_routes, "_base", lambda: BaseCadastros(tmp_path / "api"))
+    client = make_client()
+    vazio = client.post("/api/cadastros/lake", json={"lake_dir": str(tmp_path / "lake")})
+    assert vazio.status_code == 400 and "vazia" in vazio.json()["detail"]
+    client.post("/api/cadastros/arquivos", json={"exemplo": True})
+    res = client.post("/api/cadastros/lake", json={"lake_dir": str(tmp_path / "lake")}).json()
+    assert len(res["tabelas"]) == 6 and len(res["consultas"]) == 5

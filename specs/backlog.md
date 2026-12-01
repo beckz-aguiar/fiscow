@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-12-01
-- **Versão publicada:** 0.3.3 (Spec 0020: caixinha do SPED conforme o arquivo; nome da etapa visível) · **Próxima:** a definir
+- **Versão publicada:** 0.3.4 (Spec 0021: Cadastros SPED no Data Lake) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -65,7 +65,8 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-334 | PDF do Dossiê em A4, fundo branco, sem cortes | 43 | Feito |
 | B-335 | Tela de inicialização centralizada | 49 | Feito |
 | B-336 | Alíquotas por produto (TIPI, TEC, MVA/ST, benefícios), ISS por município, DIFAL | 23, 24 | A fazer |
-| B-337 | Cadastros: 0220, 0300/0305, 0400/0450 e exportação Parquet para o Data Lake | 12 | A fazer |
+| B-337 | Cadastros: exportação Parquet para o Data Lake ([Spec 0021](changes/0021-cadastros-no-data-lake/spec.md)) | 12 | Feito (0.3.4) |
+| B-338 | Cadastros: registros 0220, 0300/0305 e 0400/0450 | 12 | A fazer |
 
 ### 0.3.2: Raio-X com SPED e conciliação — Spec [0019](changes/0019-raiox-sped-e-conciliacao/spec.md)
 | ID | Item | Cap. | Estado |

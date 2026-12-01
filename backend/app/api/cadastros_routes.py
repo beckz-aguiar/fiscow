@@ -16,6 +16,8 @@ from app.domain.cadastros import (
     CadastrosPagina,
     CadastrosResumo,
     EntidadeCadastro,
+    EnviarLakeRequest,
+    EnviarLakeResposta,
     ErroArquivo,
     MudancasPagina,
 )
@@ -26,6 +28,7 @@ from app.engine.cadastros import (
     BaseCadastros,
     arquivos_da_pasta,
 )
+from app.engine.cadastros_lake import exportar_para_lake
 
 router = APIRouter(prefix="/api/cadastros", tags=["cadastros"])
 
@@ -103,6 +106,16 @@ def limpar_base() -> CadastrosResumo:
     base = _base()
     base.limpar()
     return _resumo(base)
+
+
+@router.post("/lake", response_model=EnviarLakeResposta)
+def enviar_para_lake(payload: EnviarLakeRequest) -> EnviarLakeResposta:
+    """Publica a base no Data Lake (tabelas Parquet com rota + consultas prontas). CPF mascarado."""
+    try:
+        res = exportar_para_lake(_base(), payload.lake_dir)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return EnviarLakeResposta(lake_dir=res.lake_dir, tabelas=res.tabelas, consultas=res.consultas)
 
 
 @router.get("/mudancas", response_model=MudancasPagina)
