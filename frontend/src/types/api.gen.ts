@@ -1044,6 +1044,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sped/layouts/{kind}/registros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registros Do Leiaute
+         * @description Registros com campos descritos no leiaute desta escrituração (0.3.3): é a mesma lista que
+         *     a leitura do fluxo usa, então a caixinha nunca oferece um registro que não sabe ler.
+         */
+        get: operations["registros_do_leiaute_api_sped_layouts__kind__registros_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sped/open": {
         parameters: {
             query?: never;
@@ -3412,6 +3433,20 @@ export interface components {
             /** Reg */
             reg: string;
         };
+        /**
+         * SpedRegistroOpcao
+         * @description Um registro que a caixinha "Trazer arquivo SPED" sabe transformar em tabela.
+         */
+        SpedRegistroOpcao: {
+            /** Bloco */
+            bloco: string;
+            /** Codigo */
+            codigo: string;
+            /** Nivel */
+            nivel: number;
+            /** Nome */
+            nome: string;
+        };
         /** SpedSearchHit */
         SpedSearchHit: {
             /** Caminho */
@@ -5389,6 +5424,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DirectoryInspectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    registros_do_leiaute_api_sped_layouts__kind__registros_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "efd_icms_ipi" | "efd_contribuicoes";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpedRegistroOpcao"][];
                 };
             };
             /** @description Validation Error */

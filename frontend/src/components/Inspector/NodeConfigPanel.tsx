@@ -7,12 +7,20 @@ import {
   FileText,
   FileUp,
   FolderOpen,
+  Pencil,
   Scale,
   Table2,
   Upload,
   X,
 } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
+import {
+  ajustarAoArquivo,
+  escrituracao,
+  NOME_ESCRITURACAO,
+  REGISTROS_COMUNS,
+  subtituloSped,
+} from '../../features/sped/caixinha';
 import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
 import { DatabaseSourcePanel, SourceSwitch, convertIngestNode } from '../../features/database/DatabaseSource';
 import { ToolPanelRouter } from '../../features/tools/ToolPanelRouter';
@@ -22,6 +30,7 @@ import type {
   LegalRulePack,
   NodeDefinition,
   NodeExecutionSummary,
+  SpedRegistroOpcao,
 } from '../../types/fiscow';
 
 interface NodeConfigPanelProps {
@@ -159,6 +168,48 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
     };
   }, [node, sourceDir]);
 
+  // Caixinha do SPED (0.3.3): registros do leiaute da escrituração do arquivo
+  const spedKind = node?.type === 'ingest_sped' ? escrituracao(node.config) : null;
+  const [registrosLeiaute, setRegistrosLeiaute] = useState<SpedRegistroOpcao[]>([]);
+  useEffect(() => {
+    if (!spedKind) {
+      setRegistrosLeiaute([]);
+      return;
+    }
+    let cancelado = false;
+    fiscowApi
+      .getRegistrosDoLeiaute(spedKind)
+      .then((r) => !cancelado && setRegistrosLeiaute(r))
+      .catch(() => !cancelado && setRegistrosLeiaute([]));
+    return () => {
+      cancelado = true;
+    };
+  }, [spedKind]);
+  const opcoesSped = {
+    comuns: spedKind
+      ? REGISTROS_COMUNS[spedKind]
+          .map((c) => registrosLeiaute.find((r) => r.codigo === c))
+          .filter((r): r is SpedRegistroOpcao => !!r)
+      : [],
+    todos: registrosLeiaute,
+  };
+
+  /** Lê o cabeçalho do arquivo e ajusta a caixinha (nome só se ainda for o automático). */
+  const reconhecerSped = async (sourcePath: string, arquivo?: string) => {
+    if (!node) return;
+    try {
+      const resumo = await fiscowApi.openSped(sourcePath);
+      const kind = resumo.sped === 'efd_contribuicoes' ? 'efd_contribuicoes' : 'efd_icms_ipi';
+      const validos = (await fiscowApi.getRegistrosDoLeiaute(kind).catch(() => [])).map((r) => r.codigo);
+      onUpdateNode(node.id, (prev) => ajustarAoArquivo(prev, resumo, validos.length ? validos : undefined));
+      if (arquivo) {
+        setUploadMsg(`Arquivo "${arquivo}" pronto: ${NOME_ESCRITURACAO[kind]}${resumo.empresa ? ` de ${resumo.empresa}` : ''}.`);
+      }
+    } catch (err) {
+      setUploadMsg(err instanceof Error ? err.message : 'Não foi possível reconhecer o arquivo SPED.');
+    }
+  };
+
   if (!node) return null;
 
   const setSourceDir = (nextDir: string) => {
@@ -243,18 +294,22 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       />
       {/* Cabeçalho do Inspetor */}
       <div className="flex items-center justify-between border-b border-brand-border px-4 py-2.5">
-        <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-brand-primary">
-            Configuração da ferramenta
+        <div className="mr-2 min-w-0 flex-1">
+          <label htmlFor={`nome-${node.id}`} className="text-[10px] font-bold uppercase tracking-wider text-brand-primary">
+            Nome da etapa
+          </label>
+          {/* Campo visível de propósito (0.3.3): antes parecia só um título e ninguém sabia que dava para renomear */}
+          <div className="group mt-0.5 flex items-center gap-1 rounded-md border border-brand-border bg-brand-background px-2 py-1 focus-within:border-brand-primary hover:border-brand-primary/60">
+            <input
+              id={`nome-${node.id}`}
+              type="text"
+              value={node.label}
+              maxLength={80}
+              onChange={(e) => onUpdateNode(node.id, (prev) => ({ ...prev, label: e.target.value }))}
+              className="w-full min-w-0 bg-transparent text-sm font-bold text-brand-secondary focus:outline-none"
+            />
+            <Pencil className="h-3.5 w-3.5 shrink-0 text-brand-muted group-focus-within:text-brand-primary" aria-hidden />
           </div>
-          <input
-            type="text"
-            value={node.label}
-            onChange={(e) =>
-              onUpdateNode(node.id, (prev) => ({ ...prev, label: e.target.value }))
-            }
-            className="mt-0.5 w-full bg-transparent text-sm font-bold text-brand-secondary focus:outline-none"
-          />
         </div>
         <button
           type="button"
@@ -417,7 +472,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
         {node.type === 'ingest_sped' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-brand-secondary">Arquivo SPED (EFD ICMS/IPI)</span>
+              <span className="font-bold text-brand-secondary">Arquivo SPED</span>
               <button
                 type="button"
                 onClick={() => {
@@ -425,6 +480,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                     ...prev,
                     config: { ...prev.config, source_path: 'exemplo' },
                   }));
+                  void reconhecerSped('exemplo');
                   setUploadMsg('Arquivo de exemplo didático selecionado.');
                 }}
                 className="text-[11px] font-semibold text-brand-primary hover:underline"
@@ -439,6 +495,9 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                   ? 'Exemplo didático (fictício, com 3 problemas para encontrar)'
                   : String(node.config.source_path)}
               </div>
+              {spedKind && (
+                <div className="mt-1 text-[11px] font-semibold text-brand-primary">{subtituloSped(node.config)}</div>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -472,12 +531,13 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 setUploadMsg(null);
                 fiscowApi
                   .uploadSped(file)
-                  .then((res) => {
+                  .then(async (res) => {
                     onUpdateNode(node.id, (prev) => ({
                       ...prev,
                       config: { ...prev.config, source_path: res.source_path },
                     }));
-                    setUploadMsg('Arquivo "' + res.arquivo + '" pronto.');
+                    setUploadMsg('Arquivo "' + res.arquivo + '" recebido. Reconhecendo a escrituração...');
+                    await reconhecerSped(res.source_path, res.arquivo);
                   })
                   .catch((err: unknown) =>
                     setUploadMsg(err instanceof Error ? err.message : 'Erro ao enviar o SPED.'),
@@ -500,11 +560,30 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 }
                 className="w-full rounded-md border border-brand-border bg-brand-surface px-2 py-1.5 text-[11px] text-brand-text focus:border-brand-primary focus:outline-none"
               >
-                {SPED_REGISTERS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
+                {opcoesSped.comuns.length > 0 ? (
+                  <>
+                    <optgroup label="Mais usados">
+                      {opcoesSped.comuns.map((r) => (
+                        <option key={r.codigo} value={r.codigo}>
+                          {r.codigo} — {r.nome}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={`Todos os registros da ${spedKind ? NOME_ESCRITURACAO[spedKind] : 'EFD'}`}>
+                      {opcoesSped.todos.map((r) => (
+                        <option key={r.codigo} value={r.codigo}>
+                          {r.codigo} — {r.nome}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </>
+                ) : (
+                  SPED_REGISTERS.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))
+                )}
               </select>
               <span className="mt-1 block text-[11px] leading-snug text-brand-muted">
                 Cada linha do registro vira uma linha da tabela, com os campos nomeados. Itens e

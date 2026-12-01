@@ -22,6 +22,7 @@ import type {
   NodeType,
 } from '../../types/fiscow';
 import { NODE_TEXT } from '../../content/labels';
+import { escrituracao, subtituloSped } from '../../features/sped/caixinha';
 import { nodeNarrative } from '../../content/narratives';
 import { useMode } from '../../features/mode/ModeContext';
 import { toolDef } from '../../features/tools/catalog';
@@ -66,7 +67,7 @@ const NODE_STYLE: Record<
     accentClass: 'border-l-brand-primary',
   },
   ingest_sped: {
-    subtitle: 'EFD ICMS/IPI',
+    subtitle: 'Arquivo SPED',
     icon: <FolderTree className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-primary',
   },
@@ -222,7 +223,11 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   }
 
   const style = NODE_STYLE[definition.type];
-  const typeTitle = NODE_TEXT[definition.type][mode].titulo;
+  // Caixinha do SPED: mostra a escrituração do arquivo (0.3.3), não um tipo fixo
+  const typeTitle =
+    definition.type === 'ingest_sped' && escrituracao(definition.config)
+      ? subtituloSped(definition.config)
+      : NODE_TEXT[definition.type][mode].titulo;
   const narrative = nodeNarrative(summary);
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);

@@ -29,12 +29,12 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
     essencial: {
       paleta: 'SPED',
       titulo: 'Trazer arquivo SPED',
-      dica: 'Lê o arquivo mensal do SPED Fiscal (EFD) e entrega uma tabela de um tipo de registro, como os itens das notas.',
+      dica: 'Lê o arquivo mensal do SPED (EFD ICMS/IPI ou EFD-Contribuições) e entrega uma tabela de um tipo de registro, como os itens das notas.',
     },
     especialista: {
       paleta: 'SPED',
-      titulo: 'EFD ICMS/IPI',
-      dica: 'Parser hierárquico da EFD: tabela nomeada por registro (C100, C170, C190...) + alertas estruturais.',
+      titulo: 'Arquivo SPED (EFD)',
+      dica: 'Parser hierárquico da EFD ICMS/IPI ou da EFD-Contribuições (reconhecida pelo arquivo): tabela nomeada por registro + alertas estruturais.',
     },
   },
   ingest_database: {

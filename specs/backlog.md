@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-12-01
-- **Versão publicada:** 0.3.2 (Spec 0019: Raio-X com TXT do SPED e conciliação XML × SPED) · **Próxima:** a definir
+- **Versão publicada:** 0.3.3 (Spec 0020: caixinha do SPED conforme o arquivo; nome da etapa visível) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 

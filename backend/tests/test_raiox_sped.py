@@ -177,3 +177,23 @@ def test_upload_aceita_xml_e_txt_juntos(ambiente: Path, monkeypatch: pytest.Monk
     res = client.post("/api/uploads/nfe", files=arquivos)
     assert res.status_code == 200, res.text
     assert "efd_icms_ipi_202603.txt" in res.json()["files"] and res.json()["files_count"] == 6
+
+
+def test_registros_de_cada_leiaute_para_a_caixinha() -> None:
+    """0.3.3: a lista da caixinha vem do leiaute da escrituração (o mesmo que a leitura usa)."""
+    client = make_client()
+    icms = {r["codigo"] for r in client.get("/api/sped/layouts/efd_icms_ipi/registros").json()}
+    contrib = {
+        r["codigo"] for r in client.get("/api/sped/layouts/efd_contribuicoes/registros").json()
+    }
+    assert {"C170", "E110", "H010"} <= icms and not {"M200", "A100"} & icms
+    assert {"C170", "M200", "A100", "F100"} <= contrib and not {"E110", "H010"} & contrib
+    assert client.get("/api/sped/layouts/ecd/registros").status_code == 422
+
+
+def test_etapas_do_raiox_sped_ja_dizem_a_escrituracao(tmp_path: Path) -> None:
+    lote = _dois_meses(tmp_path / "lote")
+    g = montar_fluxo_raiox(str(lote), EMPRESA, "nao_cumulativo")
+    sped_1 = next(n for n in g.nodes if n.id == "sped_1")
+    assert sped_1.config["sped_kind"] == "efd_icms_ipi"
+    assert (sped_1.config["competencia"], sped_1.config["cnpj"]) == ("01/2026", EMPRESA)
