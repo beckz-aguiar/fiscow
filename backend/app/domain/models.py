@@ -352,6 +352,14 @@ class FiscalOpportunityFinding(BaseModel):
     dispositivo_legal: str
 
 
+class RaioXContexto(BaseModel):
+    """Respostas que o Raio-X do imposto usou para montar o fluxo (Spec 0017, H2)."""
+
+    cnpj: str = ""
+    #: Regime de PIS/COFINS da empresa analisada; "nao_sei" deixa PIS/COFINS aguardando
+    regime: Literal["nao_cumulativo", "cumulativo", "simples", "nao_sei"] = "nao_sei"
+
+
 class GraphDefinition(BaseModel):
     """Representação serializável e Git-friendly de um fluxo analítico fiscal."""
 
@@ -363,6 +371,8 @@ class GraphDefinition(BaseModel):
     edges: list[EdgeDefinition]
     #: Versão do formato do fluxo salvo; fluxos antigos são migrados na leitura (Spec 0016)
     schema_version: int = GRAPH_SCHEMA_VERSION
+    #: Presente quando o fluxo foi montado pelo Raio-X do imposto (Spec 0017)
+    raiox: RaioXContexto | None = None
 
     @model_validator(mode="before")
     @classmethod

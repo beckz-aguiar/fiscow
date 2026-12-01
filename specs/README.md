@@ -85,7 +85,7 @@ specs/
 | [0014](changes/0014-guia-reforma-tributaria/spec.md) | Aba "Reforma Tributária" nos Guias SPED (CBS, IBS, IS, linha do tempo e 2027) | P2 | Implementada (arquivos da v0.2.3 atualizados) |
 | [0015](changes/0015-conferencia-honesta/spec.md) | Conferência honesta (dados insuficientes, vigência aplicada, fonte obrigatória), CSV seguro, tabela com aviso de amostra e CNPJ alfanumérico | **P0** | Implementada (v0.2.4) |
 | [0016](changes/0016-habilitadores/spec.md) | Formato do fluxo versionado com migração, etapas como plugins, portas nomeadas, Unir tabelas, manifesto de execução e benchmark | P1 | Implementada (v0.2.5) |
-| [0017](changes/0017-raio-x-do-imposto/proposal.md) | Raio-X do imposto: visão "Dinheiro" em Sankey ao lado do canvas, subiu-viu com perguntas didáticas, link para a regra na versão do cálculo, como está/como deveria ser/comparar e abas Guias SPED × Regras tributárias | P1 | Em implementação (Entrega 1 de 3 concluída) |
+| [0017](changes/0017-raio-x-do-imposto/proposal.md) | Raio-X do imposto: visão "Dinheiro" em Sankey ao lado do canvas, subiu-viu com perguntas didáticas, link para a regra na versão do cálculo, como está/como deveria ser/comparar e abas Guias SPED × Regras tributárias | P1 | Em implementação (Entregas 1 e 2 de 3 concluídas) |
 
 O backlog priorizado, o roadmap por versão e o estado atual ficam em [`backlog.md`](backlog.md); a
 visão de produto, em [`PRODUCT_SPECIFICATION.md`](../PRODUCT_SPECIFICATION.md).

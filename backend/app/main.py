@@ -13,6 +13,7 @@ from app import __version__
 from app.api.contract import install_contract_openapi
 from app.api.guias_routes import packs_router as guias_packs_router
 from app.api.guias_routes import router as guias_router
+from app.api.raiox_routes import router as raiox_router
 from app.api.routes import router
 from app.api.sped_routes import router as sped_router
 from app.api.sped_routes import uploads_router as sped_uploads_router
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
         return {"token": session_token, "header": TOKEN_HEADER}
 
     application.include_router(router)
+    application.include_router(raiox_router)
     application.include_router(guias_router)
     application.include_router(guias_packs_router)
     application.include_router(sped_router)

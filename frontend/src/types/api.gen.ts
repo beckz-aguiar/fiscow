@@ -104,6 +104,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/empresas/{cnpj}/respostas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obter Respostas */
+        get: operations["obter_respostas_api_empresas__cnpj__respostas_get"];
+        /** Gravar Respostas */
+        put: operations["gravar_respostas_api_empresas__cnpj__respostas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/flows/default": {
         parameters: {
             query?: never;
@@ -478,6 +496,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raiox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Executar Raiox
+         * @description Grava as respostas, monta o fluxo automático e executa (subiu, viu).
+         */
+        post: operations["executar_raiox_api_raiox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raiox/analisar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Analisar
+         * @description O que as notas já dizem e o que ainda precisa ser perguntado (no máximo duas perguntas).
+         */
+        post: operations["analisar_api_raiox_analisar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rules-packs": {
         parameters: {
             query?: never;
@@ -537,6 +595,46 @@ export interface paths {
          * @description Apaga os dados de uma análise: banco da execução e lotes de XML enviados (LGPD).
          */
         delete: operations["delete_run_api_runs__run_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/dinheiro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dinheiro
+         * @description Sankey do caminho do dinheiro desta execução, no escopo dos filtros (trilha).
+         */
+        get: operations["dinheiro_api_runs__run_id__dinheiro_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/dinheiro/itens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dinheiro Itens
+         * @description Itens que passam por uma faixa (nó) do Sankey: a tabela abaixo do gráfico.
+         */
+        get: operations["dinheiro_itens_api_runs__run_id__dinheiro_itens_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -694,6 +792,26 @@ export interface paths {
          * @description Consulta paginada de registros aprovados ou excluídos direto no DuckDB da sessão.
          */
         get: operations["inspect_node_records_api_runs__run_id__nodes__node_id__records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/regras/{pack_id}/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Regra Na Execucao
+         * @description A regra exatamente como foi usada nesta análise (e se ela mudou depois).
+         */
+        get: operations["regra_na_execucao_api_runs__run_id__regras__pack_id___rule_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -940,6 +1058,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnaliseLote */
+        AnaliseLote: {
+            /** Crt */
+            crt: string | null;
+            /** Empresa Sugerida */
+            empresa_sugerida: string | null;
+            /** Empresas */
+            empresas: components["schemas"]["EmpresaCandidata"][];
+            /** Itens */
+            itens: number;
+            /** Motivo Empresa */
+            motivo_empresa: string;
+            /** Motivo Regime */
+            motivo_regime: string;
+            /** Notas */
+            notas: number;
+            /** Perguntas */
+            perguntas: ("empresa" | "regime")[];
+            /** Regime Sugerido */
+            regime_sugerido: ("nao_cumulativo" | "cumulativo" | "simples" | "nao_sei") | null;
+            respostas_salvas?: components["schemas"]["RespostasEmpresa"] | null;
+        };
         /** AtualizarRequest */
         AtualizarRequest: {
             /** Speds */
@@ -1286,6 +1426,19 @@ export interface components {
             /** Target Handle */
             target_handle?: string | null;
         };
+        /** EmpresaCandidata */
+        EmpresaCandidata: {
+            /** Cnpj */
+            cnpj: string;
+            /** Como Destinatario */
+            como_destinatario: number;
+            /** Como Emitente */
+            como_emitente: number;
+            /** Notas */
+            notas: number;
+            /** Razao Social */
+            razao_social: string;
+        };
         /** EsquemaEntrada */
         EsquemaEntrada: {
             /** Colunas */
@@ -1350,6 +1503,7 @@ export interface components {
             name: string;
             /** Nodes */
             nodes: components["schemas"]["NodeDefinition"][];
+            raiox?: components["schemas"]["RaioXContexto"] | null;
             /**
              * Schema Version
              * @default 2
@@ -1649,6 +1803,36 @@ export interface components {
             /** Node Id */
             node_id: string;
         };
+        /** ItemDinheiro */
+        ItemDinheiro: {
+            /** Cfop */
+            cfop: string | null;
+            /** Chave Nfe */
+            chave_nfe: string;
+            /** N Item */
+            n_item: number;
+            /** Numero Nf */
+            numero_nf: number | null;
+            /** Operacao */
+            operacao: string;
+            /** Produto */
+            produto: string;
+            /** Regras */
+            regras: string[];
+            /** Situacoes */
+            situacoes: string[];
+            /** Valor Declarado */
+            valor_declarado: number | string;
+            /** Valor Esperado */
+            valor_esperado: number | string;
+        };
+        /** ItensDinheiro */
+        ItensDinheiro: {
+            /** Itens */
+            itens: components["schemas"]["ItemDinheiro"][];
+            /** Total */
+            total: number;
+        };
         /**
          * LakeCatalogResponse
          * @description Catálogo completo do Data Lake (tabelas Parquet + queries compartilhadas).
@@ -1852,6 +2036,11 @@ export interface components {
              */
             status: "seguiu" | "separado" | "resumido" | "nao_chegou" | "sem_dados";
         };
+        /** LoteRequest */
+        LoteRequest: {
+            /** Source Dir */
+            source_dir: string;
+        };
         /**
          * ManifestInput
          * @description Arquivo de entrada lido na execução (só o nome, nunca o caminho completo).
@@ -2004,6 +2193,45 @@ export interface components {
             table_name: string;
         };
         /**
+         * RaioXContexto
+         * @description Respostas que o Raio-X do imposto usou para montar o fluxo (Spec 0017, H2).
+         */
+        RaioXContexto: {
+            /**
+             * Cnpj
+             * @default
+             */
+            cnpj: string;
+            /**
+             * Regime
+             * @default nao_sei
+             * @enum {string}
+             */
+            regime: "nao_cumulativo" | "cumulativo" | "simples" | "nao_sei";
+        };
+        /** RaioXRequest */
+        RaioXRequest: {
+            /** Cnpj */
+            cnpj: string;
+            /**
+             * Razao Social
+             * @default
+             */
+            razao_social: string;
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "nao_cumulativo" | "cumulativo" | "simples" | "nao_sei";
+            /** Source Dir */
+            source_dir: string;
+        };
+        /** RaioXResponse */
+        RaioXResponse: {
+            graph: components["schemas"]["GraphDefinition"];
+            run: components["schemas"]["RunFlowResponse"];
+        };
+        /**
          * RegraEdicao
          * @description Edição do usuário sobre uma regra (somente o que pode mudar).
          */
@@ -2015,12 +2243,68 @@ export interface components {
             /** Tolerancia */
             tolerancia?: number | null;
         };
+        /**
+         * RegraNaExecucao
+         * @description A regra como estava no cálculo (cópia gravada na execução) e se ela mudou depois.
+         */
+        RegraNaExecucao: {
+            /** Aplica Em */
+            aplica_em: string;
+            /** Mudou Depois */
+            mudou_depois: boolean;
+            /** Node Id */
+            node_id: string;
+            /** Pack Id */
+            pack_id: string;
+            /** Pack Nome */
+            pack_nome: string;
+            regra: components["schemas"]["LegalRule"];
+            /** Sha256 Execucao */
+            sha256_execucao: string;
+            /** Versao */
+            versao: string;
+        };
+        /** RegraRef */
+        RegraRef: {
+            /** Dispositivo Legal */
+            dispositivo_legal: string;
+            /** Node Id */
+            node_id: string;
+            /** Pack Id */
+            pack_id: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Titulo */
+            titulo: string;
+            /** Valor */
+            valor: number | string;
+        };
         /** RegrasEdicaoRequest */
         RegrasEdicaoRequest: {
             /** Edicoes */
             edicoes: {
                 [key: string]: components["schemas"]["RegraEdicao"];
             };
+        };
+        /** RespostasEmpresa */
+        RespostasEmpresa: {
+            /**
+             * Atualizado Em
+             * @default
+             */
+            atualizado_em: string;
+            /** Cnpj */
+            cnpj: string;
+            /**
+             * Razao Social
+             * @default
+             */
+            razao_social: string;
+            /**
+             * Regime
+             * @enum {string}
+             */
+            regime: "nao_cumulativo" | "cumulativo" | "simples" | "nao_sei";
         };
         /** RotaOrigem */
         RotaOrigem: {
@@ -2199,6 +2483,120 @@ export interface components {
             run_id: string;
             /** Schema Version */
             schema_version: number;
+        };
+        /** SankeyFaixa */
+        SankeyFaixa: {
+            /** Destino */
+            destino: string;
+            /** Espessura */
+            espessura: number;
+            /** Id */
+            id: string;
+            /** Origem */
+            origem: string;
+            /** Regras */
+            regras: components["schemas"]["RegraRef"][];
+            /** Situacao */
+            situacao?: string | null;
+            /** Valor */
+            valor: number | string;
+            /** Valor Declarado */
+            valor_declarado: number | string;
+            /** Valor Esperado */
+            valor_esperado: number | string;
+            /** X0 */
+            x0: number;
+            /** X1 */
+            x1: number;
+            /** Y0 */
+            y0: number;
+            /** Y1 */
+            y1: number;
+        };
+        /** SankeyLayout */
+        SankeyLayout: {
+            /**
+             * Agrupamento
+             * @enum {string}
+             */
+            agrupamento: "operacao" | "produto" | "ncm" | "nota" | "cliente" | "uf_dest" | "item";
+            /** Altura */
+            altura: number;
+            /**
+             * Cenario
+             * @enum {string}
+             */
+            cenario: "declarado" | "esperado" | "comparar";
+            /** Faixas */
+            faixas: components["schemas"]["SankeyFaixa"][];
+            /** Largura */
+            largura: number;
+            /** Nos */
+            nos: components["schemas"]["SankeyNo"][];
+            resumo: components["schemas"]["SankeyResumo"];
+        };
+        /** SankeyNo */
+        SankeyNo: {
+            /** Altura */
+            altura: number;
+            /** Coluna */
+            coluna: number;
+            /** Filtro */
+            filtro?: {
+                [key: string]: string;
+            } | null;
+            /** Id */
+            id: string;
+            /** Largura */
+            largura: number;
+            /** Regras */
+            regras: components["schemas"]["RegraRef"][];
+            /** Rotulo */
+            rotulo: string;
+            /** Situacao */
+            situacao?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "grupo" | "outros" | "composicao" | "tributo" | "situacao";
+            /** Valor */
+            valor: number | string;
+            /** Valor Declarado */
+            valor_declarado: number | string;
+            /** Valor Esperado */
+            valor_esperado: number | string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** SankeyResumo */
+        SankeyResumo: {
+            /** A Recuperar */
+            a_recuperar: number | string;
+            /** A Regularizar */
+            a_regularizar: number | string;
+            /** Informativos */
+            informativos: {
+                [key: string]: number | string;
+            };
+            /** Itens */
+            itens: number;
+            /** Nao Explicado */
+            nao_explicado: number | string;
+            /** Notas */
+            notas: number;
+            /** Por Situacao */
+            por_situacao: {
+                [key: string]: number | string;
+            };
+            /** Total */
+            total: number | string;
+            /** Tributos Declarados */
+            tributos_declarados: number | string;
+            /** Tributos Esperados */
+            tributos_esperados: number | string;
         };
         /**
          * SaveQueryRequest
@@ -2749,6 +3147,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DossierSection"][];
+                };
+            };
+        };
+    };
+    obter_respostas_api_empresas__cnpj__respostas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cnpj: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostasEmpresa"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gravar_respostas_api_empresas__cnpj__respostas_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cnpj: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespostasEmpresa"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostasEmpresa"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3433,6 +3897,72 @@ export interface operations {
             };
         };
     };
+    executar_raiox_api_raiox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaioXRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaioXResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analisar_api_raiox_analisar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnaliseLote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_rules_packs_api_rules_packs_get: {
         parameters: {
             query?: never;
@@ -3541,6 +4071,76 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dinheiro_api_runs__run_id__dinheiro_get: {
+        parameters: {
+            query?: {
+                agrupamento?: "operacao" | "produto" | "ncm" | "nota" | "cliente" | "uf_dest" | "item";
+                cenario?: "declarado" | "esperado" | "comparar";
+                filtros?: string | null;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SankeyLayout"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dinheiro_itens_api_runs__run_id__dinheiro_itens_get: {
+        parameters: {
+            query: {
+                no: string;
+                filtros?: string | null;
+                limite?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItensDinheiro"];
                 };
             };
             /** @description Validation Error */
@@ -3817,6 +4417,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditInspectionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regra_na_execucao_api_runs__run_id__regras__pack_id___rule_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                pack_id: string;
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegraNaExecucao"];
                 };
             };
             /** @description Validation Error */

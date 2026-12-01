@@ -6,6 +6,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+### Raio-X do imposto, Entrega 2: a visão Dinheiro
+- **Duas visões da mesma análise no Estúdio:** **Processo** (o canvas) e **Dinheiro** (o Raio-X). No
+  modo Essencial, o Estúdio abre em Dinheiro.
+- **Subiu, viu:** arraste as notas (ou use as de exemplo); na primeira vez para uma empresa, no máximo
+  duas perguntas didáticas (qual é a sua empresa e o regime de PIS/COFINS), com sugestão marcada e o
+  motivo, mas aplicada só depois da sua escolha; respostas guardadas por CNPJ. O Fiscow monta e
+  executa o fluxo sozinho, numa guia nova, e ele fica visível na visão Processo.
+- **Diagrama de Sankey** do caminho do dinheiro: grupo → composição do valor → tributo → situação
+  (conforme, a mais, a menos, sem dados, sem regra, fora da vigência, aguardando o regime,
+  recolhido no DAS). Trilha de navegação, "Ver por" (operação, produto, NCM, nota, cliente, UF,
+  item), "Como está" e "Como deveria ser" (com o preço fixo), resumo em números, tabela equivalente,
+  itens de cada faixa e foco pelo teclado.
+- **A regra na versão do cálculo:** cada execução guarda uma cópia dos pacotes usados; a regra abre
+  por cima da análise e avisa se mudou depois. O desenho do gráfico é calculado no backend, de forma
+  determinística (o mesmo lote gera o mesmo desenho).
+- Verbetes: Raio-X do imposto, valor sem tributos, não explicado, Simples Nacional e DAS.
+
 Raio-X do imposto, Entrega 1 (fundação). Veja a [Spec 0017](specs/changes/0017-raio-x-do-imposto/spec.md).
 
 ### Adicionado

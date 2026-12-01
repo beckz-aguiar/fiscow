@@ -16,25 +16,27 @@ contrato OpenAPI regenerado, glossário e Guia do Usuário atualizados.
       `regras/{pack_id}/{rule_id}` e `guias/{sped}/{registro}/{campo}`; testes de navegação.
 - [x] **T-008** Atualizar glossário (imposto por dentro/por fora, CRT, Sankey, nota complementar, CC-e).
 
-## Entrega 2 — Raio-X
-- [ ] **T-009** Testes golden da montagem de fatias (nota simples, com ST e IPI, Simples Nacional,
+## Entrega 2 — Raio-X (concluída em 2026-11-30)
+- [x] **T-009** Testes golden da montagem de fatias (nota simples, com ST e IPI, Simples Nacional,
       nota que não fecha, item sem regra, item sem dados).
-- [ ] **T-010** Montagem de fatias a partir da execução (entrada + conferências), por item.
-- [ ] **T-011** Testes golden do layout (fechamento das colunas, ordenação, "Outros", determinismo).
-- [ ] **T-012** Layout determinístico do Sankey (4 colunas, curvas, identidades estáveis).
-- [ ] **T-013** Cópia dos pacotes aplicados no banco da execução + rota da regra na versão usada.
-- [ ] **T-014** Rota `dinheiro` (escopo, agrupamento, cenário) + contrato OpenAPI + tipos gerados.
-- [ ] **T-015** Dedução a partir do lote (UFs, CRT, CNPJ frequente, alíquotas) e respostas por CNPJ.
-- [ ] **T-016** Rota `raiox`: lote + respostas → fluxo automático → execução.
-- [ ] **T-017** Tela inicial "Arraste suas notas" + cartão de perguntas (sugestão marcada, "Não sei").
-- [ ] **T-018** Visão Dinheiro: SVG, trilha, seletores, dica, filtro da tabela, teclado, tabela
+- [x] **T-010** Montagem de fatias a partir da execução (entrada + conferências), por item.
+- [x] **T-011** Testes golden do layout (fechamento das colunas, ordenação, "Outros", determinismo).
+- [x] **T-012** Layout determinístico do Sankey (4 colunas, curvas, identidades estáveis).
+- [x] **T-013** Cópia dos pacotes aplicados no banco da execução + rota da regra na versão usada.
+- [x] **T-014** Rota `dinheiro` (escopo, agrupamento, cenário) + contrato OpenAPI + tipos gerados.
+- [x] **T-015** Dedução a partir do lote (UFs, CRT, CNPJ frequente, alíquotas) e respostas por CNPJ.
+- [x] **T-016** Rota `raiox`: lote + respostas → fluxo automático → execução.
+- [x] **T-017** Tela inicial "Arraste suas notas" + cartão de perguntas (sugestão marcada, "Não sei").
+- [x] **T-018** Visão Dinheiro: SVG, trilha, seletores, dica, filtro da tabela, teclado, tabela
       equivalente; alternância [Processo] [Dinheiro] com seleção sincronizada.
-- [ ] **T-019** Painel da regra por cima da análise (versão do cálculo, aviso de mudança, abrir em
+- [x] **T-019** Painel da regra por cima da análise (versão do cálculo, aviso de mudança, abrir em
       Regras tributárias).
-- [ ] **T-019a** Link "o que é este campo" em faixas e valores vindos do SPED: endereço
+- [ ] **T-019a** (adiada: a visão Dinheiro ainda só lê NF-e; entra junto com a entrada pelo SPED) Link "o que é este campo" em faixas e valores vindos do SPED: endereço
       `guias/{sped}/{registro}/{campo}` e o mesmo painel por cima, abrindo o campo no Guia SPED.
 
 ## Entrega 3 — Correção e acabamento
+- [ ] **T-019b** Visão Dinheiro a partir do SPED (C170), com o link T-019a.
+- [ ] **T-019c** Etapa "Conferir impostos" selecionada no canvas abre a visão Dinheiro focada nela (H3.2).
 - [ ] **T-020** Benchmark com XMLs sintéticos: medir 1 e 1.000 notas até o "Como está".
 - [ ] **T-021** Cenários "Como deveria ser" e "Comparar" (faixa extra / fantasma tracejada) + resumo.
 - [ ] **T-022** Animação entre cenários (interpolação por identidade de faixa; respeitar

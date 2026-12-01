@@ -191,3 +191,17 @@ export type ColumnInfo = Schemas['ColunaInfo'];
 export type InputSchema = Schemas['EsquemaEntrada'];
 
 export type FormulaFunction = Schemas['FuncaoFormula'];
+
+// --- Raio-X do imposto (Spec 0017) ---
+export type SankeyLayout = Schemas['SankeyLayout'];
+export type SankeyNo = Schemas['SankeyNo'];
+export type SankeyFaixa = Schemas['SankeyFaixa'];
+export type RegraRef = Schemas['RegraRef'];
+export type Agrupamento = SankeyLayout['agrupamento'];
+export type Cenario = SankeyLayout['cenario'];
+export type AnaliseLote = Schemas['AnaliseLote'];
+export type RegimeRaioX = Schemas['RaioXRequest']['regime'];
+export type RaioXResponse = Schemas['RaioXResponse'];
+export type ItensDinheiro = Schemas['ItensDinheiro'];
+export type ItemDinheiro = Schemas['ItemDinheiro'];
+export type RegraNaExecucao = Schemas['RegraNaExecucao'];
