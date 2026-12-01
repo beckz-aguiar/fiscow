@@ -6,6 +6,30 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.2] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.2.md) e a [Spec 0019](specs/changes/0019-raiox-sped-e-conciliacao/spec.md).
+
+### Adicionado
+- **Raio-X aceita o TXT do SPED:** a área "arraste as notas" recebe XML e TXT (EFD ICMS/IPI e
+  EFD-Contribuições, reconhecidas sozinhas); outros TXT aparecem como ignorados, com o motivo. A
+  tela mostra o que chegou (notas, escriturações, mês e estabelecimento).
+- **Só SPED:** a empresa vem do 0000 e o regime de PIS/COFINS do 0110 (como sugestão); o gráfico sai
+  dos itens do C170, com uma etapa por arquivo e "Unir tabelas" quando há vários meses ou
+  estabelecimentos.
+- **Conciliação XML × SPED:** com notas e SPED da empresa no mesmo lote, cada nota é procurada pela
+  chave no C100 (e item a item no C170): confere, valores diferentes, situação diferente (cancelada
+  num lado só), só no XML (não escriturada) e só no SPED; notas fora do período não viram erro.
+  Comparação campo a campo, orientação por situação e exportação CSV, na visão Dinheiro
+  ("Caminho do dinheiro | Conciliação XML × SPED"). Guardada na própria análise, com o SHA-256 de
+  cada SPED.
+- Exemplo com notas e SPED fictícios (`scripts/gerar_exemplo_conciliacao.py`); verbetes
+  "Conciliação XML × SPED" e "Escrituração".
+
+### Corrigido
+- As conferências sobre o SPED passam a ser ligadas aos itens por arquivo e linha (com vários
+  arquivos, a mesma linha se repetia).
+
 ## [0.3.1] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.1.md) e a

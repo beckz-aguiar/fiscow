@@ -764,6 +764,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runs/{run_id}/conciliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conciliacao
+         * @description Conciliação XML × SPED desta execução (404 quando a análise não tinha os dois).
+         */
+        get: operations["conciliacao_api_runs__run_id__conciliacao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/conciliacao/itens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conciliacao Itens
+         * @description Itens de uma nota, comparados com o C170 (vazio quando o SPED não detalha os itens).
+         */
+        get: operations["conciliacao_itens_api_runs__run_id__conciliacao_itens_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs/{run_id}/dinheiro": {
         parameters: {
             query?: never;
@@ -1249,12 +1289,24 @@ export interface components {
         };
         /** AnaliseLote */
         AnaliseLote: {
+            /**
+             * Conciliacao
+             * @default false
+             */
+            conciliacao: boolean;
+            conteudo: components["schemas"]["ConteudoLote"];
             /** Crt */
             crt: string | null;
             /** Empresa Sugerida */
             empresa_sugerida: string | null;
             /** Empresas */
             empresas: components["schemas"]["EmpresaCandidata"][];
+            /**
+             * Fonte
+             * @default xml
+             * @enum {string}
+             */
+            fonte: "xml" | "sped";
             /** Itens */
             itens: number;
             /** Motivo Empresa */
@@ -1268,6 +1320,30 @@ export interface components {
             /** Regime Sugerido */
             regime_sugerido: ("nao_cumulativo" | "cumulativo" | "simples" | "nao_sei") | null;
             respostas_salvas?: components["schemas"]["RespostasEmpresa"] | null;
+        };
+        /** ArquivoConciliado */
+        ArquivoConciliado: {
+            /** Arquivo */
+            arquivo: string;
+            /** Cnpj */
+            cnpj: string;
+            /** Competencia */
+            competencia: string;
+            /** Retificadora */
+            retificadora: boolean;
+            /** Sha256 */
+            sha256: string;
+            /** Tipo */
+            tipo: string;
+            /** Vigente */
+            vigente: boolean;
+        };
+        /** ArquivoIgnorado */
+        ArquivoIgnorado: {
+            /** Arquivo */
+            arquivo: string;
+            /** Motivo */
+            motivo: string;
         };
         /** AtualizarRequest */
         AtualizarRequest: {
@@ -1552,6 +1628,17 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** CampoComparado */
+        CampoComparado: {
+            /** Campo */
+            campo: string;
+            /** Igual */
+            igual: boolean;
+            /** Sped */
+            sped: number | string | null;
+            /** Xml */
+            xml: number | string | null;
+        };
         /**
          * CoberturaCompetencia
          * @description Um estabelecimento numa competência, com as escriturações que a base tem dele.
@@ -1610,6 +1697,47 @@ export interface components {
              * @default SP
              */
             uf_sede: string;
+        };
+        /**
+         * Conciliacao
+         * @description XML × SPED da execução (Spec 0019, H3), por escrituração.
+         */
+        Conciliacao: {
+            /** Arquivos */
+            arquivos: components["schemas"]["ArquivoConciliado"][];
+            /** Contagens */
+            contagens: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Documentos Sem Chave */
+            documentos_sem_chave: {
+                [key: string]: number;
+            };
+            /** Empresa */
+            empresa: string;
+            /** Fora Do Periodo */
+            fora_do_periodo: {
+                [key: string]: number;
+            };
+            /** Notas */
+            notas: components["schemas"]["NotaConciliada"][];
+            /** Periodos */
+            periodos: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+        };
+        /** ConteudoLote */
+        ConteudoLote: {
+            /** Ignorados */
+            ignorados: components["schemas"]["ArquivoIgnorado"][];
+            /** Speds */
+            speds: components["schemas"]["SpedNoLote"][];
+            /** Xmls */
+            xmls: number;
         };
         /**
          * DataQualityIssue
@@ -2140,6 +2268,22 @@ export interface components {
             /** Node Id */
             node_id: string;
         };
+        /** ItemConciliado */
+        ItemConciliado: {
+            /** Campos Diferentes */
+            campos_diferentes: string[];
+            /** Comparacao */
+            comparacao: components["schemas"]["CampoComparado"][];
+            /** Descricao */
+            descricao: string;
+            /** N Item */
+            n_item: number;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "confere" | "valores_diferentes" | "so_no_xml" | "so_no_sped";
+        };
         /** ItemDinheiro */
         ItemDinheiro: {
             /** Cfop */
@@ -2507,6 +2651,45 @@ export interface components {
              * @default 0
              */
             y: number;
+        };
+        /** NotaConciliada */
+        NotaConciliada: {
+            /** Arquivo Sped */
+            arquivo_sped: string | null;
+            /** Campos Diferentes */
+            campos_diferentes: string[];
+            /** Chave Nfe */
+            chave_nfe: string;
+            /** Comparacao */
+            comparacao: components["schemas"]["CampoComparado"][];
+            /** Data Emissao */
+            data_emissao: string;
+            /** Itens Diferentes */
+            itens_diferentes: number;
+            /** Numero Nf */
+            numero_nf: number | null;
+            /** Operacao */
+            operacao: string;
+            /** Participante */
+            participante: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "confere" | "valores_diferentes" | "situacao_diferente" | "so_no_xml" | "so_no_sped";
+            /** Situacao Sped */
+            situacao_sped: string | null;
+            /** Situacao Xml */
+            situacao_xml: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "efd_icms_ipi" | "efd_contribuicoes";
+            /** V Doc Sped */
+            v_doc_sped: number | string | null;
+            /** V Nf Xml */
+            v_nf_xml: number | string | null;
         };
         /** Orientacao */
         Orientacao: {
@@ -3158,6 +3341,32 @@ export interface components {
             total_alertas: number;
             /** Total Linhas */
             total_linhas: number;
+        };
+        /** SpedNoLote */
+        SpedNoLote: {
+            /** Arquivo */
+            arquivo: string;
+            /** Cnpj */
+            cnpj: string;
+            /** Cod Inc Trib */
+            cod_inc_trib?: string | null;
+            /** Competencia */
+            competencia: string;
+            /** Dt Fin */
+            dt_fin: string;
+            /** Dt Ini */
+            dt_ini: string;
+            /** Nome */
+            nome: string;
+            /** Retificadora */
+            retificadora: boolean;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "efd_icms_ipi" | "efd_contribuicoes";
+            /** Uf */
+            uf: string;
         };
         /** SpedOpenRequest */
         SpedOpenRequest: {
@@ -4703,6 +4912,71 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conciliacao_api_runs__run_id__conciliacao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conciliacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conciliacao_itens_api_runs__run_id__conciliacao_itens_get: {
+        parameters: {
+            query: {
+                chave: string;
+                tipo?: "efd_icms_ipi" | "efd_contribuicoes";
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemConciliado"][];
                 };
             };
             /** @description Validation Error */

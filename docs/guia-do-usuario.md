@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.1 · **Aplica-se a:** Fiscow 0.3.1 para Windows
+**Versão do guia:** 0.3.2 · **Aplica-se a:** Fiscow 0.3.2 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.1-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.1-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.2-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.2-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.1-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.2-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.1-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.2-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.1-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.2-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -392,7 +392,9 @@ Os achados aparecem no selo ⚠ da ferramenta, na aba **Integridade** da tabela 
 No topo do Estúdio há duas visões da mesma análise: **Processo** (o canvas, com as etapas do
 fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre em Dinheiro.
 
-1. **Arraste as notas** (XML), escolha a pasta ou use as **notas de exemplo**.
+1. **Arraste os arquivos**: as notas fiscais (XML), os arquivos do SPED (TXT, EFD ICMS/IPI ou
+   EFD-Contribuições) ou os dois. Também dá para escolher a pasta ou usar o **exemplo** (notas + SPED).
+   A tela mostra o que chegou; TXT que não é EFD aparece como ignorado, com o motivo.
 2. Na primeira vez para uma empresa, o Fiscow faz **no máximo duas perguntas**, explicando por que
    precisa de cada uma: qual das empresas do lote é a sua e qual é o regime de PIS e COFINS (Lucro
    Real, Presumido, Simples ou "Não sei"). Quando as notas indicam uma resposta, ela aparece marcada
@@ -435,6 +437,30 @@ fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre 
 O caminho do dinheiro também aparece em **Entender esta linha** (aba "Como foi calculado"),
 para um item só, e no **Dossiê**, na seção **Caminho do dinheiro (Raio-X)**, com um exemplo de
 "como está × como deveria ser" para cada tipo de diferença e a orientação com as fontes.
+
+### Conciliação XML × SPED
+
+Quando o lote traz as notas **e** o SPED da empresa, aparece no topo da visão Dinheiro a
+alternância **Caminho do dinheiro | Conciliação XML × SPED**. A conciliação procura cada nota
+(pela chave) no registro C100 do SPED e, quando o SPED detalha os itens (C170), compara item a item:
+
+| Situação | O que quer dizer |
+|---|---|
+| ⚠ **Valores diferentes** | A nota foi escriturada, mas algum valor não bate (total, mercadorias, desconto, ICMS, ICMS-ST, IPI, PIS ou COFINS). Na entrada, o ICMS escriturado é o crédito e pode ser menor que o destacado (ex.: uso e consumo) |
+| ⊗ **Situação diferente** | Cancelada num lado e válida no outro |
+| ↑ **Só no XML** | A nota é da empresa e do período, mas não foi escriturada |
+| ↓ **Só no SPED** | Escriturada, mas o XML não veio no lote (normalmente só falta o arquivo) |
+| ✓ **Confere** | Mesma situação e mesmos valores (tolerância de R$ 0,01) |
+
+![Conciliação XML × SPED: a NF 1002 tem ICMS diferente no item 2](img/35-conciliacao-xml-sped.png)
+
+Clique num quadro para filtrar e numa nota para ver a comparação campo a campo. Notas do lote
+fora do período dos arquivos SPED não são conciliadas (a tela diz quantas). **Exportar CSV** leva
+a lista para o Excel.
+
+> ℹ️ Só com o SPED, o gráfico sai dos itens (C170) de uma escrituração (a EFD ICMS/IPI, quando
+> houver): somar as duas contaria o mesmo item duas vezes. A empresa vem do registro 0000 e o
+> regime de PIS/COFINS, do 0110 da EFD-Contribuições, como sugestão.
 
 > ℹ️ A visão Dinheiro lê notas fiscais (XML) ou os itens do SPED (registro C170). Pelo SPED, frete,
 > seguro e o total do documento ficam no registro C100 e ainda não entram no gráfico.

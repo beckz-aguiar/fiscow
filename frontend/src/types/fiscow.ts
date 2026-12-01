@@ -240,6 +240,10 @@ export type RegraRef = Schemas['RegraRef'];
 export type Agrupamento = SankeyLayout['agrupamento'];
 export type Cenario = SankeyLayout['cenario'];
 export type AnaliseLote = Schemas['AnaliseLote'];
+// Conciliação XML × SPED (Spec 0019)
+export type Conciliacao = Schemas['Conciliacao'];
+export type NotaConciliada = Schemas['NotaConciliada'];
+export type ItemConciliado = Schemas['ItemConciliado'];
 export type RegimeRaioX = Schemas['RaioXRequest']['regime'];
 export type RaioXResponse = Schemas['RaioXResponse'];
 export type ItensDinheiro = Schemas['ItensDinheiro'];

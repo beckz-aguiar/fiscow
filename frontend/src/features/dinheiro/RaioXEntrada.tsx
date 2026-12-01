@@ -4,7 +4,7 @@
  * sugestões aparecem marcadas, com o motivo.
  */
 import React, { useState } from 'react';
-import { FolderOpen, Sparkles, Upload } from 'lucide-react';
+import { FileCode2, FileText, FolderOpen, GitCompare, Sparkles, Upload } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { AnaliseLote, RaioXResponse, RegimeRaioX } from '../../types/fiscow';
 
@@ -35,6 +35,43 @@ const REGIMES: { id: RegimeRaioX; rotulo: string; explica: string }[] = [
   },
 ];
 
+const ESCRITURACAO: Record<string, string> = { efd_icms_ipi: 'EFD ICMS/IPI', efd_contribuicoes: 'EFD-Contribuições' };
+
+/** O que chegou no lote: notas, escriturações (com o mês e o estabelecimento) e o que foi ignorado. */
+export const Recebido: React.FC<{ analise: AnaliseLote }> = ({ analise }) => {
+  const c = analise.conteudo;
+  if (!c.speds.length && !c.ignorados.length) return null;
+  return (
+    <div aria-label="Arquivos recebidos" className="space-y-1 rounded-lg bg-brand-background px-3 py-2 text-[11px]">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-semibold text-brand-secondary">Recebido:</span>
+        {c.xmls > 0 && (
+          <span className="inline-flex items-center gap-1">
+            <FileCode2 className="h-3.5 w-3.5 text-brand-primary" aria-hidden /> {c.xmls} nota(s) em XML
+          </span>
+        )}
+        {c.speds.map((s) => (
+          <span key={s.arquivo} className="inline-flex items-center gap-1" title={s.arquivo}>
+            <FileText className="h-3.5 w-3.5 text-brand-primary" aria-hidden /> {ESCRITURACAO[s.tipo] ?? s.tipo} de {s.competencia.slice(5, 7)}/
+            {s.competencia.slice(0, 4)} ({s.cnpj.slice(8, 12)}-{s.cnpj.slice(12)}){s.retificadora ? ', retificadora' : ''}
+          </span>
+        ))}
+      </p>
+      {analise.conciliacao && (
+        <p className="text-brand-primary">
+          <GitCompare className="mr-1 inline h-3.5 w-3.5" aria-hidden />
+          Além do gráfico, o Fiscow vai conferir se cada nota foi escriturada no SPED com os mesmos valores.
+        </p>
+      )}
+      {c.ignorados.map((i) => (
+        <p key={i.arquivo} className="text-status-warning">
+          Ignorado: <b>{i.arquivo}</b> — {i.motivo}.
+        </p>
+      ))}
+    </div>
+  );
+};
+
 export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
   const [pasta, setPasta] = useState<string | null>(null);
   const [analise, setAnalise] = useState<AnaliseLote | null>(null);
@@ -58,7 +95,7 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
   const analisar = async (dir: string) => {
     setErro(null);
     setPasta(dir);
-    setOcupado('Lendo as notas...');
+    setOcupado('Lendo os arquivos...');
     try {
       const a = await fiscowApi.analisarLote(dir);
       setAnalise(a);
@@ -68,7 +105,8 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
       setRegime(salvo ?? (a.regime_sugerido === 'simples' ? 'simples' : null));
       setOcupado(null);
       if (!a.notas) {
-        setErro('Nenhuma nota válida encontrada nesses arquivos.');
+        const ignorados = a.conteudo.ignorados.map((i) => `${i.arquivo}: ${i.motivo}`).join('; ');
+        setErro(`Nenhuma nota válida nesses arquivos.${ignorados ? ` Ignorados: ${ignorados}.` : ''}`);
         return;
       }
       // Nada a perguntar: vai direto para o gráfico (da segunda vez em diante)
@@ -84,18 +122,18 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
   };
 
   const enviar = async (files: FileList | File[]) => {
-    const xmls = Array.from(files).filter((f) => f.name.toLowerCase().endsWith('.xml'));
-    if (!xmls.length) {
-      setErro('Arraste arquivos XML de nota fiscal (NF-e).');
+    const aceitos = Array.from(files).filter((f) => /\.(xml|txt)$/i.test(f.name));
+    if (!aceitos.length) {
+      setErro('Arraste notas fiscais (XML) e/ou arquivos do SPED (TXT).');
       return;
     }
-    setOcupado('Enviando as notas...');
+    setOcupado('Enviando os arquivos...');
     try {
-      const up = await fiscowApi.uploadNfeXmls(xmls);
+      const up = await fiscowApi.uploadNfeXmls(aceitos);
       await analisar(up.source_dir);
     } catch (e) {
       setOcupado(null);
-      setErro(e instanceof Error ? e.message : 'Falha ao enviar as notas.');
+      setErro(e instanceof Error ? e.message : 'Falha ao enviar os arquivos.');
     }
   };
 
@@ -115,15 +153,16 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
       <header>
         <h2 className="text-lg font-extrabold text-brand-secondary">Para onde vai cada real das suas notas?</h2>
         <p className="mt-1 text-sm text-brand-text">
-          Arraste as notas fiscais (XML). O Fiscow mostra o valor se dividindo entre a mercadoria e os
-          impostos, qual regra foi aplicada em cada um e se a cobrança está certa.
+          Arraste as notas fiscais (XML), os arquivos do SPED (TXT) ou os dois. O Fiscow mostra o valor se
+          dividindo entre a mercadoria e os impostos, qual regra foi aplicada em cada um e se a cobrança está
+          certa. Com XML e SPED juntos, ele também confere se cada nota foi escriturada com os mesmos valores.
         </p>
       </header>
 
       {!analise && (
         <div
           role="region"
-          aria-label="Área para arrastar as notas fiscais"
+          aria-label="Área para arrastar as notas fiscais e os arquivos do SPED"
           onDragOver={(e) => {
             e.preventDefault();
             setArrastando(true);
@@ -139,29 +178,40 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
           }`}
         >
           <Upload className="h-8 w-8 text-brand-primary" aria-hidden />
-          <p className="text-sm font-semibold text-brand-secondary">Arraste aqui os XMLs das notas</p>
+          <p className="text-sm font-semibold text-brand-secondary">Arraste aqui as notas (XML) e/ou o SPED (TXT)</p>
+          <p className="-mt-2 text-[11px] text-brand-muted">EFD ICMS/IPI e EFD-Contribuições são reconhecidas sozinhas.</p>
           <div className="flex flex-wrap justify-center gap-2">
             <label className="cursor-pointer rounded-lg bg-brand-primary px-3 py-1.5 font-bold text-brand-background">
               Escolher arquivos
-              <input type="file" accept=".xml" multiple className="sr-only" onChange={(e) => e.target.files && void enviar(e.target.files)} />
+              <input type="file" accept=".xml,.txt" multiple className="sr-only" onChange={(e) => e.target.files && void enviar(e.target.files)} />
             </label>
             {window.pywebview?.api && (
               <button type="button" onClick={() => void escolherPasta()} className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary">
                 <FolderOpen className="h-3.5 w-3.5" aria-hidden /> Escolher pasta
               </button>
             )}
-            <button type="button" onClick={() => void analisar('fixtures/nfe')} className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Usar notas de exemplo
+            <button type="button" onClick={() => void analisar('fixtures/raiox')} className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Usar o exemplo (notas + SPED)
             </button>
           </div>
-          <p className="text-[11px] text-brand-muted">As notas ficam só no seu computador.</p>
+          <p className="text-[11px] text-brand-muted">Os arquivos ficam só no seu computador.</p>
         </div>
       )}
 
       {analise && (perguntaEmpresa || perguntaRegime || !regime) && (
         <section aria-label="Perguntas antes de gerar o gráfico" className="space-y-4 rounded-2xl border border-brand-border bg-brand-surface p-5">
+          <Recebido analise={analise} />
           <p className="text-sm text-brand-text">
-            Li <b>{analise.notas}</b> nota(s) e <b>{analise.itens}</b> item(ns). Antes de conferir,{' '}
+            {analise.fonte === 'sped' ? (
+              <>
+                Li <b>{analise.notas}</b> documento(s) e <b>{analise.itens}</b> item(ns) do SPED.{' '}
+              </>
+            ) : (
+              <>
+                Li <b>{analise.notas}</b> nota(s) e <b>{analise.itens}</b> item(ns).{' '}
+              </>
+            )}
+            Antes de conferir,{' '}
             {perguntaEmpresa && perguntaRegime ? 'duas perguntas' : 'uma pergunta'} sobre a sua empresa (feitas só desta vez):
           </p>
 
@@ -207,7 +257,7 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
 
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setAnalise(null)} className="rounded-lg border border-brand-border px-3 py-1.5 font-semibold text-brand-secondary">
-              Trocar as notas
+              Trocar os arquivos
             </button>
             <button
               type="button"

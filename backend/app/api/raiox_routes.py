@@ -3,8 +3,10 @@ automático, visão Dinheiro (Sankey), itens de uma faixa e a regra na versão d
 
 from __future__ import annotations
 
+import json
+from decimal import Decimal
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
@@ -15,6 +17,7 @@ from app.domain.models import GraphDefinition, RunFlowResponse
 from app.domain.orientacoes import ORIENTACOES, Orientacao
 from app.engine.dag import GraphValidationError
 from app.engine.executor import execute_graph
+from app.engine.raiox import conciliacao as conc
 from app.engine.raiox.fluxo import (
     AnaliseLote,
     Regime,
@@ -25,6 +28,7 @@ from app.engine.raiox.fluxo import (
     salvar_respostas,
 )
 from app.engine.raiox.layout import Agrupamento, Cenario, SankeyLayout, calcular_layout
+from app.engine.raiox.lote import conteudo_do_lote, raiz
 from app.engine.raiox.servico import (
     ItensDinheiro,
     RegraNaExecucao,
@@ -37,6 +41,80 @@ from app.engine.raiox.servico import (
 )
 
 router = APIRouter(prefix="/api", tags=["raio-x"])
+
+SituacaoConciliacao = Literal[
+    "confere", "valores_diferentes", "situacao_diferente", "so_no_xml", "so_no_sped"
+]
+
+
+class CampoComparado(BaseModel):
+    campo: str
+    xml: Decimal | None
+    sped: Decimal | None
+    igual: bool
+
+
+class NotaConciliada(BaseModel):
+    tipo: Literal["efd_icms_ipi", "efd_contribuicoes"]
+    chave_nfe: str
+    numero_nf: int | None
+    data_emissao: str
+    operacao: str
+    participante: str
+    situacao: SituacaoConciliacao
+    situacao_xml: str | None
+    situacao_sped: str | None
+    arquivo_sped: str | None
+    campos_diferentes: list[str]
+    comparacao: list[CampoComparado]
+    itens_diferentes: int
+    v_nf_xml: Decimal | None
+    v_doc_sped: Decimal | None
+
+
+class ItemConciliado(BaseModel):
+    n_item: int
+    descricao: str
+    situacao: Literal["confere", "valores_diferentes", "so_no_xml", "so_no_sped"]
+    campos_diferentes: list[str]
+    comparacao: list[CampoComparado]
+
+
+class ArquivoConciliado(BaseModel):
+    arquivo: str
+    tipo: str
+    cnpj: str
+    competencia: str
+    retificadora: bool
+    vigente: bool
+    sha256: str
+
+
+class Conciliacao(BaseModel):
+    """XML × SPED da execução (Spec 0019, H3), por escrituração."""
+
+    empresa: str
+    arquivos: list[ArquivoConciliado]
+    periodos: dict[str, dict[str, str]]
+    contagens: dict[str, dict[str, int]]
+    fora_do_periodo: dict[str, int]
+    documentos_sem_chave: dict[str, int]
+    notas: list[NotaConciliada]
+
+
+def _comparacao(js: str | None) -> list[CampoComparado]:
+    dados = json.loads(js or "{}")
+    saida = []
+    for campo, v in dados.items():
+        x = Decimal(v["xml"]) if v.get("xml") is not None else None
+        s = Decimal(v["sped"]) if v.get("sped") is not None else None
+        igual = abs((x or Decimal(0)) - (s or Decimal(0))) <= conc.TOLERANCIA
+        saida.append(CampoComparado(campo=campo, xml=x, sped=s, igual=igual))
+    return saida
+
+
+def _lista(txt: str | None) -> list[str]:
+    return [c for c in (txt or "").split(", ") if c]
 
 
 class LoteRequest(BaseModel):
@@ -101,9 +179,83 @@ def executar_raiox(payload: RaioXRequest) -> RaioXResponse:
         )
         graph = montar_fluxo_raiox(str(pasta), resp.cnpj, resp.regime)
         run = execute_graph(graph)
+        # XML e SPED da empresa no mesmo lote: concilia e guarda na execução (Spec 0019, H3)
+        conteudo = conteudo_do_lote(pasta)
+        if conteudo.xmls and any(raiz(s.cnpj) == raiz(resp.cnpj) for s in conteudo.speds):
+            conc.guardar(_get_run_db_path(run.run_id), conc.conciliar(pasta, resp.cnpj))
     except (GraphValidationError, ValueError, FileNotFoundError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return RaioXResponse(graph=graph, run=run)
+
+
+@router.get("/runs/{run_id}/conciliacao", response_model=Conciliacao)
+def conciliacao(run_id: str) -> Conciliacao:
+    """Conciliação XML × SPED desta execução (404 quando a análise não tinha os dois)."""
+    res = conc.ler(_get_run_db_path(run_id))
+    if res is None:
+        raise HTTPException(status_code=404, detail="Esta análise não tem conciliação XML × SPED.")
+    m = res.meta
+    contagens = {
+        tipo: {str(c["situacao"]): int(c["count"]) for c in lista}
+        for tipo, lista in m.get("contagens", {}).items()
+    }
+    notas = [
+        NotaConciliada(
+            **{
+                k: r[k]
+                for k in (
+                    "tipo",
+                    "chave_nfe",
+                    "numero_nf",
+                    "data_emissao",
+                    "operacao",
+                    "situacao",
+                    "situacao_xml",
+                    "situacao_sped",
+                    "arquivo_sped",
+                    "itens_diferentes",
+                    "v_nf_xml",
+                    "v_doc_sped",
+                )
+            },
+            participante=r["participante"] or "",
+            campos_diferentes=_lista(r["campos_diferentes"]),
+            comparacao=_comparacao(r["comparacao_json"]),
+        )  # fmt: skip
+        for r in res.notas.iter_rows(named=True)
+    ]
+    return Conciliacao(
+        empresa=str(m.get("empresa", "")),
+        arquivos=[ArquivoConciliado.model_validate(a) for a in m.get("arquivos", [])],
+        periodos=m.get("periodos", {}),
+        contagens=contagens,
+        fora_do_periodo=m.get("fora_do_periodo", {}),
+        documentos_sem_chave=m.get("documentos_sem_chave", {}),
+        notas=notas,
+    )
+
+
+@router.get("/runs/{run_id}/conciliacao/itens", response_model=list[ItemConciliado])
+def conciliacao_itens(
+    run_id: str,
+    chave: Annotated[str, Query(min_length=44, max_length=44)],
+    tipo: Literal["efd_icms_ipi", "efd_contribuicoes"] = "efd_icms_ipi",
+) -> list[ItemConciliado]:
+    """Itens de uma nota, comparados com o C170 (vazio quando o SPED não detalha os itens)."""
+    res = conc.ler(_get_run_db_path(run_id))
+    if res is None:
+        raise HTTPException(status_code=404, detail="Esta análise não tem conciliação XML × SPED.")
+    sel = res.itens.filter((res.itens["chave_nfe"] == chave) & (res.itens["tipo"] == tipo))
+    return [
+        ItemConciliado(
+            n_item=int(r["n_item"]),
+            descricao=r["descricao"] or "",
+            situacao=r["situacao"],
+            campos_diferentes=_lista(r["campos_diferentes"]),
+            comparacao=_comparacao(r["comparacao_json"]),
+        )
+        for r in sel.iter_rows(named=True)
+    ]
 
 
 @router.get("/runs/{run_id}/dinheiro", response_model=SankeyLayout)

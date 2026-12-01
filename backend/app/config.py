@@ -59,6 +59,10 @@ SPED_EXAMPLE_FILE = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
 )
+RAIOX_EXEMPLO_DIR = _first_existing(
+    REPO_ROOT / "fixtures" / "raiox",
+    BACKEND_ROOT / "tests" / "fixtures" / "raiox",
+)
 CADASTROS_EXEMPLO_DIR = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "cadastros",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "cadastros",
@@ -141,6 +145,8 @@ def resolve_data_directory(source_dir: str) -> Path:
     normalized = source_dir.strip().replace("\\", "/")
     if normalized in {"", "fixtures/nfe", "default"}:
         return DEFAULT_FIXTURES_DIR
+    if normalized == "fixtures/raiox":
+        return RAIOX_EXEMPLO_DIR
 
     if normalized.startswith("uploads/"):
         rel = normalized.removeprefix("uploads/").strip("/")

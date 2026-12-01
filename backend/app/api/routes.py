@@ -77,6 +77,7 @@ from app.engine.tools.schema import (
     preview_input_schema,
     schema_from_run,
 )
+from app.parsers.sped_efd import MAX_SPED_FILE_BYTES
 from app.parsers.sqlite_source import SqliteInspectResponse, inspect_sqlite
 from app.reporting.dossier import compile_dossier
 from app.reporting.pdf import PdfUnavailableError, html_to_pdf
@@ -210,8 +211,11 @@ async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchRes
     try:
         for idx, upload in enumerate(files, start=1):
             raw_name = Path(upload.filename or f"nfe_{idx}.xml").name
-            if not raw_name.lower().endswith(".xml"):
+            # XML de NF-e e TXT do SPED (Spec 0019): o lote do Raio-X pode trazer os dois
+            eh_txt = raw_name.lower().endswith(".txt")
+            if not (raw_name.lower().endswith(".xml") or eh_txt):
                 continue
+            limite = MAX_SPED_FILE_BYTES if eh_txt else MAX_UPLOAD_FILE_BYTES
             safe_name = SAFE_FILENAME_RE.sub("_", raw_name)
             target = batch_dir / safe_name
             if target.exists():
@@ -220,11 +224,11 @@ async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchRes
             with target.open("wb") as fh:
                 while chunk := await upload.read(UPLOAD_CHUNK_BYTES):
                     file_bytes += len(chunk)
-                    batch_bytes += len(chunk)
-                    if file_bytes > MAX_UPLOAD_FILE_BYTES:
+                    if not eh_txt:  # o limite do lote vale para os XML; cada SPED tem o seu
+                        batch_bytes += len(chunk)
+                    if file_bytes > limite:
                         raise UploadLimitError(
-                            f"O arquivo '{raw_name}' passa de "
-                            f"{MAX_UPLOAD_FILE_BYTES // (1024 * 1024)} MB."
+                            f"O arquivo '{raw_name}' passa de {limite // (1024 * 1024)} MB."
                         )
                     if batch_bytes > MAX_UPLOAD_BATCH_BYTES:
                         raise UploadLimitError(
@@ -240,7 +244,7 @@ async def upload_nfe_xmls(files: list[UploadFile] = File(...)) -> UploadBatchRes
         shutil.rmtree(batch_dir, ignore_errors=True)
         raise HTTPException(
             status_code=400,
-            detail="Nenhum arquivo .xml válido foi encontrado nos arquivos enviados.",
+            detail="Nenhum arquivo .xml (nota fiscal) ou .txt (SPED) nos arquivos enviados.",
         )
 
     saved_names.sort(key=str.lower)
