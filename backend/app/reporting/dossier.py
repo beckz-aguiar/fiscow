@@ -13,9 +13,11 @@ from app.config import FRONTEND_DIST_DIR, REPO_ROOT, load_raw_brand_config, reso
 from app.domain.models import (
     BrandConfigFile,
     BrandTheme,
+    BrandTokens,
     DossierResult,
     GraphDefinition,
     NodeExecutionSummary,
+    StatusTokens,
 )
 from app.engine.store import DuckDBAuditStore
 from app.reporting.charts import (
@@ -39,6 +41,55 @@ from app.rules.opportunities import (
 SAFE_DATA_IMAGE_RE = re.compile(
     r"^data:image/(?:png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$"
 )
+
+
+#: Paleta do PDF: fundo branco, texto quase preto e cinzas neutros (independe do tema ativo)
+PRINT_BRAND = BrandTokens(
+    primary="#2B2B2B",
+    secondary="#111111",
+    accent="#8A8A8A",
+    surface="#FFFFFF",
+    background="#FFFFFF",
+    textPrimary="#1F1F1F",
+    textMuted="#5C5C5C",
+    border="#D4D4D4",
+)
+
+#: Folha de impressão (PDF e "Imprimir" do navegador): A4, fundo branco, nada cortado na lateral,
+#: seções que podem continuar na página seguinte (sem páginas meio vazias) e blocos pequenos inteiros.
+PRINT_CSS = """
+    @page { size: A4; margin: 14mm 12mm 16mm; }
+    @media print {
+      :root {
+        color-scheme: light;
+        --brand-primary: #2B2B2B; --brand-secondary: #111111; --brand-accent: #8A8A8A;
+        --brand-surface: #FFFFFF; --brand-background: #FFFFFF; --brand-text-primary: #1F1F1F;
+        --brand-text-muted: #5C5C5C; --brand-border: #D4D4D4;
+      }
+      html, body { background: var(--brand-background) !important; color: var(--brand-text-primary); font-size: 11px; }
+      .page { max-width: none; padding: 0; gap: 14px; }
+      header.top { padding-bottom: 10px; }
+      .section, .kpi, .opp, .chart-card, .dq-row, .legal-row, .route li {
+        background: var(--brand-surface) !important; box-shadow: none !important;
+      }
+      .section { border: none; border-top: 1.5px solid var(--brand-text-primary); border-radius: 0; padding: 10px 0 0; }
+      .section, .opp-grid, .chart-grid { break-inside: auto; }
+      h2, h3, .sec-head { break-after: avoid; page-break-after: avoid; }
+      .kpi, .opp, .chart-card, .dq-row, .legal-row, .route li, .meter-row, .bar-row,
+      .div-row, tr, svg, figure, .raiox-fig { break-inside: avoid; page-break-inside: avoid; }
+      thead { display: table-header-group; }
+      .table-wrap { overflow: visible; }
+      table { font-size: 10px; }
+      th, td { padding: 5px 6px; }
+      th { white-space: normal; }
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .kpi { padding: 8px 10px; border-radius: 6px; }
+      .kpi strong { font-size: 15px; }
+      .opp-grid, .chart-grid { grid-template-columns: 1fr !important; }
+      .tag { background: var(--brand-surface); }
+      a { color: inherit; text-decoration: none; }
+    }
+"""
 
 
 def resolve_default_brand_theme() -> BrandTheme:
@@ -157,6 +208,7 @@ def compile_dossier(
     brand_theme: BrandTheme | None = None,
     title: str | None = None,
     secoes: list[str] | None = None,
+    impressao: bool = False,
 ) -> DossierResult:
     """Compila Dossiê Executivo minimalista (Markdown e HTML adaptável à tela).
 
@@ -165,6 +217,10 @@ def compile_dossier(
     """
     incluir = resolve_sections(secoes, graph)
     theme = brand_theme or resolve_default_brand_theme()
+    if impressao:
+        # PDF (0.3.1): papel branco e tinta neutra, sem as cores do tema (claro ou escuro). As cores
+        # de situação (conforme, a mais, a menos) continuam: elas carregam significado.
+        theme = theme.model_copy(update={"brand": PRINT_BRAND, "status": StatusTokens()})
     # Caminho do dinheiro (Spec 0017, H9): mesmo layout da tela, em SVG estático
     raiox_html, raiox_md = (
         secao_raiox(
@@ -175,6 +231,7 @@ def compile_dossier(
                 theme.status.warning,
                 theme.status.excluded,
             ),
+            fonte=1.45 if impressao else 1.0,
         )
         if "raiox" in incluir
         else ("", [])
@@ -231,7 +288,8 @@ def compile_dossier(
     md_lines: list[str] = [
         f"# {report_title}",
         "",
-        f"**Empresa:** {company_display}" + (f" · **CNPJ:** {profile.cnpj}" if profile.cnpj else ""),
+        f"**Empresa:** {company_display}"
+        + (f" · **CNPJ:** {profile.cnpj}" if profile.cnpj else ""),
         f"**Perfil Fiscal:** {sector_label} · {regime_label} · UF {profile.uf_sede}",
         f"**Emissão:** {generated_at}",
         "",
@@ -342,7 +400,9 @@ def compile_dossier(
             "</div>"
         )
     elif logo_data_uri:
-        logo_html = f'<img class="brand-logo" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
+        logo_html = (
+            f'<img class="brand-logo" src="{logo_data_uri}" alt="{html.escape(theme.logoAlt)}" />'
+        )
     else:
         logo_html = f'<div class="brand-fallback">{html.escape(theme.appName)}</div>'
 
@@ -383,7 +443,11 @@ def compile_dossier(
         step_rows_html.append(
             "<tr>"
             f"<td><strong>{html.escape(s.label)}</strong>"
-            + (f"<div class='sub'>{html.escape(s.descricao_simples)}</div>" if s.descricao_simples else "")
+            + (
+                f"<div class='sub'>{html.escape(s.descricao_simples)}</div>"
+                if s.descricao_simples
+                else ""
+            )
             + "</td>"
             f"<td class='num'>{s.input_count}</td>"
             f"<td class='num'><span class='pill pill-ok'>{s.approved_count}</span></td>"
@@ -393,7 +457,9 @@ def compile_dossier(
         )
 
     # Oportunidades Fiscais
-    feature_pills = "".join(f"<span class='tag'>{html.escape(lbl)}</span>" for lbl in feature_labels)
+    feature_pills = "".join(
+        f"<span class='tag'>{html.escape(lbl)}</span>" for lbl in feature_labels
+    )
     opp_cards_html = []
     for opp in opportunities:
         pill_cls = "pill-ok" if opp.impacto == "ALTO" else "pill-warn"
@@ -437,9 +503,7 @@ def compile_dossier(
         for row in calculation_rows:
             situacao = str(row.get("situacao_fiscal", ""))
             situacao_lbl = SITUACAO_LABEL.get(situacao, situacao)
-            pill_cls = {"CONFORME": "pill-ok", "DADOS_INSUFICIENTES": ""}.get(
-                situacao, "pill-warn"
-            )
+            pill_cls = {"CONFORME": "pill-ok", "DADOS_INSUFICIENTES": ""}.get(situacao, "pill-warn")
             calc_rows_html.append(
                 "<tr>"
                 f"<td class='nowrap'>NF {html.escape(str(row.get('numero_nf')))} / #{html.escape(str(row.get('n_item')))}</td>"
@@ -751,6 +815,7 @@ def compile_dossier(
     }}
     {DIDACTIC_CSS}
     {CHARTS_CSS}
+    {PRINT_CSS}
   </style>
 </head>
 <body>

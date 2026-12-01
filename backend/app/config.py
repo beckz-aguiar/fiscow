@@ -59,6 +59,10 @@ SPED_EXAMPLE_FILE = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_icms_ipi_exemplo.txt",
 )
+CADASTROS_EXEMPLO_DIR = _first_existing(
+    REPO_ROOT / "fixtures" / "sped" / "cadastros",
+    BACKEND_ROOT / "tests" / "fixtures" / "sped" / "cadastros",
+)
 SPED_EXAMPLE_CONTRIB_FILE = _first_existing(
     REPO_ROOT / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",
     BACKEND_ROOT / "tests" / "fixtures" / "sped" / "efd_contribuicoes_exemplo.txt",

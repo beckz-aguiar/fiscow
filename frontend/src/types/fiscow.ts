@@ -138,10 +138,50 @@ export type GuiaRegistro = Schemas['GuiaRegistro'];
 
 export type RegraEdicao = Schemas['RegraEdicao'];
 
+// Cadastros SPED consolidados (0.3.1, Spec 0018)
+export type EntidadeCadastro = 'estabelecimentos' | 'participantes' | 'produtos';
+export type CadastrosResumo = Schemas['CadastrosResumo'];
+export type CadastroArquivo = Schemas['CadastroArquivo'];
+export type CoberturaCompetencia = Schemas['CoberturaCompetencia'];
+export type CadastroMudanca = Schemas['CadastroMudanca'];
+export type MudancasPagina = Schemas['MudancasPagina'];
+export type AdicionarCadastrosResposta = Schemas['AdicionarCadastrosResposta'];
+/** Uma linha da lista: campos do registro (minúsculas) + resumo da consolidação. */
+export interface CadastroLinha {
+  _chave: string;
+  tipo: string;
+  competencia: string;
+  primeira: string;
+  ultima: string;
+  n_competencias: number;
+  tipos: string[];
+  n_mudancas: number;
+  mudanca_fiscal: boolean;
+  [campo: string]: string | number | boolean | string[] | null;
+}
+export interface CadastrosPagina {
+  total: number;
+  itens: CadastroLinha[];
+}
+export interface CadastroHistorico {
+  versoes: Record<string, string | boolean | null>[];
+  mudancas: CadastroMudanca[];
+  alteracoes_0205: Record<string, string | null>[];
+}
+export interface FiltrosCadastro {
+  busca?: string;
+  cnpj_estab?: string;
+  tipo_item?: string;
+  so_mudancas?: boolean;
+  revelar?: boolean;
+}
+
 export interface PyWebViewDesktopApi {
   get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
   select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
   select_database_file?: () => Promise<{ cancelled: boolean; path?: string }>;
+  select_sped_files?: () => Promise<{ cancelled: boolean; paths?: string[] }>;
+  select_sped_folder?: () => Promise<{ cancelled: boolean; path?: string; txt_count?: number }>;
   select_xml_files: () => Promise<{
     cancelled: boolean;
     batch_id?: string;

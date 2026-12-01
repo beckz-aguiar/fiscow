@@ -36,9 +36,7 @@ def _setup_logging(data_dir: Path) -> Path:
     logs_dir = data_dir / "logs"
     logs_dir.mkdir(parents=True, exist_ok=True)
     log_file = logs_dir / "fiscow.log"
-    handler = RotatingFileHandler(
-        log_file, maxBytes=2_000_000, backupCount=3, encoding="utf-8"
-    )
+    handler = RotatingFileHandler(log_file, maxBytes=2_000_000, backupCount=3, encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
 
@@ -99,6 +97,7 @@ FILE_FILTERS: dict[str, tuple[str, ...]] = {
     "csv": ("Planilha CSV (*.csv)",),
     "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
     "sqlite": ("Banco SQLite (*.db;*.sqlite;*.sqlite3)",),
+    "sped": ("Arquivos SPED (*.txt)",),
     "query": ("Consulta Data Lake (*.query.json;*.json)",),
     "todos": ("Todos os arquivos (*.*)",),
 }
@@ -173,6 +172,35 @@ class DesktopApi:
             "files_count": len(saved),
             "files": sorted(saved, key=str.lower),
         }
+
+    def select_sped_files(self) -> dict[str, Any]:
+        """Escolhe vários arquivos SPED para os Cadastros (0.3.1). Só devolve os caminhos: os
+        arquivos são lidos no lugar, sem cópia."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=True,
+            file_types=(*FILE_FILTERS["sped"], *FILE_FILTERS["todos"]),
+        )
+        if not result:
+            return {"cancelled": True}
+        return {"cancelled": False, "paths": [str(p) for p in result]}
+
+    def select_sped_folder(self) -> dict[str, Any]:
+        """Escolhe uma pasta com arquivos SPED (lida com as subpastas) para os Cadastros."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(webview.FileDialog.FOLDER)
+        if not result:
+            return {"cancelled": True}
+        folder = Path(str(result[0]))
+        total = sum(1 for p in folder.rglob("*.txt") if p.is_file())
+        return {"cancelled": False, "path": str(folder), "txt_count": total}
 
     def select_database_file(self) -> dict[str, Any]:
         """Escolhe um arquivo de banco SQLite com o diálogo nativo (Spec 0008, H8)."""
@@ -283,7 +311,18 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
 
     import webview
 
-    from app.desktop_splash import SPLASH_SIZE, splash_html
+    from app.desktop_splash import SPLASH_SIZE, posicao_central, splash_html
+
+    def _tela_principal() -> tuple[int, int, int, int] | None:
+        try:
+            tela = webview.screens[0]
+            return (tela.x, tela.y, tela.width, tela.height)
+        except Exception:  # noqa: BLE001 - sem tela conhecida, o sistema posiciona
+            return None
+
+    tela = _tela_principal()
+    pos_splash = posicao_central(tela, *SPLASH_SIZE)
+    pos_janela = posicao_central(tela, 1380, 860)
 
     # 1. Tela de inicialização: aparece já, enquanto o restante carrega (Spec 0008, H4)
     splash = webview.create_window(
@@ -291,6 +330,8 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         html=splash_html(app_name, APP_VERSION, _splash_logo()),
         width=SPLASH_SIZE[0],
         height=SPLASH_SIZE[1],
+        x=pos_splash[0] if pos_splash else None,
+        y=pos_splash[1] if pos_splash else None,
         frameless=True,
         resizable=False,
         on_top=True,
@@ -316,6 +357,8 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             js_api=api,
             width=1380,
             height=860,
+            x=pos_janela[0] if pos_janela else None,
+            y=pos_janela[1] if pos_janela else None,
             min_size=(1060, 680),
             background_color="#141513",
             text_select=True,

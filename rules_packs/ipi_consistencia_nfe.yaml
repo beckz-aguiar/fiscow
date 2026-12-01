@@ -1,0 +1,23 @@
+pack_id: ipi_consistencia_nfe
+nome: "IPI — valor confere com base × alíquota informada"
+versao: "1.0.0"
+tributo: "IPI"
+descricao: >-
+  Confere, em cada item da nota, se o IPI destacado é a base de cálculo vezes a alíquota informada no próprio item. A alíquota certa de cada produto está na TIPI (milhares de NCMs) e não é conferida aqui: esta é uma conferência de consistência do cálculo.
+aplica_em: "Notas fiscais (XML NF-e) — itens com IPI tributado"
+campo_base: v_bc_ipi
+campo_valor: v_ipi
+campo_aliquota: p_ipi
+regras:
+  - rule_id: "IPI_BASE_X_ALIQUOTA"
+    titulo: "IPI do item = base × alíquota informada"
+    descricao_simples: >-
+      Quando o item tem base de IPI, o valor do IPI deve ser a base multiplicada pela alíquota informada, arredondado em centavos.
+    dispositivo_legal: 'Decreto nº 7.212/2010 (RIPI), art. 189 (cálculo: alíquota da TIPI sobre o valor tributável)'
+    vigencia_inicio: "2010-06-16"
+    fonte: >-
+      Decreto nº 7.212/2010 (Regulamento do IPI), art. 189 — Planalto (https://www.planalto.gov.br); campos vBC, pIPI e vIPI do grupo IPITrib no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_ipi, operador: gt, valor: 0 }
+    aliquota_do_campo: p_ipi
+    tolerancia_valor: 0.02

@@ -217,6 +217,10 @@ class LegalRule(BaseModel):
     #: Em vez de uma alíquota fixa, usa a alíquota informada nesta coluna (conferência de
     #: consistência: base × alíquota informada = valor informado).
     aliquota_do_campo: str | None = None
+    #: Valor a descontar do esperado (0.3.1). Ex.: ICMS-ST = base ST × alíquota interna − ICMS
+    #: próprio (LC 87/1996, art. 8º, § 5º). Se a coluna estiver vazia, o item fica com dados
+    #: insuficientes (o vazio não vira zero).
+    deduzir_campo: str | None = None
     tolerancia_valor: float = Field(default=0.02, ge=0.0)
     tributo: str | None = None
     campo_base: str | None = None

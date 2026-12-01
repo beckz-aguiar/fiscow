@@ -64,6 +64,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cadastros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Resumo
+         * @description Arquivos na base, competências por estabelecimento e quantos cadastros e mudanças há.
+         */
+        get: operations["get_resumo_api_cadastros_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Limpar Base
+         * @description Esvazia a base consolidada (os arquivos originais não são tocados).
+         */
+        delete: operations["limpar_base_api_cadastros_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/arquivos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adicionar Arquivos
+         * @description Junta arquivos SPED na base (lê só o bloco 0). Arquivo repetido não entra de novo.
+         */
+        post: operations["adicionar_arquivos_api_cadastros_arquivos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/arquivos/{sha}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover Arquivo
+         * @description Tira um arquivo da base (o arquivo original não é tocado).
+         */
+        delete: operations["remover_arquivo_api_cadastros_arquivos__sha__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/mudancas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mudancas
+         * @description O que mudou entre competências e o que diverge entre EFD ICMS/IPI e EFD-Contribuições.
+         */
+        get: operations["get_mudancas_api_cadastros_mudancas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/{entidade}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Cadastros
+         * @description Versão mais recente de cada cadastro, com primeira e última competência e mudanças.
+         */
+        get: operations["listar_cadastros_api_cadastros__entidade__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/{entidade}/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar Cadastros
+         * @description Os cadastros consolidados (com os filtros da tela) em CSV separado por ponto e vírgula.
+         */
+        get: operations["exportar_cadastros_api_cadastros__entidade__csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/{entidade}/historico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historico Cadastro
+         * @description Cada competência em que o cadastro aparece, o que mudou e as alterações do 0205.
+         */
+        get: operations["historico_cadastro_api_cadastros__entidade__historico_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/database/sqlite/inspect": {
         parameters: {
             query?: never;
@@ -1078,6 +1222,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdicionarCadastrosRequest
+         * @description Arquivos a juntar na base: caminhos locais (ou enviados), uma pasta, ou o exemplo.
+         */
+        AdicionarCadastrosRequest: {
+            /**
+             * Exemplo
+             * @default false
+             */
+            exemplo: boolean;
+            /** Fontes */
+            fontes: string[];
+            /** Pasta */
+            pasta?: string | null;
+        };
+        /** AdicionarCadastrosResposta */
+        AdicionarCadastrosResposta: {
+            /** Adicionados */
+            adicionados: string[];
+            /** Erros */
+            erros: components["schemas"]["ErroArquivo"][];
+            /** Repetidos */
+            repetidos: string[];
+            resumo: components["schemas"]["CadastrosResumo"];
+        };
         /** AnaliseLote */
         AnaliseLote: {
             /** Crt */
@@ -1262,6 +1431,140 @@ export interface components {
              * @default #3A2214
              */
             textPrimary: string;
+        };
+        /**
+         * CadastroArquivo
+         * @description Um arquivo SPED na base. ``vigente`` é falso quando uma retificadora o substituiu.
+         */
+        CadastroArquivo: {
+            /** Cnpj */
+            cnpj: string;
+            /** Competencia */
+            competencia: string;
+            /** Dt Fin */
+            dt_fin: string;
+            /** Dt Ini */
+            dt_ini: string;
+            /** Importado Em */
+            importado_em: string;
+            /** Nome */
+            nome: string;
+            /** Nome Empresa */
+            nome_empresa: string;
+            /** Retificadora */
+            retificadora: boolean;
+            /** Sha */
+            sha: string;
+            /** Tipo */
+            tipo: string;
+            /** Uf */
+            uf: string;
+            /** Vigente */
+            vigente: boolean;
+        };
+        /** CadastroHistorico */
+        CadastroHistorico: {
+            /** Alteracoes 0205 */
+            alteracoes_0205: {
+                [key: string]: unknown;
+            }[];
+            /** Mudancas */
+            mudancas: components["schemas"]["CadastroMudanca"][];
+            /** Versoes */
+            versoes: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * CadastroMudanca
+         * @description Um campo que mudou entre competências ou que diverge entre as escriturações.
+         */
+        CadastroMudanca: {
+            /** Campo */
+            campo: string;
+            /** Chave */
+            chave: string;
+            /** Cnpj Estab */
+            cnpj_estab: string | null;
+            /** Competencia */
+            competencia: string;
+            /** Competencia Anterior */
+            competencia_anterior: string | null;
+            /**
+             * Entidade
+             * @enum {string}
+             */
+            entidade: "estabelecimentos" | "participantes" | "produtos";
+            /** Fiscal */
+            fiscal: boolean;
+            /**
+             * Natureza
+             * @enum {string}
+             */
+            natureza: "mudanca" | "divergencia";
+            /** Rotulo */
+            rotulo: string | null;
+            /** Tipo */
+            tipo: string;
+            /** Valor Anterior */
+            valor_anterior: string | null;
+            /** Valor Novo */
+            valor_novo: string | null;
+        };
+        /**
+         * CadastrosPagina
+         * @description Versão mais recente de cada cadastro (campos do registro, em minúsculas) + resumo.
+         */
+        CadastrosPagina: {
+            /** Itens */
+            itens: {
+                [key: string]: unknown;
+            }[];
+            /** Total */
+            total: number;
+        };
+        /** CadastrosResumo */
+        CadastrosResumo: {
+            /** Arquivos */
+            arquivos: components["schemas"]["CadastroArquivo"][];
+            /** Campos Fiscais */
+            campos_fiscais: string[];
+            /** Cobertura */
+            cobertura: components["schemas"]["CoberturaCompetencia"][];
+            /** Competencias */
+            competencias: string[];
+            /** Contagens */
+            contagens: {
+                [key: string]: number;
+            };
+            /** Divergencias */
+            divergencias: number;
+            /** Mudancas */
+            mudancas: number;
+            /** Mudancas Fiscais */
+            mudancas_fiscais: number;
+            /** Rotulos */
+            rotulos: {
+                [key: string]: string;
+            };
+            /** Tipos Item */
+            tipos_item: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * CoberturaCompetencia
+         * @description Um estabelecimento numa competência, com as escriturações que a base tem dele.
+         */
+        CoberturaCompetencia: {
+            /** Cnpj */
+            cnpj: string;
+            /** Competencia */
+            competencia: string;
+            /** Nome */
+            nome: string;
+            /** Tipos */
+            tipos: string[];
         };
         /** ColunaInfo */
         ColunaInfo: {
@@ -1458,6 +1761,13 @@ export interface components {
             notas: number;
             /** Razao Social */
             razao_social: string;
+        };
+        /** ErroArquivo */
+        ErroArquivo: {
+            /** Arquivo */
+            arquivo: string;
+            /** Motivo */
+            motivo: string;
         };
         /** EsquemaEntrada */
         EsquemaEntrada: {
@@ -1952,6 +2262,8 @@ export interface components {
             campo_valor?: string | null;
             /** Condicoes */
             condicoes: components["schemas"]["FilterCondition"][];
+            /** Deduzir Campo */
+            deduzir_campo?: string | null;
             /** Descricao Simples */
             descricao_simples: string;
             /** Dispositivo Legal */
@@ -2113,6 +2425,13 @@ export interface components {
             graph: components["schemas"]["GraphDefinition"];
             /** Versao Original */
             versao_original: number;
+        };
+        /** MudancasPagina */
+        MudancasPagina: {
+            /** Itens */
+            itens: components["schemas"]["CadastroMudanca"][];
+            /** Total */
+            total: number;
         };
         /**
          * NodeDefinition
@@ -3136,6 +3455,257 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandConfigFile"];
+                };
+            };
+        };
+    };
+    get_resumo_api_cadastros_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadastrosResumo"];
+                };
+            };
+        };
+    };
+    limpar_base_api_cadastros_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadastrosResumo"];
+                };
+            };
+        };
+    };
+    adicionar_arquivos_api_cadastros_arquivos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdicionarCadastrosRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionarCadastrosResposta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remover_arquivo_api_cadastros_arquivos__sha__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sha: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadastrosResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mudancas_api_cadastros_mudancas_get: {
+        parameters: {
+            query?: {
+                entidade?: ("estabelecimentos" | "participantes" | "produtos") | null;
+                cnpj_estab?: string;
+                natureza?: string;
+                so_fiscais?: boolean;
+                offset?: number;
+                limit?: number;
+                revelar?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MudancasPagina"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_cadastros_api_cadastros__entidade__get: {
+        parameters: {
+            query?: {
+                busca?: string;
+                cnpj_estab?: string;
+                tipo_item?: string;
+                so_mudancas?: boolean;
+                offset?: number;
+                limit?: number;
+                revelar?: boolean;
+            };
+            header?: never;
+            path: {
+                entidade: "estabelecimentos" | "participantes" | "produtos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadastrosPagina"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_cadastros_api_cadastros__entidade__csv_get: {
+        parameters: {
+            query?: {
+                busca?: string;
+                cnpj_estab?: string;
+                tipo_item?: string;
+                so_mudancas?: boolean;
+                revelar?: boolean;
+            };
+            header?: never;
+            path: {
+                entidade: "estabelecimentos" | "participantes" | "produtos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    historico_cadastro_api_cadastros__entidade__historico_get: {
+        parameters: {
+            query: {
+                chave: string;
+                revelar?: boolean;
+            };
+            header?: never;
+            path: {
+                entidade: "estabelecimentos" | "participantes" | "produtos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadastroHistorico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4218,7 +4788,9 @@ export interface operations {
     };
     regenerate_dossier_api_runs__run_id__dossier_post: {
         parameters: {
-            query?: never;
+            query?: {
+                impressao?: boolean;
+            };
             header?: never;
             path: {
                 run_id: string;

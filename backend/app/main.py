@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.api.cadastros_routes import router as cadastros_router
 from app.api.contract import install_contract_openapi
 from app.api.guias_routes import packs_router as guias_packs_router
 from app.api.guias_routes import router as guias_router
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     application.include_router(guias_packs_router)
     application.include_router(sped_router)
     application.include_router(sped_uploads_router)
+    application.include_router(cadastros_router)
 
     # Quando o build de produção do frontend existe (ex.: Fiscow.exe), serve a UI diretamente
     if FRONTEND_DIST_DIR.is_dir() and (FRONTEND_DIST_DIR / "index.html").is_file():

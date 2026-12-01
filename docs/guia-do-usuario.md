@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.0 · **Aplica-se a:** Fiscow 0.3.0 para Windows
+**Versão do guia:** 0.3.1 · **Aplica-se a:** Fiscow 0.3.1 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.0-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.0-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.1-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.1-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.0-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.1-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.0-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.1-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.0-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.1-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -118,7 +118,7 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 | Nº | Elemento | Para que serve |
 |---|---|---|
 | 1 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
-| 2 | **Guias SPED / Regras tributárias / Estúdio** | Alterna entre os **Guias SPED** (como preencher o arquivo do SPED), as **Regras tributárias** (alíquotas e conferências, com a base legal; veja a [seção 11](#11-guias-sped-e-regras-tributárias)) e o **Estúdio** (onde você monta e executa as análises). |
+| 2 | **Guias SPED / Regras tributárias / Cadastros SPED / Estúdio** | Alterna entre os **Guias SPED** (como preencher o arquivo do SPED), as **Regras tributárias** (alíquotas e conferências, com a base legal; veja a [seção 11](#11-guias-sped-e-regras-tributárias)), os **Cadastros SPED** (vários arquivos SPED numa base só; veja a [seção 10](#cadastros-sped-vários-arquivos-numa-base-só)) e o **Estúdio** (onde você monta e executa as análises). |
 | 3 | **Desfazer / Refazer** | Desfaz ou refaz a última mudança no fluxo (também com Ctrl+Z e Ctrl+Y). Veja os [atalhos de teclado](#atalhos-de-teclado). |
 | 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
 | 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
@@ -418,8 +418,13 @@ fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre 
 | Saber como uma diferença costuma ser resolvida | Clique na situação (por exemplo, ▼ Imposto a menos): aparece a orientação, com as fontes |
 | Ver de onde veio um valor do SPED | Com o SPED como entrada, clique no tributo e em **O que é este campo no Guia SPED**: o campo exato abre por cima da análise |
 | Abrir o gráfico pela etapa | Selecione uma etapa **Conferir impostos** no Processo e mude para Dinheiro: o tributo conferido por ela já vem selecionado |
+| Aproximar ou afastar o gráfico | Botões **−** e **+** acima do gráfico ou **Ctrl + roda do mouse**; ampliado, **arraste** para navegar. **Ajustar à tela** mostra o gráfico inteiro de novo |
 | Ler tudo sem o gráfico | **Ver em tabela** |
 | Ver a etapa que conferiu | No chip da regra, o ícone de fluxo leva à etapa na visão **Processo** |
+
+![Zoom: o gráfico ampliado, com a barra de zoom no canto](img/31-raiox-zoom.png)
+
+*O gráfico abre ajustado à tela; o zoom vai de 50% a 300%.*
 
 ![Perguntas antes de gerar o gráfico](img/29-raiox-perguntas.png)
 
@@ -434,9 +439,11 @@ para um item só, e no **Dossiê**, na seção **Caminho do dinheiro (Raio-X)**,
 > ℹ️ A visão Dinheiro lê notas fiscais (XML) ou os itens do SPED (registro C170). Pelo SPED, frete,
 > seguro e o total do documento ficam no registro C100 e ainda não entram no gráfico.
 
-> ℹ️ Hoje as conferências cobrem o ICMS interestadual, o ICMS interno de SP e o PIS e a COFINS de
-> alíquota básica. O resto aparece como **sem regra**, à vista, nunca escondido. DIFAL, IBS e CBS
-> aparecem como informativos: não fazem parte do total da nota.
+> ℹ️ As conferências cobrem o ICMS interestadual (com os 4% dos importados), o ICMS interno pela
+> alíquota geral de cada um dos 27 estados, o cálculo do IPI, do ICMS-ST e do FCP e o PIS e a COFINS
+> de alíquota básica. O que não tem regra aparece como **sem regra**, à vista, nunca escondido.
+> DIFAL, IBS e CBS aparecem como informativos: não fazem parte do total da nota. Veja o quadro
+> completo em **Regras tributárias → O que o Fiscow confere**.
 
 ### O funil: quanto seguiu e por quê
 
@@ -582,6 +589,37 @@ A ferramenta **Trazer arquivo SPED** entrega uma tabela de **um registro** (esco
 Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da nota pai, em colunas
 `c100_*`. Linhas com problema de estrutura vão direto para a aba **Excluídos**, com o motivo.
 
+### Cadastros SPED: vários arquivos numa base só
+
+A aba **Cadastros SPED** junta os cadastros de vários arquivos SPED (EFD ICMS/IPI e
+EFD-Contribuições, de vários meses e estabelecimentos) numa base só, para consultar os
+estabelecimentos, os participantes (clientes e fornecedores) e os produtos com a classificação
+fiscal ao longo das competências.
+
+1. **Arraste os arquivos**, clique em **Escolher arquivos** ou **Escolher uma pasta** (as subpastas
+   também são lidas). Para conhecer a tela, use **Experimentar com o exemplo**.
+2. O Fiscow lê só o **bloco 0** de cada arquivo (registros 0000, 0140, 0150, 0190, 0200 e 0205) e
+   nunca altera os arquivos. Cada arquivo entra uma vez; uma **retificadora** vale no lugar da
+   original da mesma competência.
+3. O quadro **Competências por estabelecimento** mostra, mês a mês, quais escriturações a base tem de
+   cada estabelecimento, e marca os meses que **faltam**.
+4. Nas abas **Produtos**, **Participantes** e **Estabelecimentos**, cada cadastro aparece na versão
+   mais recente, com a primeira e a última competência em que aparece e quantas mudanças teve. Busque
+   por código, descrição, NCM, CNPJ... e filtre por estabelecimento, tipo do item ou só os que
+   mudaram. **Exportar CSV** gera uma planilha para o Excel.
+5. Clique num cadastro para ver o **histórico por competência**: a célula que mudou fica destacada.
+6. A aba **Mudanças** lista o que mudou de uma competência para outra (por exemplo, o NCM de um
+   produto) e as **divergências** entre a EFD ICMS/IPI e a EFD-Contribuições do mesmo mês. As
+   **mudanças fiscais** (NCM, tipo do item, CEST, alíquota, documento, IE...) vêm primeiro.
+
+![Cadastros SPED: competências, alerta de mudanças e produtos](img/33-cadastros-sped.png)
+
+![Histórico de um produto: o NCM mudou em fevereiro](img/34-cadastros-historico.png)
+
+> 🔒 O CPF de participantes pessoa física aparece mascarado na tela e no CSV; use **Mostrar CPF**
+> só quando precisar. A base fica no seu computador; **Arquivos na base → Esvaziar a base** apaga a
+> base, nunca os arquivos originais.
+
 ---
 
 ## 11. Guias SPED e Regras tributárias
@@ -668,7 +706,28 @@ vê a versão em uso de cada um e se ela veio com o Fiscow ou foi atualizada por
 
 ### A aba Regras tributárias
 
-Aqui ficam as regras que a ferramenta **Conferir impostos** usa: cada uma com a alíquota, a
+A aba abre em **O que o Fiscow confere**: um quadro com cada tributo (ICMS, ICMS-ST, FCP, DIFAL,
+IPI, PIS, COFINS, ISS, Imposto de Importação, IBS e CBS), em notas fiscais e no SPED, com o nível da
+conferência e o que ainda falta:
+
+| Nível | O que quer dizer |
+|---|---|
+| ✓ **Alíquota da lei** | Compara o imposto da nota com a alíquota que a lei indica para a operação |
+| 🧮 **Cálculo da nota** | Confere se a conta fecha (base × alíquota informada), mas não se a alíquota é a certa para o produto |
+| ⊖ **Ainda não confere** | O Fiscow mostra o valor, mas não tem regra para conferi-lo |
+
+![O que o Fiscow confere](img/32-regras-cobertura.png)
+
+*Clique no nome de um pacote para abrir as regras dele.*
+
+> ⚖️ Por que nem tudo é "alíquota da lei"? A alíquota do IPI depende do produto (a TIPI tem
+> milhares de linhas), a do ISS depende do município e a do ICMS-ST de margens e acordos entre
+> estados. Nesses casos o Fiscow confere o cálculo e diz isso com clareza: uma situação
+> **conforme** vale só para o que a regra confere. As alíquotas gerais de ICMS dos estados vêm de
+> levantamento com a base legal de cada um; confirme na legislação estadual antes de usar um
+> resultado em autuação ou pedido de restituição.
+
+Nas demais seções ficam as regras que a ferramenta **Conferir impostos** usa: cada uma com a alíquota, a
 condição em que vale, a vigência, o dispositivo legal e a fonte. É também para cá que levam os
 links de regra do Estúdio: no painel de **Conferir impostos**, clique na base legal de uma regra
 para abri-la já destacada.
@@ -791,6 +850,11 @@ Markdown e o PDF.
 
 ![Escolhendo o conteúdo do Dossiê](img/24-dossie-conteudo.png)
 
+> 🖨️ O PDF sai sempre em **A4, com fundo branco** e cores neutras, mesmo que você use o tema escuro;
+> só as cores das situações (conforme, a mais, a menos) continuam. As seções seguem de uma página
+> para a outra sem deixar páginas meio vazias, e cartões, linhas de tabela e gráficos não são
+> cortados no meio.
+
 > ℹ️ O PDF é gerado no seu computador pelo Microsoft Edge (que já vem no Windows), sem internet. Se
 > o Edge não estiver disponível, salve em HTML e use **Imprimir → Salvar como PDF** no navegador.
 
@@ -889,6 +953,7 @@ Os arquivos de trabalho ficam em:
 |---|---|
 | `%LOCALAPPDATA%\Fiscow\runs` | Resultados de cada execução e arquivos SPED processados |
 | `%LOCALAPPDATA%\Fiscow\uploads` | Cópias dos XMLs e SPED enviados por arrastar e soltar ou pelo botão de envio |
+| `%LOCALAPPDATA%\Fiscow\cadastros` | A base dos **Cadastros SPED** (só o bloco 0 dos arquivos que você juntou) |
 | `%LOCALAPPDATA%\Fiscow\datalake` | Data Lake padrão (se você não escolher outra pasta) |
 | `%LOCALAPPDATA%\Fiscow\logs` | Registro técnico do app (sem conteúdo de notas nem documentos pessoais) |
 

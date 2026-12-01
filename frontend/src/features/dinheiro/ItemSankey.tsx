@@ -35,7 +35,7 @@ export const ItemSankey: React.FC<Props> = ({ runId, chave, nItem, onIndisponive
   if (!layout) return <p className="text-brand-muted">Montando o caminho do dinheiro deste item...</p>;
   return (
     <figure aria-label="Caminho do dinheiro deste item">
-      <SankeyChart layout={layout} selecionado={null} onSelecionar={() => undefined} />
+      <SankeyChart layout={layout} selecionado={null} onSelecionar={() => undefined} zoom={false} />
       <figcaption className="text-[11px] text-brand-muted">
         O valor do item se dividindo em mercadoria, impostos e a situação de cada conferência.
       </figcaption>

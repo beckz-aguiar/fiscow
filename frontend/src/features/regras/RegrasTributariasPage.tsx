@@ -6,11 +6,12 @@
  * Endereço de cada regra: regras/{pack_id}/{rule_id} (ver features/navigation/addresses.ts).
  */
 import React, { useEffect, useState } from 'react';
-import { Info, Landmark, Scale } from 'lucide-react';
+import { Info, Landmark, ListChecks, Scale } from 'lucide-react';
 import { AliquotasView } from '../guias/AliquotasView';
 import { ReformaView } from '../guias/ReformaView';
+import { CoberturaView } from './CoberturaView';
 
-type Section = 'pacotes' | 'reforma';
+type Section = 'cobertura' | 'pacotes' | 'reforma';
 
 export interface RegraFocus {
   packId: string;
@@ -18,6 +19,12 @@ export interface RegraFocus {
 }
 
 const SECTIONS: { id: Section; label: string; hint: string; icon: React.ReactNode }[] = [
+  {
+    id: 'cobertura',
+    label: 'O que o Fiscow confere',
+    hint: 'Cada tributo, em notas e no SPED, e o que ainda falta',
+    icon: <ListChecks className="h-4 w-4" aria-hidden />,
+  },
   {
     id: 'pacotes',
     label: 'Alíquotas e conferências',
@@ -33,10 +40,15 @@ const SECTIONS: { id: Section; label: string; hint: string; icon: React.ReactNod
 ];
 
 export const RegrasTributariasPage: React.FC<{ focus?: RegraFocus | null }> = ({ focus }) => {
-  const [section, setSection] = useState<Section>('pacotes');
+  const [section, setSection] = useState<Section>(focus ? 'pacotes' : 'cobertura');
+  // Pacote aberto a partir da matriz de cobertura (vale até chegar um foco de fora)
+  const [pacoteLocal, setPacoteLocal] = useState<string | null>(null);
 
   useEffect(() => {
-    if (focus) setSection('pacotes');
+    if (focus) {
+      setSection('pacotes');
+      setPacoteLocal(null);
+    }
   }, [focus]);
 
   return (
@@ -68,7 +80,20 @@ export const RegrasTributariasPage: React.FC<{ focus?: RegraFocus | null }> = ({
         </aside>
       </nav>
       <div className="min-w-0 flex-1 overflow-y-auto bg-brand-background">
-        {section === 'pacotes' && <AliquotasView focusPackId={focus?.packId} focusRuleId={focus?.ruleId} />}
+        {section === 'cobertura' && (
+          <CoberturaView
+            onAbrirPacote={(id) => {
+              setPacoteLocal(id);
+              setSection('pacotes');
+            }}
+          />
+        )}
+        {section === 'pacotes' && (
+          <AliquotasView
+            focusPackId={pacoteLocal ?? focus?.packId}
+            focusRuleId={pacoteLocal ? undefined : focus?.ruleId}
+          />
+        )}
         {section === 'reforma' && <ReformaView />}
       </div>
     </div>

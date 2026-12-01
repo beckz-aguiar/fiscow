@@ -120,6 +120,13 @@ def _rule_frame(matched: pl.DataFrame, rule: LegalRule, pack: LegalRulePack) -> 
     # Fração da alíquota com 8 casas: base × fração arredondada em centavos (Constituição Art. I §5)
     fracao = (aliq_expr / 100.0).round(8).cast(pl.Decimal(precision=12, scale=8))
     esperado = (base * fracao).round(2).cast(MONEY)
+    if rule.deduzir_campo:
+        if rule.deduzir_campo not in matched.columns:
+            raise GraphValidationError(
+                f"A regra '{rule.rule_id}' desconta a coluna '{rule.deduzir_campo}', "
+                "que não existe nos dados de entrada."
+            )
+        esperado = (esperado - _money(pl.col(rule.deduzir_campo))).cast(MONEY)
     destacado = _money(pl.col(campo_valor))
     diferenca = (destacado - esperado).cast(MONEY)
     tolerancia = pl.lit(Decimal(str(rule.tolerancia_valor)), dtype=MONEY)

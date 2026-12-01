@@ -1,0 +1,55 @@
+pack_id: iss_nfe
+nome: "ISS — limites da alíquota e cálculo do imposto (NF-e conjugada)"
+versao: "1.0.0"
+tributo: "ISS"
+descricao: >-
+  Confere o ISS dos itens de serviço da NF-e conjugada (grupo ISSQN). A alíquota de cada município
+  está na lei municipal (são mais de 5.500) e não é conferida aqui; o Fiscow confere os limites
+  nacionais da Lei Complementar nº 116/2003 (mínimo de 2% e máximo de 5%) e se o ISS é a base vezes
+  a alíquota informada. As regras valem na ordem: abaixo do mínimo, acima do máximo, cálculo.
+aplica_em: "Notas fiscais (XML NF-e) — itens de serviço com ISSQN"
+campo_base: v_bc_issqn
+campo_valor: v_issqn
+campo_aliquota: p_issqn
+regras:
+  - rule_id: "ISS_ABAIXO_DO_MINIMO_2"
+    titulo: "Alíquota de ISS abaixo do mínimo nacional de 2%"
+    descricao_simples: >-
+      A alíquota mínima do ISS é 2%. Uma alíquota menor só é aceita nos serviços dos itens 7.02,
+      7.05 e 16.01 da lista; nos demais, o Fiscow calcula o ISS esperado com 2%.
+    dispositivo_legal: "Lei Complementar nº 116/2003, art. 8º-A, caput e § 1º (incluído pela LC nº 157/2016)"
+    vigencia_inicio: "2016-12-30"
+    fonte: >-
+      Lei Complementar nº 116/2003 — Planalto (https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm); art. 8º-A incluído pela Lei Complementar nº 157/2016. Campos no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I, grupo ISSQN (vBC, vAliq, vISSQN, cListServ) — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_issqn, operador: gt, valor: 0 }
+      - { campo: p_issqn, operador: lt, valor: 2 }
+      - { campo: c_list_serv, operador: not_in, valor: ["07.02", "07.05", "16.01", "0702", "0705", "1601"] }
+    aliquota_esperada: 2.0
+    tolerancia_valor: 0.02
+  - rule_id: "ISS_ACIMA_DO_MAXIMO_5"
+    titulo: "Alíquota de ISS acima do máximo nacional de 5%"
+    descricao_simples: >-
+      A alíquota máxima do ISS é 5%. Acima disso, o Fiscow calcula o ISS esperado com 5%.
+    dispositivo_legal: "Lei Complementar nº 116/2003, art. 8º, II"
+    vigencia_inicio: "2003-08-01"
+    fonte: >-
+      Lei Complementar nº 116/2003 — Planalto (https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm). Campos no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I, grupo ISSQN (vBC, vAliq, vISSQN, cListServ) — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_issqn, operador: gt, valor: 0 }
+      - { campo: p_issqn, operador: gt, valor: 5 }
+    aliquota_esperada: 5.0
+    tolerancia_valor: 0.02
+  - rule_id: "ISS_BASE_X_ALIQUOTA"
+    titulo: "ISS do item = base × alíquota informada"
+    descricao_simples: >-
+      Dentro dos limites, o ISS deve ser a base de cálculo do serviço vezes a alíquota informada,
+      arredondado em centavos.
+    dispositivo_legal: "Lei Complementar nº 116/2003, arts. 7º e 8º (base de cálculo e alíquota)"
+    vigencia_inicio: "2003-08-01"
+    fonte: >-
+      Lei Complementar nº 116/2003 — Planalto (https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm). Campos no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I, grupo ISSQN (vBC, vAliq, vISSQN, cListServ) — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_issqn, operador: gt, valor: 0 }
+    aliquota_do_campo: p_issqn
+    tolerancia_valor: 0.02

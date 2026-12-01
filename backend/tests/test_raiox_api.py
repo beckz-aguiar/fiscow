@@ -63,7 +63,7 @@ def test_full_raiox_journey(ambiente: Path) -> None:
     assert Decimal(nos["t:icms"]["valor"]) == Decimal("160.00")
     assert Decimal(sankey["resumo"]["a_regularizar"]) == Decimal("20.00")  # 18% − 16%
     regra = nos["t:icms"]["regras"][0]
-    assert regra["rule_id"] == "ICMS_SP_INTERNA_18"
+    assert regra["rule_id"] == "ICMS_INTERNA_SP_18"
 
     esperado = client.get(
         f"/api/runs/{run_id}/dinheiro", params={"cenario": "esperado", "agrupamento": "produto"}

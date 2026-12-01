@@ -5,17 +5,128 @@
  * Guia de visualização: cor só para situação (com ícone e rótulo, nunca só cor); faixas neutras
  * translúcidas; texto sempre na cor de texto; tooltip complementa (a tabela tem tudo).
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2, Minus, Plus } from 'lucide-react';
 import type { SankeyFaixa, SankeyLayout, SankeyNo } from '../../types/fiscow';
 import { brl, brlCompacto, pct, SITUACAO } from './format';
 
 const MARGEM_Y = 14;
 const DURACAO_MS = 450;
+/** Níveis de zoom (1 = tamanho natural do desenho, 1180 px de largura). */
+export const NIVEIS_ZOOM = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+/** No modo "Ajustar à tela", o gráfico inteiro cabe nesta fração da altura da janela. */
+const FRACAO_ALTURA = 0.62;
 
 interface Props {
   layout: SankeyLayout;
   selecionado: string | null;
   onSelecionar: (no: SankeyNo) => void;
+  /** Mostra a barra de zoom (0.3.1). Sem ela, o gráfico só se ajusta à tela. */
+  zoom?: boolean;
+}
+
+/** Próximo nível de zoom a partir da escala atual (que pode estar entre dois níveis). */
+export function proximoZoom(atual: number, direcao: 1 | -1): number {
+  if (direcao > 0) return NIVEIS_ZOOM.find((z) => z > atual + 0.01) ?? NIVEIS_ZOOM[NIVEIS_ZOOM.length - 1];
+  return [...NIVEIS_ZOOM].reverse().find((z) => z < atual - 0.01) ?? NIVEIS_ZOOM[0];
+}
+
+/**
+ * Zoom do gráfico (0.3.1): "Ajustar à tela" (padrão) mostra tudo sem rolar, com altura limitada;
+ * os níveis fixos ampliam o desenho e a área rola (ou é arrastada com o mouse).
+ */
+function useZoom(largura: number, altura: number) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [nivel, setNivel] = useState<number | 'ajustar'>('ajustar');
+  const [caixa, setCaixa] = useState({ w: 0, h: typeof window !== 'undefined' ? window.innerHeight : 800 });
+
+  useEffect(() => {
+    const el = viewport.current;
+    const medir = () => setCaixa({ w: el?.clientWidth ?? 0, h: window.innerHeight });
+    medir();
+    window.addEventListener('resize', medir);
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(medir) : null;
+    if (ro && el) ro.observe(el);
+    return () => {
+      window.removeEventListener('resize', medir);
+      ro?.disconnect();
+    };
+  }, []);
+
+  // Escala que faz o desenho inteiro caber na largura disponível e na altura máxima
+  const ajuste = caixa.w > 0 ? Math.min(caixa.w / largura, (caixa.h * FRACAO_ALTURA) / altura) : 1;
+  const escala = nivel === 'ajustar' ? ajuste : nivel;
+  const escalaRef = useRef(escala);
+  escalaRef.current = escala;
+
+  // Ao mudar o zoom, o ponto no centro da área visível continua no centro
+  const centro = useRef<{ x: number; y: number } | null>(null);
+  const mudar = useCallback((novo: number | 'ajustar') => {
+    const el = viewport.current;
+    if (el && el.scrollWidth > 0 && el.scrollHeight > 0) {
+      centro.current = {
+        x: (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth,
+        y: (el.scrollTop + el.clientHeight / 2) / el.scrollHeight,
+      };
+    }
+    setNivel(novo);
+  }, []);
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    const c = centro.current;
+    if (!el || !c) return;
+    el.scrollLeft = c.x * el.scrollWidth - el.clientWidth / 2;
+    el.scrollTop = c.y * el.scrollHeight - el.clientHeight / 2;
+    centro.current = null;
+  }, [escala]);
+
+  // Ctrl + roda do mouse amplia ou reduz (sem rolar a página)
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const roda = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      mudar(proximoZoom(escalaRef.current, e.deltaY < 0 ? 1 : -1));
+    };
+    el.addEventListener('wheel', roda, { passive: false });
+    return () => el.removeEventListener('wheel', roda);
+  }, [mudar]);
+
+  // Arrastar para navegar quando o gráfico é maior que a área (um clique sem arrastar ainda seleciona)
+  const arrasto = useRef<{ x: number; y: number; l: number; t: number; moveu: boolean } | null>(null);
+  const [arrastando, setArrastando] = useState(false);
+  const eventos = {
+    onPointerDown: (e: React.PointerEvent) => {
+      const el = viewport.current;
+      if (!el || e.button !== 0) return;
+      if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
+      arrasto.current = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop, moveu: false };
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const a = arrasto.current;
+      const el = viewport.current;
+      if (!a || !el) return;
+      const dx = e.clientX - a.x;
+      const dy = e.clientY - a.y;
+      if (!a.moveu && Math.hypot(dx, dy) < 4) return;
+      a.moveu = true;
+      setArrastando(true);
+      el.scrollLeft = a.l - dx;
+      el.scrollTop = a.t - dy;
+    },
+    onPointerUp: () => {
+      setArrastando(false);
+      // O clique que encerra um arrasto não deve selecionar o nó embaixo do mouse
+      setTimeout(() => (arrasto.current = null), 0);
+    },
+    onClickCapture: (e: React.MouseEvent) => {
+      if (arrasto.current?.moveu) e.stopPropagation();
+    },
+  };
+
+  const rolavel = nivel !== 'ajustar' && escala > ajuste + 0.001;
+  return { viewport, nivel, escala, mudar, eventos, arrastando, rolavel, alturaMax: caixa.h * FRACAO_ALTURA };
 }
 
 function caminho(f: SankeyFaixa, deslocamento = 0): string {
@@ -93,7 +204,7 @@ interface Dica {
   detalhe: string;
 }
 
-export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar }) => {
+export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar, zoom = true }) => {
   const desenho = useLayoutAnimado(layout);
   const [foco, setFoco] = useState<string | null>(null);
   const [dica, setDica] = useState<Dica | null>(null);
@@ -128,11 +239,64 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
   };
 
   const altura = desenho.altura + MARGEM_Y * 2;
+  const z = useZoom(desenho.largura, altura);
+  const botao =
+    'inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-1.5 text-brand-secondary hover:bg-brand-background disabled:opacity-40';
   return (
     <div ref={caixa} className="relative w-full" onMouseLeave={() => setDica(null)}>
+      {zoom && (
+        <div role="toolbar" aria-label="Zoom do gráfico" className="mb-1 flex items-center justify-end gap-0.5 text-xs">
+          <span className="mr-2 hidden text-[11px] text-brand-muted sm:inline">
+            {z.rolavel ? 'Arraste para navegar · Ctrl + roda do mouse para o zoom' : 'Ctrl + roda do mouse para o zoom'}
+          </span>
+          <span className="flex items-center gap-0.5 rounded-lg border border-brand-border bg-brand-surface p-0.5">
+            <button
+              type="button"
+              className={botao}
+              onClick={() => z.mudar(proximoZoom(z.escala, -1))}
+              disabled={z.escala <= NIVEIS_ZOOM[0] + 0.001}
+              aria-label="Diminuir o zoom"
+              title="Diminuir o zoom"
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden />
+            </button>
+            <span aria-live="polite" className="w-11 text-center font-semibold tabular-nums text-brand-text" title="Tamanho do gráfico">
+              {Math.round(z.escala * 100)}%
+            </span>
+            <button
+              type="button"
+              className={botao}
+              onClick={() => z.mudar(proximoZoom(z.escala, 1))}
+              disabled={z.escala >= NIVEIS_ZOOM[NIVEIS_ZOOM.length - 1] - 0.001}
+              aria-label="Aumentar o zoom"
+              title="Aumentar o zoom"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={`${botao} ${z.nivel === 'ajustar' ? 'bg-brand-primary/10 font-semibold text-brand-primary' : ''}`}
+              onClick={() => z.mudar('ajustar')}
+              aria-pressed={z.nivel === 'ajustar'}
+              title="Mostrar o gráfico inteiro"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden /> Ajustar à tela
+            </button>
+          </span>
+        </div>
+      )}
+      <div
+        ref={z.viewport}
+        data-testid="sankey-viewport"
+        className={`w-full overflow-auto ${z.rolavel ? (z.arrastando ? 'cursor-grabbing select-none' : 'cursor-grab') : ''}`}
+        style={{ maxHeight: z.nivel === 'ajustar' ? undefined : Math.max(z.alturaMax, 320) }}
+        {...z.eventos}
+      >
       <svg
         viewBox={`0 ${-MARGEM_Y} ${desenho.largura} ${altura}`}
-        className="h-auto w-full"
+        width={desenho.largura * z.escala}
+        height={altura * z.escala}
+        className="mx-auto block max-w-none"
         role="group"
         aria-label={`Caminho do dinheiro: total de ${brl(total)} dividido em composição, tributos e situação da conferência`}
       >
@@ -276,6 +440,7 @@ export const SankeyChart: React.FC<Props> = ({ layout, selecionado, onSelecionar
           })}
         </g>
       </svg>
+      </div>
       {dica && (
         <div
           role="tooltip"

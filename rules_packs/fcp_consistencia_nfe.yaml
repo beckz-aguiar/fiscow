@@ -1,0 +1,23 @@
+pack_id: fcp_consistencia_nfe
+nome: "FCP — adicional de fundo de pobreza confere com base × percentual"
+versao: "1.0.0"
+tributo: "FCP"
+descricao: >-
+  Confere, em cada item, se o valor do Fundo de Combate à Pobreza (FCP) é a base do FCP vezes o percentual informado. O percentual certo de cada estado e produto não é conferido aqui: esta é uma conferência de consistência do cálculo.
+aplica_em: "Notas fiscais (XML NF-e) — itens com FCP"
+campo_base: v_bc_fcp
+campo_valor: v_fcp
+campo_aliquota: p_fcp
+regras:
+  - rule_id: "FCP_BASE_X_PERCENTUAL"
+    titulo: "FCP do item = base do FCP × percentual informado"
+    descricao_simples: >-
+      Quando o item tem base de FCP, o valor do FCP deve ser essa base multiplicada pelo percentual informado, arredondado em centavos.
+    dispositivo_legal: 'ADCT da Constituição Federal, art. 82, § 1º (adicional de até 2 pontos no ICMS para fundos de combate à pobreza)'
+    vigencia_inicio: "2016-01-01"
+    fonte: >-
+      Constituição Federal, ADCT, art. 82, § 1º — Planalto (https://www.planalto.gov.br); campos vBCFCP, pFCP e vFCP (NT 2016.002) no Manual de Orientação do Contribuinte da NF-e (MOC 7.00), Anexo I — Portal Nacional da NF-e (https://www.nfe.fazenda.gov.br).
+    condicoes:
+      - { campo: v_bc_fcp, operador: gt, valor: 0 }
+    aliquota_do_campo: p_fcp
+    tolerancia_valor: 0.02

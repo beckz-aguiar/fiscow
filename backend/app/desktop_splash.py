@@ -15,6 +15,21 @@ from pathlib import Path
 SPLASH_SIZE = (460, 300)
 
 
+def posicao_central(
+    tela: tuple[int, int, int, int] | None, largura: int, altura: int
+) -> tuple[int, int] | None:
+    """Canto superior esquerdo (px lógicos) que centraliza a janela na tela ``(x, y, larg, alt)``.
+
+    O ``CenterScreen`` do WinForms erra a posição de janelas sem moldura quando a tela usa escala
+    (ex.: 125%), e a tela de inicialização aparecia no canto superior esquerdo. Passar ``x``/``y``
+    explícitos evita isso. Sem tela conhecida, devolve ``None`` (o sistema decide).
+    """
+    if tela is None:
+        return None
+    x, y, w, h = tela
+    return x + max(0, (w - largura) // 2), y + max(0, (h - altura) // 2)
+
+
 def _logo_data_uri(logo_path: Path | None) -> str | None:
     if logo_path is None or not logo_path.is_file():
         return None

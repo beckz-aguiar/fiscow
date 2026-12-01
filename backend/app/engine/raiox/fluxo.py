@@ -226,8 +226,8 @@ def _no(nid: str, tipo: str, rotulo: str, descricao: str, config: dict[str, obje
 def montar_fluxo_raiox(source_dir: str, cnpj: str, regime: Regime) -> GraphDefinition:
     """Fluxo determinístico do Raio-X: entrada de notas → conferências em paralelo.
 
-    A ordem das conferências de ICMS importa: a interestadual (mais completa) vem antes do
-    exemplo de SP; a primeira que conferir um item vale para ele no Sankey.
+    A ordem das conferências de ICMS importa: a interestadual vem antes da interna; a primeira que
+    conferir um item vale para ele no Sankey.
     """
     nos = [
         _no(
@@ -249,13 +249,42 @@ def montar_fluxo_raiox(source_dir: str, cnpj: str, regime: Regime) -> GraphDefin
             40,
         ),  # fmt: skip
         _no(
-            "icms_interno_sp",
+            "icms_interno",
             "legal_rule_apply",
-            "ICMS interno de SP",
-            "Confere a alíquota de ICMS das vendas dentro de São Paulo.",
-            {"rule_pack": "exemplo_revisao_icms"},
+            "ICMS interno",
+            "Confere a alíquota geral de ICMS das vendas dentro do mesmo estado (27 UFs).",
+            {"rule_pack": "icms_interno_uf"},
             320,
             160,
+        ),  # fmt: skip
+        # 0.3.1: consistência do cálculo dos tributos "por fora" e do FCP
+        _no(
+            "ipi",
+            "legal_rule_apply",
+            "IPI",
+            "Confere se o IPI de cada item é a base vezes a alíquota informada.",
+            {"rule_pack": "ipi_consistencia_nfe"},
+            620,
+            40,
+        ),  # fmt: skip
+        _no(
+            "icms_st",
+            "legal_rule_apply",
+            "ICMS-ST",
+            "Confere se o ICMS retido por substituição é a base ST vezes a alíquota, menos "
+            "o ICMS próprio.",
+            {"rule_pack": "icms_st_consistencia_nfe"},
+            620,
+            160,
+        ),  # fmt: skip
+        _no(
+            "fcp",
+            "legal_rule_apply",
+            "FCP",
+            "Confere se o adicional de fundo de pobreza é a base vezes o percentual informado.",
+            {"rule_pack": "fcp_consistencia_nfe"},
+            620,
+            280,
         ),  # fmt: skip
     ]
     pacotes = _PACOTES_PIS_COFINS.get(regime)

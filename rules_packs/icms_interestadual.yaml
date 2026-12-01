@@ -1,17 +1,33 @@
 pack_id: icms_interestadual
 nome: "ICMS interestadual — alíquotas da Resolução do Senado"
-versao: "1.0.1"
+versao: "1.1.0"
 tributo: "ICMS"
 descricao: >-
   Confere as alíquotas de ICMS nas vendas para outro estado. Regra geral: 12%. Saindo do Sul e
   do Sudeste (exceto Espírito Santo) para o Norte, Nordeste, Centro-Oeste e Espírito Santo: 7%.
-  Importados com conteúdo de importação acima de 40% usam 4% (Res. SF 13/2012) — essa regra
-  depende da origem da mercadoria e deve ser acrescentada quando o fluxo trouxer essa informação.
+  Importados (origem 1, 2, 3 ou 8 no campo "orig" da nota) usam 4% (Res. SF 13/2012); os
+  importados sem similar nacional (origem 6 e 7) seguem 7% ou 12%.
 aplica_em: "Notas fiscais (XML NF-e) — saídas interestaduais"
 campo_base: v_bc_icms
 campo_valor: v_icms
 campo_aliquota: p_icms
 regras:
+  - rule_id: "ICMS_INTER_IMPORTADOS_4"
+    titulo: "Importados (origem 1, 2, 3 ou 8): 4%"
+    descricao_simples: >-
+      Mercadoria importada, ou nacional com mais de 40% de conteúdo de importação, vendida para
+      outro estado paga 4% de ICMS interestadual. O campo "orig" da nota diz a origem.
+    dispositivo_legal: "Resolução do Senado Federal nº 13/2012, art. 1º"
+    vigencia_inicio: "2013-01-01"
+    fonte: >-
+      Resolução do Senado Federal nº 13/2012, em vigor desde 1º/1/2013 (art. 3º); texto no portal de legislação do Senado (https://legis.senado.leg.br). Códigos de origem: Ajuste SINIEF 20/2012 e MOC da NF-e.
+    condicoes:
+      - { campo: orig, operador: in, valor: ["1", "2", "3", "8"] }
+      - campo: cfop
+        operador: in
+        valor: ["6101", "6102", "6103", "6104", "6105", "6106", "6107", "6108", "6109", "6110", "6111", "6116", "6117", "6118", "6119", "6120", "6122", "6123", "6124", "6125"]
+    aliquota_esperada: 4.0
+    tolerancia_valor: 0.02
   - rule_id: "ICMS_INTER_SUL_SUDESTE_PARA_NNECO_ES_7"
     titulo: "Sul/Sudeste (exceto ES) → Norte, Nordeste, Centro-Oeste e ES: 7%"
     descricao_simples: >-
