@@ -6,7 +6,7 @@
 ## O que faz
 
 Mostra, num diagrama de Sankey, para onde vai cada real das notas fiscais (XML) ou dos itens do
-SPED (C170): grupo → composição do valor → tributo e regra → situação da conferência. É uma segunda
+SPED (C170), enviados pela mesma entrada (Spec 0019); com os dois, também concilia as notas com a escrituração: grupo → composição do valor → tributo e regra → situação da conferência. É uma segunda
 visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e auditável.
 
 ## Cenários
@@ -26,6 +26,8 @@ visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e
 | 11 | Dada uma situação de diferença, então a tela e o Dossiê mostram a mesma orientação, com fontes | `test_raiox_api.py`, `dinheiro.test.tsx` |
 | 12 | Dado um item em "Entender esta linha", então aparece o Sankey do item; sem notas no fluxo, voltam as barras | `dinheiro.test.tsx` |
 | 13 | Dado o Dossiê, então a seção "Caminho do dinheiro" traz o Sankey (SVG) e um exemplo de antes e depois por tipo de diferença | `test_raiox_api.py`, `test_dossier_visual.py` |
+| 15 | Dado um lote só com TXT do SPED, então a empresa vem do 0000, o regime do 0110 (como sugestão) e o gráfico sai dos itens (C170) de uma escrituração, com uma entrada por arquivo e Unir tabelas | `test_raiox_sped.py` |
+| 16 | Dados XML e SPED da empresa no mesmo lote, então o gráfico vem das notas e a conciliação XML × SPED mostra confere, valores diferentes, situação diferente, só no XML e só no SPED, com os campos e os itens que diferem | `test_raiox_sped.py`, `conciliacao.test.tsx` |
 | 14 | Dado o gráfico, então ele abre ajustado à tela e o zoom (botões ou Ctrl + roda) amplia com rolagem e arrasto | `dinheiro.test.tsx` |
 
 ## Desempenho (máquina de referência i5-10400F, 16 GB; `scripts/benchmark_raiox.py`)
@@ -42,4 +44,4 @@ visão da mesma execução do Estúdio (Processo × Dinheiro), determinística e
   fiscais aparecem como diferença a analisar. IPI, ICMS-ST e FCP: só o cálculo (base × alíquota
   informada), não a alíquota do produto. DIFAL e II: só informativos.
 - Pelo SPED, frete, seguro e o total do documento (C100) não entram; não há "não explicado".
-- Simulação de oportunidades e conciliação entre fontes: ainda não.
+- Simulação de oportunidades: ainda não. Conciliação: XML × SPED (C100/C170), ainda sem SPED × SPED nem apuração (C190/E110).

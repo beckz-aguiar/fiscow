@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-12-01
-- **Versão publicada:** 0.3.1 (Spec 0018: zoom, cobertura de regras, Cadastros SPED, PDF) · **Próxima:** a definir
+- **Versão publicada:** 0.3.2 (Spec 0019: Raio-X com TXT do SPED e conciliação XML × SPED) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
@@ -66,6 +66,14 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 | B-335 | Tela de inicialização centralizada | 49 | Feito |
 | B-336 | Alíquotas por produto (TIPI, TEC, MVA/ST, benefícios), ISS por município, DIFAL | 23, 24 | A fazer |
 | B-337 | Cadastros: 0220, 0300/0305, 0400/0450 e exportação Parquet para o Data Lake | 12 | A fazer |
+
+### 0.3.2: Raio-X com SPED e conciliação — Spec [0019](changes/0019-raiox-sped-e-conciliacao/spec.md)
+| ID | Item | Cap. | Estado |
+|---|---|---|---|
+| B-341 | Entrada do Raio-X aceita TXT do SPED (EFD ICMS/IPI e Contribuições) | 12, 13 | Feito |
+| B-342 | Conciliação XML × SPED (C100/C170) na visão Dinheiro | 28 | Feito |
+| B-343 | Ferramenta "Conciliar XML × SPED" no canvas e seção no Dossiê | 28, 43 | A fazer |
+| B-344 | Conciliação SPED × SPED e com a apuração (C190/E110) | 28 | A fazer |
 
 ### 0.4: Produtividade analítica (antiga 0.3, P2)
 | ID | Item | Cap. | Depende de |

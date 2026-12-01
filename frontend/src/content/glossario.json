@@ -1082,6 +1082,28 @@
       "exemplo": "Produto P004 com NCM 7326.90.90 na EFD ICMS/IPI e 7326.90.00 na EFD-Contribuições de jan/2026.",
       "fonte": null,
       "colunas": []
+    },
+    {
+      "id": "conciliacao_xml_sped",
+      "termo": "Conciliação XML × SPED",
+      "simples": "Conferir se cada nota fiscal (o XML, o documento) foi lançada no SPED (a escrituração) com a mesma situação e os mesmos valores. O Fisco faz esse cruzamento, e nota não escriturada é um achado comum.",
+      "exemplo": "A NF 1002 tem ICMS de R$ 215,00 no XML e R$ 200,00 no registro C100 do SPED.",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI, registro C100",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": []
+    },
+    {
+      "id": "escrituracao",
+      "termo": "Escrituração",
+      "simples": "O registro, pela empresa, das operações do período no formato do SPED (por exemplo, a EFD ICMS/IPI ou a EFD-Contribuições). É a versão da empresa sobre as notas que emitiu e recebeu, usada para apurar os impostos.",
+      "exemplo": "A EFD ICMS/IPI de mar/2026 traz cada nota no registro C100 e os itens no C170.",
+      "fonte": {
+        "titulo": "Portal SPED",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": []
     }
   ]
 }

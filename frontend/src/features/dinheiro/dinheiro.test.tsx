@@ -170,6 +170,9 @@ const ANALISE: AnaliseLote = {
   motivo_regime: 'As notas usam PIS de 1,65%.',
   perguntas: ['regime'],
   respostas_salvas: null,
+  conteudo: { xmls: 3, speds: [], ignorados: [] },
+  fonte: 'xml',
+  conciliacao: false,
 };
 
 describe('RaioXEntrada (perguntas didáticas)', () => {
@@ -178,13 +181,13 @@ describe('RaioXEntrada (perguntas didáticas)', () => {
     const executar = vi.spyOn(fiscowApi, 'executarRaioX').mockResolvedValue({} as RaioXResponse);
     const onPronto = vi.fn();
     render(<RaioXEntrada onPronto={onPronto} />);
-    fireEvent.click(screen.getByRole('button', { name: /usar notas de exemplo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /usar o exemplo/i }));
     expect(await screen.findByText(/Sugestão: As notas usam PIS de 1,65%/)).toBeTruthy();
     const gerar = screen.getByRole('button', { name: /gerar o gráfico/i });
     expect((gerar as HTMLButtonElement).disabled).toBe(true); // a sugestão não é aplicada sozinha
     fireEvent.click(screen.getByRole('radio', { name: /Lucro Real/ }));
     fireEvent.click(gerar);
-    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/nfe', '12345678000195', 'nao_cumulativo', 'EMPRESA FICTICIA'));
+    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/raiox', '12345678000195', 'nao_cumulativo', 'EMPRESA FICTICIA'));
     await waitFor(() => expect(onPronto).toHaveBeenCalled());
   });
 
@@ -196,8 +199,8 @@ describe('RaioXEntrada (perguntas didáticas)', () => {
     });
     const executar = vi.spyOn(fiscowApi, 'executarRaioX').mockResolvedValue({} as RaioXResponse);
     render(<RaioXEntrada onPronto={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /usar notas de exemplo/i }));
-    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/nfe', '12345678000195', 'cumulativo', 'EMPRESA FICTICIA'));
+    fireEvent.click(screen.getByRole('button', { name: /usar o exemplo/i }));
+    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/raiox', '12345678000195', 'cumulativo', 'EMPRESA FICTICIA'));
   });
 });
 

@@ -30,6 +30,14 @@ from app.domain.models import (
     NodePosition,
     RaioXContexto,
 )
+from app.engine.raiox.lote import (
+    REGIME_0110,
+    ConteudoLote,
+    SpedNoLote,
+    conteudo_do_lote,
+    escrituracao_do_grafico,
+    raiz,
+)
 from app.parsers.nfe_xml import parse_nfe_directory
 
 Regime = Literal["nao_cumulativo", "cumulativo", "simples", "nao_sei"]
@@ -109,9 +117,127 @@ class AnaliseLote(BaseModel):
     #: Perguntas que precisam ser feitas: "empresa" e/ou "regime" (no máximo duas)
     perguntas: list[Literal["empresa", "regime"]] = Field(default_factory=list)
     respostas_salvas: RespostasEmpresa | None = None
+    #: O que chegou no lote (Spec 0019): XML, SPED reconhecidos e TXT ignorados
+    conteudo: ConteudoLote = Field(
+        default_factory=lambda: ConteudoLote(xmls=0, speds=[], ignorados=[])
+    )
+    #: De onde sai o gráfico: das notas (XML) ou dos itens do SPED (C170)
+    fonte: Literal["xml", "sped"] = "xml"
+    #: Há XML e SPED da empresa: a execução também concilia os dois
+    conciliacao: bool = False
+
+
+def _contar(paths: list[Path], prefixos: tuple[bytes, ...]) -> dict[bytes, int]:
+    """Conta linhas por registro (leitura em bytes, sem montar o arquivo)."""
+    total = dict.fromkeys(prefixos, 0)
+    for p in paths:
+        with p.open("rb") as fh:
+            for linha in fh:
+                for pref in prefixos:
+                    if linha.startswith(pref):
+                        total[pref] += 1
+    return total
+
+
+def _regime_do_0110(speds: list[SpedNoLote], cnpj: str | None) -> tuple[Regime | None, str]:
+    cods = {
+        s.cod_inc_trib
+        for s in speds
+        if s.tipo == "efd_contribuicoes" and raiz(s.cnpj) == raiz(cnpj)
+    }
+    cods.discard(None)
+    if len(cods) == 1:
+        cod = next(iter(cods))
+        if cod in REGIME_0110:
+            regime: Regime = REGIME_0110[cod]  # type: ignore[assignment]
+            nome = (
+                "não cumulativo (Lucro Real)"
+                if regime == "nao_cumulativo"
+                else "cumulativo (Lucro Presumido)"
+            )
+            return regime, f"A EFD-Contribuições informa o regime {nome} (registro 0110)."
+        if cod == "3":
+            return (
+                None,
+                "A EFD-Contribuições informa os dois regimes (0110): escolha o predominante.",
+            )
+    return None, ""
 
 
 def analisar_lote(source_dir: Path, base_respostas: Path | None = None) -> AnaliseLote:
+    conteudo = conteudo_do_lote(source_dir)
+    if not conteudo.xmls and conteudo.speds:
+        return _analisar_so_sped(conteudo, source_dir, base_respostas)
+    analise = _analisar_xml(source_dir, base_respostas)
+    analise.conteudo = conteudo
+    if conteudo.speds:
+        _completar_com_sped(analise, conteudo, base_respostas)
+    return analise
+
+
+def _empresas_do_sped(speds: list[SpedNoLote]) -> list[EmpresaCandidata]:
+    por_raiz: dict[str, list[SpedNoLote]] = {}
+    for s in speds:
+        por_raiz.setdefault(raiz(s.cnpj), []).append(s)
+    saida = []
+    for lista in por_raiz.values():
+        # A matriz (ou o primeiro estabelecimento) representa a empresa
+        rep = sorted(lista, key=lambda s: (s.cnpj[8:12] != "0001", s.cnpj))[0]
+        saida.append(EmpresaCandidata(cnpj=rep.cnpj, razao_social=rep.nome, notas=len(lista),
+                                      como_emitente=0, como_destinatario=0))  # fmt: skip
+    return sorted(saida, key=lambda e: (-e.notas, e.cnpj))
+
+
+def _completar_com_sped(analise: AnaliseLote, conteudo: ConteudoLote, base: Path | None) -> None:
+    """XML + SPED: a empresa é a dos arquivos SPED; o 0110 sugere o regime."""
+    empresas = _empresas_do_sped(conteudo.speds)
+    if len(empresas) == 1:
+        e = empresas[0]
+        cand = next((c for c in analise.empresas if raiz(c.cnpj) == raiz(e.cnpj)), None)
+        analise.empresa_sugerida = cand.cnpj if cand else e.cnpj
+        if cand is None:
+            analise.empresas.insert(0, e)
+        analise.motivo_empresa = "É a empresa dos arquivos SPED enviados."
+        analise.perguntas = [p for p in analise.perguntas if p != "empresa"]
+        analise.conciliacao = True
+        analise.respostas_salvas = ler_respostas(analise.empresa_sugerida, base)
+        if analise.respostas_salvas:
+            analise.perguntas = [p for p in analise.perguntas if p != "regime"]
+        elif "regime" not in analise.perguntas and analise.regime_sugerido != "simples":
+            analise.perguntas.append("regime")
+    regime, motivo = _regime_do_0110(conteudo.speds, analise.empresa_sugerida)
+    if regime or motivo:
+        analise.regime_sugerido = regime
+        analise.motivo_regime = motivo
+
+
+def _analisar_so_sped(conteudo: ConteudoLote, pasta: Path, base: Path | None) -> AnaliseLote:
+    empresas = _empresas_do_sped(conteudo.speds)
+    sugerida = empresas[0].cnpj if empresas else None
+    perguntas: list[Literal["empresa", "regime"]] = ["empresa"] if len(empresas) > 1 else []
+    usados = escrituracao_do_grafico(conteudo.speds, sugerida or "")
+    contagem = _contar([pasta / s.arquivo for s in usados], (b"|C100|", b"|C170|"))
+    regime, motivo = _regime_do_0110(conteudo.speds, sugerida)
+    salvas = ler_respostas(sugerida, base) if sugerida else None
+    if not salvas:
+        perguntas.append("regime")
+    return AnaliseLote(
+        notas=contagem[b"|C100|"],
+        itens=contagem[b"|C170|"],
+        empresas=empresas,
+        empresa_sugerida=sugerida,
+        motivo_empresa="É a empresa do registro 0000 dos arquivos SPED." if sugerida else "",
+        crt=None,
+        regime_sugerido=regime,
+        motivo_regime=motivo or "O SPED enviado não informa o regime de PIS e COFINS.",
+        perguntas=perguntas,
+        respostas_salvas=salvas,
+        conteudo=conteudo,
+        fonte="sped",
+    )
+
+
+def _analisar_xml(source_dir: Path, base_respostas: Path | None = None) -> AnaliseLote:
     df = parse_nfe_directory(source_dir).approved_df
     df = df.filter(~pl.col("status_nfe").is_in(["CANCELADA", "DENEGADA"]))
     notas = df.select(
@@ -223,7 +349,75 @@ def _no(nid: str, tipo: str, rotulo: str, descricao: str, config: dict[str, obje
     )
 
 
+_PACOTES_PIS_COFINS_SPED: dict[str, tuple[str, str]] = {
+    "nao_cumulativo": ("pis_nao_cumulativo", "cofins_nao_cumulativo"),
+    "cumulativo": ("pis_cumulativo", "cofins_cumulativo"),
+}
+
+
 def montar_fluxo_raiox(source_dir: str, cnpj: str, regime: Regime) -> GraphDefinition:
+    """Fluxo do Raio-X: pelas notas (XML) quando houver; senão, pelos itens do SPED (C170)."""
+    pasta = Path(source_dir)
+    conteudo = conteudo_do_lote(pasta) if pasta.is_dir() else None
+    if conteudo and not conteudo.xmls and conteudo.speds:
+        return _montar_fluxo_sped(pasta, conteudo, cnpj, regime)
+    return _montar_fluxo_xml(source_dir, cnpj, regime)
+
+
+def _rotulo_sped(s: SpedNoLote) -> str:
+    tipo = "EFD ICMS/IPI" if s.tipo == "efd_icms_ipi" else "EFD-Contribuições"
+    return f"{tipo} {s.competencia[5:7]}/{s.competencia[:4]} ({s.cnpj[8:12]}-{s.cnpj[12:]})"
+
+
+def _montar_fluxo_sped(
+    pasta: Path, conteudo: ConteudoLote, cnpj: str, regime: Regime
+) -> GraphDefinition:
+    """Só SPED (Spec 0019, H2): uma entrada por arquivo, Unir tabelas e as conferências do C170."""
+    usados = escrituracao_do_grafico(conteudo.speds, cnpj)
+    if not usados:
+        raise ValueError("Nenhum arquivo SPED desta empresa no lote.")
+    nos: list[NodeDefinition] = []
+    arestas: list[EdgeDefinition] = []
+    for i, s in enumerate(usados, start=1):
+        nos.append(_no(f"sped_{i}", "ingest_sped", _rotulo_sped(s),
+                       "Lê os itens das notas (registro C170) deste arquivo SPED.",
+                       {"source_path": str(pasta / s.arquivo), "registro": "C170"},
+                       0, 80 + 120 * (i - 1)))  # fmt: skip
+    fonte = "sped_1"
+    if len(usados) > 1:
+        fonte = "itens"
+        nos.append(_no("itens", "union", "Itens de todos os SPED",
+                       "Junta os itens dos arquivos SPED pelo nome das colunas.",
+                       {"coluna_origem": False}, 160, 80))  # fmt: skip
+        arestas += [EdgeDefinition(id=f"e_sped_{i}", source=f"sped_{i}", target="itens")
+                    for i in range(1, len(usados) + 1)]  # fmt: skip
+    conferencias = [
+        _no("icms", "legal_rule_apply", "ICMS do item",
+            "Confere se o ICMS de cada item é a base vezes a alíquota informada.",
+            {"rule_pack": "sped_c170_icms_consistencia"}, 360, 40),
+    ]  # fmt: skip
+    pacotes = _PACOTES_PIS_COFINS_SPED.get(regime)
+    if pacotes:
+        conferencias += [
+            _no("pis", "legal_rule_apply", "PIS", "Confere o PIS de cada item.",
+                {"rule_pack": pacotes[0]}, 360, 160),
+            _no("cofins", "legal_rule_apply", "COFINS", "Confere a COFINS de cada item.",
+                {"rule_pack": pacotes[1]}, 360, 280),
+        ]  # fmt: skip
+    nos += conferencias
+    arestas += [EdgeDefinition(id=f"e_{n.id}", source=fonte, target=n.id) for n in conferencias]
+    return GraphDefinition(
+        graph_id=f"raiox_{cnpj.lower()}",
+        name="Raio-X do imposto (SPED)",
+        description="Fluxo montado pelo Raio-X a partir dos arquivos SPED e das suas respostas.",
+        nodes=nos,
+        edges=arestas,
+        schema_version=GRAPH_SCHEMA_VERSION,
+        raiox=RaioXContexto(cnpj=cnpj, regime=regime),
+    )
+
+
+def _montar_fluxo_xml(source_dir: str, cnpj: str, regime: Regime) -> GraphDefinition:
     """Fluxo determinístico do Raio-X: entrada de notas → conferências em paralelo.
 
     A ordem das conferências de ICMS importa: a interestadual vem antes da interna; a primeira que

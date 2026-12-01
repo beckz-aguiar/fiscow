@@ -64,9 +64,17 @@ def itens_do_sped(df: pl.DataFrame) -> pl.DataFrame:
     Frete, seguro e outras despesas só existem no C100 (documento) e não entram; o total do
     documento também não, então não há fatia "não explicado" para o SPED.
     """
+    # Sem chave (ex.: modelo 01), o documento é identificado pela linha do C100 (e pelo arquivo,
+    # quando há mais de um SPED na análise)
+    varios = "arquivo" in df.columns and df["arquivo"].n_unique() > 1
+    sem_chave = (
+        pl.format("Linha {} ({})", _texto(df, "linha_pai"), _texto(df, "arquivo"))
+        if varios
+        else pl.format("Linha {}", _texto(df, "linha_pai"))
+    )
     chave = pl.coalesce(
         pl.when(_texto(df, "c100_CHV_NFE").str.len_chars() > 0).then(_texto(df, "c100_CHV_NFE")),
-        pl.format("Linha {}", _texto(df, "linha_pai")),
+        sem_chave,
     )
     cod_sit = _texto(df, "c100_COD_SIT")
     out = df.select(
@@ -93,16 +101,28 @@ def itens_do_sped(df: pl.DataFrame) -> pl.DataFrame:
             for campo, nfe in _SPED_PARA_NFE.items()
         ],
         pl.col("linha").cast(pl.Int64).alias("linha"),
+        _texto(df, "arquivo").alias("arquivo"),
     )
     return out
 
 
 def _ligar_por_linha(conf: pl.DataFrame, mapa: pl.DataFrame) -> pl.DataFrame:
-    """Dá às linhas de uma conferência sobre o SPED a mesma chave (nota, item) das fatias."""
+    """Dá às linhas de uma conferência sobre o SPED a mesma chave (nota, item) das fatias.
+
+    Com vários arquivos SPED a mesma linha se repete: a ligação é por (arquivo, linha).
+    """
     if "linha" not in conf.columns:
         return conf
+    chaves = (
+        ["arquivo", "linha"]
+        if "arquivo" in conf.columns and "arquivo" in mapa.columns
+        else ["linha"]
+    )
     base = conf.drop([c for c in ("chave_nfe", "n_item") if c in conf.columns])
-    return base.with_columns(pl.col("linha").cast(pl.Int64)).join(mapa, on="linha", how="left")
+    base = base.with_columns(pl.col("linha").cast(pl.Int64))
+    if "arquivo" in base.columns:
+        base = base.with_columns(pl.col("arquivo").cast(pl.String))
+    return base.join(mapa.select(*chaves, "chave_nfe", "n_item"), on=chaves, how="left")
 
 
 def fatias_da_execucao(db_path: Path) -> tuple[pl.DataFrame, dict[str, Any]]:
@@ -121,9 +141,7 @@ def fatias_do_store(store: DuckDBAuditStore) -> tuple[pl.DataFrame, dict[str, An
 
     _, _, graph, ordem, _ = store.load_run_state()
     by_id = {n.id: n for n in graph.nodes}
-    entrada = next(
-        (n for n in ordem if by_id[n].type in {"ingest_nfe_xml", "ingest_sped"}), None
-    )
+    entrada = next((n for n in ordem if by_id[n].type in {"ingest_nfe_xml", "ingest_sped"}), None)
     if entrada is None or (
         by_id[entrada].type == "ingest_sped"
         and str(by_id[entrada].config.get("registro", "C170")).upper() != "C170"
@@ -132,14 +150,19 @@ def fatias_do_store(store: DuckDBAuditStore) -> tuple[pl.DataFrame, dict[str, An
             "A visão Dinheiro funciona com notas fiscais (XML) ou com os itens do SPED "
             "(registro C170). Este fluxo não tem uma dessas entradas."
         )
-    itens = store.read_node_table(entrada, kind="approved")
+    # As conferências leem da etapa que as alimenta (a entrada ou "Unir tabelas" com vários SPED)
+    primeira_conf = next((n for n in ordem if by_id[n].type == "legal_rule_apply"), None)
+    fonte_id = next(
+        (e.source for e in graph.edges if primeira_conf and e.target == primeira_conf), entrada
+    )
+    itens = store.read_node_table(fonte_id, kind="approved")
     fonte_sped: str | None = None
     mapa: pl.DataFrame | None = None
     if by_id[entrada].type == "ingest_sped":
         resumos = store.load_run_state()[4]
         fonte_sped = str(resumos[entrada].metrics.get("sped_kind") or "efd_icms_ipi")
         itens = itens_do_sped(itens)
-        mapa = itens.select("linha", "chave_nfe", "n_item")
+        mapa = itens.select("arquivo", "linha", "chave_nfe", "n_item")
     snapshots = {nid: pj for nid, _p, _v, _s, pj in store.load_rule_pack_snapshots()}
     conferencias: list[Conferencia] = []
     for nid in ordem:

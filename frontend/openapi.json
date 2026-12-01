@@ -74,6 +74,14 @@
       },
       "AnaliseLote": {
         "properties": {
+          "conciliacao": {
+            "default": false,
+            "title": "Conciliacao",
+            "type": "boolean"
+          },
+          "conteudo": {
+            "$ref": "#/components/schemas/ConteudoLote"
+          },
           "crt": {
             "anyOf": [
               {
@@ -102,6 +110,15 @@
             },
             "title": "Empresas",
             "type": "array"
+          },
+          "fonte": {
+            "default": "xml",
+            "enum": [
+              "xml",
+              "sped"
+            ],
+            "title": "Fonte",
+            "type": "string"
           },
           "itens": {
             "title": "Itens",
@@ -159,6 +176,7 @@
           }
         },
         "required": [
+          "conteudo",
           "crt",
           "empresa_sugerida",
           "empresas",
@@ -170,6 +188,67 @@
           "regime_sugerido"
         ],
         "title": "AnaliseLote",
+        "type": "object"
+      },
+      "ArquivoConciliado": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "retificadora": {
+            "title": "Retificadora",
+            "type": "boolean"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "vigente": {
+            "title": "Vigente",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "arquivo",
+          "cnpj",
+          "competencia",
+          "retificadora",
+          "sha256",
+          "tipo",
+          "vigente"
+        ],
+        "title": "ArquivoConciliado",
+        "type": "object"
+      },
+      "ArquivoIgnorado": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivo",
+          "motivo"
+        ],
+        "title": "ArquivoIgnorado",
         "type": "object"
       },
       "AtualizarRequest": {
@@ -771,6 +850,54 @@
         "title": "CadastrosResumo",
         "type": "object"
       },
+      "CampoComparado": {
+        "properties": {
+          "campo": {
+            "title": "Campo",
+            "type": "string"
+          },
+          "igual": {
+            "title": "Igual",
+            "type": "boolean"
+          },
+          "sped": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sped"
+          },
+          "xml": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xml"
+          }
+        },
+        "required": [
+          "campo",
+          "igual",
+          "sped",
+          "xml"
+        ],
+        "title": "CampoComparado",
+        "type": "object"
+      },
       "CoberturaCompetencia": {
         "description": "Um estabelecimento numa competência, com as escriturações que a base tem dele.",
         "properties": {
@@ -882,6 +1009,103 @@
           "caracteristicas"
         ],
         "title": "CompanyProfile",
+        "type": "object"
+      },
+      "Conciliacao": {
+        "description": "XML × SPED da execução (Spec 0019, H3), por escrituração.",
+        "properties": {
+          "arquivos": {
+            "items": {
+              "$ref": "#/components/schemas/ArquivoConciliado"
+            },
+            "title": "Arquivos",
+            "type": "array"
+          },
+          "contagens": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Contagens",
+            "type": "object"
+          },
+          "documentos_sem_chave": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Documentos Sem Chave",
+            "type": "object"
+          },
+          "empresa": {
+            "title": "Empresa",
+            "type": "string"
+          },
+          "fora_do_periodo": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Fora Do Periodo",
+            "type": "object"
+          },
+          "notas": {
+            "items": {
+              "$ref": "#/components/schemas/NotaConciliada"
+            },
+            "title": "Notas",
+            "type": "array"
+          },
+          "periodos": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Periodos",
+            "type": "object"
+          }
+        },
+        "required": [
+          "arquivos",
+          "contagens",
+          "documentos_sem_chave",
+          "empresa",
+          "fora_do_periodo",
+          "notas",
+          "periodos"
+        ],
+        "title": "Conciliacao",
+        "type": "object"
+      },
+      "ConteudoLote": {
+        "properties": {
+          "ignorados": {
+            "items": {
+              "$ref": "#/components/schemas/ArquivoIgnorado"
+            },
+            "title": "Ignorados",
+            "type": "array"
+          },
+          "speds": {
+            "items": {
+              "$ref": "#/components/schemas/SpedNoLote"
+            },
+            "title": "Speds",
+            "type": "array"
+          },
+          "xmls": {
+            "title": "Xmls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ignorados",
+          "speds",
+          "xmls"
+        ],
+        "title": "ConteudoLote",
         "type": "object"
       },
       "DataQualityIssue": {
@@ -2092,6 +2316,51 @@
         "title": "InputSchemaRequest",
         "type": "object"
       },
+      "ItemConciliado": {
+        "properties": {
+          "campos_diferentes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Campos Diferentes",
+            "type": "array"
+          },
+          "comparacao": {
+            "items": {
+              "$ref": "#/components/schemas/CampoComparado"
+            },
+            "title": "Comparacao",
+            "type": "array"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "n_item": {
+            "title": "N Item",
+            "type": "integer"
+          },
+          "situacao": {
+            "enum": [
+              "confere",
+              "valores_diferentes",
+              "so_no_xml",
+              "so_no_sped"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campos_diferentes",
+          "comparacao",
+          "descricao",
+          "n_item",
+          "situacao"
+        ],
+        "title": "ItemConciliado",
+        "type": "object"
+      },
       "ItemDinheiro": {
         "properties": {
           "cfop": {
@@ -2999,6 +3268,154 @@
           }
         },
         "title": "NodePosition",
+        "type": "object"
+      },
+      "NotaConciliada": {
+        "properties": {
+          "arquivo_sped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arquivo Sped"
+          },
+          "campos_diferentes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Campos Diferentes",
+            "type": "array"
+          },
+          "chave_nfe": {
+            "title": "Chave Nfe",
+            "type": "string"
+          },
+          "comparacao": {
+            "items": {
+              "$ref": "#/components/schemas/CampoComparado"
+            },
+            "title": "Comparacao",
+            "type": "array"
+          },
+          "data_emissao": {
+            "title": "Data Emissao",
+            "type": "string"
+          },
+          "itens_diferentes": {
+            "title": "Itens Diferentes",
+            "type": "integer"
+          },
+          "numero_nf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Nf"
+          },
+          "operacao": {
+            "title": "Operacao",
+            "type": "string"
+          },
+          "participante": {
+            "title": "Participante",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "confere",
+              "valores_diferentes",
+              "situacao_diferente",
+              "so_no_xml",
+              "so_no_sped"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          },
+          "situacao_sped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao Sped"
+          },
+          "situacao_xml": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao Xml"
+          },
+          "tipo": {
+            "enum": [
+              "efd_icms_ipi",
+              "efd_contribuicoes"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "v_doc_sped": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "V Doc Sped"
+          },
+          "v_nf_xml": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "V Nf Xml"
+          }
+        },
+        "required": [
+          "arquivo_sped",
+          "campos_diferentes",
+          "chave_nfe",
+          "comparacao",
+          "data_emissao",
+          "itens_diferentes",
+          "numero_nf",
+          "operacao",
+          "participante",
+          "situacao",
+          "situacao_sped",
+          "situacao_xml",
+          "tipo",
+          "v_doc_sped",
+          "v_nf_xml"
+        ],
+        "title": "NotaConciliada",
         "type": "object"
       },
       "Orientacao": {
@@ -4569,6 +4986,74 @@
           "total_linhas"
         ],
         "title": "SpedFileSummary",
+        "type": "object"
+      },
+      "SpedNoLote": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "cod_inc_trib": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cod Inc Trib"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "dt_fin": {
+            "title": "Dt Fin",
+            "type": "string"
+          },
+          "dt_ini": {
+            "title": "Dt Ini",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "retificadora": {
+            "title": "Retificadora",
+            "type": "boolean"
+          },
+          "tipo": {
+            "enum": [
+              "efd_icms_ipi",
+              "efd_contribuicoes"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivo",
+          "cnpj",
+          "competencia",
+          "dt_fin",
+          "dt_ini",
+          "nome",
+          "retificadora",
+          "tipo",
+          "uf"
+        ],
+        "title": "SpedNoLote",
         "type": "object"
       },
       "SpedOpenRequest": {
@@ -7193,6 +7678,121 @@
         "summary": "Delete Run",
         "tags": [
           "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/conciliacao": {
+      "get": {
+        "description": "Conciliação XML × SPED desta execução (404 quando a análise não tinha os dois).",
+        "operationId": "conciliacao_api_runs__run_id__conciliacao_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conciliacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Conciliacao",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/conciliacao/itens": {
+      "get": {
+        "description": "Itens de uma nota, comparados com o C170 (vazio quando o SPED não detalha os itens).",
+        "operationId": "conciliacao_itens_api_runs__run_id__conciliacao_itens_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "chave",
+            "required": true,
+            "schema": {
+              "maxLength": 44,
+              "minLength": 44,
+              "title": "Chave",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "default": "efd_icms_ipi",
+              "enum": [
+                "efd_icms_ipi",
+                "efd_contribuicoes"
+              ],
+              "title": "Tipo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemConciliado"
+                  },
+                  "title": "Response Conciliacao Itens Api Runs  Run Id  Conciliacao Itens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Conciliacao Itens",
+        "tags": [
+          "raio-x"
         ]
       }
     },

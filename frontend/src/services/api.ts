@@ -25,6 +25,8 @@ import type {
   LineageResponse,
   Agrupamento,
   AnaliseLote,
+  Conciliacao,
+  ItemConciliado,
   AdicionarCadastrosResposta,
   CadastroHistorico,
   CadastrosPagina,
@@ -187,6 +189,14 @@ export const fiscowApi = {
   getDinheiroItens: (runId: string, no: string, filtros: string) =>
     requestJson<ItensDinheiro>(
       `/api/runs/${encodeURIComponent(runId)}/dinheiro/itens?no=${encodeURIComponent(no)}&filtros=${encodeURIComponent(filtros)}`,
+    ),
+
+  getConciliacao: (runId: string) =>
+    requestJson<Conciliacao>(`/api/runs/${encodeURIComponent(runId)}/conciliacao`),
+
+  getConciliacaoItens: (runId: string, chave: string, tipo: string) =>
+    requestJson<ItemConciliado[]>(
+      `/api/runs/${encodeURIComponent(runId)}/conciliacao/itens?chave=${encodeURIComponent(chave)}&tipo=${encodeURIComponent(tipo)}`,
     ),
 
   getOrientacoes: () => requestJson<Orientacao[]>('/api/raiox/orientacoes'),

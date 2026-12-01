@@ -14,7 +14,7 @@ from build_guide import build_guide
 from make_icon import generate_all_brand_assets
 
 APP_NAME = "Fiscow"
-APP_VERSION = "0.3.1"
+APP_VERSION = "0.3.2"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -121,7 +121,7 @@ def copy_runtime_assets(app_dir: Path) -> None:
         content_target / "glossario.json",
     )
 
-    for kind in ("nfe", "sped"):
+    for kind in ("nfe", "sped", "raiox"):
         fixtures_target = app_dir / "fixtures" / kind
         if fixtures_target.exists():
             shutil.rmtree(fixtures_target)

@@ -6,9 +6,10 @@
  * resumo em números, gráfico, regras da faixa (painel por cima), itens da faixa e tabela equivalente.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Lightbulb, Scale, Table2, Upload, Workflow } from 'lucide-react';
+import { BookOpen, ChevronRight, GitCompare, Lightbulb, Scale, Table2, Upload, Workflow } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
-import type { Agrupamento, Cenario, ItensDinheiro, Orientacao, RaioXResponse, SankeyLayout, SankeyNo, SpedKind } from '../../types/fiscow';
+import type { Agrupamento, Cenario, Conciliacao, ItensDinheiro, Orientacao, RaioXResponse, SankeyLayout, SankeyNo, SpedKind } from '../../types/fiscow';
+import { ConciliacaoView } from './ConciliacaoView';
 import { GuiaCampoPainel } from './GuiaCampoPainel';
 import { brl, pct, SITUACAO } from './format';
 import { RaioXEntrada } from './RaioXEntrada';
@@ -67,6 +68,22 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
   const [orientacoes, setOrientacoes] = useState<Orientacao[]>([]);
   const [guiaCampo, setGuiaCampo] = useState<Record<string, string> | null>(null);
   const focoAplicado = useRef<string | null>(null);
+  // Conciliação XML × SPED (Spec 0019): só existe quando a análise recebeu os dois
+  const [conciliacao, setConciliacao] = useState<Conciliacao | null>(null);
+  const [aba, setAba] = useState<'dinheiro' | 'conciliacao'>('dinheiro');
+  useEffect(() => {
+    setConciliacao(null);
+    setAba('dinheiro');
+    if (!runId) return;
+    let cancelado = false;
+    fiscowApi
+      .getConciliacao(runId)
+      .then((c) => !cancelado && setConciliacao(c))
+      .catch(() => undefined);
+    return () => {
+      cancelado = true;
+    };
+  }, [runId]);
   const detalhes = useRef<HTMLElement>(null);
 
   // Ao escolher uma faixa, leva o olhar aos detalhes (regra, orientação e itens) logo abaixo
@@ -148,7 +165,8 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
       <div className="h-full overflow-y-auto bg-brand-background">
         {semNotas && !novaEntrada && (
           <p className="mx-auto mt-6 max-w-3xl rounded-lg bg-brand-surface p-3 text-xs text-brand-muted ring-1 ring-brand-border">
-            O fluxo aberto não lê notas fiscais (XML). Envie notas abaixo para ver o caminho do dinheiro.
+            O fluxo aberto não lê notas fiscais (XML) nem os itens do SPED (C170). Envie os arquivos abaixo para ver o caminho
+            do dinheiro.
           </p>
         )}
         <RaioXEntrada onPronto={onPronto} />
@@ -158,10 +176,41 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
 
   const r = layout?.resumo;
   const total = Number(r?.total ?? 0);
+  const atencao = conciliacao
+    ? Object.values(conciliacao.contagens).reduce(
+        (n, c) => n + (c.valores_diferentes ?? 0) + (c.situacao_diferente ?? 0) + (c.so_no_xml ?? 0),
+        0,
+      )
+    : 0;
+  const alternancia = conciliacao && (
+    <div role="tablist" aria-label="O que ver" className="flex rounded-lg border border-brand-border p-0.5">
+      <button type="button" role="tab" aria-selected={aba === 'dinheiro'} onClick={() => setAba('dinheiro')} className={`rounded-md px-2.5 py-1 font-semibold ${aba === 'dinheiro' ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'}`}>
+        Caminho do dinheiro
+      </button>
+      <button type="button" role="tab" aria-selected={aba === 'conciliacao'} onClick={() => setAba('conciliacao')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold ${aba === 'conciliacao' ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'}`}>
+        <GitCompare className="h-3.5 w-3.5" aria-hidden /> Conciliação XML × SPED
+        {atencao > 0 && <span className="rounded-full bg-status-warning-bg px-1.5 text-[10px] text-status-warning">{atencao}</span>}
+      </button>
+    </div>
+  );
+  if (conciliacao && aba === 'conciliacao') {
+    return (
+      <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-brand-background text-xs">
+        <div className="flex flex-wrap items-center gap-3 border-b border-brand-border bg-brand-surface px-4 py-2">
+          {alternancia}
+          <button type="button" onClick={() => setNovaEntrada(true)} className="ml-auto inline-flex items-center gap-1 rounded-lg border border-brand-border px-2.5 py-1 font-semibold text-brand-secondary">
+            <Upload className="h-3.5 w-3.5" aria-hidden /> Outros arquivos
+          </button>
+        </div>
+        <ConciliacaoView runId={runId} dados={conciliacao} />
+      </div>
+    );
+  }
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-brand-background text-xs">
       {/* Controles: uma linha, acima do gráfico */}
       <div className="flex flex-wrap items-center gap-3 border-b border-brand-border bg-brand-surface px-4 py-2">
+        {alternancia}
         <nav aria-label="Trilha" className="flex flex-wrap items-center gap-1">
           <button type="button" onClick={() => voltarPara(-1)} className={`rounded px-1.5 py-0.5 font-semibold ${trilha.length ? 'text-brand-primary hover:underline' : 'text-brand-secondary'}`}>
             Todas as notas
@@ -222,7 +271,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
           <Table2 className="h-3.5 w-3.5" aria-hidden /> {tabela ? 'Ver gráfico' : 'Ver em tabela'}
         </button>
         <button type="button" onClick={() => setNovaEntrada(true)} className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-2.5 py-1 font-semibold text-brand-secondary">
-          <Upload className="h-3.5 w-3.5" aria-hidden /> Outras notas
+          <Upload className="h-3.5 w-3.5" aria-hidden /> Outros arquivos
         </button>
       </div>
 
