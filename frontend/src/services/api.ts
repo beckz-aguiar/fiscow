@@ -23,6 +23,14 @@ import type {
   RotaTratamento,
   SpedKind,
   LineageResponse,
+  Agrupamento,
+  AnaliseLote,
+  Cenario,
+  ItensDinheiro,
+  RaioXResponse,
+  RegimeRaioX,
+  RegraNaExecucao,
+  SankeyLayout,
   MigrateFlowResponse,
   RunManifest,
   SpedAlert,
@@ -139,6 +147,34 @@ export const fiscowApi = {
       method: 'POST',
       body: JSON.stringify(raw),
     }),
+
+  // --- Raio-X do imposto (Spec 0017) ---
+  analisarLote: (sourceDir: string) =>
+    requestJson<AnaliseLote>('/api/raiox/analisar', {
+      method: 'POST',
+      body: JSON.stringify({ source_dir: sourceDir }),
+    }),
+
+  executarRaioX: (sourceDir: string, cnpj: string, regime: RegimeRaioX, razaoSocial = '') =>
+    requestJson<RaioXResponse>('/api/raiox', {
+      method: 'POST',
+      body: JSON.stringify({ source_dir: sourceDir, cnpj, regime, razao_social: razaoSocial }),
+    }),
+
+  getDinheiro: (runId: string, agrupamento: Agrupamento, cenario: Cenario, filtros: string) =>
+    requestJson<SankeyLayout>(
+      `/api/runs/${encodeURIComponent(runId)}/dinheiro?agrupamento=${agrupamento}&cenario=${cenario}&filtros=${encodeURIComponent(filtros)}`,
+    ),
+
+  getDinheiroItens: (runId: string, no: string, filtros: string) =>
+    requestJson<ItensDinheiro>(
+      `/api/runs/${encodeURIComponent(runId)}/dinheiro/itens?no=${encodeURIComponent(no)}&filtros=${encodeURIComponent(filtros)}`,
+    ),
+
+  getRegraNaExecucao: (runId: string, packId: string, ruleId: string) =>
+    requestJson<RegraNaExecucao>(
+      `/api/runs/${encodeURIComponent(runId)}/regras/${encodeURIComponent(packId)}/${encodeURIComponent(ruleId)}`,
+    ),
 
   getRunManifest: (runId: string) =>
     requestJson<RunManifest>(`/api/runs/${encodeURIComponent(runId)}/manifest`),

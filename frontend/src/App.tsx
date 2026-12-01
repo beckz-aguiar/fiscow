@@ -32,6 +32,8 @@ import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage, type GuiaFocus } from './features/guias/GuiasPage';
 import type { Endereco } from './features/navigation/addresses';
 import { RegrasTributariasPage, type RegraFocus } from './features/regras/RegrasTributariasPage';
+import { DinheiroView } from './features/dinheiro/DinheiroView';
+import { useMode } from './features/mode/ModeContext';
 import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
 import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
@@ -51,6 +53,7 @@ import type {
   NodeDefinition,
   NodeExecutionSummary,
   NodeType,
+  RaioXResponse,
 } from './types/fiscow';
 
 const LAKE_DIR_STORAGE_KEY = 'fiscow.lake_dir.v1';
@@ -262,6 +265,9 @@ export const App: React.FC = () => {
   // Endereços regras/... e guias/... (Spec 0017): cada abertura cria um foco novo
   const [regraFocus, setRegraFocus] = useState<RegraFocus | null>(null);
   const [guiaFocus, setGuiaFocus] = useState<GuiaFocus | null>(null);
+  // Duas visões da mesma análise (Spec 0017, H3): Essencial abre em Dinheiro; Especialista em Processo
+  const { mode } = useMode();
+  const [visao, setVisao] = useState<'processo' | 'dinheiro'>(mode === 'essencial' ? 'dinheiro' : 'processo');
   const abrirEndereco = useCallback((e: Endereco) => {
     if (e.area === 'regras') {
       setRegraFocus({ packId: e.packId, ruleId: e.ruleId });
@@ -750,6 +756,27 @@ export const App: React.FC = () => {
 
   // ── Guias de fluxo: salvar/restaurar o estado completo de cada fluxo aberto ──
   const flowsLocked = running || recompilingDossier;
+  /** Raio-X pronto (subiu, viu): abre o fluxo montado numa guia nova, já executado. */
+  const handleRaioXPronto = (res: RaioXResponse) => {
+    history.flush();
+    const current = captureActiveFlow();
+    flowTabSeq.current += 1;
+    const id = `fluxo_${flowTabSeq.current}`;
+    setFlowTabs((tabs) => [
+      ...tabs.map((t) => (t.id === activeFlowId ? { ...t, snapshot: current } : t)),
+      { id, snapshot: null },
+    ]);
+    setActiveFlowId(id);
+    setGraph(res.graph);
+    setRunId(res.run.run_id);
+    setSummaries(res.run.nodes);
+    setDossier(null);
+    setDossierThemePreset(null);
+    setSelectedNodeId(null);
+    setDataDrawerOpen(false);
+    setVisao('dinheiro');
+    setStatusNotice('Raio-X pronto. O fluxo que gerou o gráfico está na visão Processo.');
+  };
   const captureActiveFlow = (): FlowSnapshot => ({
     graph,
     runId,
@@ -1061,7 +1088,31 @@ export const App: React.FC = () => {
               className="min-w-[140px] max-w-[320px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
             />
           )}
-          {graph && activeTab === 'estudio' && (
+          {activeTab === 'estudio' && (
+            <div role="radiogroup" aria-label="Visão da análise" className="flex rounded-lg border border-brand-border p-0.5">
+              {(
+                [
+                  ['processo', 'Processo', 'Como os dados foram tratados (as etapas do fluxo)'],
+                  ['dinheiro', 'Dinheiro', 'Para onde foi cada real, com que regra e se está certo'],
+                ] as const
+              ).map(([id, rotulo, dica]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={visao === id}
+                  title={dica}
+                  onClick={() => setVisao(id)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                    visao === id ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'
+                  }`}
+                >
+                  {rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+          {graph && activeTab === 'estudio' && visao === 'processo' && (
             <div className="flex items-center" role="group" aria-label="Histórico de edição">
               <button
                 type="button"
@@ -1149,6 +1200,19 @@ export const App: React.FC = () => {
       ) : activeTab === 'regras' ? (
         <main className="min-h-0 flex-1">
           <RegrasTributariasPage focus={regraFocus} />
+        </main>
+      ) : visao === 'dinheiro' ? (
+        /* Visão Dinheiro: o caminho do dinheiro em Sankey (Spec 0017) */
+        <main className="min-h-0 flex-1">
+          <DinheiroView
+            runId={runId}
+            onPronto={handleRaioXPronto}
+            onAbrirRegra={(packId, ruleId) => abrirEndereco({ area: 'regras', packId, ruleId })}
+            onVerNoProcesso={(nodeId) => {
+              setVisao('processo');
+              setSelectedNodeId(nodeId);
+            }}
+          />
         </main>
       ) : (
       /* Corpo Principal: Paleta Esquerda + Canvas Central/Gaveta de Dados + Inspetor Direito */

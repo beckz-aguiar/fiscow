@@ -46,6 +46,17 @@ class DuckDBAuditStore:
         )
         self.conn.execute(
             """
+            CREATE TABLE IF NOT EXISTS audit_rule_pack (
+                node_id VARCHAR PRIMARY KEY,
+                pack_id VARCHAR NOT NULL,
+                versao VARCHAR NOT NULL,
+                sha256 VARCHAR NOT NULL,
+                pack_json VARCHAR NOT NULL
+            )
+            """
+        )
+        self.conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS audit_run_manifest (
                 run_id VARCHAR PRIMARY KEY,
                 manifest_json VARCHAR NOT NULL
@@ -103,6 +114,23 @@ class DuckDBAuditStore:
             "INSERT OR REPLACE INTO audit_run_manifest (run_id, manifest_json) VALUES (?, ?)",
             [run_id, manifest_json],
         )
+
+    def save_rule_pack_snapshot(
+        self, node_id: str, pack_id: str, versao: str, sha256: str, pack_json: str
+    ) -> None:
+        """Cópia do pacote aplicado por uma etapa: a regra na versão do cálculo (Spec 0017)."""
+        self.conn.execute(
+            "INSERT OR REPLACE INTO audit_rule_pack VALUES (?, ?, ?, ?, ?)",
+            [node_id, pack_id, versao, sha256, pack_json],
+        )
+
+    def load_rule_pack_snapshots(self) -> list[tuple[str, str, str, str, str]]:
+        """(node_id, pack_id, versao, sha256, pack_json) de cada pacote aplicado na execução."""
+        rows = self.conn.execute(
+            "SELECT node_id, pack_id, versao, sha256, pack_json "
+            "FROM audit_rule_pack ORDER BY node_id"
+        ).fetchall()
+        return [(str(a), str(b), str(c), str(d), str(e)) for a, b, c, d, e in rows]
 
     def load_manifest_json(self) -> str | None:
         row = self.conn.execute("SELECT manifest_json FROM audit_run_manifest LIMIT 1").fetchone()

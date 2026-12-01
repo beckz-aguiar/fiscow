@@ -1,6 +1,106 @@
 {
   "components": {
     "schemas": {
+      "AnaliseLote": {
+        "properties": {
+          "crt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crt"
+          },
+          "empresa_sugerida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empresa Sugerida"
+          },
+          "empresas": {
+            "items": {
+              "$ref": "#/components/schemas/EmpresaCandidata"
+            },
+            "title": "Empresas",
+            "type": "array"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "motivo_empresa": {
+            "title": "Motivo Empresa",
+            "type": "string"
+          },
+          "motivo_regime": {
+            "title": "Motivo Regime",
+            "type": "string"
+          },
+          "notas": {
+            "title": "Notas",
+            "type": "integer"
+          },
+          "perguntas": {
+            "items": {
+              "enum": [
+                "empresa",
+                "regime"
+              ],
+              "type": "string"
+            },
+            "title": "Perguntas",
+            "type": "array"
+          },
+          "regime_sugerido": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nao_cumulativo",
+                  "cumulativo",
+                  "simples",
+                  "nao_sei"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regime Sugerido"
+          },
+          "respostas_salvas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RespostasEmpresa"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "crt",
+          "empresa_sugerida",
+          "empresas",
+          "itens",
+          "motivo_empresa",
+          "motivo_regime",
+          "notas",
+          "perguntas",
+          "regime_sugerido"
+        ],
+        "title": "AnaliseLote",
+        "type": "object"
+      },
       "AtualizarRequest": {
         "properties": {
           "speds": {
@@ -688,6 +788,39 @@
         "title": "EdgeDefinition",
         "type": "object"
       },
+      "EmpresaCandidata": {
+        "properties": {
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "como_destinatario": {
+            "title": "Como Destinatario",
+            "type": "integer"
+          },
+          "como_emitente": {
+            "title": "Como Emitente",
+            "type": "integer"
+          },
+          "notas": {
+            "title": "Notas",
+            "type": "integer"
+          },
+          "razao_social": {
+            "title": "Razao Social",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cnpj",
+          "como_destinatario",
+          "como_emitente",
+          "notas",
+          "razao_social"
+        ],
+        "title": "EmpresaCandidata",
+        "type": "object"
+      },
       "EsquemaEntrada": {
         "properties": {
           "colunas": {
@@ -838,6 +971,16 @@
             },
             "title": "Nodes",
             "type": "array"
+          },
+          "raiox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaioXContexto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "schema_version": {
             "default": 2,
@@ -1492,6 +1635,119 @@
         "title": "InputSchemaRequest",
         "type": "object"
       },
+      "ItemDinheiro": {
+        "properties": {
+          "cfop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cfop"
+          },
+          "chave_nfe": {
+            "title": "Chave Nfe",
+            "type": "string"
+          },
+          "n_item": {
+            "title": "N Item",
+            "type": "integer"
+          },
+          "numero_nf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Nf"
+          },
+          "operacao": {
+            "title": "Operacao",
+            "type": "string"
+          },
+          "produto": {
+            "title": "Produto",
+            "type": "string"
+          },
+          "regras": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "situacoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Situacoes",
+            "type": "array"
+          },
+          "valor_declarado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Declarado"
+          },
+          "valor_esperado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Esperado"
+          }
+        },
+        "required": [
+          "cfop",
+          "chave_nfe",
+          "n_item",
+          "numero_nf",
+          "operacao",
+          "produto",
+          "regras",
+          "situacoes",
+          "valor_declarado",
+          "valor_esperado"
+        ],
+        "title": "ItemDinheiro",
+        "type": "object"
+      },
+      "ItensDinheiro": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDinheiro"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total"
+        ],
+        "title": "ItensDinheiro",
+        "type": "object"
+      },
       "LakeCatalogResponse": {
         "description": "Catálogo completo do Data Lake (tabelas Parquet + queries compartilhadas).",
         "properties": {
@@ -1951,6 +2207,19 @@
         "title": "LineageStep",
         "type": "object"
       },
+      "LoteRequest": {
+        "properties": {
+          "source_dir": {
+            "title": "Source Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_dir"
+        ],
+        "title": "LoteRequest",
+        "type": "object"
+      },
       "ManifestInput": {
         "description": "Arquivo de entrada lido na execução (só o nome, nunca o caminho completo).",
         "properties": {
@@ -2299,6 +2568,79 @@
         "title": "PublishLakeTableRequest",
         "type": "object"
       },
+      "RaioXContexto": {
+        "description": "Respostas que o Raio-X do imposto usou para montar o fluxo (Spec 0017, H2).",
+        "properties": {
+          "cnpj": {
+            "default": "",
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "regime": {
+            "default": "nao_sei",
+            "enum": [
+              "nao_cumulativo",
+              "cumulativo",
+              "simples",
+              "nao_sei"
+            ],
+            "title": "Regime",
+            "type": "string"
+          }
+        },
+        "title": "RaioXContexto",
+        "type": "object"
+      },
+      "RaioXRequest": {
+        "properties": {
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "razao_social": {
+            "default": "",
+            "title": "Razao Social",
+            "type": "string"
+          },
+          "regime": {
+            "enum": [
+              "nao_cumulativo",
+              "cumulativo",
+              "simples",
+              "nao_sei"
+            ],
+            "title": "Regime",
+            "type": "string"
+          },
+          "source_dir": {
+            "title": "Source Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cnpj",
+          "regime",
+          "source_dir"
+        ],
+        "title": "RaioXRequest",
+        "type": "object"
+      },
+      "RaioXResponse": {
+        "properties": {
+          "graph": {
+            "$ref": "#/components/schemas/GraphDefinition"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunFlowResponse"
+          }
+        },
+        "required": [
+          "graph",
+          "run"
+        ],
+        "title": "RaioXResponse",
+        "type": "object"
+      },
       "RegraEdicao": {
         "description": "Edição do usuário sobre uma regra (somente o que pode mudar).",
         "properties": {
@@ -2346,6 +2688,99 @@
         "title": "RegraEdicao",
         "type": "object"
       },
+      "RegraNaExecucao": {
+        "description": "A regra como estava no cálculo (cópia gravada na execução) e se ela mudou depois.",
+        "properties": {
+          "aplica_em": {
+            "title": "Aplica Em",
+            "type": "string"
+          },
+          "mudou_depois": {
+            "title": "Mudou Depois",
+            "type": "boolean"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "pack_nome": {
+            "title": "Pack Nome",
+            "type": "string"
+          },
+          "regra": {
+            "$ref": "#/components/schemas/LegalRule"
+          },
+          "sha256_execucao": {
+            "title": "Sha256 Execucao",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aplica_em",
+          "mudou_depois",
+          "node_id",
+          "pack_id",
+          "pack_nome",
+          "regra",
+          "sha256_execucao",
+          "versao"
+        ],
+        "title": "RegraNaExecucao",
+        "type": "object"
+      },
+      "RegraRef": {
+        "properties": {
+          "dispositivo_legal": {
+            "title": "Dispositivo Legal",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "dispositivo_legal",
+          "node_id",
+          "pack_id",
+          "rule_id",
+          "titulo",
+          "valor"
+        ],
+        "title": "RegraRef",
+        "type": "object"
+      },
       "RegrasEdicaoRequest": {
         "properties": {
           "edicoes": {
@@ -2360,6 +2795,40 @@
           "edicoes"
         ],
         "title": "RegrasEdicaoRequest",
+        "type": "object"
+      },
+      "RespostasEmpresa": {
+        "properties": {
+          "atualizado_em": {
+            "default": "",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "razao_social": {
+            "default": "",
+            "title": "Razao Social",
+            "type": "string"
+          },
+          "regime": {
+            "enum": [
+              "nao_cumulativo",
+              "cumulativo",
+              "simples",
+              "nao_sei"
+            ],
+            "title": "Regime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cnpj",
+          "regime"
+        ],
+        "title": "RespostasEmpresa",
         "type": "object"
       },
       "RotaOrigem": {
@@ -2787,6 +3256,415 @@
           "schema_version"
         ],
         "title": "RunManifest",
+        "type": "object"
+      },
+      "SankeyFaixa": {
+        "properties": {
+          "destino": {
+            "title": "Destino",
+            "type": "string"
+          },
+          "espessura": {
+            "title": "Espessura",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          },
+          "regras": {
+            "items": {
+              "$ref": "#/components/schemas/RegraRef"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          },
+          "valor_declarado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Declarado"
+          },
+          "valor_esperado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Esperado"
+          },
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "destino",
+          "espessura",
+          "id",
+          "origem",
+          "regras",
+          "valor",
+          "valor_declarado",
+          "valor_esperado",
+          "x0",
+          "x1",
+          "y0",
+          "y1"
+        ],
+        "title": "SankeyFaixa",
+        "type": "object"
+      },
+      "SankeyLayout": {
+        "properties": {
+          "agrupamento": {
+            "enum": [
+              "operacao",
+              "produto",
+              "ncm",
+              "nota",
+              "cliente",
+              "uf_dest",
+              "item"
+            ],
+            "title": "Agrupamento",
+            "type": "string"
+          },
+          "altura": {
+            "title": "Altura",
+            "type": "number"
+          },
+          "cenario": {
+            "enum": [
+              "declarado",
+              "esperado",
+              "comparar"
+            ],
+            "title": "Cenario",
+            "type": "string"
+          },
+          "faixas": {
+            "items": {
+              "$ref": "#/components/schemas/SankeyFaixa"
+            },
+            "title": "Faixas",
+            "type": "array"
+          },
+          "largura": {
+            "title": "Largura",
+            "type": "number"
+          },
+          "nos": {
+            "items": {
+              "$ref": "#/components/schemas/SankeyNo"
+            },
+            "title": "Nos",
+            "type": "array"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/SankeyResumo"
+          }
+        },
+        "required": [
+          "agrupamento",
+          "altura",
+          "cenario",
+          "faixas",
+          "largura",
+          "nos",
+          "resumo"
+        ],
+        "title": "SankeyLayout",
+        "type": "object"
+      },
+      "SankeyNo": {
+        "properties": {
+          "altura": {
+            "title": "Altura",
+            "type": "number"
+          },
+          "coluna": {
+            "title": "Coluna",
+            "type": "integer"
+          },
+          "filtro": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filtro"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "largura": {
+            "title": "Largura",
+            "type": "number"
+          },
+          "regras": {
+            "items": {
+              "$ref": "#/components/schemas/RegraRef"
+            },
+            "title": "Regras",
+            "type": "array"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "tipo": {
+            "enum": [
+              "grupo",
+              "outros",
+              "composicao",
+              "tributo",
+              "situacao"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          },
+          "valor_declarado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Declarado"
+          },
+          "valor_esperado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Esperado"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "altura",
+          "coluna",
+          "id",
+          "largura",
+          "regras",
+          "rotulo",
+          "tipo",
+          "valor",
+          "valor_declarado",
+          "valor_esperado",
+          "x",
+          "y"
+        ],
+        "title": "SankeyNo",
+        "type": "object"
+      },
+      "SankeyResumo": {
+        "properties": {
+          "a_recuperar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "A Recuperar"
+          },
+          "a_regularizar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "A Regularizar"
+          },
+          "informativos": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Informativos",
+            "type": "object"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "nao_explicado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Nao Explicado"
+          },
+          "notas": {
+            "title": "Notas",
+            "type": "integer"
+          },
+          "por_situacao": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Por Situacao",
+            "type": "object"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Total"
+          },
+          "tributos_declarados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tributos Declarados"
+          },
+          "tributos_esperados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tributos Esperados"
+          }
+        },
+        "required": [
+          "a_recuperar",
+          "a_regularizar",
+          "informativos",
+          "itens",
+          "nao_explicado",
+          "notas",
+          "por_situacao",
+          "total",
+          "tributos_declarados",
+          "tributos_esperados"
+        ],
+        "title": "SankeyResumo",
         "type": "object"
       },
       "SaveQueryRequest": {
@@ -3860,6 +4738,106 @@
         ]
       }
     },
+    "/api/empresas/{cnpj}/respostas": {
+      "get": {
+        "operationId": "obter_respostas_api_empresas__cnpj__respostas_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cnpj",
+            "required": true,
+            "schema": {
+              "title": "Cnpj",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RespostasEmpresa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Obter Respostas Api Empresas  Cnpj  Respostas Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Obter Respostas",
+        "tags": [
+          "raio-x"
+        ]
+      },
+      "put": {
+        "operationId": "gravar_respostas_api_empresas__cnpj__respostas_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cnpj",
+            "required": true,
+            "schema": {
+              "title": "Cnpj",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostasEmpresa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostasEmpresa"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gravar Respostas",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
     "/api/flows/default": {
       "get": {
         "description": "Retorna o fluxo didático de exemplo pré-conectado com os 4 nós do MVP.",
@@ -4864,6 +5842,90 @@
         ]
       }
     },
+    "/api/raiox": {
+      "post": {
+        "description": "Grava as respostas, monta o fluxo automático e executa (subiu, viu).",
+        "operationId": "executar_raiox_api_raiox_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaioXRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaioXResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Executar Raiox",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
+    "/api/raiox/analisar": {
+      "post": {
+        "description": "O que as notas já dizem e o que ainda precisa ser perguntado (no máximo duas perguntas).",
+        "operationId": "analisar_api_raiox_analisar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnaliseLote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analisar",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
     "/api/rules-packs": {
       "get": {
         "description": "Lista todos os pacotes declarativos YAML disponíveis em rules_packs/.",
@@ -5032,6 +6094,183 @@
         "summary": "Delete Run",
         "tags": [
           "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/dinheiro": {
+      "get": {
+        "description": "Sankey do caminho do dinheiro desta execução, no escopo dos filtros (trilha).",
+        "operationId": "dinheiro_api_runs__run_id__dinheiro_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agrupamento",
+            "required": false,
+            "schema": {
+              "default": "operacao",
+              "enum": [
+                "operacao",
+                "produto",
+                "ncm",
+                "nota",
+                "cliente",
+                "uf_dest",
+                "item"
+              ],
+              "title": "Agrupamento",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cenario",
+            "required": false,
+            "schema": {
+              "default": "declarado",
+              "enum": [
+                "declarado",
+                "esperado",
+                "comparar"
+              ],
+              "title": "Cenario",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filtros",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtros"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SankeyLayout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dinheiro",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/dinheiro/itens": {
+      "get": {
+        "description": "Itens que passam por uma faixa (nó) do Sankey: a tabela abaixo do gráfico.",
+        "operationId": "dinheiro_itens_api_runs__run_id__dinheiro_itens_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "No",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filtros",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtros"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItensDinheiro"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dinheiro Itens",
+        "tags": [
+          "raio-x"
         ]
       }
     },
@@ -5595,6 +6834,67 @@
         "summary": "Inspect Node Records",
         "tags": [
           "fiscow"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/regras/{pack_id}/{rule_id}": {
+      "get": {
+        "description": "A regra exatamente como foi usada nesta análise (e se ela mudou depois).",
+        "operationId": "regra_na_execucao_api_runs__run_id__regras__pack_id___rule_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegraNaExecucao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Regra Na Execucao",
+        "tags": [
+          "raio-x"
         ]
       }
     },

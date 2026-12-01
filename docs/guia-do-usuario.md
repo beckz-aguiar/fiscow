@@ -387,6 +387,42 @@ Os achados aparecem no selo ⚠ da ferramenta, na aba **Integridade** da tabela 
 
 ## 9. Entendendo os resultados
 
+### O caminho do dinheiro (visão Dinheiro)
+
+No topo do Estúdio há duas visões da mesma análise: **Processo** (o canvas, com as etapas do
+fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre em Dinheiro.
+
+1. **Arraste as notas** (XML), escolha a pasta ou use as **notas de exemplo**.
+2. Na primeira vez para uma empresa, o Fiscow faz **no máximo duas perguntas**, explicando por que
+   precisa de cada uma: qual das empresas do lote é a sua e qual é o regime de PIS e COFINS (Lucro
+   Real, Presumido, Simples ou "Não sei"). Quando as notas indicam uma resposta, ela aparece marcada
+   como **sugestão**, com o motivo, mas só vale depois que você escolhe. As respostas ficam
+   guardadas: da próxima vez, o gráfico aparece direto.
+3. O gráfico mostra o **valor total** se dividindo em quatro colunas: o grupo (operação, produto,
+   NCM, nota, cliente...), a composição do valor (mercadoria, impostos por fora, frete...), cada
+   tributo e a **situação** da conferência (✓ conforme, ▲ imposto a mais, ▼ imposto a menos, sem
+   regra, sem dados...).
+
+![Visão Dinheiro: o caminho do dinheiro das notas de exemplo](img/28-raiox-dinheiro.png)
+
+*As notas de exemplo: R$ 5.800, dos quais R$ 795 de ICMS; R$ 35 foram cobrados a menos.*
+
+| Ação | Como fazer |
+|---|---|
+| Entrar num grupo | Clique no grupo da primeira coluna; a trilha no topo mostra onde você está e volta a qualquer nível |
+| Mudar o recorte | **Ver por**: operação, produto, NCM, nota, cliente ou fornecedor, estado de destino, item |
+| Ver a regra aplicada | Clique num tributo e depois na regra: ela abre **por cima**, na versão usada no cálculo, com um aviso se mudou depois |
+| Ver os itens de uma faixa | Clique na faixa: a tabela logo abaixo lista as notas e os itens dela |
+| Ver o gráfico corrigido | **Como deveria ser**: os impostos pelos valores da regra; o preço fica igual e muda o **valor sem tributos** |
+| Ler tudo sem o gráfico | **Ver em tabela** |
+| Ver a etapa que conferiu | No chip da regra, o ícone de fluxo leva à etapa na visão **Processo** |
+
+![Perguntas antes de gerar o gráfico](img/29-raiox-perguntas.png)
+
+> ℹ️ Hoje as conferências cobrem o ICMS interestadual, o ICMS interno de SP e o PIS e a COFINS de
+> alíquota básica. O resto aparece como **sem regra**, à vista, nunca escondido. DIFAL, IBS e CBS
+> aparecem como informativos: não fazem parte do total da nota.
+
 ### O funil: quanto seguiu e por quê
 
 Quando uma ferramenta separa registros, aparece acima da tabela uma **barra** mostrando quantos

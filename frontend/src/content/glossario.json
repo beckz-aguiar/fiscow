@@ -914,6 +914,44 @@
       "exemplo": "O total das notas se divide em mercadoria e impostos, e cada imposto mostra se está certo.",
       "fonte": null,
       "colunas": []
+    },
+    {
+      "id": "raio_x",
+      "termo": "Raio-X do imposto (visão Dinheiro)",
+      "simples": "Gráfico que mostra para onde vai cada real das notas: mercadoria, impostos, a regra aplicada em cada um e se a cobrança está certa. Fica ao lado da visão Processo.",
+      "exemplo": "Total de R$ 5.800: R$ 795 de ICMS, dos quais R$ 35 cobrados a menos.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "valor_sem_tributos",
+      "termo": "Valor sem tributos",
+      "simples": "A parte do preço da mercadoria que não é imposto por dentro (ICMS, PIS, COFINS). Se um imposto estiver errado, é esse valor que muda quando a nota é corrigida.",
+      "exemplo": "Mercadoria de R$ 1.000 com R$ 180 de ICMS: R$ 820 sem tributos.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "nao_explicado",
+      "termo": "Não explicado",
+      "simples": "Diferença entre o total informado na nota e a soma dos seus componentes (produto, frete, impostos por fora...). Indica nota que não fecha.",
+      "exemplo": "Nota de R$ 130 cujos componentes somam R$ 100: R$ 30 não explicados.",
+      "fonte": {
+        "titulo": "Portal Nacional da NF-e (Manual de Orientação do Contribuinte)",
+        "url": "https://www.nfe.fazenda.gov.br"
+      },
+      "colunas": []
+    },
+    {
+      "id": "simples_das",
+      "termo": "Simples Nacional e DAS",
+      "simples": "No Simples Nacional, vários tributos (entre eles PIS e COFINS) são pagos numa guia única, o DAS, e não aparecem destacados na nota.",
+      "exemplo": "Empresa do Simples: a nota não traz PIS e COFINS; eles estão no DAS do mês.",
+      "fonte": {
+        "titulo": "Lei Complementar nº 123/2006",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"
+      },
+      "colunas": []
     }
   ]
 }

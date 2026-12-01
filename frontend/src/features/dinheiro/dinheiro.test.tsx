@@ -1,0 +1,177 @@
+/** Visão Dinheiro (Spec 0017): gráfico, trilha, regra na versão do cálculo e subiu-viu. */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fiscowApi } from '../../services/api';
+import type { AnaliseLote, RaioXResponse, SankeyLayout, SankeyNo } from '../../types/fiscow';
+import { DinheiroView } from './DinheiroView';
+import { RaioXEntrada } from './RaioXEntrada';
+import { SankeyChart } from './SankeyChart';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const no = (id: string, coluna: number, rotulo: string, valor: string, extra: Partial<SankeyNo> = {}): SankeyNo => ({
+  id,
+  coluna,
+  rotulo,
+  tipo: (['grupo', 'composicao', 'tributo', 'situacao'] as const)[coluna],
+  valor,
+  valor_declarado: valor,
+  valor_esperado: valor,
+  x: [170, 430, 690, 930][coluna],
+  y: 10,
+  largura: 12,
+  altura: 200,
+  situacao: null,
+  filtro: null,
+  regras: [],
+  ...extra,
+});
+
+const REGRA = {
+  node_id: 'icms_interno_sp',
+  pack_id: 'exemplo_revisao_icms',
+  rule_id: 'ICMS_SP_INTERNA_18',
+  titulo: 'Venda interna em SP — 18%',
+  dispositivo_legal: 'RICMS/SP, art. 52, I',
+  valor: '160.00',
+};
+
+const LAYOUT: SankeyLayout = {
+  largura: 1100,
+  altura: 560,
+  cenario: 'declarado',
+  agrupamento: 'operacao',
+  nos: [
+    no('g:Saídas no estado', 0, 'Saídas no estado', '1000.00', { filtro: { campo: 'operacao', valor: 'Saídas no estado' } }),
+    no('c:mercadoria', 1, 'Mercadoria', '1000.00'),
+    no('t:icms', 2, 'ICMS', '160.00', { regras: [REGRA] }),
+    no('t:sem_tributos', 2, 'Valor sem tributos', '840.00', { y: 230 }),
+    no('s:a_menos', 3, 'Imposto a menos', '160.00', { situacao: 'a_menos' }),
+  ],
+  faixas: [
+    { id: 'g->c', origem: 'g:Saídas no estado', destino: 'c:mercadoria', valor: '1000.00', valor_declarado: '1000.00', valor_esperado: '1000.00', x0: 182, y0: 100, x1: 430, y1: 100, espessura: 200, situacao: null, regras: [] },
+    { id: 'c->t', origem: 'c:mercadoria', destino: 't:icms', valor: '160.00', valor_declarado: '160.00', valor_esperado: '180.00', x0: 442, y0: 20, x1: 690, y1: 20, espessura: 30, situacao: null, regras: [] },
+    { id: 't->s', origem: 't:icms', destino: 's:a_menos', valor: '160.00', valor_declarado: '160.00', valor_esperado: '180.00', x0: 702, y0: 20, x1: 930, y1: 20, espessura: 30, situacao: 'a_menos', regras: [REGRA] },
+  ],
+  resumo: {
+    total: '1000.00',
+    tributos_declarados: '160.00',
+    tributos_esperados: '180.00',
+    a_regularizar: '20.00',
+    a_recuperar: '0.00',
+    por_situacao: { a_menos: '160.00' },
+    itens: 1,
+    notas: 1,
+    nao_explicado: '0.00',
+    informativos: { difal: '0.00', ibs: '0.00', cbs: '0.00' },
+  },
+};
+
+describe('SankeyChart', () => {
+  it('desenha nós acessíveis com ícone e valor, e o clique seleciona', () => {
+    const onSelecionar = vi.fn();
+    render(<SankeyChart layout={LAYOUT} selecionado={null} onSelecionar={onSelecionar} />);
+    const sit = screen.getByRole('button', { name: /▼ Imposto a menos: R\$\s?160,00/ });
+    fireEvent.click(sit);
+    expect(onSelecionar).toHaveBeenCalledWith(expect.objectContaining({ id: 's:a_menos' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: /^ICMS:/ }), { key: 'Enter' });
+    expect(onSelecionar).toHaveBeenLastCalledWith(expect.objectContaining({ id: 't:icms' }));
+  });
+});
+
+describe('DinheiroView', () => {
+  it('entra num grupo pela trilha, mostra a regra e abre o painel na versão do cálculo', async () => {
+    const getDinheiro = vi.spyOn(fiscowApi, 'getDinheiro').mockResolvedValue(LAYOUT);
+    vi.spyOn(fiscowApi, 'getDinheiroItens').mockResolvedValue({ total: 0, itens: [] });
+    vi.spyOn(fiscowApi, 'getRegraNaExecucao').mockResolvedValue({
+      node_id: 'icms_interno_sp',
+      pack_id: 'exemplo_revisao_icms',
+      pack_nome: 'Exemplo ICMS',
+      versao: '0.2.0',
+      aplica_em: 'Notas',
+      sha256_execucao: 'x'.repeat(64),
+      mudou_depois: true,
+      regra: {
+        rule_id: 'ICMS_SP_INTERNA_18',
+        titulo: 'Venda interna em SP — 18%',
+        descricao_simples: 'Teste',
+        dispositivo_legal: 'RICMS/SP, art. 52, I',
+        vigencia_inicio: '2000-11-30',
+        vigencia_fim: null,
+        fonte: 'Decreto 45.490/2000',
+        condicoes: [],
+        aliquota_esperada: 18,
+        aliquota_do_campo: null,
+        tolerancia_valor: 0.02,
+        tributo: null,
+        campo_base: null,
+        campo_valor: null,
+        campo_aliquota: null,
+      },
+    });
+    const onAbrirRegra = vi.fn();
+    render(<DinheiroView runId="run_1" onPronto={vi.fn()} onAbrirRegra={onAbrirRegra} onVerNoProcesso={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText('R$ 20,00')).toBeTruthy()); // a regularizar
+
+    fireEvent.click(screen.getByRole('button', { name: /^Saídas no estado:/ }));
+    await waitFor(() => expect(getDinheiro).toHaveBeenLastCalledWith('run_1', 'produto', 'declarado', 'operacao:Saídas no estado'));
+    expect(screen.getByRole('button', { name: 'Saídas no estado', current: 'page' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^ICMS:/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Venda interna em SP — 18% · RICMS/ }));
+    expect(screen.getByRole('button', { name: /Ver a etapa de Venda interna em SP — 18% no Processo/ })).toBeTruthy();
+    expect(await screen.findByText(/mudou depois desta análise/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Abrir em Regras tributárias/ }));
+    expect(onAbrirRegra).toHaveBeenCalledWith('exemplo_revisao_icms', 'ICMS_SP_INTERNA_18');
+  });
+
+  it('sem execução, mostra a entrada para arrastar as notas', () => {
+    render(<DinheiroView runId={null} onPronto={vi.fn()} onAbrirRegra={vi.fn()} onVerNoProcesso={vi.fn()} />);
+    expect(screen.getByRole('region', { name: /arrastar as notas/i })).toBeTruthy();
+  });
+});
+
+const ANALISE: AnaliseLote = {
+  notas: 3,
+  itens: 5,
+  empresas: [{ cnpj: '12345678000195', razao_social: 'EMPRESA FICTICIA', notas: 3, como_emitente: 3, como_destinatario: 0 }],
+  empresa_sugerida: '12345678000195',
+  motivo_empresa: 'Aparece em todas as notas do lote.',
+  crt: '3',
+  regime_sugerido: 'nao_cumulativo',
+  motivo_regime: 'As notas usam PIS de 1,65%.',
+  perguntas: ['regime'],
+  respostas_salvas: null,
+};
+
+describe('RaioXEntrada (perguntas didáticas)', () => {
+  it('marca a sugestão sem aplicá-la e só gera depois da escolha', async () => {
+    vi.spyOn(fiscowApi, 'analisarLote').mockResolvedValue(ANALISE);
+    const executar = vi.spyOn(fiscowApi, 'executarRaioX').mockResolvedValue({} as RaioXResponse);
+    const onPronto = vi.fn();
+    render(<RaioXEntrada onPronto={onPronto} />);
+    fireEvent.click(screen.getByRole('button', { name: /usar notas de exemplo/i }));
+    expect(await screen.findByText(/Sugestão: As notas usam PIS de 1,65%/)).toBeTruthy();
+    const gerar = screen.getByRole('button', { name: /gerar o gráfico/i });
+    expect((gerar as HTMLButtonElement).disabled).toBe(true); // a sugestão não é aplicada sozinha
+    fireEvent.click(screen.getByRole('radio', { name: /Lucro Real/ }));
+    fireEvent.click(gerar);
+    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/nfe', '12345678000195', 'nao_cumulativo', 'EMPRESA FICTICIA'));
+    await waitFor(() => expect(onPronto).toHaveBeenCalled());
+  });
+
+  it('com as respostas já guardadas, vai direto para o gráfico', async () => {
+    vi.spyOn(fiscowApi, 'analisarLote').mockResolvedValue({
+      ...ANALISE,
+      perguntas: [],
+      respostas_salvas: { cnpj: '12345678000195', razao_social: '', regime: 'cumulativo', atualizado_em: '' },
+    });
+    const executar = vi.spyOn(fiscowApi, 'executarRaioX').mockResolvedValue({} as RaioXResponse);
+    render(<RaioXEntrada onPronto={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /usar notas de exemplo/i }));
+    await waitFor(() => expect(executar).toHaveBeenCalledWith('fixtures/nfe', '12345678000195', 'cumulativo', 'EMPRESA FICTICIA'));
+  });
+});
