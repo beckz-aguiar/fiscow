@@ -5171,6 +5171,35 @@
         "title": "SpedRegisterCount",
         "type": "object"
       },
+      "SpedRegistroOpcao": {
+        "description": "Um registro que a caixinha \"Trazer arquivo SPED\" sabe transformar em tabela.",
+        "properties": {
+          "bloco": {
+            "title": "Bloco",
+            "type": "string"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bloco",
+          "codigo",
+          "nivel",
+          "nome"
+        ],
+        "title": "SpedRegistroOpcao",
+        "type": "object"
+      },
       "SpedSearchHit": {
         "properties": {
           "caminho": {
@@ -8648,6 +8677,57 @@
         "summary": "Inspect Source Directory",
         "tags": [
           "fiscow"
+        ]
+      }
+    },
+    "/api/sped/layouts/{kind}/registros": {
+      "get": {
+        "description": "Registros com campos descritos no leiaute desta escrituração (0.3.3): é a mesma lista que\na leitura do fluxo usa, então a caixinha nunca oferece um registro que não sabe ler.",
+        "operationId": "registros_do_leiaute_api_sped_layouts__kind__registros_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "efd_icms_ipi",
+                "efd_contribuicoes"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpedRegistroOpcao"
+                  },
+                  "title": "Response Registros Do Leiaute Api Sped Layouts  Kind  Registros Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registros Do Leiaute",
+        "tags": [
+          "sped"
         ]
       }
     },

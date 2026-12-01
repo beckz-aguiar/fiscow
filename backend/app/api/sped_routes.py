@@ -5,8 +5,10 @@ from __future__ import annotations
 import shutil
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel
 
 from app.config import ensure_uploads_dir, resolve_sped_source
 from app.domain.sped import (
@@ -20,6 +22,7 @@ from app.domain.sped import (
 )
 from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.parsers.sped_efd import MAX_SPED_FILE_BYTES
+from app.parsers.sped_layout import load_layout
 
 router = APIRouter(prefix="/api/sped", tags=["sped"])
 uploads_router = APIRouter(prefix="/api/uploads", tags=["sped"])
@@ -71,6 +74,29 @@ def open_sped(payload: SpedOpenRequest) -> SpedFileSummary:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class SpedRegistroOpcao(BaseModel):
+    """Um registro que a caixinha "Trazer arquivo SPED" sabe transformar em tabela."""
+
+    codigo: str
+    nome: str
+    bloco: str
+    nivel: int
+
+
+@router.get("/layouts/{kind}/registros", response_model=list[SpedRegistroOpcao])
+def registros_do_leiaute(
+    kind: Literal["efd_icms_ipi", "efd_contribuicoes"],
+) -> list[SpedRegistroOpcao]:
+    """Registros com campos descritos no leiaute desta escrituração (0.3.3): é a mesma lista que
+    a leitura do fluxo usa, então a caixinha nunca oferece um registro que não sabe ler."""
+    layout = load_layout(kind)
+    return [
+        SpedRegistroOpcao(codigo=reg.codigo, nome=reg.nome, bloco=reg.codigo[0], nivel=reg.nivel)
+        for reg in layout.registros
+        if reg.campos
+    ]
 
 
 @router.get("/{sped_id}/summary", response_model=SpedFileSummary)

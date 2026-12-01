@@ -6,6 +6,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.3] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.3.md) e a
+[Spec 0020](specs/changes/0020-caixinha-sped/spec.md).
+
+### Corrigido
+- **Caixinha "Trazer arquivo SPED":** o cartão mostrava "EFD ICMS/IPI" fixo e a lista de registros
+  era sempre a da EFD ICMS/IPI. Agora, ao enviar o arquivo, a caixinha reconhece a escrituração
+  (EFD ICMS/IPI ou EFD-Contribuições), a competência e o estabelecimento, mostra isso no cartão,
+  ajusta a descrição e oferece os registros do leiaute daquela escrituração ("Mais usados" e
+  "Todos os registros"). O nome só muda sozinho enquanto for o automático.
+- **Nome da etapa:** o nome de qualquer caixinha, no topo do painel, virou um campo visível (com
+  borda e lápis); antes era editável, mas não parecia.
+
+### Adicionado
+- `GET /api/sped/layouts/{escrituração}/registros`: os registros que a leitura do SPED conhece.
+
+
 ## [0.3.2] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.2.md) e a [Spec 0019](specs/changes/0019-raiox-sped-e-conciliacao/spec.md).

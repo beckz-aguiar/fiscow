@@ -45,6 +45,7 @@ import type {
   RunManifest,
   SpedAlert,
   SpedFileSummary,
+  SpedRegistroOpcao,
   SpedRecordDetail,
   SpedSearchResult,
   SpedTreePage,
@@ -350,6 +351,10 @@ export const fiscowApi = {
     if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
     return response.text();
   },
+
+  /** Registros que a caixinha do SPED sabe ler, pelo leiaute da escrituração (0.3.3). */
+  getRegistrosDoLeiaute: (kind: 'efd_icms_ipi' | 'efd_contribuicoes') =>
+    requestJson<SpedRegistroOpcao[]>(`/api/sped/layouts/${kind}/registros`),
 
   openSped: (sourcePath: string) =>
     requestJson<SpedFileSummary>('/api/sped/open', {

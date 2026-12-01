@@ -88,9 +88,9 @@ function createNodeTemplate(type: NodeType, index: number, x: number, y: number)
       type,
       label: `SPED Fiscal ${index}`,
       descricao_simples:
-        'Lê o arquivo EFD ICMS/IPI e entrega a tabela de um registro (ex.: itens C170) com os campos nomeados.',
+        'Lê um arquivo SPED (EFD ICMS/IPI ou EFD-Contribuições) e entrega a tabela de um registro (ex.: itens C170) com os campos nomeados.',
       base_legal: { dispositivo_legal: 'Guia Prático da EFD ICMS/IPI (Portal SPED)' },
-      config: { source_path: 'exemplo', registro: 'C170' },
+      config: { source_path: 'exemplo', registro: 'C170', sped_kind: 'efd_icms_ipi', competencia: '01/2026', cnpj: '12345678000195' },
       position: { x, y },
     };
   }

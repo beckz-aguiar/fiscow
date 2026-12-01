@@ -381,7 +381,9 @@ def _montar_fluxo_sped(
     for i, s in enumerate(usados, start=1):
         nos.append(_no(f"sped_{i}", "ingest_sped", _rotulo_sped(s),
                        "Lê os itens das notas (registro C170) deste arquivo SPED.",
-                       {"source_path": str(pasta / s.arquivo), "registro": "C170"},
+                       {"source_path": str(pasta / s.arquivo), "registro": "C170",
+                        "sped_kind": s.tipo, "cnpj": s.cnpj,
+                        "competencia": f"{s.competencia[5:7]}/{s.competencia[:4]}"},
                        0, 80 + 120 * (i - 1)))  # fmt: skip
     fonte = "sped_1"
     if len(usados) > 1:
