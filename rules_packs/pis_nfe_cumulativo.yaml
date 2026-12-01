@@ -1,0 +1,32 @@
+# Gerado a partir de pis_cumulativo.yaml (mesmo dispositivo, vigência e fonte), com os campos
+# da NF-e (Spec 0017, T-006). Ao revisar a base legal, atualize os dois pacotes.
+pack_id: pis_nfe_cumulativo
+nome: PIS na nota fiscal — alíquota básica no regime Lucro Presumido (cumulativo)
+versao: 1.0.0
+tributo: PIS
+descricao: 'Confere se o PIS destacado em cada item da nota fiscal com CST 01 (operação tributável com
+  alíquota básica) foi calculado com a alíquota básica de 0,65% do regime Lucro Presumido (cumulativo).
+  Vale para fatos geradores até 31/12/2026: a partir de 2027 o PIS e a COFINS são extintos e substituídos
+  pela CBS (EC 132/2023).'
+aplica_em: Notas fiscais (XML NF-e) — grupos PIS e COFINS do item
+campo_base: v_bc_pis
+campo_valor: v_pis
+campo_aliquota: p_pis
+regras:
+- rule_id: PIS_CST01_ALIQUOTA_BASICA
+  titulo: 'PIS com CST 01: 0,65%'
+  descricao_simples: Itens da nota fiscal com CST 01 devem ter o PIS igual à base de cálculo vezes 0,65%.
+  dispositivo_legal: Lei nº 9.715/1998, art. 8º, I
+  vigencia_inicio: '1996-03-01'
+  vigencia_fim: '2026-12-31'
+  fonte: 'Lei nº 9.715/1998, art. 8º, I (Planalto: https://www.planalto.gov.br/ccivil_03/leis/l9715.htm);
+    a retroação a 1º/10/1995 prevista no art. 18 foi declarada inconstitucional pelo STF e teve a execução
+    suspensa pela Resolução do Senado nº 10/2005, por isso a vigência começa após a noventena da MP nº
+    1.212/1995 (data a confirmar por especialista). Fim da vigência: EC nº 132/2023, art. 126, II, b (extinção
+    do PIS e da COFINS em 2027, substituídos pela CBS).'
+  condicoes:
+  - campo: cst_pis
+    operador: eq
+    valor: '01'
+  aliquota_esperada: 0.65
+  tolerancia_valor: 0.02

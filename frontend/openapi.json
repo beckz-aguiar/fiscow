@@ -1773,7 +1773,7 @@
         "type": "object"
       },
       "LegalRulePack": {
-        "description": "Pacote versionado de regras tributárias em YAML (editável na aba Guias SPED).",
+        "description": "Pacote versionado de regras tributárias em YAML (editável na aba Regras tributárias).",
         "properties": {
           "aplica_em": {
             "default": "Notas fiscais (XML NF-e)",

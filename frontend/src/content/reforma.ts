@@ -1,6 +1,6 @@
 /**
- * Conteúdo didático da Reforma Tributária do Consumo (Spec 0014), exibido na aba "Reforma
- * Tributária" dos Guias SPED.
+ * Conteúdo didático da Reforma Tributária do Consumo (Spec 0014), exibido na seção "Reforma
+ * Tributária" da aba Regras tributárias (Spec 0017).
  *
  * É material de consulta: nada daqui entra no caminho de cálculo do Fiscow. Cada item traz a base
  * legal e a situação na data de revisão. O que ainda depende de decisão (resolução do Senado,

@@ -28,8 +28,16 @@ function condText(c: FilterCondition): string {
   return `${c.campo} ${op} ${v}`;
 }
 
-export const AliquotasView: React.FC = () => {
+export interface AliquotasViewProps {
+  /** Abre direto neste pacote (endereço regras/{pack_id}/{rule_id}, Spec 0017). */
+  focusPackId?: string;
+  /** Rola até esta regra e a destaca. */
+  focusRuleId?: string;
+}
+
+export const AliquotasView: React.FC<AliquotasViewProps> = ({ focusPackId, focusRuleId }) => {
   const [packs, setPacks] = useState<LegalRulePack[]>([]);
+  const [destaque, setDestaque] = useState<string | null>(null);
   const [packId, setPackId] = useState<string>('');
   const [draft, setDraft] = useState<LegalRulePack | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -39,15 +47,33 @@ export const AliquotasView: React.FC = () => {
   const load = (keep?: string) =>
     fiscowApi.getRulePacks().then((list) => {
       setPacks(list);
-      const id = keep ?? list[0]?.pack_id ?? '';
+      const id = keep && list.some((p) => p.pack_id === keep) ? keep : (list[0]?.pack_id ?? '');
       setPackId(id);
       setDraft(structuredClone(list.find((p) => p.pack_id === id) ?? null));
       setDirty(false);
     });
 
   useEffect(() => {
-    void load();
+    void load(focusPackId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial; o foco tem efeito próprio
   }, []);
+
+  // Link para uma regra (Sankey, "Conferir impostos"): abre o pacote e destaca a regra
+  useEffect(() => {
+    if (!focusPackId || !packs.length) return;
+    if (focusPackId !== packId && packs.some((p) => p.pack_id === focusPackId)) select(focusPackId);
+    if (!focusRuleId) return;
+    setDestaque(focusRuleId);
+    const timer = window.setTimeout(() => {
+      document.getElementById(`regra-${focusRuleId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 50);
+    const apaga = window.setTimeout(() => setDestaque(null), 4000);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(apaga);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reage só a um novo foco ou à carga
+  }, [focusPackId, focusRuleId, packs]);
 
   const select = (id: string) => {
     if (dirty && !window.confirm('Descartar as alterações não salvas?')) return;
@@ -150,7 +176,13 @@ export const AliquotasView: React.FC = () => {
 
             <ol className="space-y-3">
               {draft.regras.map((rule, idx) => (
-                <li key={`${rule.rule_id}-${idx}`} className="rounded-xl border border-brand-border bg-brand-surface p-3">
+                <li
+                  key={`${rule.rule_id}-${idx}`}
+                  id={`regra-${rule.rule_id}`}
+                  className={`rounded-xl border bg-brand-surface p-3 transition ${
+                    destaque === rule.rule_id ? 'border-brand-primary ring-2 ring-brand-primary/40' : 'border-brand-border'
+                  }`}
+                >
                   <div className="flex items-start gap-3">
                     <div className="flex h-14 w-20 shrink-0 flex-col items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
                       {rule.aliquota_do_campo ? (

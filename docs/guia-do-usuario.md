@@ -27,7 +27,7 @@
 8. [Trazendo suas próprias notas fiscais](#8-trazendo-suas-próprias-notas-fiscais)
 9. [Entendendo os resultados](#9-entendendo-os-resultados)
 10. [Explorador SPED: o arquivo do Fisco em árvore](#10-explorador-sped-o-arquivo-do-fisco-em-árvore)
-11. [Guias SPED: registros, regras e alíquotas](#11-guias-sped-registros-regras-e-alíquotas)
+11. [Guias SPED e Regras tributárias](#11-guias-sped-e-regras-tributárias)
 12. [Trilhas prontas](#12-trilhas-prontas)
 13. [Perfil da empresa e oportunidades fiscais](#13-perfil-da-empresa-e-oportunidades-fiscais)
 14. [Dossiê Executivo: o relatório final](#14-dossiê-executivo-o-relatório-final)
@@ -44,9 +44,9 @@
 
 | Se você é... | Comece por |
 |---|---|
-| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-registros-regras-e-alíquotas) e [12](#12-trilhas-prontas) |
-| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-ferramentas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-registros-regras-e-alíquotas) e o [Glossário](#19-glossário) |
-| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-ferramentas) a [11](#11-guias-sped-registros-regras-e-alíquotas) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
+| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-e-regras-tributárias) e [12](#12-trilhas-prontas) |
+| **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-ferramentas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-e-regras-tributárias) e o [Glossário](#19-glossário) |
+| **Auditor, contador ou analista fiscal** | Seções [7](#7-as-ferramentas) a [11](#11-guias-sped-e-regras-tributárias) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
 
 Palavras técnicas aparecem em **negrito** na primeira vez e estão explicadas no
 [Glossário](#19-glossário). Dentro do app, termos com **sublinhado pontilhado** mostram a explicação
@@ -118,7 +118,7 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 | Nº | Elemento | Para que serve |
 |---|---|---|
 | 1 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
-| 2 | **Guias SPED / Estúdio** | Alterna entre os **Guias SPED** (registros, regras e alíquotas explicados; veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)) e o **Estúdio** (onde você monta e executa as análises). |
+| 2 | **Guias SPED / Regras tributárias / Estúdio** | Alterna entre os **Guias SPED** (como preencher o arquivo do SPED), as **Regras tributárias** (alíquotas e conferências, com a base legal; veja a [seção 11](#11-guias-sped-e-regras-tributárias)) e o **Estúdio** (onde você monta e executa as análises). |
 | 3 | **Desfazer / Refazer** | Desfaz ou refaz a última mudança no fluxo (também com Ctrl+Z e Ctrl+Y). Veja os [atalhos de teclado](#atalhos-de-teclado). |
 | 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
 | 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
@@ -258,7 +258,7 @@ Entre parênteses, o título no canvas no modo Essencial.
 | **Consulta SQL** (Consulta avançada) | Só no modo Especialista: transforma os dados da ferramenta anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
 | **Agregação** (Resumir e somar) | Resume as linhas por grupo. Use os **totais padrão das notas** ou escolha os cálculos: soma, contagem, média, mínimo e máximo. | Total de ICMS e quantidade de notas por **CFOP**. |
 | **Ranking** (Fazer um ranking) | Dá a posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. | Os produtos de maior valor em cada UF. |
-| **Conferir impostos** (Conferir impostos) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Guias SPED**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
+| **Conferir impostos** (Conferir impostos) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Regras tributárias**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
 | **Tabela tratada (Lake)** (Salvar tabela tratada) | Grava o resultado da etapa anterior como **tabela tratada** no Data Lake, com a **rota de tratamento** ao lado: de onde os dados vieram e o que cada ferramenta fez. | Guardar as saídas de ICMS já conferidas para consultar depois. |
 | **Planilha (CSV)** (Gerar planilha) | Gera uma planilha que abre no Excel em português. | Enviar a lista de divergências para o cliente. |
 | **Dossiê** (Gerar relatório) | Monta o relatório final com resumo, rota de tratamento, memória de cálculo, tabelas tratadas, glossário e oportunidades. | Entregar o resultado da revisão. |
@@ -520,7 +520,7 @@ códigos traduzidos como "Saída" ou "Documento regular").
 
 Além desses, o Explorador aplica as **regras extraídas do Guia Prático oficial** (valores permitidos,
 somas, códigos cadastrados, datas no período). Você liga, desliga e ajusta essas regras na aba
-**Guias SPED** (veja a [seção 11](#11-guias-sped-registros-regras-e-alíquotas)).
+**Guias SPED** (veja a [seção 11](#11-guias-sped-e-regras-tributárias)).
 
 > ℹ️ O Explorador faz **validações estruturais e de conteúdo**. A validação oficial completa continua
 > sendo a do PVA da Receita Federal.
@@ -533,9 +533,21 @@ Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da n
 
 ---
 
-## 11. Guias SPED: registros, regras e alíquotas
+## 11. Guias SPED e Regras tributárias
 
-A aba **Guias SPED**, no topo da tela, é um livro de consulta sobre as **seis escriturações do
+São duas abas de consulta, no topo da tela, que respondem a perguntas diferentes:
+
+| Aba | Pergunta que responde | O que tem |
+|---|---|---|
+| **Guias SPED** | Como o arquivo do SPED deve ser **preenchido**? | Registros, campos, validações e versões dos guias oficiais |
+| **Regras tributárias** | **Quanto** o imposto deveria ser, e por quê? | Alíquotas, condições, vigência, base legal e fonte das conferências; a Reforma Tributária |
+
+Uma comparação: a lei diz quanto você deve pagar; o Guia diz como preencher o formulário que
+informa isso ao Fisco.
+
+### A aba Guias SPED
+
+A aba **Guias SPED** é um livro de consulta sobre as **seis escriturações do
 SPED**. Tudo vem dos **guias e manuais oficiais** publicados no Portal SPED (gov.br/sped), e as
 regras que você vê ali são **as mesmas que rodam** no Explorador SPED e nas ferramentas do Estúdio.
 
@@ -557,8 +569,6 @@ seletor da esquerda e navegue pelas partes:
 | **Visão geral** | Quem entrega, quando, o formato do arquivo e como ele se organiza, como um livro (capa, capítulos, seções e parágrafos). |
 | **Registros e campos** | Cada registro do arquivo com a explicação de cada campo, os valores permitidos e o pai e os filhos dele. |
 | **Regras de validação** | O que o Fiscow confere na estrutura e no conteúdo, agrupado em temas. |
-| **Alíquotas e conferências** | As taxas usadas pela ferramenta **Conferir impostos** (ICMS, PIS e COFINS), com a base legal. |
-| **Reforma Tributária** | O que é a Reforma Tributária do Consumo, as novas siglas (CBS, IBS, IS, CGIBS, cClassTrib...), a linha do tempo de 2026 a 2033, o que muda a partir de 2027 e o que ainda está em definição. Vale para todas as escriturações. |
 | **Versões e atualizações** | Qual versão de cada guia está em uso, com o link para a fonte, e o botão para atualizar. |
 
 ![Guias SPED: visão geral](img/12-guias-visao-geral.png)
@@ -568,25 +578,6 @@ seletor da esquerda e navegue pelas partes:
 ![Guias SPED: visão geral da ECF](img/19-guias-ecf.png)
 
 *A ECF, com os blocos com os nomes oficiais do manual. No alto, o documento e a versão usados.*
-
-### Reforma Tributária
-
-A parte **Reforma Tributária** explica, em linguagem simples, a troca de PIS, COFINS, IPI, ICMS e ISS
-pela **CBS** (federal) e pelo **IBS** (estados e municípios), mais o **Imposto Seletivo**:
-
-- **Linha do tempo:** 2026 (teste, sem cobrança), 2027 (a CBS substitui o PIS e a COFINS, IPI zerado
-  fora da Zona Franca e início do Imposto Seletivo), 2029 a 2032 (o ICMS e o ISS diminuem enquanto o
-  IBS cresce) e 2033 (fim do ICMS e do ISS).
-- **As novas siglas**, cada uma com a base legal.
-- **O que muda a partir de 2027** nas notas fiscais e no SPED.
-- **Ainda em definição:** o que depende de decisão (alíquota da CBS de 2027, alíquotas do Imposto
-  Seletivo, split payment), sem apresentar como regra definitiva.
-
-Cada item mostra a **fonte** (Constituição, leis complementares, Receita Federal) e a data em que a
-situação foi revisada. É material de consulta: nada dele entra nos cálculos, e o Fiscow ainda não
-confere CBS, IBS nem Imposto Seletivo.
-
-![Guias SPED: Reforma Tributária](img/27-guias-reforma.png)
 
 ### Editando as regras de validação
 
@@ -603,26 +594,6 @@ Prático. Você pode:
 
 Regras alteradas ganham a etiqueta **editada**. O botão **Restaurar padrão do Guia** desfaz todas as
 suas mudanças daquele SPED.
-
-### Editando alíquotas e conferências
-
-Em **Alíquotas e conferências**, escolha um pacote (por exemplo, "PIS no Lucro Real") e ajuste a
-alíquota, a condição em que ela vale, a base legal, a **fonte**, a vigência (**desde** e **até**;
-deixe "até" vazio se a regra continua valendo) e a tolerância. Use
-**Duplicar a última regra** para criar outra e **Salvar** para gravar. **Restaurar** volta ao padrão
-do Fiscow.
-
-![Guias SPED: alíquotas e conferências](img/14-guias-aliquotas.png)
-
-*Cada pacote diz onde se aplica (notas fiscais ou SPED) e qual campo confere.*
-
-> 🔒 Suas edições ficam guardadas **à parte**, na pasta de dados do Fiscow no seu computador. Os
-> arquivos originais do Fiscow não são alterados, então sempre é possível restaurar o padrão.
-
-> ⚖️ Toda regra continua com **dispositivo legal**, **vigência** e **fonte**. Ao mudar uma alíquota,
-> atualize também a base legal e a fonte para o Dossiê citar a norma certa. Quando a lei muda, prefira
-> encerrar a regra antiga (campo **até**) e criar uma nova a partir da data da mudança: assim notas
-> antigas continuam conferidas pela regra da época.
 
 ### Versões e atualização dos guias
 
@@ -643,6 +614,55 @@ vê a versão em uso de cada um e se ela veio com o Fiscow ou foi atualizada por
 > enviar nenhum dado seu. Se o documento novo vier num formato que o Fiscow não consegue ler bem, a
 > atualização é recusada e a versão atual continua valendo. **Restaurar** volta ao guia que veio com
 > o Fiscow.
+
+### A aba Regras tributárias
+
+Aqui ficam as regras que a ferramenta **Conferir impostos** usa: cada uma com a alíquota, a
+condição em que vale, a vigência, o dispositivo legal e a fonte. É também para cá que levam os
+links de regra do Estúdio: no painel de **Conferir impostos**, clique na base legal de uma regra
+para abri-la já destacada.
+
+> 📝 Por que duas abas? Antes, alíquotas e validações do arquivo ficavam juntas nos Guias SPED, o
+> que misturava "como preencher" com "quanto pagar". Agora cada pergunta tem o seu lugar.
+
+### Alíquotas e conferências
+
+Em **Regras tributárias → Alíquotas e conferências**, escolha um pacote (por exemplo, "PIS no Lucro Real") e ajuste a
+alíquota, a condição em que ela vale, a base legal, a **fonte**, a vigência (**desde** e **até**;
+deixe "até" vazio se a regra continua valendo) e a tolerância. Use
+**Duplicar a última regra** para criar outra e **Salvar** para gravar. **Restaurar** volta ao padrão
+do Fiscow.
+
+![Regras tributárias: alíquotas e conferências](img/14-guias-aliquotas.png)
+
+*Cada pacote diz onde se aplica (notas fiscais ou SPED) e qual campo confere.*
+
+> 🔒 Suas edições ficam guardadas **à parte**, na pasta de dados do Fiscow no seu computador. Os
+> arquivos originais do Fiscow não são alterados, então sempre é possível restaurar o padrão.
+
+> ⚖️ Toda regra continua com **dispositivo legal**, **vigência** e **fonte**. Ao mudar uma alíquota,
+> atualize também a base legal e a fonte para o Dossiê citar a norma certa. Quando a lei muda, prefira
+> encerrar a regra antiga (campo **até**) e criar uma nova a partir da data da mudança: assim notas
+> antigas continuam conferidas pela regra da época.
+
+### Reforma Tributária
+
+A seção **Reforma Tributária**, na aba Regras tributárias, explica, em linguagem simples, a troca de PIS, COFINS, IPI, ICMS e ISS
+pela **CBS** (federal) e pelo **IBS** (estados e municípios), mais o **Imposto Seletivo**:
+
+- **Linha do tempo:** 2026 (teste, sem cobrança), 2027 (a CBS substitui o PIS e a COFINS, IPI zerado
+  fora da Zona Franca e início do Imposto Seletivo), 2029 a 2032 (o ICMS e o ISS diminuem enquanto o
+  IBS cresce) e 2033 (fim do ICMS e do ISS).
+- **As novas siglas**, cada uma com a base legal.
+- **O que muda a partir de 2027** nas notas fiscais e no SPED.
+- **Ainda em definição:** o que depende de decisão (alíquota da CBS de 2027, alíquotas do Imposto
+  Seletivo, split payment), sem apresentar como regra definitiva.
+
+Cada item mostra a **fonte** (Constituição, leis complementares, Receita Federal) e a data em que a
+situação foi revisada. É material de consulta: nada dele entra nos cálculos, e o Fiscow ainda não
+confere CBS, IBS nem Imposto Seletivo.
+
+![Regras tributárias: Reforma Tributária](img/27-guias-reforma.png)
 
 ---
 
@@ -844,7 +864,7 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 | "A consulta excedeu o tempo limite" | A consulta passou de 30 segundos. Filtre ou resuma os dados antes. |
 | O Explorador SPED diz "Selecione um arquivo .txt" | O SPED Fiscal é um arquivo `.txt`. Arquivos `.zip` precisam ser extraídos antes. |
 | Itens com o resultado "Dados insuficientes" | A nota não informa base, alíquota ou valor do imposto (comum em itens isentos ou com CST sem tributação). Abra **Entender esta linha** para ver o campo que faltou. |
-| Itens nos Excluídos com "Fora da vigência" | A nota foi emitida fora do período da regra (ex.: PIS/COFINS em 2027). Confira a data de emissão ou ajuste a vigência em **Guias SPED → Alíquotas e conferências**. |
+| Itens nos Excluídos com "Fora da vigência" | A nota foi emitida fora do período da regra (ex.: PIS/COFINS em 2027). Confira a data de emissão ou ajuste a vigência em **Regras tributárias → Alíquotas e conferências**. |
 | Uma célula do CSV começa com um apóstrofo (') | É proposital: textos que começam com `=`, `+`, `-` ou `@` recebem o apóstrofo para o Excel não executá-los como fórmula. |
 | O antivírus bloqueou o Fiscow | Confira o hash no `SHA256SUMS.txt` e adicione uma exceção, se a política da sua empresa permitir. |
 

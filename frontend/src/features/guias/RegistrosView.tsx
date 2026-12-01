@@ -15,10 +15,12 @@ const OBRIG: Record<string, string> = {
 interface RegistrosViewProps {
   sped: SpedKind;
   initial: string | null;
+  /** Campo a destacar no registro aberto (endereço guias/{sped}/{registro}/{campo}, Spec 0017). */
+  campo?: string | null;
   onRulesChanged: () => void;
 }
 
-export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onRulesChanged }) => {
+export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, campo, onRulesChanged }) => {
   const [lista, setLista] = useState<GuiaRegistroResumo[]>([]);
   const [q, setQ] = useState('');
   const [codigo, setCodigo] = useState<string | null>(initial);
@@ -59,6 +61,15 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
       cancelled = true;
     };
   }, [sped, codigo]);
+
+  // Link "o que é este campo": rola até o campo e o destaca depois que o registro carrega
+  useEffect(() => {
+    if (!campo || !registro) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`campo-${campo}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [campo, registro]);
 
   const filtrada = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -182,7 +193,12 @@ export const RegistrosView: React.FC<RegistrosViewProps> = ({ sped, initial, onR
                   </thead>
                   <tbody className="divide-y divide-brand-border/70">
                     {registro.campos.map((c) => (
-                      <tr key={c.posicao} className="align-top">
+                      <tr
+                        key={c.posicao}
+                        id={`campo-${c.nome}`}
+                        aria-current={campo === c.nome ? 'true' : undefined}
+                        className={`align-top ${campo === c.nome ? 'bg-brand-primary/10 ring-2 ring-inset ring-brand-primary/40' : ''}`}
+                      >
                         <td className="px-2 py-1.5 font-mono text-brand-muted">{c.posicao}</td>
                         <td className="px-2 py-1.5 font-mono font-semibold text-brand-secondary">
                           {c.nome}

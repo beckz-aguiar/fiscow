@@ -245,7 +245,7 @@ export const TRAIL_TEMPLATES: TrailTemplate[] = [
         [
           'Use o arquivo de exemplo ou envie a sua EFD-Contribuições (.txt) no painel da direita.',
           'Itens com CST 01 devem ter PIS = base × 1,65%. Clique numa linha da tabela para ver o cálculo.',
-          'O mesmo para a COFINS, com 7,6%. As regras e as alíquotas ficam na aba Guias SPED.',
+          'O mesmo para a COFINS, com 7,6%. As regras e as alíquotas ficam na aba Regras tributárias.',
           'A conferência do PIS vira uma tabela tratada no Data Lake, com a rota de tratamento.',
         ],
       ),

@@ -38,7 +38,8 @@ interface NodeConfigPanelProps {
   onOpenDataForNode: (nodeId: string) => void;
   onOpenDossier: () => void;
   onOpenSpedExplorer: (sourcePath: string) => void;
-  onOpenGuias: () => void;
+  /** Abre a regra (ou o pacote) na aba Regras tributárias (endereço regras/..., Spec 0017). */
+  onOpenRegra: (packId: string, ruleId?: string) => void;
 }
 
 const SPED_REGISTERS: { value: string; label: string }[] = [
@@ -92,7 +93,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   onOpenDataForNode,
   onOpenDossier,
   onOpenSpedExplorer,
-  onOpenGuias,
+  onOpenRegra,
 }) => {
   const [sourceInfo, setSourceInfo] = useState<DirectoryInspectResponse | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -575,10 +576,10 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 </p>
                 <button
                   type="button"
-                  onClick={() => onOpenGuias()}
+                  onClick={() => onOpenRegra(activePack.pack_id)}
                   className="text-[11px] font-semibold text-brand-primary hover:underline"
                 >
-                  Ver ou editar estas regras na aba Guias SPED →
+                  Ver ou editar estas regras em Regras tributárias →
                 </button>
                 {activePack.regras.map((rule) => (
                   <div
@@ -593,10 +594,15 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                           : `${String(rule.aliquota_esperada).replace('.', ',')}%`}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-brand-muted">
+                    <button
+                      type="button"
+                      onClick={() => onOpenRegra(activePack.pack_id, rule.rule_id)}
+                      title="Abrir esta regra em Regras tributárias"
+                      className="mt-1 flex items-center gap-1 text-left text-[10px] text-brand-muted hover:text-brand-primary hover:underline"
+                    >
                       <Scale className="h-3 w-3 shrink-0 text-brand-accent" />
                       <span>{rule.dispositivo_legal}</span>
-                    </div>
+                    </button>
                   </div>
                 ))}
               </div>

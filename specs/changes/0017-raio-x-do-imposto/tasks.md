@@ -3,18 +3,18 @@
 Testes primeiro. `[P]` = pode rodar em paralelo com a anterior. Cada entrega fecha com CI verde,
 contrato OpenAPI regenerado, glossário e Guia do Usuário atualizados.
 
-## Entrega 1 — Fundação
-- [ ] **T-001** Conferir no MOC vigente o texto da regra W16-10 e as exceções; registrar a citação
+## Entrega 1 — Fundação (concluída em 2026-11-30)
+- [x] **T-001** Conferir no MOC vigente o texto da regra W16-10 e as exceções; registrar a citação
       (versão do MOC, regra, rejeição 610) no plano e no glossário.
-- [ ] **T-002** Testes do leitor de NF-e com XMLs fictícios cobrindo: ICMS00/20/40/60, ST, IPI, PIS e
+- [x] **T-002** Testes do leitor de NF-e com XMLs fictícios cobrindo: ICMS00/20/40/60, ST, IPI, PIS e
       COFINS (CST 01, 04, 06, 49), desconto, frete, seguro, outras, II, DIFAL, CRT 1/3/4, IBS/CBS.
-- [ ] **T-003** Leitor de NF-e: extrair os campos da H10 (vazio ≠ zero).
-- [ ] **T-004** Check-up: conferência W16-10 por nota ("total não fecha"), com tolerância de centavos.
-- [ ] **T-005** [P] Mapear o C170 (EFD ICMS/IPI e Contribuições) para os mesmos nomes de fatia.
-- [ ] **T-006** [P] Pacotes `pis_nfe_*` e `cofins_nfe_*` com dispositivo, vigência e fonte; testes.
-- [ ] **T-007** Separar as abas: Guias SPED × Regras tributárias (Reforma vai para Regras); endereço
-      `regras/{pack_id}/{rule_id}`; testes de navegação.
-- [ ] **T-008** Atualizar glossário (imposto por dentro/por fora, CRT, Sankey, nota complementar, CC-e).
+- [x] **T-003** Leitor de NF-e: extrair os campos da H10 (vazio ≠ zero).
+- [x] **T-004** Check-up: conferência W16-10 por nota ("total não fecha"), com tolerância de centavos.
+- [x] **T-005** [P] Mapear o C170 (EFD ICMS/IPI e Contribuições) para os mesmos nomes de fatia.
+- [x] **T-006** [P] Pacotes `pis_nfe_*` e `cofins_nfe_*` com dispositivo, vigência e fonte; testes.
+- [x] **T-007** Separar as abas: Guias SPED × Regras tributárias (Reforma vai para Regras); endereços
+      `regras/{pack_id}/{rule_id}` e `guias/{sped}/{registro}/{campo}`; testes de navegação.
+- [x] **T-008** Atualizar glossário (imposto por dentro/por fora, CRT, Sankey, nota complementar, CC-e).
 
 ## Entrega 2 — Raio-X
 - [ ] **T-009** Testes golden da montagem de fatias (nota simples, com ST e IPI, Simples Nacional,
@@ -31,6 +31,8 @@ contrato OpenAPI regenerado, glossário e Guia do Usuário atualizados.
       equivalente; alternância [Processo] [Dinheiro] com seleção sincronizada.
 - [ ] **T-019** Painel da regra por cima da análise (versão do cálculo, aviso de mudança, abrir em
       Regras tributárias).
+- [ ] **T-019a** Link "o que é este campo" em faixas e valores vindos do SPED: endereço
+      `guias/{sped}/{registro}/{campo}` e o mesmo painel por cima, abrindo o campo no Guia SPED.
 
 ## Entrega 3 — Correção e acabamento
 - [ ] **T-020** Benchmark com XMLs sintéticos: medir 1 e 1.000 notas até o "Como está".

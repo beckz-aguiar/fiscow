@@ -86,7 +86,7 @@ const GUIDE_TOPICS: GuideTopic[] = [
       'Notas: lê arquivos XML de NF-e e gera o check-up de integridade na entrada.',
       'SPED: lê o SPED Fiscal ou o SPED Contribuições e entrega a tabela de um registro (ex.: C170).',
       'Separar: aplica condições visuais e grava todos os descartados na Trilha de Exclusões com o motivo exato.',
-      'Conferir: aplica as regras de alíquota (ICMS, PIS, COFINS) com o dispositivo legal; edite-as na aba Guias SPED.',
+      'Conferir: aplica as regras de alíquota (ICMS, PIS, COFINS) com o dispositivo legal; edite-as na aba Regras tributárias.',
       'Resumir: totaliza valores por CFOP, UF, NCM, CST ou situação fiscal sem precisar de código.',
       'SQL (modo Especialista): consulta somente-leitura em DuckDB sobre a tabela "input" da ferramenta conectada.',
       'Lake: salva o resultado como tabela tratada no Data Lake, com a rota de tratamento ao lado.',

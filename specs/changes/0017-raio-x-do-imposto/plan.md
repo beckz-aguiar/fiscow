@@ -4,13 +4,17 @@
 
 ## Pendências da spec, resolvidas
 
-1. **Fórmula do valor da nota.** Regra de validação **W16-10** do Manual de Orientação do
-   Contribuinte (MOC), Anexo I, grupo W (rejeição **610**: "total da NF difere do somatório dos valores
-   que compõem o valor total da NF"): `vNF = vProd − vDesc − vICMSDeson + vST + vFCPST + vFrete + vSeg
-   + vOutro + vII + vIPI + vIPIDevol + vServ`. Exceções conhecidas: venda direta de veículo novo
-   (`tpOp = 2`) e produtos com código ANP (Anexo XI.02). O texto exato e a obrigatoriedade são
-   conferidos no MOC vigente durante a tarefa T-001 e citados no painel da regra. Nota que não fecha
-   gera a faixa "não explicado" (RF-004), sem bloquear o gráfico.
+1. **Fórmula do valor da nota (T-001, conferida no texto oficial).** Regra de validação **W16-10**
+   do MOC 7.00, Anexo I (nov/2020), na redação da **NT 2023.004 v1.11** (produção desde 01/07/2024),
+   rejeição **610** ("Total da NF difere do somatório dos Valores compõe o valor Total da NF"),
+   aplicação **facultativa** pela SEFAZ:
+   `vNF = vProd − vDesc − vICMSDeson + vST + vFCPST + vICMSMonoReten + vFrete + vSeg + vOutro + vII +
+   vIPI + vIPIDevol + vServ (+ PIS-ST se indSomaPISST = 1) (+ COFINS-ST se indSomaCOFINSST = 1)`.
+   Exceções: (1) faturamento direto de veículo novo (`tpOp = 2`) não soma vST, vFCPST nem vIPIDevol;
+   (2) não se aplica a importação (CFOP iniciado por 3); (4) o ICMS desonerado só é deduzido nos itens
+   com `indDeduzDeson = 1` (com 0 ou vazio, não deduz). Fonte: documentos do Portal da NF-e
+   (cópias oficiais na SVRS). Como a regra é facultativa, notas autorizadas podem não fechar: o
+   Fiscow mostra a diferença como faixa "não explicado" e achado no check-up (RF-004), sem bloquear.
 2. **Metas de desempenho.** Mantidas como metas (1 nota ≤ 1 s; 1.000 notas ≤ 5 s até o "Como está").
    Medidas por uma extensão do `scripts/benchmark_sintetico.py` que gera XMLs fictícios e
    determinísticos (T-020). Se a meta não for atingida, o plano registra o número real e a causa
@@ -94,6 +98,9 @@ Upload ──► leitura completa (B-321) ──► perguntas (só o que falta) 
 - **Tela inicial:** área "Arraste suas notas" → perguntas (cartão didático) → Dinheiro.
 - **Abas:** "Guias SPED" (visão geral, registros, validações, versões) e "Regras tributárias"
   (pacotes e alíquotas, Reforma Tributária, endereço por regra). Reaproveitam as visões existentes.
+- **Guia SPED no contexto:** endereço `guias/{sped}/{registro}/{campo}`; faixas e valores vindos do
+  SPED levam a referência do campo de origem e abrem o campo no Guia num painel por cima (o mesmo
+  componente do painel da regra), sem sair da análise.
 - **Entender esta linha:** Sankey do item no lugar das barras de "Como foi calculado".
 - Cores e marcas seguem os tokens da marca e o guia de visualização do projeto (status com ícone e
   textura, nunca só cor; claro e escuro validados).

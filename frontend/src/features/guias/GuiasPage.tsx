@@ -1,26 +1,22 @@
 /**
- * Aba "Guias SPED" (Spec 0004): ensina, de forma visual e minimalista, como os SPEDs se organizam,
- * o que cada registro e campo significa, quais regras de validação existem e quais alíquotas são
- * conferidas. As regras e alíquotas são editáveis e são as mesmas que rodam no Estúdio.
+ * Aba "Guias SPED" (Specs 0004 e 0017): ensina como o arquivo do SPED deve ser PREENCHIDO: como as
+ * escriturações se organizam, o que cada registro e campo significa e quais validações estruturais
+ * existem. Quanto o imposto deveria ser (alíquotas e conferências) fica na aba "Regras tributárias".
  */
 import React, { useEffect, useState } from 'react';
-import { BookOpen, ChevronRight, CloudDownload, FileSearch, Landmark, Percent, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChevronRight, CloudDownload, FileSearch, ShieldCheck } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { GuiaResumo, SpedKind } from '../../types/fiscow';
-import { AliquotasView } from './AliquotasView';
 import { RegistrosView } from './RegistrosView';
-import { ReformaView } from './ReformaView';
 import { RegrasView } from './RegrasView';
 import { VersoesView } from './VersoesView';
 
-type Section = 'visao' | 'registros' | 'regras' | 'aliquotas' | 'reforma' | 'versoes';
+type Section = 'visao' | 'registros' | 'regras' | 'versoes';
 
 const SECTIONS: { id: Section; label: string; hint: string; icon: React.ReactNode }[] = [
   { id: 'visao', label: 'Visão geral', hint: 'O que é cada SPED e como se organiza', icon: <BookOpen className="h-4 w-4" aria-hidden /> },
   { id: 'registros', label: 'Registros e campos', hint: 'Cada linha do arquivo explicada', icon: <FileSearch className="h-4 w-4" aria-hidden /> },
   { id: 'regras', label: 'Regras de validação', hint: 'O que o Fiscow confere na estrutura', icon: <ShieldCheck className="h-4 w-4" aria-hidden /> },
-  { id: 'aliquotas', label: 'Alíquotas e conferências', hint: 'Taxas usadas em "Conferir impostos"', icon: <Percent className="h-4 w-4" aria-hidden /> },
-  { id: 'reforma', label: 'Reforma Tributária', hint: 'IBS, CBS, Imposto Seletivo e o que muda em 2027', icon: <Landmark className="h-4 w-4" aria-hidden /> },
   { id: 'versoes', label: 'Versões e atualizações', hint: 'Qual versão de cada Guia está em uso', icon: <CloudDownload className="h-4 w-4" aria-hidden /> },
 ];
 
@@ -98,12 +94,30 @@ const EXEMPLO_ARVORE: Partial<Record<SpedKind, [number, string, string][]>> = {
   ],
 };
 
-export const GuiasPage: React.FC = () => {
-  const [section, setSection] = useState<Section>('visao');
-  const [sped, setSped] = useState<SpedKind>('efd_icms_ipi');
+export interface GuiaFocus {
+  sped: SpedKind;
+  registro?: string;
+  campo?: string;
+}
+
+export const GuiasPage: React.FC<{ focus?: GuiaFocus | null }> = ({ focus }) => {
+  const [section, setSection] = useState<Section>(focus?.registro ? 'registros' : 'visao');
+  const [sped, setSped] = useState<SpedKind>(focus?.sped ?? 'efd_icms_ipi');
   const [resumos, setResumos] = useState<GuiaResumo[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [focusRegistro, setFocusRegistro] = useState<string | null>(null);
+  const [focusRegistro, setFocusRegistro] = useState<string | null>(focus?.registro ?? null);
+  const [focusCampo, setFocusCampo] = useState<string | null>(focus?.campo ?? null);
+
+  // Endereço guias/{sped}/{registro}/{campo} (Spec 0017): abre o campo exato
+  useEffect(() => {
+    if (!focus) return;
+    setSped(focus.sped);
+    if (focus.registro) {
+      setFocusRegistro(focus.registro);
+      setFocusCampo(focus.campo ?? null);
+      setSection('registros');
+    }
+  }, [focus]);
 
   const reload = () => {
     fiscowApi
@@ -125,6 +139,7 @@ export const GuiasPage: React.FC = () => {
             onChange={(e) => {
               setSped(e.target.value as SpedKind);
               setFocusRegistro(null);
+              setFocusCampo(null);
             }}
             className="mt-1 w-full rounded-md border border-brand-border bg-brand-background px-2 py-1.5 text-xs font-semibold text-brand-secondary focus:border-brand-primary focus:outline-none"
           >
@@ -192,10 +207,10 @@ export const GuiasPage: React.FC = () => {
             }}
           />
         )}
-        {section === 'registros' && <RegistrosView sped={sped} initial={focusRegistro} onRulesChanged={reload} />}
+        {section === 'registros' && (
+          <RegistrosView sped={sped} initial={focusRegistro} campo={focusCampo} onRulesChanged={reload} />
+        )}
         {section === 'regras' && <RegrasView sped={sped} onChanged={reload} />}
-        {section === 'aliquotas' && <AliquotasView />}
-        {section === 'reforma' && <ReformaView />}
         {section === 'versoes' && <VersoesView resumos={resumos} onChanged={reload} />}
       </div>
     </div>

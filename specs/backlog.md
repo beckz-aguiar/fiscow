@@ -48,13 +48,13 @@ P0 corrige precisão ou segurança · P1 destrava outras entregas · P2 produtiv
 ### 0.3: Raio-X do imposto (P1, prioridade definida pelo usuário em 2026-11-30) — Spec [0017](changes/0017-raio-x-do-imposto/spec.md)
 | ID | Item | Cap. | Depende de |
 |---|---|---|---|
-| B-321 | Leitura completa dos valores da NF-e e do C170 (PIS, COFINS, IPI, ST, frete, desconto, CRT...) | 12 | — |
-| B-322 | Abas separadas: Guias SPED × Regras tributárias, com endereço por regra | 21, 24 | — |
+| B-321 | Leitura completa dos valores da NF-e e do C170 (PIS, COFINS, IPI, ST, frete, desconto, CRT...) | 12 | Feito (Entrega 1) |
+| B-322 | Abas separadas: Guias SPED × Regras tributárias, com endereço por regra | 21, 24 | Feito (Entrega 1) |
 | B-323 | Subiu-viu: upload gera a análise sozinho, com até duas perguntas didáticas por empresa | 6, 13 | B-321, perfil por CNPJ |
 | B-324 | Visão Dinheiro (Sankey) ao lado do canvas: escopo, agrupamento, trilha, filtro da tabela | 9, 10 | B-321 |
 | B-325 | Faixa → regra na versão do cálculo (painel por cima) | 24, 27 | B-322, manifesto |
 | B-326 | Como está / como deveria ser / comparar; Sankey do item; Dossiê antes e depois | 26, 43 | B-324 |
-| B-327 | Regras de PIS/COFINS para notas (hoje só SPED), com fonte e vigência | 23, 24 | — |
+| B-327 | Regras de PIS/COFINS para notas (hoje só SPED), com fonte e vigência | 23, 24 | Feito (Entrega 1) |
 
 ### 0.4: Produtividade analítica (antiga 0.3, P2)
 | ID | Item | Cap. | Depende de |
@@ -86,5 +86,5 @@ Mudanças já registradas que continuam valendo: 0011 (desempenho do parser SPED
 Reinf e e-Financeira em XML), 0013 (bancos de servidor).
 
 ## Próximo item
-Aprovar a Spec 0017 e escrever o plano (`plan.md`) e as tarefas; a primeira entrega é B-321 e
-B-322. A produtividade analítica (antiga 0.3) passa para depois.
+Entrega 2 da Spec 0017 (T-009 a T-019a): fatias de valor, layout do Sankey, regra na versão do
+cálculo, perguntas didáticas, fluxo automático e a visão Dinheiro.
