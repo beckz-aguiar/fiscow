@@ -759,7 +759,7 @@ const FilterBody: React.FC<{
               role="radio"
               aria-checked={logica === l}
               onClick={() => setDraft({ ...draft, logica: l })}
-              className={`px-2.5 py-0.5 ${logica === l ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-text'}`}
+              className={`px-2.5 py-0.5 ${logica === l ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-text'}`}
             >
               {l === 'e' ? 'E' : 'OU'}
             </button>

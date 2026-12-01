@@ -1,5 +1,6 @@
 /** Selo de privacidade (Spec 0001, H5): explica onde ficam os dados e permite apagá-los. */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useFecharAoClicarFora } from '../../hooks/useFecharAoClicarFora';
 import { Eye, EyeOff, Lock, Trash2 } from 'lucide-react';
 
 interface PrivacyBadgeProps {
@@ -19,24 +20,10 @@ export const PrivacyBadge: React.FC<PrivacyBadgeProps> = ({
   const [confirming, setConfirming] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-        setConfirming(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('mousedown', onDown);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  useFecharAoClicarFora(open, ref, () => {
+    setOpen(false);
+    setConfirming(false);
+  });
 
   return (
     <div className="relative" ref={ref}>

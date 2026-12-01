@@ -1461,8 +1461,15 @@ export interface components {
              * @default
              */
             description: string;
+            /**
+             * Family
+             * @default
+             */
+            family: string;
             /** Label */
             label: string;
+            /** Mode */
+            mode?: ("claro" | "escuro") | null;
             status: components["schemas"]["StatusTokens"];
         };
         /**
@@ -1523,11 +1530,15 @@ export interface components {
              * @default #E6DEC8
              */
             border: string;
+            /** Onprimary */
+            onPrimary?: string | null;
             /**
              * Primary
              * @default #4F7A1C
              */
             primary: string;
+            /** Primarytext */
+            primaryText?: string | null;
             /**
              * Secondary
              * @default #432818

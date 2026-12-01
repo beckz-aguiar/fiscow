@@ -166,7 +166,7 @@ export const AliquotasView: React.FC<AliquotasViewProps> = ({ focusPackId, focus
                   type="button"
                   onClick={() => void save()}
                   disabled={saving || !dirty}
-                  className="inline-flex items-center gap-1 rounded-lg bg-brand-primary px-3 py-1.5 font-bold text-brand-background disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg bg-brand-primary px-3 py-1.5 font-bold text-brand-on-primary disabled:opacity-40"
                 >
                   <Save className="h-3.5 w-3.5" aria-hidden /> Salvar
                 </button>

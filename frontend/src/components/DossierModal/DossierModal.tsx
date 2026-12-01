@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useFecharAoClicarFora } from '../../hooks/useFecharAoClicarFora';
 import { Code2, Download, Eye, FileDown, ListChecks, Loader2, X } from 'lucide-react';
 import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
 import type { DossierResult } from '../../types/fiscow';
@@ -38,6 +39,8 @@ export const DossierModal: React.FC<DossierModalProps> = ({
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(false);
+  const secoesRef = useRef<HTMLDivElement | null>(null);
+  useFecharAoClicarFora(sectionsOpen, secoesRef, () => setSectionsOpen(false));
   const [draft, setDraft] = useState<string[] | null>(sections);
   const [applying, setApplying] = useState(false);
 
@@ -108,7 +111,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 onClick={() => setViewMode('html')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                   viewMode === 'html'
-                    ? 'bg-brand-primary text-brand-background'
+                    ? 'bg-brand-primary text-brand-on-primary'
                     : 'text-brand-muted hover:text-brand-text'
                 }`}
               >
@@ -120,7 +123,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 onClick={() => setViewMode('markdown')}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                   viewMode === 'markdown'
-                    ? 'bg-brand-primary text-brand-background'
+                    ? 'bg-brand-primary text-brand-on-primary'
                     : 'text-brand-muted hover:text-brand-text'
                 }`}
               >
@@ -130,7 +133,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
             </div>
 
             {onChangeSections && (
-              <div className="relative">
+              <div className="relative" ref={secoesRef}>
                 <button
                   type="button"
                   onClick={() => {
@@ -171,7 +174,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                             setSectionsOpen(false);
                           });
                         }}
-                        className="rounded-lg bg-brand-primary px-3 py-1 text-xs font-bold text-brand-background disabled:opacity-50"
+                        className="rounded-lg bg-brand-primary px-3 py-1 text-xs font-bold text-brand-on-primary disabled:opacity-50"
                       >
                         {applying ? 'Aplicando...' : 'Aplicar'}
                       </button>
@@ -186,7 +189,7 @@ export const DossierModal: React.FC<DossierModalProps> = ({
                 type="button"
                 onClick={() => void exportPdf()}
                 disabled={pdfBusy || loadingTheme}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-60"
               >
                 {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
                 {pdfBusy ? 'Gerando PDF...' : 'Baixar PDF'}

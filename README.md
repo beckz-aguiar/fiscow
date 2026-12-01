@@ -35,7 +35,7 @@ Requisitos: Windows 10/11 64 bits com Microsoft Edge WebView2 (já incluso no Wi
 
 O **Fiscow** é um aplicativo desktop visual para construir, executar, compartilhar e documentar trilhas de revisão tributária no Brasil. Todas as transformações usam álgebra relacional e SQL puro sobre **Polars** e **DuckDB**, garantindo reprodutibilidade absoluta e rastreabilidade linha a linha. Nada de IA, rede ou aleatoriedade no caminho de cálculo.
 
-### Principais recursos (v0.3.4)
+### Principais recursos (v0.3.5)
 
 - **Estúdio visual com Ferramentas:** monte o fluxo ligando ferramentas no canvas. A barra **Ferramentas** organiza tudo por categoria (recolhíveis), com busca ("Buscar ferramenta...") e dicas ao passar o mouse.
   - **Entrada de dados:** *Notas fiscais (XML)* com **check-up de integridade** automático (duplicidades, canceladas/denegadas, divergência entre cabeçalho e itens, lacunas de numeração); *Arquivo SPED* (EFD ICMS/IPI e EFD-Contribuições, reconhecidos sozinhos), que entrega a tabela de um registro; *Banco de dados* (**SQLite**, somente leitura).
@@ -58,6 +58,7 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
 - **Dossiê Executivo:** relatório em **HTML**, **Markdown** e **PDF** (gerado localmente) com indicadores visuais, memória de cálculo, rota de tratamento, tabelas tratadas, glossário e oportunidades; você escolhe quais das 11 seções entram.
 - **Data Lake local ou compartilhado (Parquet + consultas SQL):** publique qualquer resultado em `tables/*.parquet` com a rota de tratamento ao lado, salve consultas em `queries/*.query.json` e aponte a **Pasta do Lake** para uma pasta da equipe (rede, OneDrive ou SharePoint).
 - **Perfil fiscal da empresa:** pré-preenchido a partir dos XMLs (razão social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST, sugestão de ramo) e complementado pelo auditor; cruzado com o catálogo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para sugerir oportunidades no Dossiê.
+- **Visual Grafite e lima** (claro e escuro), com a paleta Clássica disponível em Menu → Aparência; o verde fica reservado para "conforme".
 - **Interface em duas camadas:** modo **Essencial** (linguagem simples, frase explicando o resultado de cada etapa) e modo **Especialista** (códigos, nomes oficiais dos campos e Consulta SQL), glossário integrado com fontes, trilhas prontas e a **Vaquinha Guia** com ajuda navegável e busca (sem IA).
 - **Privacidade e segurança:** roda **só no seu computador**; CPF mascarado nas saídas (LGPD), "Apagar dados desta análise", retenção automática de 30 dias, API local com token de sessão, XML via `defusedxml` e SQL do usuário em sandbox do DuckDB.
 - **Aplicativo desktop nativo para Windows (portátil e instalável):** janela via `pywebview` (Edge WebView2, sem navegador nem console), tela de inicialização, temas **Claro** e **Escuro** (também no Dossiê) e diálogos nativos do Windows.

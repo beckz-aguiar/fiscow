@@ -332,7 +332,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
                       if (activeTopic.action?.kind === 'lake') onOpenLake();
                       closeGuide();
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95"
                   >
                     {activeTopic.action.kind === 'profile' ? (
                       <Building2 className="h-3.5 w-3.5" />

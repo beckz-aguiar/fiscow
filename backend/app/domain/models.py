@@ -92,6 +92,16 @@ class BrandTokens(BaseModel):
     textPrimary: str = "#3A2214"
     textMuted: str = "#6E5849"
     border: str = "#E6DEC8"
+    #: Cor da marca em textos, ícones e bordas, quando a cor de preenchimento não tem contraste
+    #: para isso (ex.: lima sobre fundo claro). Vazio = a própria ``primary``.
+    primaryText: str | None = None
+    #: Texto sobre a cor da marca (botões cheios). Vazio = a cor de fundo do tema.
+    onPrimary: str | None = None
+
+    @field_validator("primaryText", "onPrimary")
+    @classmethod
+    def check_hex_opcional(cls, value: str | None) -> str | None:
+        return _validate_hex_color(value) if value else None
 
     @field_validator(
         "primary",
@@ -136,6 +146,9 @@ class BrandPreset(BaseModel):
 
     label: str
     description: str = ""
+    #: Família de paleta ("classica", "grafite-lima") e modo; o seletor de aparência usa os dois
+    family: str = ""
+    mode: Literal["claro", "escuro"] | None = None
     brand: BrandTokens
     status: StatusTokens
 

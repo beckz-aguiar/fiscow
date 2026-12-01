@@ -389,7 +389,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                   type="button"
                   onClick={() => void handlePickFilesClick()}
                   disabled={uploading}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-2.5 py-1.5 text-[11px] font-bold text-brand-background hover:opacity-95 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-2.5 py-1.5 text-[11px] font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-50"
                 >
                   <FileUp className="h-3.5 w-3.5" />
                   {uploading ? 'Enviando...' : 'Escolher XMLs'}
@@ -512,7 +512,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenSpedExplorer(String(node.config.source_path ?? 'exemplo'))}
-                className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand-primary px-2 py-1.5 font-bold text-brand-background hover:opacity-95"
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand-primary px-2 py-1.5 font-bold text-brand-on-primary hover:opacity-95"
               >
                 <FolderOpen className="h-3.5 w-3.5" />
                 Abrir no Explorador
@@ -801,7 +801,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 link.click();
                 URL.revokeObjectURL(url);
               }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-40"
             >
               {runId && summary ? 'Salvar Planilha CSV' : 'Execute o fluxo para exportar CSV'}
             </button>
@@ -899,7 +899,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
               type="button"
               onClick={onOpenDossier}
               disabled={!hasDossier}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-40"
             >
               <FileText className="h-4 w-4" />
               {hasDossier ? 'Abrir Dossiê Compilado' : 'Execute o fluxo para compilar'}

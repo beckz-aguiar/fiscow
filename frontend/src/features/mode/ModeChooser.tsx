@@ -106,7 +106,7 @@ export const ModeToggle: React.FC = () => {
             title={`${opt.title}: ${opt.subtitle}`}
             className={`rounded-md px-2 py-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
               active
-                ? 'bg-brand-primary text-brand-background'
+                ? 'bg-brand-primary text-brand-on-primary'
                 : 'text-brand-muted hover:text-brand-secondary'
             }`}
           >

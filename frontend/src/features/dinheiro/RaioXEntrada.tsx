@@ -181,7 +181,7 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
           <p className="text-sm font-semibold text-brand-secondary">Arraste aqui as notas (XML) e/ou o SPED (TXT)</p>
           <p className="-mt-2 text-[11px] text-brand-muted">EFD ICMS/IPI e EFD-Contribuições são reconhecidas sozinhas.</p>
           <div className="flex flex-wrap justify-center gap-2">
-            <label className="cursor-pointer rounded-lg bg-brand-primary px-3 py-1.5 font-bold text-brand-background">
+            <label className="cursor-pointer rounded-lg bg-brand-primary px-3 py-1.5 font-bold text-brand-on-primary">
               Escolher arquivos
               <input type="file" accept=".xml,.txt" multiple className="sr-only" onChange={(e) => e.target.files && void enviar(e.target.files)} />
             </label>
@@ -265,7 +265,7 @@ export const RaioXEntrada: React.FC<Props> = ({ onPronto }) => {
               onClick={() =>
                 pasta && regime && void gerar(pasta, empresa, regime, analise.empresas.find((e) => e.cnpj === empresa)?.razao_social ?? '')
               }
-              className="rounded-lg bg-brand-primary px-4 py-1.5 font-bold text-brand-background disabled:opacity-40"
+              className="rounded-lg bg-brand-primary px-4 py-1.5 font-bold text-brand-on-primary disabled:opacity-40"
             >
               Gerar o gráfico
             </button>

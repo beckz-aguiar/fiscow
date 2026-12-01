@@ -6,6 +6,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.5] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.5.md) e a
+[Spec 0022](specs/changes/0022-tema-grafite-lima/spec.md).
+
+### Adicionado
+- **Tema Grafite e lima** (rebranding, etapa 1): grafite neutro com a marca em lima, no escuro
+  (padrão de uma instalação nova) e no claro; o verde fica reservado para "conforme". A paleta
+  Clássica continua disponível em **Menu → Aparência**; quem já tinha um tema salvo continua com ele.
+- Tokens opcionais `primaryText` (cor da marca em textos, para contraste) e `onPrimary` (texto
+  sobre botões na cor da marca) nos temas.
+
+### Corrigido
+- **Caixas suspensas fecham ao clicar fora**, inclusive no canvas, e com Esc: Menu, selo "Dados
+  locais", filtro de coluna da tabela de dados e seções do Dossiê. O canvas interceptava o clique
+  e o Menu não fechava; o fechamento passou a ser detectado na fase de captura
+  (`useFecharAoClicarFora`).
+
 ## [0.3.4] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.4.md) e a

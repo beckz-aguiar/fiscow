@@ -184,10 +184,10 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
     : 0;
   const alternancia = conciliacao && (
     <div role="tablist" aria-label="O que ver" className="flex rounded-lg border border-brand-border p-0.5">
-      <button type="button" role="tab" aria-selected={aba === 'dinheiro'} onClick={() => setAba('dinheiro')} className={`rounded-md px-2.5 py-1 font-semibold ${aba === 'dinheiro' ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'}`}>
+      <button type="button" role="tab" aria-selected={aba === 'dinheiro'} onClick={() => setAba('dinheiro')} className={`rounded-md px-2.5 py-1 font-semibold ${aba === 'dinheiro' ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'}`}>
         Caminho do dinheiro
       </button>
-      <button type="button" role="tab" aria-selected={aba === 'conciliacao'} onClick={() => setAba('conciliacao')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold ${aba === 'conciliacao' ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'}`}>
+      <button type="button" role="tab" aria-selected={aba === 'conciliacao'} onClick={() => setAba('conciliacao')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold ${aba === 'conciliacao' ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'}`}>
         <GitCompare className="h-3.5 w-3.5" aria-hidden /> Conciliação XML × SPED
         {atencao > 0 && <span className="rounded-full bg-status-warning-bg px-1.5 text-[10px] text-status-warning">{atencao}</span>}
       </button>
@@ -261,7 +261,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
               role="radio"
               aria-checked={cenario === id}
               onClick={() => setCenario(id)}
-              className={`rounded-md px-2.5 py-1 font-semibold ${cenario === id ? 'bg-brand-primary text-brand-background' : 'text-brand-muted hover:text-brand-secondary'}`}
+              className={`rounded-md px-2.5 py-1 font-semibold ${cenario === id ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'}`}
             >
               {rotulo}
             </button>

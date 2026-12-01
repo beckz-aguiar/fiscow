@@ -177,7 +177,7 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
               type="button"
               onClick={() => void handleAutoDetect()}
               disabled={detecting}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-primary/60 bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-background disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-brand-primary/60 bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {detecting ? 'Analisando XMLs...' : 'Detectar pelos XMLs'}
@@ -330,7 +330,7 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-brand-primary px-4 py-1.5 text-xs font-bold text-brand-background hover:opacity-95"
+            className="rounded-lg bg-brand-primary px-4 py-1.5 text-xs font-bold text-brand-on-primary hover:opacity-95"
           >
             Aplicar Perfil
           </button>

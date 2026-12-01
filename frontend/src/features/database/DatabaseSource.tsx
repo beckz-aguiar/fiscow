@@ -156,7 +156,7 @@ export const DatabaseSourcePanel: React.FC<DatabaseSourcePanelProps> = ({ node, 
         type="button"
         onClick={() => void connect()}
         disabled={busy}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-background hover:opacity-95 disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PlugZap className="h-3.5 w-3.5" />}
         {busy ? 'Conectando...' : 'Conectar'}

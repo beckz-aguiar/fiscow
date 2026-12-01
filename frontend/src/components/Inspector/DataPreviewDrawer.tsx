@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useFecharAoClicarFora } from '../../hooks/useFecharAoClicarFora';
 import {
   AlertTriangle,
   ArrowDown,
@@ -236,17 +237,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     setColumnFilters({});
   }, [activeNodeId, runId]);
 
-  // Fecha popover de filtro de coluna ao clicar fora
-  useEffect(() => {
-    if (!openFilterCol) return;
-    const handleDown = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setOpenFilterCol(null);
-      }
-    };
-    window.addEventListener('mousedown', handleDown);
-    return () => window.removeEventListener('mousedown', handleDown);
-  }, [openFilterCol]);
+  // Fecha o filtro de coluna ao clicar fora ou com Esc
+  useFecharAoClicarFora(Boolean(openFilterCol), popoverRef, () => setOpenFilterCol(null));
 
   const [loadingMore, setLoadingMore] = useState(false);
   const loadedRows = page?.rows.length ?? 0;
@@ -596,7 +588,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
               type="button"
               onClick={() => onPublishToLake(activeNodeId, tab)}
               title="Salvar esta tabela como Parquet no Data Lake compartilhável"
-              className="inline-flex items-center gap-1 rounded-md border border-brand-primary/50 bg-brand-background px-2.5 py-1 text-xs font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-background"
+              className="inline-flex items-center gap-1 rounded-md border border-brand-primary/50 bg-brand-background px-2.5 py-1 text-xs font-semibold text-brand-primary hover:bg-brand-primary hover:text-brand-on-primary"
             >
               <Database className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Publicar no Lake</span>
