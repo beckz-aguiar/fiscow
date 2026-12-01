@@ -1278,11 +1278,14 @@ export const App: React.FC = () => {
                     Por onde começar?
                   </h2>
                   <p className="mb-4 mt-1 text-xs text-brand-muted">
-                    Escolha uma trilha pronta (com arquivos de exemplo) ou adicione ferramentas pela
-                    barra à esquerda. Cada ferramenta faz uma tarefa; ligue uma à outra arrastando a
-                    bolinha da direita para a esquerda da próxima.
+                    Escolha uma trilha pronta (com arquivos de exemplo) ou explore livremente com as suas
+                    bases. Cada ferramenta faz uma tarefa; ligue uma à outra arrastando a bolinha da
+                    direita para a esquerda da próxima.
                   </p>
-                  <TrailCards onPick={(trail) => void handlePickTrail(trail)} />
+                  <TrailCards
+                    onPick={(trail) => void handlePickTrail(trail)}
+                    onExplorar={(tipo) => handleAddNode(tipo)}
+                  />
                 </div>
               </div>
             ) : graph ? (

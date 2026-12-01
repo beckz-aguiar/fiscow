@@ -6,7 +6,7 @@ na especificação; as regras inegociáveis, na [Constituição](constitution.md
 [README](README.md). Cada item vira uma mudança em `changes/` antes de ser implementado.
 
 - **Atualizado em:** 2026-12-01
-- **Versão publicada:** 0.3.5 (Spec 0022: tema Grafite e lima; caixas que fecham ao clicar fora) · **Próxima:** a definir
+- **Versão publicada:** 0.3.6 (exploração livre na tela de início do canvas) · **Próxima:** a definir
 
 ## Estado atual (resumo da auditoria de 2026-11-30)
 
