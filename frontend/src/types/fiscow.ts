@@ -178,6 +178,10 @@ export interface FiltrosCadastro {
 }
 
 export interface PyWebViewDesktopApi {
+  /** Confirmação ao fechar com fluxos não salvos (só no desktop). */
+  definir_alteracoes_pendentes?: (valor: boolean) => Promise<{ ok: boolean }>;
+  confirmacao_aberta?: () => Promise<{ ok: boolean }>;
+  fechar_sem_salvar?: () => Promise<{ ok: boolean }>;
   get_app_info: () => Promise<{ desktop: boolean; appName: string; version: string }>;
   select_xml_folder: () => Promise<{ cancelled: boolean; path?: string; xml_count?: number }>;
   select_database_file?: () => Promise<{ cancelled: boolean; path?: string }>;

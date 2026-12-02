@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.6 · **Aplica-se a:** Fiscow 0.3.6 para Windows
+**Versão do guia:** 0.3.7 · **Aplica-se a:** Fiscow 0.3.7 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.6-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.6-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.7-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.7-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.6-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.7-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -91,7 +91,7 @@ a janela principal fica pronta.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.6-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.7-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +102,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.6-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.7-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -620,6 +620,11 @@ do painel (vale para qualquer ferramenta).
 Itens e resumos trazem também a chave, o número e o tipo (entrada/saída) da nota pai, em colunas
 `c100_*`. Linhas com problema de estrutura vão direto para a aba **Excluídos**, com o motivo.
 
+Para **trocar o arquivo** sem refazer o fluxo, arraste outro `.txt` para o quadro "Arquivo atual" do
+painel (ou use **Trocar arquivo**), ou solte o arquivo direto sobre a caixinha no canvas. As ligações,
+o registro escolhido e o nome da caixinha continuam; depois, execute o fluxo de novo. O mesmo vale
+para as notas fiscais (**Trocar XMLs**).
+
 ### Cadastros SPED: vários arquivos numa base só
 
 A aba **Cadastros SPED** junta os cadastros de vários arquivos SPED (EFD ICMS/IPI e
@@ -968,6 +973,10 @@ consultas SQL reutilizáveis, para você ou sua equipe.
 
 O arquivo `.fiscow.json` é pequeno e pode ser enviado a colegas para que eles repitam a mesma análise
 sobre os próprios arquivos.
+
+> 🛟 Se você fechar o Fiscow com fluxos que não foram salvos, ele pergunta antes: **Voltar ao
+> Fiscow**, **Salvar fluxo** ou **Fechar sem salvar**. Sem nada pendente, fecha direto. Arquivos
+> enviados aos Cadastros SPED e ao Data Lake ficam guardados de qualquer forma.
 
 > 🔄 **Fluxos de versões anteriores** abrem normalmente: o Fiscow os atualiza para o formato novo e
 > avisa o que mudou. Por exemplo, se uma ferramenta recebia duas tabelas ligadas direto, ele inclui

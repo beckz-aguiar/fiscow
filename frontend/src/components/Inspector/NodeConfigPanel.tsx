@@ -49,6 +49,9 @@ interface NodeConfigPanelProps {
   onOpenSpedExplorer: (sourcePath: string) => void;
   /** Abre a regra (ou o pacote) na aba Regras tributárias (endereço regras/..., Spec 0017). */
   onOpenRegra: (packId: string, ruleId?: string) => void;
+  /** Arquivos soltos sobre esta caixinha no canvas: trocam o arquivo de entrada. */
+  arquivosSoltos?: { nodeId: string; files: File[]; id: number } | null;
+  onArquivosSoltosUsados?: () => void;
 }
 
 const SPED_REGISTERS: { value: string; label: string }[] = [
@@ -103,6 +106,8 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   onOpenDossier,
   onOpenSpedExplorer,
   onOpenRegra,
+  arquivosSoltos,
+  onArquivosSoltosUsados,
 }) => {
   const [sourceInfo, setSourceInfo] = useState<DirectoryInspectResponse | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -195,20 +200,64 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   };
 
   /** Lê o cabeçalho do arquivo e ajusta a caixinha (nome só se ainda for o automático). */
-  const reconhecerSped = async (sourcePath: string, arquivo?: string) => {
+  const reconhecerSped = async (sourcePath: string, arquivo?: string, anterior?: string) => {
     if (!node) return;
     try {
       const resumo = await fiscowApi.openSped(sourcePath);
       const kind = resumo.sped === 'efd_contribuicoes' ? 'efd_contribuicoes' : 'efd_icms_ipi';
       const validos = (await fiscowApi.getRegistrosDoLeiaute(kind).catch(() => [])).map((r) => r.codigo);
       onUpdateNode(node.id, (prev) => ajustarAoArquivo(prev, resumo, validos.length ? validos : undefined));
-      if (arquivo) {
+      if (arquivo && anterior) {
+        setUploadMsg(
+          `Arquivo trocado: ${anterior} → ${arquivo} (${NOME_ESCRITURACAO[kind]}). As ligações e o registro escolhido continuam; execute o fluxo de novo para ver os resultados do arquivo novo.`,
+        );
+      } else if (arquivo) {
         setUploadMsg(`Arquivo "${arquivo}" pronto: ${NOME_ESCRITURACAO[kind]}${resumo.empresa ? ` de ${resumo.empresa}` : ''}.`);
       }
     } catch (err) {
       setUploadMsg(err instanceof Error ? err.message : 'Não foi possível reconhecer o arquivo SPED.');
     }
   };
+
+  /** Troca o arquivo do SPED (botão, arrastar no painel ou soltar na caixinha), sem apagar a caixinha. */
+  const trocarSped = async (file: File) => {
+    if (!node) return;
+    if (!file.name.toLowerCase().endsWith('.txt')) {
+      setUploadMsg(`"${file.name}" não é um arquivo SPED (.txt).`);
+      return;
+    }
+    const atual = String(node.config.source_path ?? 'exemplo');
+    const anterior = atual === 'exemplo' ? '' : atual.split(/[\\/]/).pop() ?? atual;
+    setUploading(true);
+    setUploadMsg(null);
+    try {
+      const res = await fiscowApi.uploadSped(file);
+      onUpdateNode(node.id, (prev) => ({ ...prev, config: { ...prev.config, source_path: res.source_path } }));
+      setUploadMsg(`Arquivo "${res.arquivo}" recebido. Reconhecendo a escrituração...`);
+      await reconhecerSped(res.source_path, res.arquivo, anterior || undefined);
+    } catch (err) {
+      setUploadMsg(err instanceof Error ? err.message : 'Erro ao enviar o SPED.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Arquivos soltos sobre a caixinha no canvas
+  useEffect(() => {
+    if (!node || !arquivosSoltos || arquivosSoltos.nodeId !== node.id) return;
+    const { files } = arquivosSoltos;
+    onArquivosSoltosUsados?.();
+    if (node.type === 'ingest_sped') {
+      const txt = files.find((f) => f.name.toLowerCase().endsWith('.txt'));
+      if (txt) void trocarSped(txt);
+      else setUploadMsg('Para trocar o arquivo desta caixinha, solte um arquivo SPED (.txt).');
+    } else if (node.type === 'ingest_nfe_xml') {
+      void handleUploadFileList(files);
+    } else {
+      setUploadMsg('Esta caixinha não recebe arquivos. Solte o arquivo numa caixinha de entrada (notas ou SPED).');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reage só a um novo lote solto
+  }, [arquivosSoltos?.id]);
 
   if (!node) return null;
 
@@ -261,13 +310,22 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
   };
 
   const handleUploadFileList = async (files: FileList | File[]) => {
-    if (!files.length) return;
+    const xmls = Array.from(files).filter((f) => f.name.toLowerCase().endsWith('.xml'));
+    if (!xmls.length) {
+      setUploadMsg('Para esta caixinha, envie notas fiscais em XML (.xml).');
+      return;
+    }
+    const trocando = !!sourceDir && sourceDir !== 'fixtures/nfe';
     setUploading(true);
     setUploadMsg(null);
     try {
-      const res = await fiscowApi.uploadNfeXmls(files);
+      const res = await fiscowApi.uploadNfeXmls(xmls);
       setSourceDir(res.source_dir);
-      setUploadMsg(`${res.files_count} arquivo(s) XML carregados para este bloco.`);
+      setUploadMsg(
+        trocando
+          ? `Lote trocado: ${res.files_count} arquivo(s) XML no lugar do anterior. As ligações continuam; execute o fluxo de novo para ver os resultados.`
+          : `${res.files_count} arquivo(s) XML carregados para este bloco.`,
+      );
     } catch (err) {
       setUploadMsg(err instanceof Error ? err.message : 'Erro ao enviar XMLs.');
     } finally {
@@ -378,7 +436,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
             >
               <Upload className="mx-auto mb-1.5 h-5 w-5 text-brand-primary" />
               <div className="text-xs font-semibold text-brand-secondary">
-                Arraste arquivos .xml aqui
+                {sourceDir && sourceDir !== 'fixtures/nfe' ? 'Arraste outros .xml aqui para trocar o lote' : 'Arraste arquivos .xml aqui'}
               </div>
               <p className="mt-0.5 text-[11px] text-brand-muted">
                 ou escolha uma pasta/arquivos do seu computador
@@ -392,7 +450,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-2.5 py-1.5 text-[11px] font-bold text-brand-on-primary hover:opacity-95 disabled:opacity-50"
                 >
                   <FileUp className="h-3.5 w-3.5" />
-                  {uploading ? 'Enviando...' : 'Escolher XMLs'}
+                  {uploading ? 'Enviando...' : sourceDir && sourceDir !== 'fixtures/nfe' ? 'Trocar XMLs' : 'Escolher XMLs'}
                 </button>
 
                 <button
@@ -488,12 +546,31 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 Usar exemplo
               </button>
             </div>
-            <div className="rounded-lg border border-brand-border bg-brand-background p-2.5">
+            <div
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void trocarSped(file);
+              }}
+              className={`rounded-lg border border-dashed p-2.5 transition ${
+                dragActive ? 'border-brand-primary bg-brand-primary/10' : 'border-brand-border bg-brand-background'
+              }`}
+            >
               <div className="text-[11px] text-brand-muted">Arquivo atual</div>
-              <div className="truncate font-mono text-[11px] text-brand-text">
+              <div className="truncate font-mono text-[11px] text-brand-text" title={String(node.config.source_path ?? '')}>
                 {String(node.config.source_path ?? 'exemplo') === 'exemplo'
                   ? 'Exemplo didático (fictício, com 3 problemas para encontrar)'
-                  : String(node.config.source_path)}
+                  : String(node.config.source_path).split(/[\\/]/).pop()}
+              </div>
+              <div className="mt-1 text-[10.5px] text-brand-muted">
+                Arraste outro .txt aqui para trocar, sem perder a caixinha nem as ligações.
               </div>
               {spedKind && (
                 <div className="mt-1 text-[11px] font-semibold text-brand-primary">{subtituloSped(node.config)}</div>
@@ -507,7 +584,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
                 className="inline-flex items-center justify-center gap-1 rounded-lg border border-brand-border bg-brand-surface px-2 py-1.5 font-semibold text-brand-secondary hover:border-brand-primary disabled:opacity-50"
               >
                 <Upload className="h-3.5 w-3.5 text-brand-primary" />
-                {uploading ? 'Enviando...' : 'Enviar .txt'}
+                {uploading ? 'Enviando...' : String(node.config.source_path ?? 'exemplo') === 'exemplo' ? 'Enviar .txt' : 'Trocar arquivo'}
               </button>
               <button
                 type="button"
@@ -526,23 +603,7 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';
-                if (!file) return;
-                setUploading(true);
-                setUploadMsg(null);
-                fiscowApi
-                  .uploadSped(file)
-                  .then(async (res) => {
-                    onUpdateNode(node.id, (prev) => ({
-                      ...prev,
-                      config: { ...prev.config, source_path: res.source_path },
-                    }));
-                    setUploadMsg('Arquivo "' + res.arquivo + '" recebido. Reconhecendo a escrituração...');
-                    await reconhecerSped(res.source_path, res.arquivo);
-                  })
-                  .catch((err: unknown) =>
-                    setUploadMsg(err instanceof Error ? err.message : 'Erro ao enviar o SPED.'),
-                  )
-                  .finally(() => setUploading(false));
+                if (file) void trocarSped(file);
               }}
             />
             {uploadMsg && <p className="text-[11px] text-brand-muted">{uploadMsg}</p>}

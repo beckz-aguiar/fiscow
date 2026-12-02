@@ -31,6 +31,8 @@ interface FlowCanvasProps {
   onRemoveEdge: (edgeId: string) => void;
   onRemoveNode: (nodeId: string) => void;
   onDropNewNode: (type: NodeType, x: number, y: number) => void;
+  /** Arquivos soltos sobre uma caixinha de entrada: trocam o arquivo dela (sem apagar a caixinha). */
+  onDropFilesOnNode?: (nodeId: string, files: File[]) => void;
 }
 
 const nodeTypes: NodeTypes = {
@@ -49,6 +51,7 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
   onRemoveEdge,
   onRemoveNode,
   onDropNewNode,
+  onDropFilesOnNode,
 }) => {
   const { theme } = useTheme();
   const rfInstanceRef = useRef<ReactFlowInstance<Node<FiscowFlowNodeData>, Edge> | null>(null);
@@ -158,12 +161,19 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
 
   const handleDragOver = useCallback((event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    event.dataTransfer.dropEffect = event.dataTransfer.types.includes('Files') ? 'copy' : 'move';
   }, []);
 
   const handleDrop = useCallback(
     (event: React.DragEvent<HTMLDivElement>) => {
       event.preventDefault();
+      // Arquivo do computador solto sobre uma caixinha: troca o arquivo de entrada dela
+      if (event.dataTransfer.files?.length) {
+        const alvo = (event.target as Element | null)?.closest?.('.react-flow__node');
+        const nodeId = alvo?.getAttribute('data-id');
+        if (nodeId && onDropFilesOnNode) onDropFilesOnNode(nodeId, Array.from(event.dataTransfer.files));
+        return;
+      }
       const nodeType = event.dataTransfer.getData('application/fiscow-node-type') as NodeType | '';
       if (!nodeType || !rfInstanceRef.current) return;
       const position = rfInstanceRef.current.screenToFlowPosition({
@@ -172,7 +182,7 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
       });
       onDropNewNode(nodeType, Math.round(position.x), Math.round(position.y));
     },
-    [onDropNewNode],
+    [onDropNewNode, onDropFilesOnNode],
   );
 
   return (
