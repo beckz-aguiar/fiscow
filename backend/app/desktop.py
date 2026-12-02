@@ -107,10 +107,31 @@ class DesktopApi:
     """Ponte nativa segura exposta ao frontend em window.pywebview.api."""
 
     def __init__(self) -> None:
+        from app.desktop_fechamento import ControleFechamento
+
         self._window: Any = None
+        #: Confirmação ao fechar com alterações não salvas
+        self.fechamento = ControleFechamento()
 
     def attach_window(self, window: Any) -> None:
         self._window = window
+
+    def definir_alteracoes_pendentes(self, valor: bool) -> dict[str, bool]:
+        """A interface avisa se há fluxos com alterações não salvas."""
+        self.fechamento.definir_alteracoes(bool(valor))
+        return {"ok": True}
+
+    def confirmacao_aberta(self) -> dict[str, bool]:
+        """A interface mostrou a caixa "Fechar sem salvar?"."""
+        self.fechamento.confirmacao_aberta()
+        return {"ok": True}
+
+    def fechar_sem_salvar(self) -> dict[str, bool]:
+        """O usuário confirmou: fecha o Fiscow mesmo com alterações não salvas."""
+        self.fechamento.liberar()
+        if self._window is not None:
+            self._window.destroy()
+        return {"ok": True}
 
     def get_app_info(self) -> dict[str, Any]:
         cfg = load_raw_brand_config()
@@ -311,7 +332,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
 
     import webview
 
-    from app.desktop_splash import SPLASH_SIZE, posicao_central, splash_html
+    from app.desktop_splash import FUNDO_SPLASH, SPLASH_SIZE, posicao_central, splash_html
 
     def _tela_principal() -> tuple[int, int, int, int] | None:
         try:
@@ -335,7 +356,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         frameless=True,
         resizable=False,
         on_top=True,
-        background_color="#F7F4EC",
+        background_color=FUNDO_SPLASH,
     )
     assert splash is not None
     api = DesktopApi()
@@ -360,7 +381,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             x=pos_janela[0] if pos_janela else None,
             y=pos_janela[1] if pos_janela else None,
             min_size=(1060, 680),
-            background_color="#141513",
+            background_color="#09090B",
             text_select=True,
             hidden=True,
         )
@@ -368,13 +389,39 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         api.attach_window(window)
         shown = threading.Event()
 
+        from app.desktop_fechamento import MENSAGEM_NATIVA
+
+        def _ao_fechar() -> bool:
+            """Com alterações não salvas, pergunta antes de fechar (False cancela o fechamento)."""
+            decisao = api.fechamento.ao_fechar()
+            log.info("Pedido para fechar a janela: %s.", decisao)
+            if decisao == "fechar":
+                return True
+            if decisao == "perguntar_nativo":
+                if window.create_confirmation_dialog(app_name, MENSAGEM_NATIVA):
+                    api.fechamento.liberar()
+                    return True
+                return False
+            if decisao == "perguntar_interface":
+                # run_js espera a interface: fora da thread da janela, para não travar o fechamento
+                threading.Thread(
+                    target=lambda: window.run_js(
+                        "window.dispatchEvent(new CustomEvent('fiscow:pedido-fechar'))"
+                    ),
+                    daemon=True,
+                    name="fiscow-pedido-fechar",
+                ).start()
+            return False
+
+        window.events.closing += _ao_fechar
+
         def _reveal() -> None:
             if shown.is_set():
                 return
             shown.set()
             window.show()
             # A splash (sempre por cima) cobre a primeira pintura da janela e sai em seguida
-            threading.Timer(0.7, splash.destroy).start()
+            _temporizador(0.7, splash.destroy)
 
         # A interface avisa pela API local quando o estúdio está pronto; a splash fica até lá.
         from app.ui_ready import UI_READY
@@ -389,7 +436,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
         def _fallback() -> None:
             # Garantia: se o aviso não vier (ex.: erro na interface), mostra a janela mesmo assim
             log.info("Página principal carregada; aguardando o aviso da interface.")
-            threading.Timer(8.0, _reveal_fallback).start()
+            _temporizador(8.0, _reveal_fallback)
 
         def _reveal_fallback() -> None:
             if not shown.is_set():
@@ -397,7 +444,7 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             _reveal()
 
         window.events.loaded += _fallback
-        threading.Timer(30.0, _reveal).start()
+        _temporizador(30.0, _reveal)
 
     storage_dir = data_dir / "webview_profile"
     storage_dir.mkdir(parents=True, exist_ok=True)
@@ -415,10 +462,18 @@ def run_desktop(port_override: int | None = None, headless: bool = False) -> Non
             running["thread"].join(timeout=3.0)
 
 
+def _temporizador(segundos: float, funcao: Any) -> None:
+    """Agenda uma tarefa da abertura sem prender o processo: fechada a janela, o Fiscow sai na hora
+    (antes, um temporizador de 30 s mantinha o processo vivo depois de fechar)."""
+    t = threading.Timer(segundos, funcao)
+    t.daemon = True
+    t.start()
+
+
 def _splash_logo() -> Path | None:
     for candidate in (
-        FRONTEND_DIST_DIR / "brand" / "logo_wordmark.png",
-        REPO_ROOT / "frontend" / "public" / "brand" / "logo_wordmark.png",
+        FRONTEND_DIST_DIR / "brand" / "logo_icon.png",
+        REPO_ROOT / "frontend" / "public" / "brand" / "logo_icon.png",
     ):
         if candidate.is_file():
             return candidate

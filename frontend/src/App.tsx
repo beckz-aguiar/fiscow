@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   Database,
@@ -32,6 +32,7 @@ import { NodeConfigPanel } from './components/Inspector/NodeConfigPanel';
 import { GuiasPage, type GuiaFocus } from './features/guias/GuiasPage';
 import type { Endereco } from './features/navigation/addresses';
 import { CadastrosPage } from './features/cadastros/CadastrosPage';
+import { ConfirmarFechamento } from './features/fechamento/ConfirmarFechamento';
 import { RegrasTributariasPage, type RegraFocus } from './features/regras/RegrasTributariasPage';
 import { DinheiroView } from './features/dinheiro/DinheiroView';
 import { useMode } from './features/mode/ModeContext';
@@ -69,6 +70,11 @@ const DEFAULT_COMPANY_PROFILE: CompanyProfile = {
   regime_tributario: 'lucro_real',
   caracteristicas: ['usa_materiais_intermediarios', 'opera_interestadual', 'possui_frete_insumos'],
 };
+
+/** O que conta como alteração de um fluxo: nome, caixinhas (com a configuração) e ligações. */
+function assinaturaFluxo(g: GraphDefinition): string {
+  return JSON.stringify({ nome: g.name, nodes: g.nodes, edges: g.edges });
+}
 
 function createNodeTemplate(type: NodeType, index: number, x: number, y: number): NodeDefinition {
   const id = `${type}_${Date.now().toString(36)}_${index}`;
@@ -255,10 +261,23 @@ export const App: React.FC = () => {
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
   const [lakeModalOpen, setLakeModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Ferramenta sendo arrastada sobre a tela "Por onde começar?"
+  const [soltandoFerramenta, setSoltandoFerramenta] = useState(false);
+  // Arquivos soltos sobre uma caixinha no canvas: o painel dela faz a troca
+  const [arquivosSoltos, setArquivosSoltos] = useState<{ nodeId: string; files: File[]; id: number } | null>(null);
   const [trailsOpen, setTrailsOpen] = useState(false);
   // Guias de fluxo (Spec 0008, H7): a guia ativa usa o estado vivo abaixo; as outras guardam o seu
   const [flowTabs, setFlowTabs] = useState<FlowTab[]>([{ id: 'fluxo_1', snapshot: null }]);
   const [activeFlowId, setActiveFlowId] = useState('fluxo_1');
+  // Alterações não salvas (para perguntar antes de fechar o Fiscow): a "assinatura" de cada guia na
+  // última vez em que foi salva ou aberta de um arquivo
+  const [salvos, setSalvos] = useState<Record<string, string>>({});
+  const activeFlowIdRef = useRef(activeFlowId);
+  activeFlowIdRef.current = activeFlowId;
+  const marcarSalvo = useCallback((g: GraphDefinition | null) => {
+    if (!g) return;
+    setSalvos((s) => ({ ...s, [activeFlowIdRef.current]: assinaturaFluxo(g) }));
+  }, []);
   const flowTabSeq = useRef(1);
   const history = useGraphHistory(graph, setGraph, activeFlowId);
   const dossierSecoesRef = useRef<string[] | null>(null);
@@ -377,6 +396,7 @@ export const App: React.FC = () => {
       setDossier(null);
       setDossierThemePreset(null);
       setSelectedNodeId(defaultGraph.nodes[0]?.id ?? null);
+      marcarSalvo({ ...defaultGraph, company_profile: defaultGraph.company_profile ?? DEFAULT_COMPANY_PROFILE });
     } catch (err) {
       setError(
         err instanceof Error
@@ -386,7 +406,7 @@ export const App: React.FC = () => {
     } finally {
       setLoadingFlow(false);
     }
-  }, []);
+  }, [marcarSalvo]);
 
   useEffect(() => {
     void loadExampleFlow().finally(signalDesktopReady);
@@ -641,9 +661,13 @@ export const App: React.FC = () => {
     const desktopApi = window.pywebview?.api;
     if (desktopApi) {
       const res = await desktopApi.save_text_file(filename, content, 'json');
-      if (res.saved && res.path) setStatusNotice(`Fluxo salvo em ${res.path}`);
+      if (res.saved && res.path) {
+        setStatusNotice(`Fluxo salvo em ${res.path}`);
+        marcarSalvo(graph);
+      }
       return;
     }
+    marcarSalvo(graph);
     const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -652,6 +676,35 @@ export const App: React.FC = () => {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const pendentes = useMemo(() => {
+    const lista: string[] = [];
+    for (const t of flowTabs) {
+      const g = t.id === activeFlowId ? graph : (t.snapshot?.graph ?? null);
+      if (g && g.nodes.length > 0 && salvos[t.id] !== assinaturaFluxo(g)) lista.push(g.name || 'Fluxo sem nome');
+    }
+    return lista;
+  }, [flowTabs, activeFlowId, graph, salvos]);
+  const ativoPendente =
+    graph && graph.nodes.length > 0 && salvos[activeFlowId] !== assinaturaFluxo(graph) ? graph.name || 'Fluxo sem nome' : null;
+  const temPendencias = pendentes.length > 0;
+  useEffect(() => {
+    const avisar = () => void window.pywebview?.api?.definir_alteracoes_pendentes?.(temPendencias);
+    avisar();
+    // A ponte do desktop pode ficar pronta depois da interface
+    window.addEventListener('pywebviewready', avisar);
+    // No navegador (desenvolvimento), o próprio navegador pergunta antes de sair
+    const antesDeSair = (e: BeforeUnloadEvent) => {
+      if (!temPendencias || window.pywebview) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', antesDeSair);
+    return () => {
+      window.removeEventListener('pywebviewready', avisar);
+      window.removeEventListener('beforeunload', antesDeSair);
+    };
+  }, [temPendencias]);
 
   const handleSaveFlowRef = useRef(handleSaveFlow);
   handleSaveFlowRef.current = handleSaveFlow;
@@ -664,10 +717,10 @@ export const App: React.FC = () => {
       }
       // Fluxos de versões anteriores passam pela migração do formato (Spec 0016)
       const { graph: parsed, avisos } = await fiscowApi.migrateFlow(raw);
-      setGraph({
-        ...parsed,
-        company_profile: parsed.company_profile ?? DEFAULT_COMPANY_PROFILE,
-      });
+      const aberto = { ...parsed, company_profile: parsed.company_profile ?? DEFAULT_COMPANY_PROFILE };
+      setGraph(aberto);
+      // Migrado de um formato antigo, só conta como salvo depois de salvar de novo
+      if (!avisos.length) marcarSalvo(aberto);
       setRunId(null);
       setSummaries({});
       setDossier(null);
@@ -1272,7 +1325,34 @@ export const App: React.FC = () => {
                 Carregando estúdio Fiscow...
               </div>
             ) : graph && graph.nodes.length === 0 ? (
-              <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+              <div
+                className="relative flex h-full items-center justify-center overflow-y-auto p-6"
+                // Arrastar uma ferramenta da barra para cá também começa o fluxo, sem trilha
+                onDragOver={(e) => {
+                  if (!e.dataTransfer.types.includes('application/fiscow-node-type')) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  setSoltandoFerramenta(true);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSoltandoFerramenta(false);
+                }}
+                onDrop={(e) => {
+                  const tipo = e.dataTransfer.getData('application/fiscow-node-type') as NodeType | '';
+                  setSoltandoFerramenta(false);
+                  if (!tipo) return;
+                  e.preventDefault();
+                  handleAddNode(tipo);
+                }}
+              >
+                {soltandoFerramenta && (
+                  <div
+                    aria-live="polite"
+                    className="pointer-events-none absolute inset-3 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-brand-primary bg-brand-background/85 text-sm font-bold text-brand-secondary"
+                  >
+                    Solte para começar sem trilha
+                  </div>
+                )}
                 <div className="w-full max-w-4xl">
                   <h2 className="text-base font-extrabold text-brand-secondary">
                     Por onde começar?
@@ -1304,6 +1384,10 @@ export const App: React.FC = () => {
                 onRemoveEdge={handleRemoveEdge}
                 onRemoveNode={handleRemoveNode}
                 onDropNewNode={(type, x, y) => handleAddNode(type, x, y)}
+                onDropFilesOnNode={(nodeId, files) => {
+                  setSelectedNodeId(nodeId);
+                  setArquivosSoltos({ nodeId, files, id: Date.now() });
+                }}
               />
             ) : null}
           </div>
@@ -1325,6 +1409,8 @@ export const App: React.FC = () => {
 
         {selectedNode && (
           <NodeConfigPanel
+            arquivosSoltos={arquivosSoltos}
+            onArquivosSoltosUsados={() => setArquivosSoltos(null)}
             node={selectedNode}
             runId={runId}
             summary={summaries[selectedNode.id]}
@@ -1364,6 +1450,8 @@ export const App: React.FC = () => {
         }
         onClose={() => setCompanyModalOpen(false)}
       />
+
+      <ConfirmarFechamento pendentes={pendentes} ativoPendente={ativoPendente} onSalvarAtivo={() => handleSaveFlow()} />
 
       <DataLakeModal
         open={lakeModalOpen}

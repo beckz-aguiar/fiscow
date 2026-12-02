@@ -6,6 +6,29 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.7] - 2026-12-01
+
+Veja as [notas da release](docs/releases/v0.3.7.md).
+
+### Adicionado
+- **Trocar o arquivo de uma caixinha de entrada** sem apagá-la: no painel do SPED, o quadro "Arquivo
+  atual" aceita arrastar outro `.txt` e o botão vira "Trocar arquivo"; no de XML, "Trocar XMLs";
+  arquivos soltos sobre a caixinha no canvas também trocam. Ligações, registro e nome continuam; o
+  painel avisa o que foi trocado. Arquivo do tipo errado é recusado com explicação.
+- **Confirmação ao fechar** o aplicativo com fluxos não salvos ("Fechar o Fiscow sem salvar?", com
+  Voltar, Salvar fluxo e Fechar sem salvar). A regra fica em `app/desktop_fechamento.py`; se a
+  interface não responder, vale a caixa nativa do Windows. No navegador, o aviso padrão de saída.
+
+### Alterado
+- Tela de abertura no tema Grafite e lima (fundo grafite, ícone da vaquinha, nome com o "o" em
+  lima, barra em lima); janela principal com fundo grafite.
+
+### Corrigido
+- Na tela "Por onde começar?", arrastar uma ferramenta da barra não fazia nada; agora ela entra no
+  canvas.
+- O processo do Fiscow podia ficar até 30 s vivo depois de fechar a janela logo após abrir (os
+  temporizadores da abertura não eram de segundo plano).
+
 ## [0.3.6] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.6.md).
