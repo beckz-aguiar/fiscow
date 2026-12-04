@@ -136,6 +136,7 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 | 11 | **Painel de configuração** | Aparece ao clicar numa ferramenta: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
 | 12 | **Tabela de dados** | Mostra o resultado da ferramenta selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
 | 13 | **Guias de fluxo** | Cada fluxo aberto fica numa guia; o **+** abre um fluxo novo (veja [vários fluxos ao mesmo tempo](#vários-fluxos-ao-mesmo-tempo)). |
+| 14 | **Processo / Dinheiro** | Troca a visão: **Processo** mostra o passo a passo da análise no canvas; **Dinheiro** mostra o caminho do dinheiro das notas (veja [o caminho do dinheiro](#o-caminho-do-dinheiro-visão-dinheiro)). |
 
 No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Passe o mouse e ela
 pergunta, num balão, se você precisa de ajuda; clique nela: ela acena e abre uma ajuda rápida

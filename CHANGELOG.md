@@ -6,6 +6,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+### Alterado
+- **Guia do Usuário (PDF e HTML) com visual novo na paleta Grafite e lima**: capa em grafite com a
+  vaquinha e o nome em lima, sumário em duas colunas, cada seção numa página nova com o número em
+  destaque, tabelas com cabeçalho grafite, quadros de aviso em lima e rodapé com número da página.
+- **Capturas de tela do guia refeitas no tema Grafite e lima** (claro; a do modo escuro no Grafite e
+  lima escuro), com a tela atual. A tela anotada ganhou o marcador 14 (**Processo / Dinheiro**).
+  O script `packaging/capture_guide_screenshots.py` agora gera todas as capturas, inclusive Dinheiro,
+  Conciliação, Regras tributárias e Cadastros SPED.
+
 ## [0.3.8] - 2026-12-04
 
 Veja as [notas da release](docs/releases/v0.3.8.md).
