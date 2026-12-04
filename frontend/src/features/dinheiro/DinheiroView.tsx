@@ -6,9 +6,9 @@
  * resumo em números, gráfico, regras da faixa (painel por cima), itens da faixa e tabela equivalente.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, GitCompare, Lightbulb, Scale, Table2, Upload, Workflow } from 'lucide-react';
+import { BookOpen, Calculator, ChevronRight, GitCompare, Lightbulb, Scale, Table2, Upload, Workflow } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
-import type { Agrupamento, Cenario, Conciliacao, ItensDinheiro, Orientacao, RaioXResponse, SankeyLayout, SankeyNo, SpedKind } from '../../types/fiscow';
+import type { Agrupamento, Cenario, Conciliacao, ExplicacaoDiferenca, ItensDinheiro, Orientacao, RaioXResponse, SankeyLayout, SankeyNo, SpedKind } from '../../types/fiscow';
 import { ConciliacaoView } from './ConciliacaoView';
 import { GuiaCampoPainel } from './GuiaCampoPainel';
 import { brl, pct, SITUACAO } from './format';
@@ -63,6 +63,8 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
   const [novaEntrada, setNovaEntrada] = useState(false);
   const [selecionado, setSelecionado] = useState<SankeyNo | null>(null);
   const [itens, setItens] = useState<ItensDinheiro | null>(null);
+  // Por que ficou a mais / a menos: a conta de cada regra, em frases (0.3.8)
+  const [porque, setPorque] = useState<ExplicacaoDiferenca[]>([]);
   const [regra, setRegra] = useState<{ pack: string; rule: string } | null>(null);
   const [tabela, setTabela] = useState(false);
   const [orientacoes, setOrientacoes] = useState<Orientacao[]>([]);
@@ -102,6 +104,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
     setAgrupamento('operacao');
     setSelecionado(null);
     setItens(null);
+    setPorque([]);
     setNovaEntrada(false);
   }, [runId]);
 
@@ -134,10 +137,15 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
         setAgrupamento(PROXIMO[agrupamento]);
         setSelecionado(null);
         setItens(null);
+        setPorque([]);
         return;
       }
       setSelecionado(no);
-      if (runId) void fiscowApi.getDinheiroItens(runId, no.id, filtros).then(setItens).catch(() => setItens(null));
+      setPorque([]);
+      if (runId) {
+        void fiscowApi.getDinheiroItens(runId, no.id, filtros).then(setItens).catch(() => setItens(null));
+        void fiscowApi.getDinheiroPorque(runId, no.id, filtros).then(setPorque).catch(() => setPorque([]));
+      }
     },
     [agrupamento, filtros, runId],
   );
@@ -158,6 +166,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
     setTrilha(trilha.slice(0, indice + 1));
     setSelecionado(null);
     setItens(null);
+    setPorque([]);
   };
 
   if (!runId || semNotas || novaEntrada) {
@@ -237,6 +246,7 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
               setAgrupamento(e.target.value as Agrupamento);
               setSelecionado(null);
               setItens(null);
+              setPorque([]);
             }}
             className="rounded-md border border-brand-border bg-brand-background px-2 py-1 font-semibold text-brand-secondary"
           >
@@ -336,6 +346,46 @@ export const DinheiroView: React.FC<Props> = ({ runId, onPronto, onAbrirRegra, o
             <span className="text-brand-muted">{pct(Number(selecionado.valor), total)} do total</span>
           </header>
           {selecionado.situacao && <p className="text-brand-text">{SITUACAO[selecionado.situacao]?.explicacao}</p>}
+          {porque.length > 0 && (
+            <div role="note" aria-label="Por que ficou a mais ou a menos" className="rounded-lg border border-brand-border bg-brand-background p-2.5">
+              <p className="flex items-center gap-1 font-bold text-brand-secondary">
+                <Calculator className="h-3.5 w-3.5 text-brand-accent" aria-hidden />
+                {porque.every((p) => p.situacao === 'a_mais')
+                  ? 'Por que é imposto a mais'
+                  : porque.every((p) => p.situacao === 'a_menos')
+                    ? 'Por que é imposto a menos'
+                    : 'Por que é imposto a mais ou a menos'}
+              </p>
+              <ul className="mt-1 space-y-2">
+                {porque.map((p) => (
+                  <li key={`${p.tributo}-${p.situacao}-${p.regra_id ?? ''}`} className="leading-snug">
+                    <p className="text-brand-text">
+                      <span className="mr-1">{SITUACAO[p.situacao]?.icone ?? ''}</span>
+                      {p.frase}
+                    </p>
+                    {p.exemplo && <p className="mt-0.5 text-[11px] text-brand-muted">{p.exemplo}</p>}
+                    {p.dispositivo_legal && (
+                      <p className="mt-0.5 text-[11px] text-brand-muted">
+                        Base legal:{' '}
+                        {p.regra_pack_id && p.regra_id ? (
+                          <button
+                            type="button"
+                            onClick={() => setRegra({ pack: p.regra_pack_id!, rule: p.regra_id! })}
+                            className="inline-flex items-center gap-1 font-semibold text-brand-secondary hover:text-brand-primary hover:underline"
+                          >
+                            <Scale className="h-3 w-3 text-brand-accent" aria-hidden />
+                            {p.dispositivo_legal}
+                          </button>
+                        ) : (
+                          p.dispositivo_legal
+                        )}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {(() => {
             const o = orientacoes.find((x) => x.situacao === selecionado.situacao);
             if (!o) return null;

@@ -14,7 +14,7 @@ from build_guide import build_guide
 from make_icon import generate_all_brand_assets
 
 APP_NAME = "Fiscow"
-APP_VERSION = "0.3.7"
+APP_VERSION = "0.3.8"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"

@@ -30,6 +30,7 @@ from app.engine.raiox.fluxo import (
 from app.engine.raiox.layout import Agrupamento, Cenario, SankeyLayout, calcular_layout
 from app.engine.raiox.lote import conteudo_do_lote, raiz
 from app.engine.raiox.servico import (
+    ExplicacaoDiferenca,
     ItensDinheiro,
     RegraNaExecucao,
     SemNotasError,
@@ -37,6 +38,7 @@ from app.engine.raiox.servico import (
     fatias_da_execucao,
     itens_do_no,
     parse_filtros,
+    porque_do_no,
     regra_da_execucao,
 )
 
@@ -275,6 +277,23 @@ def dinheiro(
             cenario,
             fonte_sped=resumo.get("fonte_sped"),
         )
+    except SemNotasError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/runs/{run_id}/dinheiro/porque", response_model=list[ExplicacaoDiferenca])
+def dinheiro_porque(
+    run_id: str,
+    no: Annotated[str, Query(min_length=2, max_length=200)],
+    filtros: Annotated[str | None, Query(max_length=600)] = None,
+) -> list[ExplicacaoDiferenca]:
+    """Por que os itens de um nó ficaram a mais ou a menos: a conta de cada regra, em frases."""
+    db = _get_run_db_path(run_id)
+    try:
+        df, _ = fatias_da_execucao(db)
+        return porque_do_no(aplicar_filtros(df, parse_filtros(filtros)), no)
     except SemNotasError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:

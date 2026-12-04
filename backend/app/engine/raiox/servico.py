@@ -135,9 +135,13 @@ def fatias_do_store(store: DuckDBAuditStore) -> tuple[pl.DataFrame, dict[str, An
     """Como ``fatias_da_execucao``, com a conexão já aberta (ex.: o Dossiê, durante a execução)."""
     if _tabela_existe(store, "raiox_fatias"):
         df = store.conn.sql("SELECT * FROM raiox_fatias ORDER BY ordem").pl().drop("ordem")
-        rows = store.conn.execute("SELECT resumo_json FROM raiox_meta").fetchall()
-        resumo = json.loads(str(rows[0][0])) if rows else {}
-        return df.cast(FATIAS_SCHEMA), resumo
+        if set(FATIAS_SCHEMA) <= set(df.columns):
+            rows = store.conn.execute("SELECT resumo_json FROM raiox_meta").fetchall()
+            resumo = json.loads(str(rows[0][0])) if rows else {}
+            return df.cast(FATIAS_SCHEMA), resumo
+        # Guardadas por uma versão anterior (sem os campos novos): monta de novo
+        store.conn.execute("DROP TABLE raiox_fatias")
+        store.conn.execute("DROP TABLE IF EXISTS raiox_meta")
 
     _, _, graph, ordem, _ = store.load_run_state()
     by_id = {n.id: n for n in graph.nodes}
@@ -228,6 +232,15 @@ def aplicar_filtros(df: pl.DataFrame, filtros: list[tuple[str, str]]) -> pl.Data
     return df
 
 
+ZERO_DEC = Decimal("0")
+
+
+def _d(v: Any) -> Decimal | None:
+    if v is None:
+        return None
+    return v if isinstance(v, Decimal) else Decimal(str(v))
+
+
 def filtrar_por_no(df: pl.DataFrame, no_id: str) -> pl.DataFrame:
     """Fatias que passam por um nó do Sankey (para a tabela abaixo do gráfico)."""
     prefixo, _, chave = no_id.partition(":")
@@ -295,6 +308,148 @@ def itens_do_no(df: pl.DataFrame, no_id: str, limite: int = 500) -> ItensDinheir
         for r in agrupado.head(limite).iter_rows(named=True)
     ]
     return ItensDinheiro(total=agrupado.height, itens=itens)
+
+
+class ExplicacaoDiferenca(BaseModel):
+    """Por que um tributo ficou a mais ou a menos, por regra (a conta, em linguagem simples)."""
+
+    tributo: str
+    situacao: str  # "a_mais" | "a_menos"
+    regra_id: str | None
+    regra_titulo: str | None
+    dispositivo_legal: str | None
+    regra_pack_id: str | None
+    regra_node_id: str | None
+    itens: int
+    base: Decimal | None
+    na_nota: Decimal
+    pela_regra: Decimal
+    diferenca: Decimal
+    aliquotas_na_nota: list[float]
+    aliquota_da_regra: float | None
+    frase: str
+    exemplo: str | None
+
+
+def _pct(v: float) -> str:
+    texto = f"{v:.2f}".rstrip("0").rstrip(".")
+    return texto.replace(".", ",") + "%"
+
+
+def _brl(v: Decimal) -> str:
+    q = abs(v).quantize(Decimal("0.01"))
+    inteiro, dec = f"{q:.2f}".split(".")
+    grupos = f"{int(inteiro):,}".replace(",", ".")
+    return f"{'-' if v < 0 else ''}R$ {grupos},{dec}"
+
+
+def _nome_tributo(coluna2: str) -> str:
+    return coluna2.removeprefix("t:").replace("_", "-").upper()
+
+
+def porque_do_no(df: pl.DataFrame, no_id: str) -> list[ExplicacaoDiferenca]:
+    """Para os itens a mais / a menos que passam por um nó: a conta de cada regra, em frases.
+
+    Determinístico: mesmos itens, mesmas frases. Compara o que a nota destacou com o que a regra
+    indica e, quando dá, a alíquota usada na nota com a da regra.
+    """
+    sel = filtrar_por_no(df, no_id).filter(pl.col("situacao").is_in(["a_mais", "a_menos"]))
+    if sel.height == 0:
+        return []
+    grupos = (
+        sel.group_by("coluna2", "situacao", "regra_id", maintain_order=True)
+        .agg(
+            pl.col("regra_titulo").first(),
+            pl.col("dispositivo_legal").first(),
+            pl.col("regra_pack_id").first(),
+            pl.col("regra_node_id").first(),
+            pl.struct("chave_nfe", "n_item").n_unique().alias("itens"),
+            pl.col("base_calculo").sum().alias("base"),
+            pl.col("base_calculo").is_not_null().any().alias("tem_base"),
+            pl.col("valor_declarado").sum().alias("na_nota"),
+            pl.col("valor_esperado").sum().alias("pela_regra"),
+            pl.col("aliquota_aplicada").drop_nulls().unique().sort().alias("aplicadas"),
+            pl.col("aliquota_esperada").drop_nulls().unique().sort().alias("esperadas"),
+        )
+        .sort("coluna2", "situacao", "regra_id", nulls_last=True)
+    )
+    saida: list[ExplicacaoDiferenca] = []
+    for g in grupos.iter_rows(named=True):
+        tributo = _nome_tributo(str(g["coluna2"]))
+        na_nota, pela_regra = _d(g["na_nota"]) or ZERO_DEC, _d(g["pela_regra"]) or ZERO_DEC
+        dif = na_nota - pela_regra
+        mais = g["situacao"] == "a_mais"
+        aplicadas = [float(a) for a in g["aplicadas"]]
+        esperadas = [float(e) for e in g["esperadas"]]
+        esperada = esperadas[0] if len(esperadas) == 1 else None
+        base = _d(g["base"]) if g["tem_base"] else None
+        n = int(g["itens"])
+        titulo = g["regra_titulo"] or "regra aplicada"
+        itens_txt = "item" if n == 1 else "itens"
+        lado = "mais" if mais else "menos"
+        frase = (
+            f"Em {n} {itens_txt}, a nota destacou {tributo} de {_brl(na_nota)} e a regra "
+            f"“{titulo}” indica {_brl(pela_regra)}: {_brl(abs(dif))} a {lado}."
+        )
+        base_txt = f" sobre a base de {_brl(base)}" if base is not None else ""
+        if esperada is not None and aplicadas and aplicadas != [esperada]:
+            usadas = " e ".join(_pct(a) for a in aplicadas)
+            frase += f" A nota usou {usadas}{base_txt}; a regra manda {_pct(esperada)}."
+        elif esperada is not None and aplicadas == [esperada]:
+            frase += (
+                f" A alíquota é a mesma ({_pct(esperada)}), mas o valor destacado não é a base "
+                f"vezes a alíquota{base_txt}: a conta da nota não fecha."
+            )
+        elif esperada is not None:
+            frase += f" A regra manda {_pct(esperada)}{base_txt}."
+        exemplo_row = (
+            sel.filter(
+                (pl.col("coluna2") == g["coluna2"])
+                & (pl.col("situacao") == g["situacao"])
+                & (
+                    pl.col("regra_id") == g["regra_id"]
+                    if g["regra_id"]
+                    else pl.col("regra_id").is_null()
+                )
+            )
+            .sort("chave_nfe", "n_item")
+            .row(0, named=True)
+        )
+        exemplo = None
+        if n > 1:
+            ex_nota, ex_regra = (
+                _d(exemplo_row["valor_declarado"]),
+                _d(exemplo_row["valor_esperado"]),
+            )
+            ex_aplicada = exemplo_row.get("aliquota_aplicada")
+            exemplo = (
+                f"Exemplo: NF {exemplo_row['numero_nf']}, item {exemplo_row['n_item']} "
+                f"({exemplo_row['x_prod'] or exemplo_row['c_prod'] or 'sem descrição'}): "
+                f"{_brl(ex_nota or ZERO_DEC)} na nota e {_brl(ex_regra or ZERO_DEC)} pela regra"
+                + (f", com {_pct(float(ex_aplicada))} na nota" if ex_aplicada is not None else "")
+                + "."
+            )
+        saida.append(
+            ExplicacaoDiferenca(
+                tributo=tributo,
+                situacao=str(g["situacao"]),
+                regra_id=g["regra_id"],
+                regra_titulo=g["regra_titulo"],
+                dispositivo_legal=g["dispositivo_legal"],
+                regra_pack_id=g["regra_pack_id"],
+                regra_node_id=g["regra_node_id"],
+                itens=n,
+                base=base,
+                na_nota=na_nota,
+                pela_regra=pela_regra,
+                diferenca=dif,
+                aliquotas_na_nota=aplicadas,
+                aliquota_da_regra=esperada,
+                frase=frase,
+                exemplo=exemplo,
+            )
+        )
+    return saida
 
 
 class RegraNaExecucao(BaseModel):

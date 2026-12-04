@@ -5,6 +5,10 @@ EFD-Contribuições de janeiro. As mudanças são de propósito, para o exemplo 
 encontra: NCM que muda, tipo do item que muda, participante que muda de nome, uma competência
 faltando (a filial do RJ não tem fevereiro) e um NCM diferente entre as duas escriturações.
 
+Desde a 0.3.8 os arquivos também têm notas fiscais (C100, com itens C170 e resumo C190), para o
+exemplo mostrar a consolidação de registros escolhidos. Na EFD-Contribuições as notas ficam abaixo
+do C010 de cada estabelecimento.
+
 Nenhum dado real: CNPJs, CPF e nomes são fictícios. Determinístico (rodar de novo dá os mesmos
 arquivos).
 
@@ -13,6 +17,7 @@ Uso: python scripts/gerar_exemplo_cadastros.py
 
 from __future__ import annotations
 
+from decimal import Decimal
 from pathlib import Path
 
 DESTINO = Path(__file__).resolve().parents[1] / "backend" / "tests" / "fixtures" / "sped" / "cadastros"
@@ -21,6 +26,83 @@ MATRIZ = ("12345678000195", "INDUSTRIA EXEMPLO DIDATICO LTDA", "SP", "1112223334
 FILIAL = ("12345678000276", "INDUSTRIA EXEMPLO DIDATICO LTDA FILIAL RJ", "RJ", "77665544", "3304557")
 
 FIM_MES = {"01": "31", "02": "28", "03": "31"}
+
+# Notas por (estabelecimento, mês): (participante, IND_OPER, itens)
+# Item: (código, descrição, quantidade, unidade, valor, CFOP, alíquota de ICMS)
+Item = tuple[str, str, int, str, str, str, str]
+NOTAS: dict[tuple[str, str], list[tuple[str, str, list[Item]]]] = {
+    ("matriz", "01"): [
+        ("C001", "1", [("P004", "SUPORTE METALICO", 10, "UN", "1500.00", "5102", "18.00"),
+                       ("P003", "PARAFUSO SEXTAVADO M6", 200, "UN", "400.00", "5102", "18.00")]),
+        ("F001", "0", [("P001", "CHAPA DE ACO 2MM", 500, "KG", "3000.00", "1101", "12.00")]),
+    ],
+    ("matriz", "02"): [
+        ("C001", "1", [("P004", "SUPORTE METALICO", 12, "UN", "1800.00", "5102", "18.00")]),
+        ("F002", "0", [("P002", "CAIXA DE PAPELAO", 300, "UN", "600.00", "1101", "18.00")]),
+    ],
+    ("matriz", "03"): [
+        ("C001", "1", [("P004", "SUPORTE METALICO", 8, "UN", "1200.00", "5102", "18.00"),
+                       ("P003", "PARAFUSO SEXTAVADO M6", 100, "UN", "200.00", "5102", "18.00")]),
+    ],
+    ("filial", "01"): [
+        ("C001", "1", [("P004", "SUPORTE METALICO", 5, "UN", "750.00", "6102", "12.00")]),
+    ],
+}  # fmt: skip
+
+
+def _br(v: Decimal) -> str:
+    return f"{v:.2f}".replace(".", ",")
+
+
+def _chave(mes: str, cnpj: str, num: int) -> str:
+    """Chave de acesso fictícia (44 dígitos, com dígito verificador módulo 11)."""
+    base = f"3526{mes}{cnpj}55001{num:09d}1{num:08d}"
+    soma = sum(int(c) * (2 + i % 8) for i, c in enumerate(reversed(base)))
+    resto = soma % 11
+    return base + ("0" if resto < 2 else str(11 - resto))
+
+
+def notas(estab: tuple[str, str, str, str, str], mes: str, contrib: bool = False) -> list[str]:
+    """C100 + C170 + C190 (na Contribuições, sem C190: o resumo dela é outro)."""
+    cnpj = estab[0]
+    quem = "matriz" if estab == MATRIZ else "filial"
+    linhas: list[str] = []
+    for k, (part, ind, itens) in enumerate(NOTAS.get((quem, mes), []), start=1):
+        num = (1000 if quem == "matriz" else 5000) + int(mes) * 10 + k
+        total = sum(Decimal(i[4]) for i in itens)
+        icms = sum((Decimal(i[4]) * Decimal(i[6]) / 100).quantize(Decimal("0.01")) for i in itens)
+        dia = f"{5 + k:02d}{mes}2026"
+        linhas.append(
+            f"|C100|{ind}|{'0' if ind == '1' else '1'}|{part}|55|00|001|{num:09d}|"
+            f"{_chave(mes, cnpj, num)}|{dia}|{dia}|{_br(total)}|0|0,00|0,00|{_br(total)}|9|0,00|"
+            f"0,00|0,00|{_br(total)}|{_br(icms)}|0,00|0,00|0,00|0,00|0,00|0,00|0,00|"
+        )
+        for n, (cod, desc, qtd, un, val, cfop, aliq) in enumerate(itens, start=1):
+            v = Decimal(val)
+            vi = (v * Decimal(aliq) / 100).quantize(Decimal("0.01"))
+            pis = (v * Decimal("1.65") / 100).quantize(Decimal("0.01"))
+            cofins = (v * Decimal("7.60") / 100).quantize(Decimal("0.01"))
+            cst_pc = "01" if ind == "1" else "50"
+            fim = "|" if contrib else "|0,00|"  # VL_ABAT_NT só na EFD ICMS/IPI
+            linhas.append(
+                f"|C170|{n}|{cod}|{desc}|{qtd},00000|{un}|{_br(v)}|0,00|0|000|{cfop}||{_br(v)}|"
+                f"{_br(Decimal(aliq))}|{_br(vi)}|0,00|0,00|0,00|0|||0,00|0,00|0,00|"
+                f"{cst_pc}|{_br(v)}|1,6500|||{_br(pis)}|{cst_pc}|{_br(v)}|7,6000|||{_br(cofins)}|"
+                f"{fim}"
+            )
+        if contrib:
+            continue
+        por: dict[tuple[str, str], list[Decimal]] = {}
+        for _c, _d, _q, _u, val, cfop, aliq in itens:
+            acc = por.setdefault((cfop, aliq), [Decimal(0), Decimal(0)])
+            acc[0] += Decimal(val)
+            acc[1] += (Decimal(val) * Decimal(aliq) / 100).quantize(Decimal("0.01"))
+        for (cfop, aliq), (v, vi) in sorted(por.items()):
+            linhas.append(
+                f"|C190|000|{cfop}|{_br(Decimal(aliq))}|{_br(v)}|{_br(v)}|{_br(vi)}|0,00|0,00|0,00|"
+                "0,00||"
+            )
+    return linhas
 
 
 def participantes(mes: str) -> list[str]:
@@ -61,7 +143,7 @@ def efd_icms(estab: tuple[str, str, str, str, str], mes: str) -> str:
         *produtos(mes),
     ]
     bloco0.append(f"|0990|{len(bloco0) + 1}|")
-    return _fechar(bloco0, ["C"])
+    return _fechar(bloco0, {"C": notas(estab, mes)})
 
 
 def efd_contrib(mes: str) -> str:
@@ -73,13 +155,18 @@ def efd_contrib(mes: str) -> str:
         bloco0 += participantes(mes)[:2]
         bloco0 += produtos(mes, contrib=True)
     bloco0.append(f"|0990|{len(bloco0) + 1}|")
-    return _fechar(bloco0, ["A", "C"])
+    bloco_c: list[str] = []
+    for estab in (MATRIZ, FILIAL):
+        docs = notas(estab, mes, contrib=True)
+        if docs:
+            bloco_c += [f"|C010|{estab[0]}|1|", *docs]
+    return _fechar(bloco0, {"A": [], "C": bloco_c})
 
 
-def _fechar(bloco0: list[str], blocos: list[str]) -> str:
+def _fechar(bloco0: list[str], blocos: dict[str, list[str]]) -> str:
     linhas = list(bloco0)
-    for b in blocos:
-        linhas += [f"|{b}001|1|", f"|{b}990|2|"]
+    for b, corpo in blocos.items():
+        linhas += [f"|{b}001|{0 if corpo else 1}|", *corpo, f"|{b}990|{len(corpo) + 2}|"]
     regs = [ln.split("|")[1] for ln in linhas]
     regs_9 = ["9001", "9900", "9990", "9999"]
     tipos = sorted(set(regs)) + regs_9

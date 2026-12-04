@@ -147,6 +147,9 @@ export type CoberturaCompetencia = Schemas['CoberturaCompetencia'];
 export type CadastroMudanca = Schemas['CadastroMudanca'];
 export type MudancasPagina = Schemas['MudancasPagina'];
 export type AdicionarCadastrosResposta = Schemas['AdicionarCadastrosResposta'];
+export type RegistroDisponivel = Schemas['RegistroDisponivel'];
+export type Consolidacao = Schemas['Consolidacao'];
+export type ConsolidadoPagina = Schemas['ConsolidadoPagina'];
 /** Uma linha da lista: campos do registro (minúsculas) + resumo da consolidação. */
 export interface CadastroLinha {
   _chave: string;
@@ -254,5 +257,6 @@ export type RegimeRaioX = Schemas['RaioXRequest']['regime'];
 export type RaioXResponse = Schemas['RaioXResponse'];
 export type ItensDinheiro = Schemas['ItensDinheiro'];
 export type ItemDinheiro = Schemas['ItemDinheiro'];
+export type ExplicacaoDiferenca = Schemas['ExplicacaoDiferenca'];
 export type RegraNaExecucao = Schemas['RegraNaExecucao'];
 export type Orientacao = Schemas['Orientacao'];

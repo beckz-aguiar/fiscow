@@ -247,6 +247,40 @@ describe('Entrega 3 (Spec 0017)', () => {
     expect(await screen.findByText(/como costuma ser acertado/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Convênio SINIEF' })).toBeTruthy();
   });
+
+  it('explica por que o imposto ficou a menos e abre a regra pela base legal', async () => {
+    vi.spyOn(fiscowApi, 'getDinheiro').mockResolvedValue(LAYOUT);
+    vi.spyOn(fiscowApi, 'getDinheiroItens').mockResolvedValue({ total: 0, itens: [] });
+    vi.spyOn(fiscowApi, 'getOrientacoes').mockResolvedValue([]);
+    const porque = vi.spyOn(fiscowApi, 'getDinheiroPorque').mockResolvedValue([
+      {
+        tributo: 'ICMS',
+        situacao: 'a_menos',
+        regra_id: 'ICMS_SP_INTERNA_18',
+        regra_titulo: 'Venda interna em SP — 18%',
+        dispositivo_legal: 'RICMS/SP, art. 52, I',
+        regra_pack_id: 'exemplo_revisao_icms',
+        regra_node_id: 'icms_interno_sp',
+        itens: 2,
+        base: '2000.00',
+        na_nota: '140.00',
+        pela_regra: '360.00',
+        diferenca: '-220.00',
+        aliquotas_na_nota: [7],
+        aliquota_da_regra: 18,
+        frase: 'Em 2 itens, a nota destacou ICMS de R$ 140,00 e a regra indica R$ 360,00: R$ 220,00 a menos. A nota usou 7% sobre a base de R$ 2.000,00; a regra manda 18%.',
+        exemplo: 'Exemplo: NF 10, item 1 (Caneta): R$ 70,00 na nota e R$ 180,00 pela regra, com 7% na nota.',
+      },
+    ]);
+    render(<DinheiroView runId="run_5" onPronto={vi.fn()} onAbrirRegra={vi.fn()} onVerNoProcesso={vi.fn()} onAbrirGuia={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: /▼ Imposto a menos:/ }));
+    const nota = await screen.findByRole('note', { name: 'Por que ficou a mais ou a menos' });
+    expect(nota.textContent).toMatch(/Por que é imposto a menos/);
+    expect(nota.textContent).toMatch(/A nota usou 7% sobre a base de R\$ 2\.000,00; a regra manda 18%\./);
+    expect(nota.textContent).toMatch(/Exemplo: NF 10/);
+    expect(porque).toHaveBeenCalledWith('run_5', expect.any(String), expect.any(String));
+    expect(screen.getAllByRole('button', { name: /RICMS\/SP, art\. 52, I/ }).length).toBeGreaterThan(0);
+  });
 });
 
 describe('Sankey do item em "Entender esta linha" (H8)', () => {

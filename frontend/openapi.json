@@ -45,6 +45,13 @@
             "title": "Adicionados",
             "type": "array"
           },
+          "atualizados": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Atualizados",
+            "type": "array"
+          },
           "erros": {
             "items": {
               "$ref": "#/components/schemas/ErroArquivo"
@@ -65,6 +72,7 @@
         },
         "required": [
           "adicionados",
+          "atualizados",
           "erros",
           "repetidos",
           "resumo"
@@ -327,6 +335,48 @@
           "total"
         ],
         "title": "AuditInspectionPage",
+        "type": "object"
+      },
+      "BaseConsolidada": {
+        "description": "O que entrou de um registro na tabela consolidada.",
+        "properties": {
+          "duplicadas": {
+            "title": "Duplicadas",
+            "type": "integer"
+          },
+          "escrituracoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Escrituracoes",
+            "type": "array"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "linhas_origem": {
+            "title": "Linhas Origem",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "registro": {
+            "title": "Registro",
+            "type": "string"
+          }
+        },
+        "required": [
+          "duplicadas",
+          "escrituracoes",
+          "linhas",
+          "linhas_origem",
+          "nome",
+          "registro"
+        ],
+        "title": "BaseConsolidada",
         "type": "object"
       },
       "Body_upload_nfe_xmls_api_uploads_nfe_post": {
@@ -822,6 +872,11 @@
             "title": "Arquivos",
             "type": "array"
           },
+          "arquivos_sem_registros": {
+            "default": 0,
+            "title": "Arquivos Sem Registros",
+            "type": "integer"
+          },
           "campos_fiscais": {
             "items": {
               "type": "string"
@@ -843,6 +898,16 @@
             "title": "Competencias",
             "type": "array"
           },
+          "consolidacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Consolidacao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contagens": {
             "additionalProperties": {
               "type": "integer"
@@ -861,6 +926,13 @@
           "mudancas_fiscais": {
             "title": "Mudancas Fiscais",
             "type": "integer"
+          },
+          "registros_disponiveis": {
+            "items": {
+              "$ref": "#/components/schemas/RegistroDisponivel"
+            },
+            "title": "Registros Disponiveis",
+            "type": "array"
           },
           "rotulos": {
             "additionalProperties": {
@@ -886,6 +958,7 @@
           "divergencias",
           "mudancas",
           "mudancas_fiscais",
+          "registros_disponiveis",
           "rotulos",
           "tipos_item"
         ],
@@ -970,6 +1043,29 @@
           "tipos"
         ],
         "title": "CoberturaCompetencia",
+        "type": "object"
+      },
+      "ColunaConsolidada": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "titulo"
+        ],
+        "title": "ColunaConsolidada",
         "type": "object"
       },
       "ColunaInfo": {
@@ -1119,6 +1215,100 @@
           "periodos"
         ],
         "title": "Conciliacao",
+        "type": "object"
+      },
+      "Consolidacao": {
+        "description": "A tabela única com os registros escolhidos.",
+        "properties": {
+          "bases": {
+            "items": {
+              "$ref": "#/components/schemas/BaseConsolidada"
+            },
+            "title": "Bases",
+            "type": "array"
+          },
+          "duplicadas": {
+            "title": "Duplicadas",
+            "type": "integer"
+          },
+          "gerado_em": {
+            "title": "Gerado Em",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "linhas_origem": {
+            "title": "Linhas Origem",
+            "type": "integer"
+          },
+          "registros": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Registros",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bases",
+          "duplicadas",
+          "gerado_em",
+          "linhas",
+          "linhas_origem",
+          "registros"
+        ],
+        "title": "Consolidacao",
+        "type": "object"
+      },
+      "ConsolidadoPagina": {
+        "description": "Uma página da tabela consolidada, com o título de cada coluna (do Guia Prático).",
+        "properties": {
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/ColunaConsolidada"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "itens": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "colunas",
+          "itens",
+          "total"
+        ],
+        "title": "ConsolidadoPagina",
+        "type": "object"
+      },
+      "ConsolidarRequest": {
+        "description": "Registros a juntar na tabela única (ex.: [\"C170\", \"C190\", \"D190\"]); vazio = desfazer.",
+        "properties": {
+          "registros": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Registros",
+            "type": "array"
+          }
+        },
+        "required": [
+          "registros"
+        ],
+        "title": "ConsolidarRequest",
         "type": "object"
       },
       "ConteudoLote": {
@@ -1620,6 +1810,178 @@
           "regra_id"
         ],
         "title": "ExclusionReason",
+        "type": "object"
+      },
+      "ExplicacaoDiferenca": {
+        "description": "Por que um tributo ficou a mais ou a menos, por regra (a conta, em linguagem simples).",
+        "properties": {
+          "aliquota_da_regra": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliquota Da Regra"
+          },
+          "aliquotas_na_nota": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Aliquotas Na Nota",
+            "type": "array"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "diferenca": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Diferenca"
+          },
+          "dispositivo_legal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispositivo Legal"
+          },
+          "exemplo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exemplo"
+          },
+          "frase": {
+            "title": "Frase",
+            "type": "string"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "na_nota": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Na Nota"
+          },
+          "pela_regra": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Pela Regra"
+          },
+          "regra_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regra Id"
+          },
+          "regra_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regra Node Id"
+          },
+          "regra_pack_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regra Pack Id"
+          },
+          "regra_titulo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regra Titulo"
+          },
+          "situacao": {
+            "title": "Situacao",
+            "type": "string"
+          },
+          "tributo": {
+            "title": "Tributo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aliquota_da_regra",
+          "aliquotas_na_nota",
+          "base",
+          "diferenca",
+          "dispositivo_legal",
+          "exemplo",
+          "frase",
+          "itens",
+          "na_nota",
+          "pela_regra",
+          "regra_id",
+          "regra_node_id",
+          "regra_pack_id",
+          "regra_titulo",
+          "situacao",
+          "tributo"
+        ],
+        "title": "ExplicacaoDiferenca",
         "type": "object"
       },
       "FilterCondition": {
@@ -3666,6 +4028,48 @@
           "run"
         ],
         "title": "RaioXResponse",
+        "type": "object"
+      },
+      "RegistroDisponivel": {
+        "description": "Um registro com conteúdo nos arquivos vigentes da base (dá para consolidar).",
+        "properties": {
+          "arquivos": {
+            "title": "Arquivos",
+            "type": "integer"
+          },
+          "bloco": {
+            "title": "Bloco",
+            "type": "string"
+          },
+          "escrituracoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Escrituracoes",
+            "type": "array"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "registro": {
+            "title": "Registro",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arquivos",
+          "bloco",
+          "escrituracoes",
+          "linhas",
+          "nome",
+          "registro"
+        ],
+        "title": "RegistroDisponivel",
         "type": "object"
       },
       "RegraEdicao": {
@@ -5852,7 +6256,7 @@
     },
     "/api/cadastros/arquivos": {
       "post": {
-        "description": "Junta arquivos SPED na base (lê só o bloco 0). Arquivo repetido não entra de novo.",
+        "description": "Junta arquivos SPED na base (bloco 0 e as linhas, para consolidar registros depois).\nArquivo repetido não entra de novo. Com registros já escolhidos, a tabela consolidada é\nrefeita com os arquivos novos.",
         "operationId": "adicionar_arquivos_api_cadastros_arquivos_post",
         "requestBody": {
           "content": {
@@ -5930,6 +6334,187 @@
           }
         },
         "summary": "Remover Arquivo",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/consolidado": {
+      "get": {
+        "description": "Uma página da tabela consolidada (busca em todas as colunas; filtro por Base).",
+        "operationId": "listar_consolidado_api_cadastros_consolidado_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Busca",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "base",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|[0-9A-Z]{4})$",
+              "title": "Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsolidadoPagina"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar Consolidado",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/consolidado/csv": {
+      "get": {
+        "description": "A tabela consolidada inteira em CSV (;), com vírgula decimal.",
+        "operationId": "exportar_consolidado_api_cadastros_consolidado_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "revelar",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Revelar",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exportar Consolidado",
+        "tags": [
+          "cadastros"
+        ]
+      }
+    },
+    "/api/cadastros/consolidar": {
+      "post": {
+        "description": "Junta os registros escolhidos numa tabela única (agrupada, sem duplicar valores).\nLista vazia desfaz a consolidação.",
+        "operationId": "consolidar_registros_api_cadastros_consolidar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsolidarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Consolidacao"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Consolidar Registros Api Cadastros Consolidar Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consolidar Registros",
         "tags": [
           "cadastros"
         ]
@@ -8129,6 +8714,81 @@
           }
         },
         "summary": "Dinheiro Itens",
+        "tags": [
+          "raio-x"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/dinheiro/porque": {
+      "get": {
+        "description": "Por que os itens de um nó ficaram a mais ou a menos: a conta de cada regra, em frases.",
+        "operationId": "dinheiro_porque_api_runs__run_id__dinheiro_porque_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "No",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filtros",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtros"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExplicacaoDiferenca"
+                  },
+                  "title": "Response Dinheiro Porque Api Runs  Run Id  Dinheiro Porque Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dinheiro Porque",
         "tags": [
           "raio-x"
         ]

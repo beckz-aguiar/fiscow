@@ -8,6 +8,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from app.api import cadastros_routes
@@ -228,3 +229,216 @@ def test_api_envia_para_o_lake_e_recusa_base_vazia(
     client.post("/api/cadastros/arquivos", json={"exemplo": True})
     res = client.post("/api/cadastros/lake", json={"lake_dir": str(tmp_path / "lake")}).json()
     assert len(res["tabelas"]) == 6 and len(res["consultas"]) == 5
+
+
+# ---- 0.3.8: registros consolidados numa tabela única ---------------------------------------- #
+
+ORIGINAL_0126 = EXEMPLO / "efd_icms_ipi_matriz_202601.txt"
+CONTRIB_0126 = EXEMPLO / "efd_contribuicoes_202601.txt"
+
+
+def _campos(arquivo: Path, registro: str) -> list[list[str]]:
+    texto = arquivo.read_text(encoding="latin-1")
+    return [
+        ln.strip().strip("|").split("|")
+        for ln in texto.splitlines()
+        if ln.startswith(f"|{registro}|")
+    ]
+
+
+def _valor(txt: str) -> float:
+    return float(txt.replace(".", "").replace(",", ".") or 0)
+
+
+def _arquivo_com(tmp_path: Path, nome: str, extras: list[str], retificadora: bool = False) -> Path:
+    """O SPED de janeiro da matriz com linhas a mais no bloco C (antes do C990)."""
+    texto = ORIGINAL_0126.read_text(encoding="latin-1")
+    if retificadora:
+        texto = texto.replace("|0000|019|0|", "|0000|019|1|", 1)
+    linhas = texto.splitlines()
+    fim = next(i for i, ln in enumerate(linhas) if ln.startswith("|C990|"))
+    linhas[fim:fim] = extras
+    destino = tmp_path / nome
+    destino.write_text("\r\n".join(linhas) + "\r\n", encoding="latin-1")
+    return destino
+
+
+def test_lista_os_registros_que_os_arquivos_tem(base: BaseCadastros) -> None:
+    res = base.resumo()
+    disp = {d["registro"]: d for d in res["registros_disponiveis"]}
+    assert {"0000", "0150", "0200", "C100", "C170", "C190"} <= set(disp)
+    # Abertura, encerramento e bloco 9 não têm o que consolidar
+    assert not {"0001", "0990", "C001", "C990", "9900", "9999"} & set(disp)
+    assert disp["C170"]["linhas"] == 12 and disp["C170"]["arquivos"] == 5
+    assert disp["C170"]["escrituracoes"] == ["EFD ICMS/IPI", "EFD-Contribuições"]
+    assert disp["C190"]["escrituracoes"] == ["EFD ICMS/IPI"] and disp["C170"]["nome"]
+    assert res["arquivos_sem_registros"] == 0 and res["consolidacao"] is None
+
+
+def test_consolida_numa_tabela_unica_sem_alterar_os_valores(base: BaseCadastros) -> None:
+    info = base.consolidar(["c190", "C170"])
+    assert info is not None and info["registros"] == ["C170", "C190"]
+    df = base.tabela_consolidada()
+    assert df["Base"].unique(maintain_order=True).to_list() == ["C170", "C190"]
+    for coluna in (
+        "Base",
+        "CNPJ",
+        "Ano",
+        "Mes",
+        "Periodo",
+        "Entrada_Saida",
+        "CFOP",
+        "VL_ITEM",
+        "C170F_VL_ITEM",
+        "C100F_DT_DOC",
+        "0150F_NOME",
+        "0200F_COD_NCM",
+        "C190F_VL_OPR",
+    ):
+        assert coluna in df.columns, coluna
+    icms = [a for a in arquivos_da_pasta(EXEMPLO) if a.name.startswith("efd_icms_ipi")]
+    # Mesmos totais dos arquivos: só somados dentro de cada grupo
+    c170 = df.filter(pl.col("Base") == "C170")
+    total_itens = sum(_valor(c[6]) for a in icms for c in _campos(a, "C170"))
+    assert float(c170["C170F_VL_ITEM"].sum()) == float(c170["VL_ITEM"].sum()) == total_itens
+    total_opr = sum(_valor(c[4]) for a in icms for c in _campos(a, "C190"))
+    assert float(df.filter(pl.col("Base") == "C190")["VL_ITEM"].sum()) == total_opr
+    # Valor do cabeçalho (C100) só na 1ª linha de cada documento: o total bate com as notas
+    total_docs = sum(_valor(c[11]) for a in icms for c in _campos(a, "C100"))
+    assert float(c170["C100F_VL_DOC"].sum()) == total_docs
+    nota = c170.filter(pl.col("C100F_NUM_DOC") == "000001011")
+    assert nota["C100F_VL_DOC"].cast(pl.Float64).to_list() == [1900.0, 0.0]
+    # Mesma nota nas duas escriturações: fica a da EFD ICMS/IPI
+    assert set(df["Escrituracao"].to_list()) == {"EFD ICMS/IPI"}
+    bases = {b["registro"]: b for b in info["bases"]}
+    assert bases["C170"]["duplicadas"] == 4 and bases["C170"]["linhas_origem"] == 8
+    assert (c170["Entrada_Saida"] == "Entrada").sum() == 2
+    entrada = c170.filter(pl.col("COD_PART") == "F001").row(0, named=True)
+    assert entrada["NOME"] == "FORNECEDOR DE ACO FICTICIO SA" and entrada["DESCR_ITEM"]
+    assert (entrada["Municipio_Origem"], entrada["Municipio_Destino"]) == ("3304557", "3550308")
+
+
+def test_agrupa_como_a_consulta_e_mascara_cpf(tmp_path: Path) -> None:
+    b = BaseCadastros(tmp_path / "b")
+    extras = [
+        # Outra nota para o mesmo cliente, no mesmo dia, com o mesmo item, CFOP, CST e alíquota
+        "|C100|1|0|C001|55|00|001|000001013|35260112345678000195550010000010131000010132|06012026|06012026|500,00|0|0,00|0,00|500,00|9|0,00|0,00|0,00|500,00|90,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|",
+        "|C170|1|P004|SUPORTE METALICO|5,00000|UN|500,00|0,00|0|000|5102||500,00|18,00|90,00|0,00|0,00|0,00|0|||0,00|0,00|0,00|01|500,00|1,6500|||8,25|01|500,00|7,6000|||38,00||0,00|",  # noqa: E501
+        # Venda a pessoa física (CPF)
+        "|C100|1|0|C003|55|00|001|000001014|35260112345678000195550010000010141000010148|08012026|08012026|100,00|0|0,00|0,00|100,00|9|0,00|0,00|0,00|100,00|18,00|0,00|0,00|0,00|0,00|0,00|0,00|0,00|",
+        "|C170|1|P003|PARAFUSO SEXTAVADO M6|50,00000|UN|100,00|0,00|0|000|5102||100,00|18,00|18,00|0,00|0,00|0,00|0|||0,00|0,00|0,00|01|100,00|1,6500|||1,65|01|100,00|7,6000|||7,60||0,00|",  # noqa: E501
+    ]
+    b.adicionar([_arquivo_com(tmp_path, "jan.txt", extras)])
+    b.consolidar(["C170"])
+    df = b.tabela_consolidada()
+    assert df.height == 4  # 5 itens: 2 da mesma combinação viram 1
+    junto = df.filter(pl.col("Linhas_Origem") == 2).row(0, named=True)
+    assert float(junto["VL_ITEM"]) == 2000.0 and float(junto["C170F_QTD"]) == 15.0
+    # O grupo junta duas notas: o número fica vazio e o valor de cada nota entra uma vez
+    assert junto["C100F_NUM_DOC"] is None and float(junto["C100F_VL_DOC"]) == 2400.0
+    pf = df.filter(pl.col("COD_PART") == "C003").row(0, named=True)
+    assert pf["0150F_CPF"] == "***.456.789-**"
+    assert (
+        b.tabela_consolidada(revelar=True).filter(pl.col("COD_PART") == "C003")["0150F_CPF"][0]
+        == "12345678909"
+    )
+    # Determinístico: refazer dá a mesma tabela
+    b.consolidar(["C170"])
+    assert b.tabela_consolidada().equals(df)
+
+
+def test_documento_so_na_contribuicoes_entra_e_a_tabela_acompanha_os_arquivos(
+    tmp_path: Path,
+) -> None:
+    b = BaseCadastros(tmp_path / "b")
+    b.adicionar([CONTRIB_0126])
+    b.consolidar(["C170"])
+    df = b.tabela_consolidada()
+    assert set(df["Escrituracao"]) == {"EFD-Contribuições"} and int(df["Linhas_Origem"].sum()) == 4
+    assert set(df["CNPJ"]) == {MATRIZ, "12345678000276"}  # o estabelecimento vem do C010
+    # Chegaram as EFD ICMS/IPI de janeiro: a tabela é refeita e as notas ficam só uma vez
+    b.adicionar([ORIGINAL_0126, EXEMPLO / "efd_icms_ipi_filial_rj_202601.txt"])
+    info = b.consolidacao()
+    assert info is not None and info["duplicadas"] == 4
+    df = b.tabela_consolidada()
+    assert set(df["Escrituracao"]) == {"EFD ICMS/IPI"} and int(df["Linhas_Origem"].sum()) == 4
+
+
+def test_retificadora_remocao_e_limpeza(tmp_path: Path) -> None:
+    b = BaseCadastros(tmp_path / "b")
+    b.adicionar([ORIGINAL_0126])
+    b.consolidar(["C170"])
+    assert b.tabela_consolidada().height == 3
+    texto = ORIGINAL_0126.read_text(encoding="latin-1").replace("|0000|019|0|", "|0000|019|1|", 1)
+    retif = tmp_path / "retificadora.txt"
+    retif.write_text(
+        "\r\n".join(ln for ln in texto.splitlines() if "|C170|2|P003|" not in ln) + "\r\n",
+        encoding="latin-1",
+    )
+    b.adicionar([retif])
+    assert b.tabela_consolidada().height == 2  # só a retificadora vale
+    sha = next(a["sha"] for a in b.arquivos() if a["nome"] == "retificadora.txt")
+    b.remover(sha)
+    assert b.tabela_consolidada().height == 3
+    assert b.consolidar([]) is None and b.tabela_consolidada().height == 0
+    b.consolidar(["C170"])
+    b.limpar()
+    assert b.consolidacao() is None and b.resumo()["registros_disponiveis"] == []
+    with pytest.raises(KeyError):
+        b.listar_consolidado()
+
+
+def test_arquivo_de_versao_anterior_tem_as_linhas_lidas_ao_reenviar(tmp_path: Path) -> None:
+    import duckdb
+
+    b = BaseCadastros(tmp_path / "b")
+    arquivos = arquivos_da_pasta(EXEMPLO)
+    b.adicionar(arquivos)
+    with duckdb.connect(str(b.path)) as conn:  # como uma base da 0.3.7
+        conn.execute("DELETE FROM linhas")
+        conn.execute("DELETE FROM linhas_lidas")
+    assert b.resumo()["arquivos_sem_registros"] == 6
+    res = b.adicionar(arquivos)
+    assert len(res.atualizados) == 6 and res.adicionados == []
+    assert b.resumo()["arquivos_sem_registros"] == 0
+    assert len(b.adicionar(arquivos).repetidos) == 6
+
+
+def test_registro_invalido_ou_ausente_e_recusado(base: BaseCadastros) -> None:
+    with pytest.raises(ValueError, match="não é um código"):
+        base.consolidar(["C17"])
+    with pytest.raises(ValueError, match="não é um código"):
+        base.consolidar(["C170; DROP"])
+    with pytest.raises(ValueError, match="D190"):
+        base.consolidar(["C170", "D190"])
+
+
+def test_api_registros_consolidados_lista_csv_e_lake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cadastros_routes, "_base", lambda: BaseCadastros(tmp_path / "api"))
+    client = make_client()
+    assert client.get("/api/cadastros/consolidado").status_code == 404
+    corpo = client.post("/api/cadastros/arquivos", json={"exemplo": True}).json()
+    assert "C170" in {d["registro"] for d in corpo["resumo"]["registros_disponiveis"]}
+    info = client.post("/api/cadastros/consolidar", json={"registros": ["C170", "C190"]}).json()
+    assert info["registros"] == ["C170", "C190"] and info["linhas"] == 14
+    pagina = client.get("/api/cadastros/consolidado", params={"limit": 2}).json()
+    assert pagina["total"] == 14 and len(pagina["itens"]) == 2
+    titulos = {c["nome"]: c["titulo"] for c in pagina["colunas"]}
+    assert titulos["Base"].startswith("Base") and "(C170)" in titulos["C170F_VL_ITEM"]
+    so_c190 = client.get("/api/cadastros/consolidado", params={"base": "C190"}).json()
+    assert so_c190["total"] == 6 and {i["Base"] for i in so_c190["itens"]} == {"C190"}
+    busca = client.get("/api/cadastros/consolidado", params={"busca": "parafuso"}).json()
+    assert busca["total"] == 2
+    csv = client.get("/api/cadastros/consolidado/csv")
+    assert csv.status_code == 200 and "C170F_VL_ITEM" in csv.text and "1500,00" in csv.text
+    assert client.post("/api/cadastros/consolidar", json={"registros": ["XX"]}).status_code == 400
+    assert client.get("/api/cadastros/consolidado", params={"base": "x"}).status_code == 422
+    assert client.get("/api/cadastros").json()["consolidacao"]["linhas"] == 14
+    lake = tmp_path / "lake"
+    envio = client.post("/api/cadastros/lake", json={"lake_dir": str(lake)}).json()
+    assert "cadastros_registros_consolidados" in {t["table_name"] for t in envio["tabelas"]}
+    df = pl.read_parquet(lake / "tables" / "cadastros_registros_consolidados.parquet")
+    assert df.height == 14 and "C100F_DT_DOC" in df.columns
+    assert client.post("/api/cadastros/consolidar", json={"registros": []}).json() is None
