@@ -23,14 +23,18 @@ OUT = Path(sys.argv[1])
 MODE = sys.argv[2] if len(sys.argv) > 2 else "all"
 OUT.mkdir(parents=True, exist_ok=True)
 errors: list[str] = []
+#: Tema das capturas: paleta Grafite e lima (claro para o guia; escuro na captura do modo escuro)
+TEMA_CLARO = "grafite-lima-claro"
+TEMA_ESCURO = "grafite-lima-escuro"
 
 
-def new_page(browser, mode: str | None = "essencial", dark: bool = False) -> Page:
+def new_page(browser, mode: str | None = "essencial", dark: bool = False, processo: bool = True) -> Page:
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
-    script = "try{localStorage.setItem('fiscow.cow_guide.v1','false');"
+    # Guia passo a passo já visto, para não cobrir as capturas
+    script = "try{localStorage.setItem('fiscow.cow_guide.v1','false');localStorage.setItem('fiscow.tour.v1','visto');"
     if mode:
         script += f"localStorage.setItem('fiscow.ui_mode.v1','{mode}');"
-    script += f"localStorage.setItem('fiscow.color_mode.v1','{'modo-escuro' if dark else 'fiscow-padrao'}');" + "}catch(e){}"
+    script += f"localStorage.setItem('fiscow.color_mode.v1','{TEMA_ESCURO if dark else TEMA_CLARO}');" + "}catch(e){}"
     ctx.add_init_script(script)
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
@@ -38,6 +42,11 @@ def new_page(browser, mode: str | None = "essencial", dark: bool = False) -> Pag
     page.goto(BASE)
     if mode:
         page.wait_for_selector("text=Executar fluxo")
+        # O Fiscow abre na visão Dinheiro; as capturas do canvas usam a visão Processo
+        if processo:
+            page.get_by_role("radio", name="Processo").click()
+            page.wait_for_selector(".react-flow__node")
+            page.wait_for_timeout(400)
     return page
 
 
@@ -121,6 +130,12 @@ with sync_playwright() as p:
         page.get_by_role("button", name=re.compile("Regras de validação")).click()
         page.wait_for_timeout(1200)
         shot(page, "13-guias-regras")
+        # Alíquotas, cobertura e Reforma ficam na aba Regras tributárias
+        page.get_by_role("tab", name="Regras tributárias").click()
+        page.wait_for_selector("text=O que o Fiscow confere")
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(OUT / "32-regras-cobertura.png"), full_page=True)
+        print("saved 32-regras-cobertura.png")
         page.get_by_role("button", name=re.compile("Alíquotas e conferências")).click()
         page.wait_for_timeout(1200)
         shot(page, "14-guias-aliquotas")
@@ -128,8 +143,8 @@ with sync_playwright() as p:
 
     if MODE in {"all", "reforma"}:
         page = new_page(browser)
-        page.get_by_role("tab", name="Guias SPED").click()
-        page.wait_for_selector("text=Como o arquivo se organiza")
+        page.get_by_role("tab", name="Regras tributárias").click()
+        page.wait_for_selector("text=O que o Fiscow confere")
         page.get_by_role("button", name=re.compile("Reforma Tributária")).click()
         page.wait_for_selector("text=Linha do tempo")
         page.wait_for_timeout(500)
@@ -150,9 +165,9 @@ with sync_playwright() as p:
     if MODE in {"all", "vaquinha"}:
         ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
         ctx.add_init_script(
-            "try{localStorage.setItem('fiscow.cow_guide.v1','true');"
+            "try{localStorage.setItem('fiscow.cow_guide.v1','true');localStorage.setItem('fiscow.tour.v1','visto');"
             "localStorage.setItem('fiscow.ui_mode.v1','essencial');"
-            "localStorage.setItem('fiscow.color_mode.v1','fiscow-padrao');}catch(e){}"
+            f"localStorage.setItem('fiscow.color_mode.v1','{TEMA_CLARO}');}}catch(e){{}}"
         )
         page = ctx.new_page()
         page.goto(BASE)
@@ -326,6 +341,73 @@ with sync_playwright() as p:
         page.get_by_text("Conferência ICMS (YAML)").first.click()
         page.wait_for_timeout(800)
         shot(page, "11-modo-escuro")
+        page.context.close()
+
+    if MODE in {"all", "dinheiro"}:
+        # Visão Dinheiro com o exemplo (notas + SPED): perguntas, gráfico, Comparar, zoom e conciliação
+        page = new_page(browser, processo=False)
+        page.wait_for_selector("text=Para onde vai cada real")
+        page.get_by_role("button", name=re.compile("Usar o exemplo")).click()
+        # As perguntas só aparecem se a empresa do exemplo ainda não tem respostas salvas
+        # (backend/empresas/12345678000195.json); sem elas, o gráfico abre direto.
+        try:
+            page.wait_for_selector("text=Gerar o gráfico", timeout=8000)
+            page.wait_for_timeout(400)
+            shot(page, "29-raiox-perguntas")
+            page.get_by_role("radio", name="Lucro Real").check()
+            page.get_by_role("button", name="Gerar o gráfico").click()
+        except Exception:
+            print("aviso: 29-raiox-perguntas não capturada (empresa do exemplo já tem respostas salvas)")
+        page.wait_for_selector("svg[role=group]", timeout=30000)
+        page.wait_for_timeout(900)
+        page.screenshot(path=str(OUT / "28-raiox-dinheiro.png"), full_page=True)
+        print("saved 28-raiox-dinheiro.png")
+        for _ in range(3):
+            page.get_by_role("button", name="Aumentar o zoom").click()
+        page.wait_for_timeout(500)
+        shot(page, "31-raiox-zoom")
+        page.get_by_role("button", name=re.compile("Ajustar")).first.click()
+        page.get_by_role("radio", name="Comparar").click()
+        page.wait_for_timeout(900)
+        page.screenshot(path=str(OUT / "30-raiox-comparar.png"), full_page=True)
+        print("saved 30-raiox-comparar.png")
+        page.get_by_role("tab", name="Conciliação XML × SPED").click()
+        page.wait_for_timeout(800)
+        notas = page.get_by_role("list", name="Notas conciliadas").get_by_role("button")
+        notas.filter(has_text="1002").first.click()
+        page.wait_for_timeout(800)
+        page.screenshot(path=str(OUT / "35-conciliacao-xml-sped.png"), full_page=True)
+        print("saved 35-conciliacao-xml-sped.png")
+        page.context.close()
+
+    if MODE in {"all", "cadastros"}:
+        # ATENÇÃO: esvazia a base local de Cadastros SPED para usar o exemplo fictício
+        page = new_page(browser, mode="especialista", processo=False)
+        page.on("dialog", lambda d: d.accept())
+        page.get_by_role("tab", name="Cadastros SPED").click()
+        page.wait_for_timeout(800)
+        if page.get_by_role("button", name="Arquivos na base").count():
+            page.get_by_role("button", name="Arquivos na base").click()
+            page.get_by_role("button", name="Esvaziar a base").click()
+            page.wait_for_timeout(600)
+        page.get_by_role("button", name="Experimentar com o exemplo").click()
+        page.wait_for_selector("text=Competências por", timeout=15000)
+        page.get_by_role("tab", name="Produtos").click()
+        page.wait_for_timeout(600)
+        page.screenshot(path=str(OUT / "33-cadastros-sped.png"), full_page=True)
+        print("saved 33-cadastros-sped.png")
+        page.get_by_role("row", name="Abrir o histórico de CAIXA DE PAPELAO").first.click()
+        page.wait_for_selector("text=Histórico por competência", timeout=10000)
+        page.wait_for_timeout(500)
+        shot(page, "34-cadastros-historico")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Enviar para o Data Lake").first.click()
+        dialogo = page.get_by_role("dialog", name="Enviar para o Data Lake")
+        dialogo.get_by_role("button", name="Enviar para o Data Lake").click()
+        page.wait_for_selector("text=Consultas prontas no Data Lake", timeout=20000)
+        page.wait_for_timeout(400)
+        shot(page, "36-cadastros-data-lake")
         page.context.close()
 
     browser.close()

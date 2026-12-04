@@ -25,44 +25,120 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 GUIDE_MD = REPO_ROOT / "docs" / "guia-do-usuario.md"
 GUIDE_LOGO_RE = re.compile(r'<p align="center"><img src="img/00-logo\.png"[^>]*/></p>\s*')
 IMG_SRC_RE = re.compile(r'src="(img/[A-Za-z0-9_.-]+\.png)"')
-LOGO_PATH = REPO_ROOT / "frontend" / "public" / "brand" / "logo_wordmark.png"
+LOGO_PATH = REPO_ROOT / "frontend" / "public" / "brand" / "logo_icon.png"
+H1_RE = re.compile(r"<h1[^>]*>.*?</h1>\s*", re.DOTALL)
+VERSION_P_RE = re.compile(r"<p><strong>Versão do guia:</strong>.*?</p>\s*", re.DOTALL)
+H2_NUM_RE = re.compile(r'<h2 id="([^"]+)">(\d+)\. (.*?)</h2>')
 
+# Paleta Grafite e lima (brand.config.json, presets grafite-lima-*). O lima puro (#84CC16/#A3E635)
+# só aparece em barras, fundos e no grafite; texto em lima sobre branco usa o tom escuro #4D7C0F.
 CSS = """
-:root { --primary:#4F7A1C; --secondary:#432818; --text:#2B1A10; --muted:#6E5849;
-        --border:#E6DEC8; --bg-soft:#FCF9F2; }
+:root { --grafite:#18181B; --grafite-2:#27272A; --tinta:#18181B; --suave:#52525B; --muted:#71717A;
+        --borda:#E4E4E7; --fundo:#FAFAFA; --fundo-2:#F4F4F5; --lima:#84CC16; --lima-claro:#A3E635;
+        --lima-texto:#4D7C0F; --lima-bg:#F7FEE7; --lima-borda:#D9F99D; }
 * { box-sizing:border-box; }
-body { margin:0; background:#fff; color:var(--text);
-       font:15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
-main { max-width:860px; margin:0 auto; padding:40px 28px 64px; }
-header.cover { text-align:center; padding:24px 0 32px; border-bottom:3px solid var(--primary);
-               margin-bottom:24px; }
-header.cover img { max-width:300px; height:auto; }
-header.cover p { color:var(--muted); margin:8px 0 0; }
-h1 { color:var(--secondary); font-size:30px; margin:0 0 8px; }
-h2 { color:var(--secondary); font-size:22px; margin:40px 0 12px; padding-bottom:6px;
-     border-bottom:1px solid var(--border); break-after:avoid; }
-h3 { color:var(--primary); font-size:17px; margin:24px 0 8px; break-after:avoid; }
-a { color:var(--primary); }
-blockquote { margin:16px 0; padding:10px 16px; background:var(--bg-soft);
-             border-left:4px solid var(--primary); border-radius:0 8px 8px 0; }
-blockquote p { margin:4px 0; }
-table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:13.5px;
-        break-inside:auto; }
-th, td { border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top; }
-th { background:var(--bg-soft); color:var(--secondary); }
+html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { margin:0; background:#fff; color:var(--tinta);
+       font:14.5px/1.65 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+main { max-width:880px; margin:0 auto; padding:0 32px 72px; }
+
+/* Capa */
+.capa { position:relative; overflow:hidden; background:var(--grafite); color:#FAFAFA;
+        padding:96px 56px 56px; margin:0 -32px 40px; min-height:520px;
+        display:flex; flex-direction:column; border-radius:0 0 24px 24px; }
+.capa::before { content:""; position:absolute; right:-140px; top:-140px; width:460px; height:460px;
+                border-radius:50%; background:radial-gradient(circle, rgba(163,230,53,.20), rgba(163,230,53,0) 68%); }
+.capa::after { content:""; position:absolute; left:0; right:0; bottom:0; height:8px; background:var(--lima-claro); }
+.capa .marca { display:flex; align-items:center; gap:16px; position:relative; }
+.capa .marca img { width:72px; height:72px; object-fit:contain; margin:0; border:0; border-radius:16px;
+                   box-shadow:none; }
+.capa .wordmark { font-size:46px; font-weight:800; letter-spacing:-2px; line-height:1; }
+.capa .wordmark .o { color:var(--lima-claro); }
+.capa .rotulo { margin-top:auto; position:relative; font-size:12px; font-weight:700; letter-spacing:3px;
+                text-transform:uppercase; color:var(--lima-claro); }
+.capa h1 { position:relative; margin:10px 0 12px; font-size:52px; line-height:1.05; letter-spacing:-1.5px;
+           font-weight:800; color:#FAFAFA; }
+.capa .sub { position:relative; max-width:520px; margin:0; font-size:16px; color:#A1A1AA; }
+.capa .meta { position:relative; display:flex; gap:10px; flex-wrap:wrap; margin-top:28px; }
+.capa .chip { border:1px solid var(--grafite-2); background:rgba(255,255,255,.04); border-radius:999px;
+              padding:5px 14px; font-size:12.5px; color:#E4E4E7; }
+.capa .chip b { color:var(--lima-claro); font-weight:700; }
+
+/* Títulos */
+h2 { display:flex; align-items:center; gap:14px; color:var(--tinta); font-size:25px; line-height:1.2;
+     letter-spacing:-.5px; font-weight:800; margin:56px 0 18px; padding-bottom:12px;
+     border-bottom:1px solid var(--borda); break-after:avoid; }
+h2 .num { flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:44px;
+          height:44px; padding:0 8px; border-radius:12px; background:var(--grafite); color:var(--lima-claro);
+          font-size:17px; font-weight:800; letter-spacing:0; }
+h3 { position:relative; color:var(--tinta); font-size:17.5px; font-weight:700; margin:30px 0 8px;
+     padding-left:14px; break-after:avoid; }
+h3::before { content:""; position:absolute; left:0; top:.2em; bottom:.2em; width:4px; border-radius:4px;
+             background:var(--lima); }
+h4 { color:var(--lima-texto); font-size:15px; font-weight:700; margin:22px 0 6px; break-after:avoid; }
+p, li { color:var(--tinta); }
+strong { font-weight:650; }
+a { color:var(--lima-texto); text-decoration:none; border-bottom:1px solid var(--lima-borda); }
+ul, ol { padding-left:22px; }
+li { margin:3px 0; }
+li::marker { color:var(--lima-texto); font-weight:700; }
+
+/* Sumário */
+h2#sumário { border:0; margin-bottom:10px; }
+h2#sumário + ol { columns:2; column-gap:28px; list-style:none; counter-reset:item; padding:18px 22px;
+                  margin:0 0 8px; background:var(--fundo); border:1px solid var(--borda); border-radius:16px; }
+h2#sumário + ol li { counter-increment:item; break-inside:avoid; margin:0; padding:6px 0;
+                     border-bottom:1px dashed var(--borda); font-size:13.5px; }
+h2#sumário + ol li::before { content:counter(item, decimal-leading-zero); display:inline-block; width:30px;
+                             color:var(--lima-texto); font-weight:800; font-variant-numeric:tabular-nums; }
+h2#sumário + ol a { color:var(--tinta); border:0; }
+
+/* Destaques */
+blockquote { margin:18px 0; padding:14px 18px; background:var(--lima-bg); border:1px solid var(--lima-borda);
+             border-left:5px solid var(--lima); border-radius:12px; break-inside:avoid; }
+blockquote p { margin:5px 0; }
+
+/* Tabelas */
+table { width:100%; border-collapse:separate; border-spacing:0; margin:14px 0 22px; font-size:13px;
+        border:1px solid var(--borda); border-radius:12px; overflow:hidden; break-inside:auto; }
+th, td { padding:8px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--borda); }
+th { background:var(--grafite); color:#FAFAFA; font-weight:650; font-size:12.5px; letter-spacing:.2px;
+     border-bottom:3px solid var(--lima); }
+tr:last-child td { border-bottom:0; }
+tbody tr:nth-child(even) td { background:var(--fundo); }
 tr { break-inside:avoid; }
-code { font-family:Consolas, "Cascadia Mono", monospace; font-size:13px; background:var(--bg-soft);
-       padding:1px 5px; border-radius:4px; }
-pre { background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; padding:12px;
-      overflow-x:auto; font-size:12px; line-height:1.35; break-inside:avoid; }
-pre code { background:none; padding:0; }
-hr { border:0; border-top:1px solid var(--border); margin:28px 0; }
-img { display:block; max-width:100%; height:auto; margin:12px auto 4px; border:1px solid var(--border);
-      border-radius:10px; box-shadow:0 4px 16px -6px rgba(67,40,24,.25); break-inside:avoid; }
+
+/* Código */
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:12.5px; background:var(--fundo-2);
+       color:var(--tinta); padding:1px 6px; border-radius:6px; border:1px solid var(--borda); }
+pre { background:var(--grafite); color:#E4E4E7; border-radius:12px; padding:14px 16px; overflow-x:auto;
+      font-size:12px; line-height:1.45; break-inside:avoid; border-left:5px solid var(--lima); }
+pre code { background:none; border:0; padding:0; color:inherit; }
+
+hr { border:0; height:1px; background:var(--borda); margin:32px 0; }
+
+/* Imagens e legendas */
+img { display:block; max-width:100%; height:auto; margin:16px auto 6px; border:1px solid var(--borda);
+      border-radius:14px; box-shadow:0 10px 30px -14px rgba(24,24,27,.35); break-inside:avoid; }
+p:has(> img) { break-inside:avoid; }
 p:has(> img) + p > em:only-child { display:block; text-align:center; color:var(--muted);
-      font-size:12.5px; margin-top:-4px; }
-@page { size:A4; margin:16mm 14mm; }
-@media print { main { padding:0; max-width:none; } a { text-decoration:none; } }
+      font-size:12px; margin-top:-2px; }
+
+/* Impressão (PDF): capa ocupa a 1ª página inteira; cada seção começa numa página nova */
+@page { size:A4; margin:18mm 16mm 20mm;
+        @bottom-left { content:"Fiscow · Guia do Usuário"; font:9pt "Segoe UI", sans-serif; color:#A1A1AA; }
+        @bottom-right { content:counter(page); font:700 9pt "Segoe UI", sans-serif; color:#4D7C0F; } }
+@page capa { margin:0; @bottom-left { content:none; } @bottom-right { content:none; } }
+@media print {
+  body { font-size:10.5pt; }
+  main { padding:0; max-width:none; }
+  .capa { page:capa; margin:0; height:297mm; min-height:0; padding:34mm 22mm 26mm; break-after:page;
+          border-radius:0; }
+  .capa h1 { font-size:46pt; }
+  h2 { break-before:page; margin-top:0; }
+  h2#sumário { break-before:auto; }
+  img { box-shadow:none; }
+}
 """
 
 
@@ -92,10 +168,18 @@ def render_html(version: str) -> str:
         return f'src="data:image/png;base64,{encoded}"'
 
     body = IMG_SRC_RE.sub(_inline, body)
-    logo_html = ""
+    # O título e a linha de versão do Markdown viram a capa
+    body = H1_RE.sub("", body, count=1)
+    body = VERSION_P_RE.sub("", body, count=1)
+    body = H2_NUM_RE.sub(
+        lambda m: f'<h2 id="{m.group(1)}"><span class="num">{int(m.group(2)):02d}</span>'
+        f"<span>{m.group(3)}</span></h2>",
+        body,
+    )
+    icone = ""
     if LOGO_PATH.is_file():
         encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
-        logo_html = f'<img src="data:image/png;base64,{encoded}" alt="Fiscow" />'
+        icone = f'<img src="data:image/png;base64,{encoded}" alt="" />'
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -106,7 +190,18 @@ def render_html(version: str) -> str:
 </head>
 <body>
 <main>
-<header class="cover">{logo_html}<p>Guia do Usuário · versão {version}</p></header>
+<header class="capa">
+  <div class="marca" aria-label="Fiscow">{icone}<div class="wordmark">fisc<span class="o">o</span>w</div></div>
+  <div class="rotulo">Guia do Usuário</div>
+  <h1>Revisão fiscal visual, passo a passo</h1>
+  <p class="sub">Notas fiscais eletrônicas e SPED explicados com clareza, no seu computador e sem
+  enviar nada para a internet.</p>
+  <div class="meta">
+    <span class="chip">Versão <b>{version}</b></span>
+    <span class="chip">Windows 10 e 11</span>
+    <span class="chip">Modo Essencial e Especialista</span>
+  </div>
+</header>
 {body}
 </main>
 </body>
