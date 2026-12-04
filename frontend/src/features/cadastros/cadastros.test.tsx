@@ -22,6 +22,9 @@ const VAZIO: CadastrosResumo = {
   rotulos: { cod_ncm: 'NCM', tipo_item: 'Tipo do item', nome: 'Nome' },
   tipos_item: { '00': 'Mercadoria para revenda', '02': 'Embalagem', '04': 'Produto acabado' },
   campos_fiscais: ['cod_ncm', 'tipo_item'],
+  registros_disponiveis: [],
+  arquivos_sem_registros: 0,
+  consolidacao: null,
 };
 
 const arq = (sha: string, cnpj: string, competencia: string) => ({
@@ -97,11 +100,79 @@ describe('formatação', () => {
 });
 
 describe('CadastrosPage', () => {
+  it('0.3.8: depois de trazer os arquivos, escolhe os registros encontrados e mostra a tabela única', async () => {
+    vi.spyOn(fiscowApi, 'getCadastros').mockResolvedValue(VAZIO);
+    const disponiveis: CadastrosResumo = {
+      ...CHEIO,
+      registros_disponiveis: [
+        { registro: '0150', nome: 'Participante', bloco: '0', escrituracoes: ['EFD ICMS/IPI'], arquivos: 3, linhas: 9 },
+        { registro: 'C100', nome: 'Nota fiscal', bloco: 'C', escrituracoes: ['EFD ICMS/IPI', 'EFD-Contribuições'], arquivos: 3, linhas: 4 },
+        { registro: 'C170', nome: 'Item da nota', bloco: 'C', escrituracoes: ['EFD ICMS/IPI', 'EFD-Contribuições'], arquivos: 3, linhas: 1234 },
+        { registro: 'C190', nome: 'Resumo por CST, CFOP e alíquota', bloco: 'C', escrituracoes: ['EFD ICMS/IPI'], arquivos: 3, linhas: 6 },
+        { registro: 'G110', nome: 'Crédito do ativo (CIAP)', bloco: 'G', escrituracoes: ['EFD ICMS/IPI'], arquivos: 1, linhas: 1 },
+      ],
+    };
+    const adicionar = vi.spyOn(fiscowApi, 'adicionarCadastros').mockResolvedValue({
+      adicionados: ['a.txt'],
+      repetidos: [],
+      atualizados: [],
+      erros: [],
+      resumo: disponiveis,
+    });
+    vi.spyOn(fiscowApi, 'listarCadastros').mockResolvedValue({ total: 0, itens: [] });
+    const consolidar = vi.spyOn(fiscowApi, 'consolidarCadastros').mockResolvedValue({
+      registros: ['C170', 'C190'],
+      bases: [
+        { registro: 'C170', nome: 'Item da nota', linhas_origem: 8, linhas: 7, duplicadas: 4, escrituracoes: ['EFD ICMS/IPI'] },
+        { registro: 'C190', nome: 'Resumo por CST, CFOP e alíquota', linhas_origem: 6, linhas: 6, duplicadas: 0, escrituracoes: ['EFD ICMS/IPI'] },
+      ],
+      linhas: 13,
+      linhas_origem: 14,
+      duplicadas: 4,
+      gerado_em: '2026-12-04T10:00:00+00:00',
+    });
+    const listar = vi.spyOn(fiscowApi, 'listarConsolidado').mockResolvedValue({
+      colunas: [
+        { nome: 'Base', titulo: 'Base (registro de origem)', tipo: 'texto' },
+        { nome: 'VL_ITEM', titulo: 'Valor da operação', tipo: 'dinheiro' },
+        { nome: 'C100F_NUM_DOC', titulo: 'Número do documento (C100)', tipo: 'texto' },
+      ],
+      total: 2,
+      itens: [
+        { Base: 'C170', VL_ITEM: '1500.00', C100F_NUM_DOC: '000001011' },
+        { Base: 'C190', VL_ITEM: '1900.00', C100F_NUM_DOC: '000001011' },
+      ],
+    });
+    render(<CadastrosPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /Experimentar com o exemplo/ }));
+    expect(adicionar).toHaveBeenCalledWith({ exemplo: true });
+    // Depois de trazer os arquivos, abre a escolha com o que eles têm (os da consulta de referência já marcados)
+    expect(await screen.findByRole('tab', { name: /Registros consolidados/, selected: true })).toBeTruthy();
+    const escolha = screen.getByRole('region', { name: 'Registros encontrados nos arquivos' });
+    expect(within(escolha).getByText(/1\.234 linhas em 3 arquivo\(s\) · EFD ICMS\/IPI e EFD-Contribuições/)).toBeTruthy();
+    expect(within(escolha).getByRole('group', { name: /Bloco C/ })).toBeTruthy();
+    const marcado = (nome: RegExp) => (within(escolha).getByRole('checkbox', { name: nome }) as HTMLInputElement).checked;
+    expect(marcado(/C170/)).toBe(true);
+    expect(marcado(/G110/)).toBe(true);
+    expect(marcado(/C100/)).toBe(false);
+    fireEvent.click(within(escolha).getByRole('checkbox', { name: /G110/ }));
+    fireEvent.click(within(escolha).getByRole('button', { name: 'Consolidar 2 registros' }));
+    await waitFor(() => expect(consolidar).toHaveBeenCalledWith(['C170', 'C190']));
+    expect(await screen.findByText(/14 linhas do SPED viraram 13 linhas/)).toBeTruthy();
+    expect(screen.getByText(/4 da EFD-Contribuições já estavam na EFD ICMS\/IPI/)).toBeTruthy();
+    expect(await screen.findByText('1.500,00')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'C100F_NUM_DOC' })).toBeTruthy();
+    expect(listar).toHaveBeenCalledWith('', '', 0, 100, false);
+    fireEvent.change(screen.getByRole('combobox', { name: /Base/ }), { target: { value: 'C190' } });
+    await waitFor(() => expect(listar).toHaveBeenLastCalledWith('', 'C190', 0, 100, false));
+  });
+
   it('sem arquivos, explica e oferece o exemplo', async () => {
     vi.spyOn(fiscowApi, 'getCadastros').mockResolvedValue(VAZIO);
     const adicionar = vi.spyOn(fiscowApi, 'adicionarCadastros').mockResolvedValue({
       adicionados: ['a.txt'],
       repetidos: [],
+      atualizados: [],
       erros: [{ arquivo: 'x.txt', motivo: 'não parece um arquivo SPED' }],
       resumo: CHEIO,
     });

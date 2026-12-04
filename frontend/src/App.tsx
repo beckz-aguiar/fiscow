@@ -10,6 +10,7 @@ import {
   FolderTree,
   Route,
   HelpCircle,
+  Compass,
   Menu,
   Moon,
   Play,
@@ -42,6 +43,7 @@ import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './fe
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
+import { GuiaPassoAPasso, guiaJaVisto } from './features/tour/GuiaPassoAPasso';
 import { PrivacyBadge } from './features/privacy/PrivacyBadge';
 import { SpedExplorerModal } from './features/sped/SpedExplorerModal';
 import type { TrailTemplate } from './content/templates';
@@ -287,8 +289,19 @@ export const App: React.FC = () => {
   const [regraFocus, setRegraFocus] = useState<RegraFocus | null>(null);
   const [guiaFocus, setGuiaFocus] = useState<GuiaFocus | null>(null);
   // Duas visões da mesma análise (Spec 0017, H3): Essencial abre em Dinheiro; Especialista em Processo
-  const { mode } = useMode();
+  const { mode, needsChoice } = useMode();
   const [visao, setVisao] = useState<'processo' | 'dinheiro'>(mode === 'essencial' ? 'dinheiro' : 'processo');
+  // Guia passo a passo (0.3.8): abre sozinho na primeira vez, depois da escolha do modo
+  const [guiaAberto, setGuiaAberto] = useState(false);
+  const abrirGuia = useCallback(() => {
+    // O passeio percorre o Estúdio (ferramentas, canvas, Executar): começa por ele
+    setActiveTab('estudio');
+    setVisao('processo');
+    setGuiaAberto(true);
+  }, []);
+  useEffect(() => {
+    if (!needsChoice && !guiaJaVisto()) abrirGuia();
+  }, [needsChoice, abrirGuia]);
   const abrirEndereco = useCallback((e: Endereco) => {
     if (e.area === 'regras') {
       setRegraFocus({ packId: e.packId, ruleId: e.ruleId });
@@ -915,7 +928,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Menu Agrupado */}
-          <div className="relative" ref={menuContainerRef}>
+          <div className="relative" ref={menuContainerRef} data-tour="menu">
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -1101,12 +1114,23 @@ export const App: React.FC = () => {
                     {cowGuideEnabled ? 'Ativo' : 'Oculto'}
                   </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    abrirGuia();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background"
+                >
+                  <Compass className="h-3.5 w-3.5 text-brand-primary" />
+                  Guia passo a passo
+                </button>
               </div>
             )}
           </div>
 
           {/* Abas principais, na ordem: Menu → Guias SPED → Estúdio (Spec 0008, H6) */}
-          <nav role="tablist" aria-label="Áreas do Fiscow" className="flex items-center gap-0.5">
+          <nav role="tablist" aria-label="Áreas do Fiscow" data-tour="areas" className="flex items-center gap-0.5">
             {(
               [
                 { id: 'guias', label: 'Guias SPED' },
@@ -1162,7 +1186,7 @@ export const App: React.FC = () => {
             />
           )}
           {activeTab === 'estudio' && (
-            <div role="radiogroup" aria-label="Visão da análise" className="flex rounded-lg border border-brand-border p-0.5">
+            <div role="radiogroup" aria-label="Visão da análise" data-tour="visao" className="flex rounded-lg border border-brand-border p-0.5">
               {(
                 [
                   ['processo', 'Processo', 'Como os dados foram tratados (as etapas do fluxo)'],
@@ -1219,7 +1243,9 @@ export const App: React.FC = () => {
 
         {/* Direita: apenas Tema Claro/Escuro, Executar Fluxo e Dossiê */}
         <div className="flex shrink-0 items-center gap-2">
-          <ModeToggle />
+          <div data-tour="modo">
+            <ModeToggle />
+          </div>
           <PrivacyBadge
             revealPersonal={revealPersonal}
             onToggleReveal={setRevealPersonal}
@@ -1238,6 +1264,7 @@ export const App: React.FC = () => {
 
           <button
             type="button"
+            data-tour="executar"
             onClick={() => void handleRunFlow()}
             disabled={running || !graph}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-on-primary shadow-sm transition hover:opacity-95 disabled:opacity-45"
@@ -1248,6 +1275,7 @@ export const App: React.FC = () => {
 
           <button
             type="button"
+            data-tour="dossie"
             onClick={() => void handleOpenDossier()}
             disabled={!dossier}
             className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/50 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-35"
@@ -1319,7 +1347,7 @@ export const App: React.FC = () => {
             onNew={handleNewFlowTab}
             onClose={handleCloseFlowTab}
           />
-          <div className="relative min-h-0 flex-1">
+          <div className="relative min-h-0 flex-1" data-tour="canvas">
             {loadingFlow ? (
               <div className="flex h-full items-center justify-center text-xs text-brand-muted">
                 Carregando estúdio Fiscow...
@@ -1484,6 +1512,7 @@ export const App: React.FC = () => {
       />
 
       <ModeChooserDialog />
+      <GuiaPassoAPasso aberto={guiaAberto && !needsChoice} onFechar={() => setGuiaAberto(false)} />
 
       <DossierModal
         open={dossierModalOpen}

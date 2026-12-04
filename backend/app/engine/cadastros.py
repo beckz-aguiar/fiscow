@@ -13,6 +13,9 @@ Princípios:
   resultado (a retificadora vale sobre a original; entre duas iguais, vale a de maior SHA-256).
 * **Sem duplicar.** Cada arquivo é identificado pelo SHA-256; enviar de novo não muda nada.
 * **Privacidade.** CPF de participante sai mascarado, salvo pedido explícito (LGPD).
+* **Registros consolidados (0.3.8).** As linhas de cada arquivo ficam guardadas na base; depois
+  de trazer os arquivos, dá para escolher, entre os registros que eles têm (ex.: C170, D190,
+  G110), quais juntar numa tabela única (``app.engine.cadastros_consolidacao``).
 """
 
 from __future__ import annotations
@@ -32,6 +35,15 @@ import polars as pl
 
 from app.config import USER_DATA_ROOT
 from app.domain.privacy import mask_cpf
+from app.engine.cadastros_consolidacao import (
+    colunas_pessoais,
+    consolidar,
+    descrever_coluna,
+    ler_linhas,
+    nome_registro,
+    normalizar,
+    ordem_colunas,
+)
 from app.parsers.sped_efd import _detect_encoding, detect_sped_kind
 from app.parsers.sped_layout import load_layout
 
@@ -487,6 +499,8 @@ class ResultadoAdicao:
     adicionados: list[str] = field(default_factory=list)
     repetidos: list[str] = field(default_factory=list)
     erros: list[tuple[str, str]] = field(default_factory=list)
+    #: Já estavam na base (de uma versão anterior) e tiveram as linhas lidas agora
+    atualizados: list[str] = field(default_factory=list)
 
 
 _TRAVAS: dict[str, threading.RLock] = {}
@@ -523,6 +537,24 @@ class BaseCadastros:
                 for c, t in _MUDANCAS_SCHEMA.items()
             )
             conn.execute(f"CREATE TABLE IF NOT EXISTS mudancas ({cols})")
+            # Linhas de cada arquivo (com o pai e o estabelecimento), para consolidar registros
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS linhas (sha VARCHAR, linha BIGINT, registro VARCHAR, "
+                "pai BIGINT, estab VARCHAR, raw VARCHAR)"
+            )
+            conn.execute("CREATE TABLE IF NOT EXISTS linhas_lidas (sha VARCHAR PRIMARY KEY)")
+            # Registros escolhidos para a tabela consolidada e o que entrou de cada um
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS consolidacao (registro VARCHAR, linhas_origem BIGINT, "
+                "linhas BIGINT, duplicadas BIGINT, escrituracoes VARCHAR, gerado_em VARCHAR)"
+            )
+            # Restos do desenho anterior (tabela por registro), que não chegou a ser publicado
+            conn.execute("DROP TABLE IF EXISTS registros_lidos")
+            for (tabela,) in conn.execute(
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_name LIKE 'reg\\_%' ESCAPE '\\'"
+            ).fetchall():
+                conn.execute(f'DROP TABLE "{tabela}"')
             # Vale um arquivo por estabelecimento, competência e escrituração: a retificadora
             # sobre a original; entre iguais, o de maior SHA-256 (independe da ordem de chegada)
             conn.execute(
@@ -553,14 +585,28 @@ class BaseCadastros:
     # ---- escrita ------------------------------------------------------------------------ #
 
     def adicionar(self, caminhos: Iterable[Path]) -> ResultadoAdicao:
+        """Junta arquivos: o bloco 0 (cadastros) e as linhas, para consolidar registros depois.
+
+        Se já houver registros escolhidos, a tabela consolidada é refeita com os arquivos novos.
+        """
         res = ResultadoAdicao()
         with self._conn() as conn:
-            existentes = {r[0] for r in conn.execute("SELECT sha FROM arquivos").fetchall()}
+            existentes = {
+                str(r[0]): str(r[1])
+                for r in conn.execute("SELECT sha, tipo FROM arquivos").fetchall()
+            }
+            lidas = {str(r[0]) for r in conn.execute("SELECT sha FROM linhas_lidas").fetchall()}
             for caminho in caminhos:
                 try:
                     sha = _sha256(caminho)
                     if sha in existentes:
-                        res.repetidos.append(caminho.name)
+                        # Entrou numa versão que não guardava as linhas: lê agora
+                        if sha not in lidas:
+                            self._gravar_linhas(conn, caminho, sha, existentes[sha])
+                            lidas.add(sha)
+                            res.atualizados.append(caminho.name)
+                        else:
+                            res.repetidos.append(caminho.name)
                         continue
                     bloco = ler_bloco0(caminho, sha)
                 except (OSError, ValueError) as exc:
@@ -587,26 +633,54 @@ class BaseCadastros:
                         conn.register("_novo", frame.to_arrow())
                         conn.execute(f"INSERT INTO {tabela} SELECT * FROM _novo")
                         conn.unregister("_novo")
-                existentes.add(sha)
+                existentes[sha] = bloco.tipo
+                try:
+                    self._gravar_linhas(conn, caminho, sha, bloco.tipo)
+                    lidas.add(sha)
+                except (OSError, ValueError) as exc:
+                    res.erros.append((caminho.name, f"leitura dos registros: {exc}"))
                 res.adicionados.append(bloco.nome)
             if res.adicionados:
                 self._recalcular_mudancas(conn)
+            if res.adicionados or res.atualizados:
+                self._refazer_consolidacao(conn)
         return res
+
+    @staticmethod
+    def _gravar_linhas(conn: duckdb.DuckDBPyConnection, caminho: Path, sha: str, tipo: str) -> None:
+        """Guarda as linhas do arquivo (em lotes), com o pai e o estabelecimento de cada uma."""
+        conn.execute("DELETE FROM linhas WHERE sha = ?", [sha])
+        for lote in ler_linhas(caminho, tipo, sha):
+            conn.register("_lote", lote.to_arrow())
+            try:
+                conn.execute("INSERT INTO linhas SELECT * FROM _lote")
+            finally:
+                conn.unregister("_lote")
+        conn.execute("INSERT OR IGNORE INTO linhas_lidas VALUES (?)", [sha])
 
     def remover(self, sha: str) -> bool:
         with self._conn() as conn:
             achou = conn.execute("SELECT count(*) FROM arquivos WHERE sha = ?", [sha]).fetchall()
             if not achou or not achou[0][0]:
                 return False
-            for tabela in ("arquivos", *_SCHEMAS):
+            for tabela in ("arquivos", "linhas", "linhas_lidas", *_SCHEMAS):
                 conn.execute(f"DELETE FROM {tabela} WHERE sha = ?", [sha])
             self._recalcular_mudancas(conn)
+            self._refazer_consolidacao(conn)
         return True
 
     def limpar(self) -> None:
         with self._conn() as conn:
-            for tabela in ("arquivos", "mudancas", *_SCHEMAS):
+            for tabela in (
+                "arquivos",
+                "mudancas",
+                "linhas",
+                "linhas_lidas",
+                "consolidacao",
+                *_SCHEMAS,
+            ):
                 conn.execute(f"DELETE FROM {tabela}")
+            conn.execute("DROP TABLE IF EXISTS consolidado")
 
     def _vigentes(self, conn: duckdb.DuckDBPyConnection, tabela: str) -> pl.DataFrame:
         return _tabela(conn, f"SELECT t.* FROM {tabela} t JOIN arquivos_vigentes a USING (sha)")
@@ -721,6 +795,8 @@ class BaseCadastros:
             mud = conn.execute(
                 "SELECT natureza, fiscal, count(*) FROM mudancas GROUP BY ALL"
             ).fetchall()
+            disponiveis, sem_linhas = self._disponiveis(conn)
+            consolidacao = self._consolidacao_info(conn)
         competencias = sorted({c[2] for c in cobertura})
         return {
             "arquivos": arquivos.to_dicts(),
@@ -733,7 +809,231 @@ class BaseCadastros:
             "mudancas": sum(int(m[2]) for m in mud if m[0] == "mudanca"),
             "mudancas_fiscais": sum(int(m[2]) for m in mud if m[0] == "mudanca" and m[1]),
             "divergencias": sum(int(m[2]) for m in mud if m[0] == "divergencia"),
+            "registros_disponiveis": disponiveis,
+            "arquivos_sem_registros": sem_linhas,
+            "consolidacao": consolidacao,
         }
+
+    # ---- registros consolidados numa tabela única (0.3.8) ----------------------------------- #
+
+    @staticmethod
+    def _disponiveis(conn: duckdb.DuckDBPyConnection) -> tuple[list[dict[str, Any]], int]:
+        """Registros com conteúdo nos arquivos vigentes (o que dá para consolidar) e quantos
+        arquivos vigentes entraram sem as linhas guardadas (de uma versão anterior)."""
+        linhas = conn.execute(
+            """
+            SELECT l.registro, a.tipo, count(DISTINCT l.sha) AS arquivos, count(*) AS linhas
+            FROM linhas l JOIN arquivos_vigentes a USING (sha)
+            GROUP BY l.registro, a.tipo ORDER BY l.registro, a.tipo DESC
+            """
+        ).fetchall()
+        por_reg: dict[str, dict[str, Any]] = {}
+        for reg, tipo, arquivos, n in linhas:
+            item = por_reg.setdefault(
+                str(reg),
+                {
+                    "registro": str(reg),
+                    "nome": nome_registro(str(reg)),
+                    "bloco": str(reg)[0],
+                    "escrituracoes": [],
+                    "arquivos": 0,
+                    "linhas": 0,
+                },
+            )
+            item["escrituracoes"].append(TIPO_SPED.get(str(tipo), str(tipo)))
+            item["arquivos"] += int(arquivos)
+            item["linhas"] += int(n)
+        sem = conn.execute(
+            "SELECT count(*) FROM arquivos_vigentes WHERE sha NOT IN (SELECT sha FROM linhas_lidas)"
+        ).fetchall()[0][0]
+        return list(por_reg.values()), int(sem)
+
+    @staticmethod
+    def _consolidacao_info(conn: duckdb.DuckDBPyConnection) -> dict[str, Any] | None:
+        linhas = conn.execute(
+            "SELECT registro, linhas_origem, linhas, duplicadas, escrituracoes, gerado_em "
+            "FROM consolidacao ORDER BY registro"
+        ).fetchall()
+        if not linhas:
+            return None
+        bases = [
+            {
+                "registro": str(r[0]),
+                "nome": nome_registro(str(r[0])),
+                "linhas_origem": int(r[1]),
+                "linhas": int(r[2]),
+                "duplicadas": int(r[3]),
+                "escrituracoes": [e for e in str(r[4] or "").split("|") if e],
+            }
+            for r in linhas
+        ]
+        return {
+            "registros": [b["registro"] for b in bases],
+            "bases": bases,
+            "linhas": sum(b["linhas"] for b in bases),
+            "linhas_origem": sum(b["linhas_origem"] for b in bases),
+            "duplicadas": sum(b["duplicadas"] for b in bases),
+            "gerado_em": str(linhas[0][5]),
+        }
+
+    def consolidacao(self) -> dict[str, Any] | None:
+        """Os registros escolhidos e o que entrou de cada um (None = nada consolidado)."""
+        with self._conn(read_only=True) as conn:
+            return self._consolidacao_info(conn)
+
+    def consolidar(self, registros: Iterable[str]) -> dict[str, Any] | None:
+        """Junta os registros escolhidos numa tabela única; lista vazia desfaz a consolidação."""
+        pedidos = normalizar(registros)
+        with self._conn() as conn:
+            if pedidos:
+                disponiveis = {d["registro"] for d in self._disponiveis(conn)[0]}
+                fora = [r for r in pedidos if r not in disponiveis]
+                if fora:
+                    raise ValueError(
+                        f"Os arquivos da base não têm linhas do(s) registro(s) {', '.join(fora)}."
+                    )
+            self._montar_consolidado(conn, pedidos)
+            return self._consolidacao_info(conn)
+
+    def _refazer_consolidacao(self, conn: duckdb.DuckDBPyConnection) -> None:
+        """Arquivos mudaram: a tabela consolidada é refeita com os mesmos registros escolhidos."""
+        registros = [
+            str(r[0]) for r in conn.execute("SELECT registro FROM consolidacao").fetchall()
+        ]
+        if registros:
+            self._montar_consolidado(conn, sorted(registros))
+
+    def _montar_consolidado(self, conn: duckdb.DuckDBPyConnection, registros: list[str]) -> None:
+        conn.execute("DELETE FROM consolidacao")
+        conn.execute("DROP TABLE IF EXISTS consolidado")
+        if not registros:
+            return
+        lista = ", ".join(f"'{r}'" for r in registros)  # códigos já validados (4 caracteres)
+
+        def linhas_de(tipo: str, _regs: list[str]) -> pl.DataFrame:
+            return _tabela(
+                conn,
+                f"""
+                WITH v AS (SELECT sha FROM arquivos_vigentes WHERE tipo = ?),
+                sel AS (SELECT l.* FROM linhas l JOIN v USING (sha) WHERE l.registro IN ({lista})),
+                pais AS (
+                    SELECT p.* FROM linhas p
+                    JOIN (SELECT DISTINCT sha, pai FROM sel WHERE pai IS NOT NULL) k
+                      ON p.sha = k.sha AND p.linha = k.pai
+                ),
+                cad AS (
+                    SELECT l.* FROM linhas l JOIN v USING (sha)
+                    WHERE l.registro IN ('0150', '0200', '0500')
+                )
+                SELECT * FROM (SELECT * FROM sel UNION SELECT * FROM pais UNION SELECT * FROM cad)
+                ORDER BY sha, linha
+                """,
+                [tipo],
+            )
+
+        vigentes = _tabela(conn, "SELECT sha, tipo, competencia FROM arquivos_vigentes")
+        filiais = _tabela(
+            conn,
+            "SELECT DISTINCT e.sha, e.cnpj AS estab, e.uf, e.cod_mun FROM estabelecimentos e "
+            "JOIN arquivos_vigentes a USING (sha)",
+        ).unique(subset=["sha", "estab"], keep="first", maintain_order=True)
+        res = consolidar(registros, linhas_de, vigentes, filiais)
+        agora = datetime.now(UTC).isoformat(timespec="seconds")
+        for b in res.bases:
+            conn.execute(
+                "INSERT INTO consolidacao VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    b.registro,
+                    b.linhas_origem,
+                    b.linhas,
+                    b.duplicadas,
+                    "|".join(b.escrituracoes),
+                    agora,
+                ],
+            )
+        if res.tabela.width:
+            conn.register("_cons", res.tabela.to_arrow())
+            try:
+                conn.execute("CREATE TABLE consolidado AS SELECT * FROM _cons")
+            finally:
+                conn.unregister("_cons")
+
+    def _colunas_consolidado(self, conn: duckdb.DuckDBPyConnection) -> list[str]:
+        return [
+            str(c[0])
+            for c in conn.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_name = 'consolidado' ORDER BY ordinal_position"
+            ).fetchall()
+        ]
+
+    def listar_consolidado(
+        self,
+        busca: str = "",
+        base: str = "",
+        offset: int = 0,
+        limit: int = 100,
+        revelar: bool = False,
+    ) -> dict[str, Any]:
+        """Uma página da tabela consolidada (busca em todas as colunas, filtro por Base)."""
+        with self._conn(read_only=True) as conn:
+            nomes = self._colunas_consolidado(conn)
+            if not nomes:
+                raise KeyError("Nenhum registro consolidado: escolha os registros primeiro.")
+            filtros, params = ["1=1"], []
+            if base:
+                filtros.append('"Base" = ?')
+                params.append(base)
+            if busca.strip():
+                texto = ", ".join(f'CAST("{c}" AS VARCHAR)' for c in nomes)
+                filtros.append(f"lower(concat_ws('|', {texto})) LIKE ?")
+                params.append(f"%{busca.strip().lower()}%")
+            where = " AND ".join(filtros)
+            total = conn.execute(
+                f"SELECT count(*) FROM consolidado WHERE {where}", params
+            ).fetchall()[0][0]
+            df = _tabela(
+                conn,
+                f"SELECT * FROM consolidado WHERE {where} LIMIT ? OFFSET ?",
+                [*params, limit, offset],
+            )
+        df = self._mascarar_consolidado(df, revelar)
+        usadas = [c for c in nomes if c in df.columns]
+        return {
+            "colunas": [descrever_coluna(c) for c in usadas],
+            "total": int(total),
+            "itens": df.to_dicts(),
+        }
+
+    @staticmethod
+    def _mascarar_consolidado(df: pl.DataFrame, revelar: bool) -> pl.DataFrame:
+        if revelar:
+            return df
+        return df.with_columns(
+            pl.col(c).map_elements(lambda v: mask_cpf(v), return_dtype=pl.String)
+            for c in colunas_pessoais(df.columns)
+        )
+
+    def tabela_consolidada(self, revelar: bool = False) -> pl.DataFrame:
+        """A tabela consolidada inteira (para CSV e Data Lake), na ordem em que foi montada."""
+        with self._conn(read_only=True) as conn:
+            if not self._colunas_consolidado(conn):
+                return pl.DataFrame()
+            df = _tabela(conn, "SELECT * FROM consolidado")
+        return self._mascarar_consolidado(df.select(ordem_colunas(df.columns)), revelar)
+
+    def exportar_consolidado_csv(self, revelar: bool = False) -> str:
+        """Tabela consolidada em CSV (;) com vírgula decimal, como o Excel em português espera."""
+        df = self.tabela_consolidada(revelar)
+        if df.height == 0:
+            return ""
+        numericas = [
+            c for c, t in df.schema.items() if t.is_numeric() and c not in ("Ano", "Linhas_Origem")
+        ]
+        df = df.with_columns(
+            pl.col(c).cast(pl.String).str.replace(".", ",", literal=True) for c in numericas
+        )
+        return df.write_csv(separator=";")
 
     def listar(
         self,

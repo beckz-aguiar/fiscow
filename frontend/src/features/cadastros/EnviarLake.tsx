@@ -15,6 +15,10 @@ export const TABELAS_LAKE: { nome: string; explica: string }[] = [
   { nome: 'cadastros_produtos_por_competencia', explica: 'Cada produto, mês a mês e por escrituração' },
   { nome: 'cadastros_participantes_por_competencia', explica: 'Cada participante, mês a mês' },
   { nome: 'cadastros_mudancas', explica: 'O que mudou entre competências e o que diverge entre as escriturações' },
+  {
+    nome: 'cadastros_registros_consolidados',
+    explica: 'Os registros escolhidos (C170, C190, D190...) numa tabela única, pronta para o Power BI (só se houver consolidação)',
+  },
 ];
 
 interface Props {

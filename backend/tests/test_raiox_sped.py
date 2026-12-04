@@ -197,3 +197,24 @@ def test_etapas_do_raiox_sped_ja_dizem_a_escrituracao(tmp_path: Path) -> None:
     sped_1 = next(n for n in g.nodes if n.id == "sped_1")
     assert sped_1.config["sped_kind"] == "efd_icms_ipi"
     assert (sped_1.config["competencia"], sped_1.config["cnpj"]) == ("01/2026", EMPRESA)
+
+
+def test_porque_a_mais_e_a_menos_explica_a_conta(ambiente: Path) -> None:
+    """0.3.8: o Sankey diz por que o imposto ficou a mais ou a menos (alíquota, base e valores)."""
+    client = make_client()
+    res = client.post(
+        "/api/raiox",
+        json={"source_dir": str(FIX / "nfe"), "cnpj": EMPRESA, "regime": "nao_cumulativo"},
+    )
+    run_id = res.json()["run"]["run_id"]
+    mais = client.get(f"/api/runs/{run_id}/dinheiro/porque", params={"no": "s:a_mais"}).json()
+    assert len(mais) == 1 and mais[0]["situacao"] == "a_mais"
+    assert "A nota usou 20% sobre a base de R$ 2.000,00; a regra manda 18%." in mais[0]["frase"]
+    assert mais[0]["dispositivo_legal"].startswith("RICMS/SP")
+    assert mais[0]["regra_pack_id"] and mais[0]["regra_id"]
+    menos = client.get(f"/api/runs/{run_id}/dinheiro/porque", params={"no": "s:a_menos"}).json()
+    assert "R$ 25,00 a menos" in menos[0]["frase"] and "a regra manda 12%" in menos[0]["frase"]
+    # Sem diferença, não há o que explicar
+    assert (
+        client.get(f"/api/runs/{run_id}/dinheiro/porque", params={"no": "s:conforme"}).json() == []
+    )

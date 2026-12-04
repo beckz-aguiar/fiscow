@@ -25,6 +25,7 @@ import {
   Package,
   Search,
   Sparkles,
+  Table2,
   Trash2,
   Upload,
   Users,
@@ -33,6 +34,7 @@ import {
 import { Term } from '../../components/Glossary/Term';
 import { fiscowApi } from '../../services/api';
 import { EnviarLake } from './EnviarLake';
+import { RegistrosView } from './RegistrosConsolidados';
 import type {
   AdicionarCadastrosResposta,
   CadastroHistorico,
@@ -54,7 +56,7 @@ import {
   valorCampo,
 } from './format';
 
-type Aba = EntidadeCadastro | 'mudancas';
+type Aba = EntidadeCadastro | 'mudancas' | 'registros';
 
 const ICONE: Record<EntidadeCadastro, React.ReactNode> = {
   produtos: <Package className="h-3.5 w-3.5" aria-hidden />,
@@ -65,6 +67,7 @@ const ICONE: Record<EntidadeCadastro, React.ReactNode> = {
 function mensagemResultado(r: AdicionarCadastrosResposta): string {
   const partes: string[] = [];
   if (r.adicionados.length) partes.push(`${r.adicionados.length} arquivo(s) juntado(s) à base`);
+  if (r.atualizados?.length) partes.push(`${r.atualizados.length} já estava(m) na base e teve(tiveram) os registros lidos agora`);
   if (r.repetidos.length) partes.push(`${r.repetidos.length} já estava(m) na base`);
   if (r.erros.length) partes.push(`${r.erros.length} não pôde(puderam) ser lido(s)`);
   return partes.join(' · ') || 'Nenhum arquivo novo.';
@@ -132,7 +135,7 @@ const Entrada: React.FC<{
       />
       {ocupado ? (
         <p className="flex items-center justify-center gap-2 py-4 text-sm font-semibold text-brand-secondary">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Lendo o bloco 0 dos arquivos...
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Lendo os arquivos...
         </p>
       ) : (
         <>
@@ -141,7 +144,8 @@ const Entrada: React.FC<{
             Arraste aqui os arquivos SPED ({TIPO_SPED.efd_icms_ipi} e {TIPO_SPED.efd_contribuicoes})
           </p>
           <p className="mt-0.5 text-[11px] text-brand-muted">
-            De vários meses e estabelecimentos, de uma vez. O Fiscow lê só os cadastros e nunca altera os arquivos.
+            De vários meses e estabelecimentos, de uma vez. O Fiscow lê os cadastros e os registros de cada arquivo e nunca altera os
+            arquivos. Depois, você escolhe quais registros juntar numa tabela única.
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={() => void escolherArquivos()} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-semibold text-brand-on-primary hover:opacity-90">
@@ -828,6 +832,8 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
     setErro(null);
     try {
       const r = await fiscowApi.adicionarCadastros(corpo);
+      // Arquivos novos: abre a escolha dos registros encontrados neles (0.3.8)
+      if ((r.adicionados.length || r.atualizados?.length) && r.resumo.registros_disponiveis?.length) setAba('registros');
       setResumo(r.resumo);
       setAviso(r);
       setAdicionando(false);
@@ -914,6 +920,16 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
   const abas: { id: Aba; rotulo: string; qtd: number; icone: React.ReactNode }[] = [
     ...ENTIDADES.map((e) => ({ id: e.id as Aba, rotulo: e.rotulo, qtd: resumo.contagens[e.id] ?? 0, icone: ICONE[e.id] })),
     { id: 'mudancas', rotulo: 'Mudanças', qtd: resumo.mudancas + resumo.divergencias, icone: <GitCompare className="h-3.5 w-3.5" aria-hidden /> },
+    ...((resumo.registros_disponiveis?.length ?? 0) > 0
+      ? [
+          {
+            id: 'registros' as Aba,
+            rotulo: 'Registros consolidados',
+            qtd: resumo.consolidacao?.registros.length ?? 0,
+            icone: <Table2 className="h-3.5 w-3.5" aria-hidden />,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -983,7 +999,7 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 pb-1">
-            {aba !== 'estabelecimentos' && estabelecimentos.length > 1 && (
+            {aba !== 'estabelecimentos' && aba !== 'registros' && estabelecimentos.length > 1 && (
               <label className="inline-flex items-center gap-1 text-brand-text">
                 <Term id="estabelecimento">Estabelecimento</Term>
                 <select value={estab} onChange={(e) => setEstab(e.target.value)} className="max-w-64 rounded-lg border border-brand-border bg-brand-background px-2 py-1.5 text-xs">
@@ -996,7 +1012,7 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
                 </select>
               </label>
             )}
-            {(aba === 'participantes' || aba === 'mudancas') && (
+            {(aba === 'participantes' || aba === 'mudancas' || aba === 'registros') && (
               <button
                 type="button"
                 onClick={() => setRevelar((v) => !v)}
@@ -1012,7 +1028,9 @@ export const CadastrosPage: React.FC<{ lakeDir?: string; onAbrirLake?: () => voi
         </div>
 
         <div role="tabpanel" aria-label={abas.find((a) => a.id === aba)?.rotulo}>
-          {aba === 'mudancas' ? (
+          {aba === 'registros' ? (
+            <RegistrosView resumo={resumo} revelar={revelar} onConsolidado={(c) => setResumo((r) => (r ? { ...r, consolidacao: c } : r))} />
+          ) : aba === 'mudancas' ? (
             <Mudancas
               resumo={resumo}
               estab={estab}

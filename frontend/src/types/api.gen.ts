@@ -99,7 +99,9 @@ export interface paths {
         put?: never;
         /**
          * Adicionar Arquivos
-         * @description Junta arquivos SPED na base (lê só o bloco 0). Arquivo repetido não entra de novo.
+         * @description Junta arquivos SPED na base (bloco 0 e as linhas, para consolidar registros depois).
+         *     Arquivo repetido não entra de novo. Com registros já escolhidos, a tabela consolidada é
+         *     refeita com os arquivos novos.
          */
         post: operations["adicionar_arquivos_api_cadastros_arquivos_post"];
         delete?: never;
@@ -123,6 +125,67 @@ export interface paths {
          * @description Tira um arquivo da base (o arquivo original não é tocado).
          */
         delete: operations["remover_arquivo_api_cadastros_arquivos__sha__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/consolidado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Consolidado
+         * @description Uma página da tabela consolidada (busca em todas as colunas; filtro por Base).
+         */
+        get: operations["listar_consolidado_api_cadastros_consolidado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/consolidado/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar Consolidado
+         * @description A tabela consolidada inteira em CSV (;), com vírgula decimal.
+         */
+        get: operations["exportar_consolidado_api_cadastros_consolidado_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cadastros/consolidar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consolidar Registros
+         * @description Junta os registros escolhidos numa tabela única (agrupada, sem duplicar valores).
+         *     Lista vazia desfaz a consolidação.
+         */
+        post: operations["consolidar_registros_api_cadastros_consolidar_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -864,6 +927,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runs/{run_id}/dinheiro/porque": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dinheiro Porque
+         * @description Por que os itens de um nó ficaram a mais ou a menos: a conta de cada regra, em frases.
+         */
+        get: operations["dinheiro_porque_api_runs__run_id__dinheiro_porque_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs/{run_id}/dossier": {
         parameters: {
             query?: never;
@@ -1322,6 +1405,8 @@ export interface components {
         AdicionarCadastrosResposta: {
             /** Adicionados */
             adicionados: string[];
+            /** Atualizados */
+            atualizados: string[];
             /** Erros */
             erros: components["schemas"]["ErroArquivo"][];
             /** Repetidos */
@@ -1417,6 +1502,24 @@ export interface components {
             run_id: string;
             /** Total */
             total: number;
+        };
+        /**
+         * BaseConsolidada
+         * @description O que entrou de um registro na tabela consolidada.
+         */
+        BaseConsolidada: {
+            /** Duplicadas */
+            duplicadas: number;
+            /** Escrituracoes */
+            escrituracoes: string[];
+            /** Linhas */
+            linhas: number;
+            /** Linhas Origem */
+            linhas_origem: number;
+            /** Nome */
+            nome: string;
+            /** Registro */
+            registro: string;
         };
         /** Body_upload_nfe_xmls_api_uploads_nfe_post */
         Body_upload_nfe_xmls_api_uploads_nfe_post: {
@@ -1655,12 +1758,18 @@ export interface components {
         CadastrosResumo: {
             /** Arquivos */
             arquivos: components["schemas"]["CadastroArquivo"][];
+            /**
+             * Arquivos Sem Registros
+             * @default 0
+             */
+            arquivos_sem_registros: number;
             /** Campos Fiscais */
             campos_fiscais: string[];
             /** Cobertura */
             cobertura: components["schemas"]["CoberturaCompetencia"][];
             /** Competencias */
             competencias: string[];
+            consolidacao?: components["schemas"]["Consolidacao"] | null;
             /** Contagens */
             contagens: {
                 [key: string]: number;
@@ -1671,6 +1780,8 @@ export interface components {
             mudancas: number;
             /** Mudancas Fiscais */
             mudancas_fiscais: number;
+            /** Registros Disponiveis */
+            registros_disponiveis: components["schemas"]["RegistroDisponivel"][];
             /** Rotulos */
             rotulos: {
                 [key: string]: string;
@@ -1704,6 +1815,15 @@ export interface components {
             nome: string;
             /** Tipos */
             tipos: string[];
+        };
+        /** ColunaConsolidada */
+        ColunaConsolidada: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string;
         };
         /** ColunaInfo */
         ColunaInfo: {
@@ -1781,6 +1901,46 @@ export interface components {
                     [key: string]: string;
                 };
             };
+        };
+        /**
+         * Consolidacao
+         * @description A tabela única com os registros escolhidos.
+         */
+        Consolidacao: {
+            /** Bases */
+            bases: components["schemas"]["BaseConsolidada"][];
+            /** Duplicadas */
+            duplicadas: number;
+            /** Gerado Em */
+            gerado_em: string;
+            /** Linhas */
+            linhas: number;
+            /** Linhas Origem */
+            linhas_origem: number;
+            /** Registros */
+            registros: string[];
+        };
+        /**
+         * ConsolidadoPagina
+         * @description Uma página da tabela consolidada, com o título de cada coluna (do Guia Prático).
+         */
+        ConsolidadoPagina: {
+            /** Colunas */
+            colunas: components["schemas"]["ColunaConsolidada"][];
+            /** Itens */
+            itens: {
+                [key: string]: unknown;
+            }[];
+            /** Total */
+            total: number;
+        };
+        /**
+         * ConsolidarRequest
+         * @description Registros a juntar na tabela única (ex.: ["C170", "C190", "D190"]); vazio = desfazer.
+         */
+        ConsolidarRequest: {
+            /** Registros */
+            registros: string[];
         };
         /** ConteudoLote */
         ConteudoLote: {
@@ -1984,6 +2144,44 @@ export interface components {
             quantidade: number;
             /** Regra Id */
             regra_id: string;
+        };
+        /**
+         * ExplicacaoDiferenca
+         * @description Por que um tributo ficou a mais ou a menos, por regra (a conta, em linguagem simples).
+         */
+        ExplicacaoDiferenca: {
+            /** Aliquota Da Regra */
+            aliquota_da_regra: number | null;
+            /** Aliquotas Na Nota */
+            aliquotas_na_nota: number[];
+            /** Base */
+            base: number | string | null;
+            /** Diferenca */
+            diferenca: number | string;
+            /** Dispositivo Legal */
+            dispositivo_legal: string | null;
+            /** Exemplo */
+            exemplo: string | null;
+            /** Frase */
+            frase: string;
+            /** Itens */
+            itens: number;
+            /** Na Nota */
+            na_nota: number | string;
+            /** Pela Regra */
+            pela_regra: number | string;
+            /** Regra Id */
+            regra_id: string | null;
+            /** Regra Node Id */
+            regra_node_id: string | null;
+            /** Regra Pack Id */
+            regra_pack_id: string | null;
+            /** Regra Titulo */
+            regra_titulo: string | null;
+            /** Situacao */
+            situacao: string;
+            /** Tributo */
+            tributo: string;
         };
         /**
          * FilterCondition
@@ -2839,6 +3037,24 @@ export interface components {
         RaioXResponse: {
             graph: components["schemas"]["GraphDefinition"];
             run: components["schemas"]["RunFlowResponse"];
+        };
+        /**
+         * RegistroDisponivel
+         * @description Um registro com conteúdo nos arquivos vigentes da base (dá para consolidar).
+         */
+        RegistroDisponivel: {
+            /** Arquivos */
+            arquivos: number;
+            /** Bloco */
+            bloco: string;
+            /** Escrituracoes */
+            escrituracoes: string[];
+            /** Linhas */
+            linhas: number;
+            /** Nome */
+            nome: string;
+            /** Registro */
+            registro: string;
         };
         /**
          * RegraEdicao
@@ -3842,6 +4058,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CadastrosResumo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_consolidado_api_cadastros_consolidado_get: {
+        parameters: {
+            query?: {
+                busca?: string;
+                base?: string;
+                offset?: number;
+                limit?: number;
+                revelar?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsolidadoPagina"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_consolidado_api_cadastros_consolidado_csv_get: {
+        parameters: {
+            query?: {
+                revelar?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consolidar_registros_api_cadastros_consolidar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsolidarRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consolidacao"] | null;
                 };
             };
             /** @description Validation Error */
@@ -5163,6 +5478,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItensDinheiro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dinheiro_porque_api_runs__run_id__dinheiro_porque_get: {
+        parameters: {
+            query: {
+                no: string;
+                filtros?: string | null;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplicacaoDiferenca"][];
                 };
             };
             /** @description Validation Error */

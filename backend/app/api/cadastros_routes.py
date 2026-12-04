@@ -15,6 +15,9 @@ from app.domain.cadastros import (
     CadastroHistorico,
     CadastrosPagina,
     CadastrosResumo,
+    Consolidacao,
+    ConsolidadoPagina,
+    ConsolidarRequest,
     EntidadeCadastro,
     EnviarLakeRequest,
     EnviarLakeResposta,
@@ -54,7 +57,9 @@ def get_resumo() -> CadastrosResumo:
 
 @router.post("/arquivos", response_model=AdicionarCadastrosResposta)
 def adicionar_arquivos(payload: AdicionarCadastrosRequest) -> AdicionarCadastrosResposta:
-    """Junta arquivos SPED na base (lê só o bloco 0). Arquivo repetido não entra de novo."""
+    """Junta arquivos SPED na base (bloco 0 e as linhas, para consolidar registros depois).
+    Arquivo repetido não entra de novo. Com registros já escolhidos, a tabela consolidada é
+    refeita com os arquivos novos."""
     caminhos: list[Path] = []
     erros: list[ErroArquivo] = []
     enviados: list[Path] = []
@@ -79,15 +84,21 @@ def adicionar_arquivos(payload: AdicionarCadastrosRequest) -> AdicionarCadastros
     base = _base()
     try:
         res = base.adicionar(caminhos)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     finally:
-        # Cópias enviadas pela interface: o bloco 0 já está na base, o resto não é guardado
+        # Cópias enviadas pela interface: o que foi pedido já está na base, o resto não fica
         for caminho in enviados:
             lote = caminho.parent
             if lote.resolve().parent == UPLOADS_DIR.resolve():
                 shutil.rmtree(lote, ignore_errors=True)
     erros += [ErroArquivo(arquivo=a, motivo=m) for a, m in res.erros]
     return AdicionarCadastrosResposta(
-        adicionados=res.adicionados, repetidos=res.repetidos, erros=erros, resumo=_resumo(base)
+        adicionados=res.adicionados,
+        repetidos=res.repetidos,
+        atualizados=res.atualizados,
+        erros=erros,
+        resumo=_resumo(base),
     )
 
 
@@ -131,6 +142,47 @@ def get_mudancas(
     """O que mudou entre competências e o que diverge entre EFD ICMS/IPI e EFD-Contribuições."""
     return MudancasPagina.model_validate(
         _base().mudancas(entidade or "", cnpj_estab, natureza, so_fiscais, offset, limit, revelar)
+    )
+
+
+@router.post("/consolidar", response_model=Consolidacao | None)
+def consolidar_registros(payload: ConsolidarRequest) -> Consolidacao | None:
+    """Junta os registros escolhidos numa tabela única (agrupada, sem duplicar valores).
+    Lista vazia desfaz a consolidação."""
+    try:
+        info = _base().consolidar(payload.registros)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return Consolidacao.model_validate(info) if info else None
+
+
+@router.get("/consolidado", response_model=ConsolidadoPagina)
+def listar_consolidado(
+    busca: str = Query(default="", max_length=120),
+    base: str = Query(default="", pattern="^(|[0-9A-Z]{4})$"),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=1000),
+    revelar: bool = False,
+) -> ConsolidadoPagina:
+    """Uma página da tabela consolidada (busca em todas as colunas; filtro por Base)."""
+    try:
+        return ConsolidadoPagina.model_validate(
+            _base().listar_consolidado(busca, base, offset, limit, revelar)
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
+
+
+@router.get("/consolidado/csv")
+def exportar_consolidado(revelar: bool = False) -> Response:
+    """A tabela consolidada inteira em CSV (;), com vírgula decimal."""
+    texto = _base().exportar_consolidado_csv(revelar)
+    if not texto:
+        raise HTTPException(status_code=404, detail="Nenhum registro consolidado.")
+    return Response(
+        content="﻿" + texto,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="sped_consolidado.csv"'},
     )
 
 

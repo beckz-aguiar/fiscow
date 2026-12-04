@@ -62,6 +62,8 @@ POR_FORA = ("ipi", "icms_st", "fcp_st", "icms_mono_reten", "ii", "ipi_devol", "p
 ACRESCIMOS = ("frete", "seguro", "outras")
 
 _CAMPOS_REGRA = ("regra_node_id", "regra_pack_id", "regra_id", "regra_titulo", "dispositivo_legal")
+#: Como a regra chegou ao valor esperado (para explicar o porquê de a mais / a menos)
+_CAMPOS_CALCULO = ("base_calculo", "aliquota_aplicada", "aliquota_esperada")
 
 FATIAS_SCHEMA: dict[str, pl.DataType] = {
     "chave_nfe": pl.String(),
@@ -85,6 +87,9 @@ FATIAS_SCHEMA: dict[str, pl.DataType] = {
     "regra_id": pl.String(),
     "regra_titulo": pl.String(),
     "dispositivo_legal": pl.String(),
+    "base_calculo": MONEY,
+    "aliquota_aplicada": pl.Float64(),
+    "aliquota_esperada": pl.Float64(),
 }
 
 
@@ -153,6 +158,9 @@ def _indice_conferencias(
                     "regra_id": r.get("regra_id"),
                     "regra_titulo": r.get("regra_titulo"),
                     "dispositivo_legal": r.get("dispositivo_legal"),
+                    "base_calculo": _d(r.get("base_calculo")),
+                    "aliquota_aplicada": r.get("aliquota_aplicada"),
+                    "aliquota_esperada": r.get("aliquota_esperada"),
                 }
         if {"chave_nfe", "n_item", "regra_id"} - set(conf.excluded.columns):
             continue
@@ -228,6 +236,7 @@ class _Item:
                 "valor_declarado": declarado,
                 "valor_esperado": esperado if esperado is not None else declarado,
                 **{k: info.get(k) for k in _CAMPOS_REGRA},
+                **{k: info.get(k) for k in _CAMPOS_CALCULO},
             }
         )
 
@@ -357,4 +366,5 @@ def _linha_nota(base: dict[str, Any], coluna1: str, valor: Decimal) -> dict[str,
         "valor_declarado": valor,
         "valor_esperado": valor,
         **dict.fromkeys(_CAMPOS_REGRA),
+        **dict.fromkeys(_CAMPOS_CALCULO),
     }

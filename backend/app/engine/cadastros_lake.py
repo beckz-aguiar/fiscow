@@ -9,6 +9,8 @@ exemplo, com as tabelas tratadas das notas) e compartilhados com a equipe.
 * CPF sempre mascarado: o Lake pode ser uma pasta compartilhada.
 * Determinístico: mesma base, mesmas tabelas (linhas em ordem estável).
 * As tabelas são substituídas a cada envio (o Lake guarda a foto mais recente da base).
+* Registros consolidados (0.3.8): a tabela única com os registros escolhidos (C170, C190, D190...)
+  vai como ``cadastros_registros_consolidados``, pronta para o Power BI.
 """
 
 from __future__ import annotations
@@ -91,6 +93,20 @@ CONSULTAS: tuple[tuple[str, str, str, str], ...] = (
 )
 
 
+CONSOLIDADA = "cadastros_registros_consolidados"
+
+
+def _descricao(tabela: str, consolidacao: dict[str, Any] | None) -> str:
+    if tabela in TABELAS:
+        return TABELAS[tabela][0]
+    if tabela == CONSOLIDADA and consolidacao:
+        return (
+            f"Registros {', '.join(consolidacao['registros'])} numa tabela única (coluna Base), "
+            "agrupados e sem valores duplicados"
+        )
+    return tabela
+
+
 @dataclass
 class ExportacaoLake:
     lake_dir: str
@@ -166,6 +182,10 @@ def montar_tabelas(base: BaseCadastros) -> dict[str, pl.DataFrame]:
         )
         mud = mud.sort("competencia", "entidade", "chave", "campo", "natureza")
     saida["cadastros_mudancas"] = mud
+    # Registros consolidados (0.3.8): CPF de participante já sai mascarado da base
+    consolidada = base.tabela_consolidada(revelar=False)
+    if consolidada.width:
+        saida[CONSOLIDADA] = consolidada
     return saida
 
 
@@ -186,13 +206,40 @@ def _rota(
         for a in arquivos
     ]
     vigentes = sum(1 for a in arquivos if a["vigente"])
-    desc, _ = TABELAS[tabela]
+    consolidacao = base.consolidacao()
+    desc = _descricao(tabela, consolidacao)
+    leitura = RotaPasso(
+        ordem=1,
+        node_id="bloco0",
+        tipo="cadastros_sped",
+        titulo="Leitura do bloco 0",
+        o_que_fez="Leu os registros 0000, 0140, 0150, 0190, 0200 e 0205 de cada arquivo SPED, sem alterá-lo.",
+        entradas=len(arquivos),
+        saidas=len(arquivos),
+        excluidos=0,
+        duracao_ms=0,
+    )
+    if tabela == CONSOLIDADA and consolidacao:
+        leitura = RotaPasso(
+            ordem=1,
+            node_id="registros",
+            tipo="cadastros_sped",
+            titulo=f"Leitura dos registros {', '.join(consolidacao['registros'])}",
+            o_que_fez=(
+                "Leu as linhas dos registros escolhidos em cada arquivo SPED vigente, com o documento "
+                "(registro pai) e os cadastros 0150, 0200 e 0500, sem alterar o arquivo. Tirou "
+                f"{consolidacao['duplicadas']} linha(s) da EFD-Contribuições cujo documento já está "
+                "na EFD ICMS/IPI e somou os valores por documento, CFOP, CST e alíquota "
+                f"({consolidacao['linhas_origem']} linhas do SPED viraram {consolidacao['linhas']}). "
+                "Valores do cabeçalho do documento entram só na 1ª linha de cada documento."
+            ),
+            entradas=consolidacao["linhas_origem"] + consolidacao["duplicadas"],
+            saidas=consolidacao["linhas"],
+            excluidos=consolidacao["duplicadas"],
+            duracao_ms=0,
+        )
     passos = [
-        RotaPasso(
-            ordem=1, node_id="bloco0", tipo="cadastros_sped", titulo="Leitura do bloco 0",
-            o_que_fez="Leu os registros 0000, 0140, 0150, 0190, 0200 e 0205 de cada arquivo SPED, sem alterá-lo.",
-            entradas=len(arquivos), saidas=len(arquivos), excluidos=0, duracao_ms=0,
-        ),
+        leitura,
         RotaPasso(
             ordem=2, node_id="consolidacao", tipo="cadastros_sped", titulo="Consolidação",
             o_que_fez=(
@@ -248,6 +295,7 @@ def exportar_para_lake(base: BaseCadastros, lake_dir: str | None = None) -> Expo
         empresa_ref = f"{len(por_raiz)} empresas"
     run_id = _id_base(arquivos)
     publicadas: list[LakeTableInfo] = []
+    consolidacao = base.consolidacao()
     for nome, df in montar_tabelas(base).items():
         if df.width == 0:
             continue
@@ -258,7 +306,7 @@ def exportar_para_lake(base: BaseCadastros, lake_dir: str | None = None) -> Expo
                 run_id=run_id,
                 node_id="cadastros_sped",
                 empresa_ref=empresa_ref,
-                descricao=TABELAS[nome][0],
+                descricao=_descricao(nome, consolidacao),
                 lake_dir=lake_dir,
                 rota=_rota(base, nome, df.height, df.columns, gerada),
             )

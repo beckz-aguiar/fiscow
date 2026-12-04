@@ -1076,6 +1076,17 @@
       ]
     },
     {
+      "id": "tabela_consolidada",
+      "termo": "Tabela consolidada (registros SPED)",
+      "simples": "Uma tabela só com os registros escolhidos de todos os arquivos SPED (ex.: C170, C190, D190). A coluna Base diz de onde veio cada linha; os valores são somados por documento, CFOP, CST e alíquota, sem contar nada duas vezes.",
+      "exemplo": "Para o Power BI, um arquivo só. O cabeçalho da nota entra na 1ª linha do documento, e a nota que está na EFD ICMS/IPI e na EFD-Contribuições entra uma vez (a da ICMS/IPI). Duas linhas C170 do mesmo item, CFOP 5102, CST 000 e 18%, para o mesmo cliente no mesmo dia, viram uma linha com o valor somado (Linhas_Origem = 2).",
+      "fonte": {
+        "titulo": "Guia Prático da EFD ICMS/IPI e da EFD-Contribuições",
+        "url": "https://sped.rfb.gov.br"
+      },
+      "colunas": []
+    },
+    {
       "id": "divergencia_escrituracoes",
       "termo": "Divergência entre escriturações",
       "simples": "Quando o mesmo cadastro aparece diferente na EFD ICMS/IPI e na EFD-Contribuições da mesma competência. O Fisco cruza as duas, então a diferença costuma precisar de explicação.",

@@ -6,6 +6,42 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.8] - 2026-12-04
+
+Veja as [notas da release](docs/releases/v0.3.8.md).
+
+### Adicionado
+- **Guia passo a passo**: na primeira vez que o Fiscow abre (depois da escolha do modo), um
+  passeio de dez passos que destaca cada parte da tela. Fecha a qualquer momento (botão ou Esc) e
+  reabre em Menu → Guia passo a passo (Spec 0023).
+- **Por que é imposto a mais ou a menos** na visão Dinheiro: ao clicar num nó, a conta de cada regra
+  em frases (valor na nota × pela regra, a alíquota usada × a da regra sobre a base, ou "a conta da
+  nota não fecha"), com a base legal. Rota `GET /api/runs/{id}/dinheiro/porque`; as fatias do
+  Raio-X guardam base e alíquotas (cache antigo é recalculado).
+- **Registros consolidados nos Cadastros SPED**: depois de trazer os arquivos, a aba Registros
+  consolidados lista os registros que eles têm (linhas, arquivos e escriturações), agrupados por
+  bloco. Os escolhidos (ex.: C170, C190, D190, G110) viram **uma tabela única**, no formato da
+  consulta de referência: coluna `Base`, colunas comuns (CNPJ, Ano, Mes, Periodo, Entrada_Saida,
+  CFOP, CST_ICMS, alíquotas, VL_*, participante, item, conta) e campos com o prefixo do registro
+  (`C170F_VL_ITEM`, `C100F_DT_DOC`, `0150F_NOME`, `0200F_COD_NCM`, `0500F_NOME_CTA`).
+  Valores somados por documento + CFOP + CST + alíquota (C170, C190, C590, D190, D590 com as chaves
+  da consulta; G110 por estabelecimento e mês); cabeçalho do documento só na 1ª linha de cada
+  documento; documento nas duas escriturações fica só com a EFD ICMS/IPI; `Linhas_Origem` conta as
+  linhas somadas. Busca, filtro por Base, CSV (vírgula decimal) e Data Lake
+  (`cadastros_registros_consolidados`). A tabela é refeita quando arquivos entram ou saem. Rotas
+  `POST /api/cadastros/consolidar`, `GET /api/cadastros/consolidado` e `.../csv`. Verbete
+  "Tabela consolidada".
+
+### Corrigido
+- O cartão do guia passo a passo sem destaque (como o de boas-vindas) fica centralizado também ao
+  maximizar ou redimensionar a janela; os demais cartões se reposicionam com a janela.
+
+### Alterado
+- Os Cadastros SPED guardam, na base local, as linhas de cada arquivo (com o registro pai e o
+  estabelecimento), para consolidar registros depois sem precisar do arquivo original. Um arquivo
+  que entrou numa versão anterior tem as linhas lidas quando for trazido de novo.
+- Os SPEDs de exemplo dos Cadastros têm notas fictícias (C100/C170/C190).
+
 ## [0.3.7] - 2026-12-01
 
 Veja as [notas da release](docs/releases/v0.3.7.md).

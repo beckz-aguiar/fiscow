@@ -28,6 +28,8 @@ import type {
   Conciliacao,
   ItemConciliado,
   AdicionarCadastrosResposta,
+  Consolidacao,
+  ConsolidadoPagina,
   CadastroHistorico,
   CadastrosPagina,
   CadastrosResumo,
@@ -37,6 +39,7 @@ import type {
   MudancasPagina,
   Cenario,
   ItensDinheiro,
+  ExplicacaoDiferenca,
   RaioXResponse,
   RegimeRaioX,
   RegraNaExecucao,
@@ -191,6 +194,11 @@ export const fiscowApi = {
   getDinheiroItens: (runId: string, no: string, filtros: string) =>
     requestJson<ItensDinheiro>(
       `/api/runs/${encodeURIComponent(runId)}/dinheiro/itens?no=${encodeURIComponent(no)}&filtros=${encodeURIComponent(filtros)}`,
+    ),
+
+  getDinheiroPorque: (runId: string, no: string, filtros: string) =>
+    requestJson<ExplicacaoDiferenca[]>(
+      `/api/runs/${encodeURIComponent(runId)}/dinheiro/porque?no=${encodeURIComponent(no)}&filtros=${encodeURIComponent(filtros)}`,
     ),
 
   getConciliacao: (runId: string) =>
@@ -355,6 +363,31 @@ export const fiscowApi = {
 
   exportarCadastrosCsv: async (entidade: EntidadeCadastro, filtros: FiltrosCadastro): Promise<string> => {
     const response = await authFetch(`/api/cadastros/${entidade}/csv?${filtrosQuery(filtros)}`);
+    if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
+    return response.text();
+  },
+
+  /** Junta os registros escolhidos numa tabela única (0.3.8); lista vazia desfaz. */
+  consolidarCadastros: (registros: string[]) =>
+    requestJson<Consolidacao | null>('/api/cadastros/consolidar', {
+      method: 'POST',
+      body: JSON.stringify({ registros }),
+    }),
+
+  /** Uma página da tabela consolidada (busca em todas as colunas; filtro por Base). */
+  listarConsolidado: (busca = '', base = '', offset = 0, limit = 100, revelar = false) =>
+    requestJson<ConsolidadoPagina>(
+      `/api/cadastros/consolidado?${new URLSearchParams({
+        busca,
+        base,
+        offset: String(offset),
+        limit: String(limit),
+        revelar: String(revelar),
+      }).toString()}`,
+    ),
+
+  exportarConsolidadoCsv: async (revelar = false): Promise<string> => {
+    const response = await authFetch(`/api/cadastros/consolidado/csv?revelar=${revelar}`);
     if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
     return response.text();
   },

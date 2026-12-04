@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.7 · **Aplica-se a:** Fiscow 0.3.7 para Windows
+**Versão do guia:** 0.3.8 · **Aplica-se a:** Fiscow 0.3.8 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.7-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.7-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.8-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.8-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.7-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.8-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -89,9 +89,15 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 Uma pequena tela com o logo e a versão aparece enquanto o programa carrega e some sozinha quando
 a janela principal fica pronta.
 
+Na primeira vez, depois de escolher entre o modo Essencial e o Especialista, começa o **guia passo a
+passo**: um passeio pela tela em dez passos, destacando cada parte (as áreas, as ferramentas, o
+canvas, Executar fluxo, Processo e Dinheiro, Dossiê, o modo e o Menu). Use **Próximo** e
+**Anterior** (ou as setas do teclado) e feche quando quiser em **Fechar guia** ou com **Esc**. Ele
+não abre sozinho de novo; para rever, use **Menu → Guia passo a passo**.
+
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.7-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.8-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -102,7 +108,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.7-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.8-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -417,6 +423,7 @@ fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre 
 | Ver os itens de uma faixa | Clique na faixa: a tabela logo abaixo lista as notas e os itens dela |
 | Ver o gráfico corrigido | **Como deveria ser**: os impostos pelos valores da regra; o preço fica igual e muda o **valor sem tributos** |
 | Ver a diferença no próprio gráfico | **Comparar**: em cada tributo conferido, a parte cheia é o que a nota e a regra têm em comum, o **tracejado** é o que falta (imposto a menos) e a parte **destacada** é o que sobra (imposto a mais); a situação mostra "na nota → pela regra" |
+| Saber **por que** é imposto a mais ou a menos | Clique na situação (▲ Imposto a mais ou ▼ Imposto a menos), ou num tributo ou grupo: o quadro **Por que é imposto a mais/a menos** mostra a conta de cada regra, por exemplo "a nota destacou ICMS de R$ 400,00 e a regra indica R$ 360,00: R$ 40,00 a mais. A nota usou 20% sobre a base de R$ 2.000,00; a regra manda 18%". Quando a alíquota é a mesma, ele diz que a conta da nota não fecha (o valor não é a base vezes a alíquota). A **base legal** abre a regra por cima |
 | Saber como uma diferença costuma ser resolvida | Clique na situação (por exemplo, ▼ Imposto a menos): aparece a orientação, com as fontes |
 | Ver de onde veio um valor do SPED | Com o SPED como entrada, clique no tributo e em **O que é este campo no Guia SPED**: o campo exato abre por cima da análise |
 | Abrir o gráfico pela etapa | Selecione uma etapa **Conferir impostos** no Processo e mude para Dinheiro: o tributo conferido por ela já vem selecionado |
@@ -634,8 +641,9 @@ fiscal ao longo das competências.
 
 1. **Arraste os arquivos**, clique em **Escolher arquivos** ou **Escolher uma pasta** (as subpastas
    também são lidas). Para conhecer a tela, use **Experimentar com o exemplo**.
-2. O Fiscow lê só o **bloco 0** de cada arquivo (registros 0000, 0140, 0150, 0190, 0200 e 0205) e
-   nunca altera os arquivos. Cada arquivo entra uma vez; uma **retificadora** vale no lugar da
+2. O Fiscow monta os cadastros com o **bloco 0** de cada arquivo (registros 0000, 0140, 0150, 0190,
+   0200 e 0205) e guarda as linhas dos demais registros, para você consolidar depois; nunca altera
+   os arquivos. Cada arquivo entra uma vez; uma **retificadora** vale no lugar da
    original da mesma competência.
 3. O quadro **Competências por estabelecimento** mostra, mês a mês, quais escriturações a base tem de
    cada estabelecimento, e marca os meses que **faltam**.
@@ -648,6 +656,41 @@ fiscal ao longo das competências.
    produto) e as **divergências** entre a EFD ICMS/IPI e a EFD-Contribuições do mesmo mês. As
    **mudanças fiscais** (NCM, tipo do item, CEST, alíquota, documento, IE...) vêm primeiro.
 
+#### Registros consolidados: uma tabela só para o Power BI
+
+Depois de trazer os arquivos, o Fiscow abre a aba **Registros consolidados** com os **registros
+encontrados nos arquivos**, separados por bloco, com quantas linhas cada um tem, em quantos arquivos e
+em qual escrituração. Os registros mais usados na análise de operações (C170, C190, C590, D190, D590
+e G110) já vêm marcados quando os arquivos os têm. Marque ou desmarque e clique em **Consolidar**.
+
+Os registros escolhidos viram **uma tabela única**, para analisar a empresa no Power BI sem subir
+vários arquivos:
+
+- A coluna **Base** diz de que registro veio cada linha. As **colunas comuns** juntam as bases:
+  `CNPJ` (estabelecimento), `Ano`, `Mes`, `Periodo`, `Entrada_Saida`, `CFOP`, `CST_ICMS`,
+  as alíquotas, os valores (`VL_ITEM`, `VL_BC_ICMS`, `VL_ICMS`, `VL_ICMS_ST`, `VL_IPI`...), o
+  participante (`COD_PART`, `NOME`), o item (`COD_ITEM`, `DESCR_ITEM`), a conta contábil e os
+  municípios de origem e destino.
+- Os demais campos vêm com o **prefixo do registro**: `C170F_VL_ITEM`, `C100F_DT_DOC` (da nota),
+  `0150F_NOME` (do participante), `0200F_COD_NCM` (do item), `0500F_NOME_CTA` (da conta).
+- **Agrupada**: os valores são somados por documento, CFOP, CST e alíquota, como na consulta de
+  análise de operações (o C170 também por item, número do item, data e participante; o G110 por
+  estabelecimento e mês). A coluna `Linhas_Origem` mostra quantas linhas do SPED foram somadas em
+  cada linha. Um campo que muda dentro do grupo (por exemplo, o número da nota quando o grupo junta
+  duas notas) fica vazio.
+- **Sem duplicar**: o valor do cabeçalho da nota (`C100F_VL_DOC`, `C500F_VL_DOC`, `D100F_VL_DOC`...)
+  entra só na 1ª linha de cada documento; a nota que está na EFD ICMS/IPI e na EFD-Contribuições
+  entra uma vez (a da EFD ICMS/IPI); a retificadora vale no lugar da original; um arquivo enviado
+  duas vezes conta uma vez. O quadro de resumo diz quantas linhas do SPED entraram, quantas linhas a
+  tabela ficou e quantas foram deixadas de fora por já estarem na outra escrituração.
+- Filtre por **Base**, busque em todas as colunas e use **Exportar CSV** (vírgula decimal, para o
+  Excel e o Power BI).
+- Arquivos novos ou removidos **refazem a tabela sozinhos**, com os mesmos registros. Para mudar a
+  escolha, marque outros registros e consolide de novo; **Desfazer consolidação** apaga a tabela.
+- Os arquivos que entraram numa versão anterior do Fiscow não têm os registros guardados: o aviso
+  diz quantos são. Traga-os de novo e o Fiscow lê os registros sem duplicar os cadastros.
+- No envio ao Data Lake, a tabela vai como `cadastros_registros_consolidados`.
+
 ![Cadastros SPED: competências, alerta de mudanças e produtos](img/33-cadastros-sped.png)
 
 ![Histórico de um produto: o NCM mudou em fevereiro](img/34-cadastros-historico.png)
@@ -655,7 +698,7 @@ fiscal ao longo das competências.
 #### Enviar os cadastros para o Data Lake
 
 O botão **Enviar para o Data Lake** grava a base na pasta do Data Lake escolhida no Fiscow (Menu →
-Data Lake), em seis tabelas:
+Data Lake), em seis tabelas (mais a tabela consolidada, se houver registros consolidados):
 
 | Tabela | O que tem |
 |---|---|
@@ -1034,7 +1077,7 @@ Os arquivos de trabalho ficam em:
 |---|---|
 | `%LOCALAPPDATA%\Fiscow\runs` | Resultados de cada execução e arquivos SPED processados |
 | `%LOCALAPPDATA%\Fiscow\uploads` | Cópias dos XMLs e SPED enviados por arrastar e soltar ou pelo botão de envio |
-| `%LOCALAPPDATA%\Fiscow\cadastros` | A base dos **Cadastros SPED** (só o bloco 0 dos arquivos que você juntou) |
+| `%LOCALAPPDATA%\Fiscow\cadastros` | A base dos **Cadastros SPED** (os cadastros e as linhas dos arquivos que você juntou, e a tabela consolidada) |
 | `%LOCALAPPDATA%\Fiscow\datalake` | Data Lake padrão (se você não escolher outra pasta) |
 | `%LOCALAPPDATA%\Fiscow\logs` | Registro técnico do app (sem conteúdo de notas nem documentos pessoais) |
 
@@ -1088,6 +1131,7 @@ procura no glossário completo. Os principais:
 | **ICMS esperado** | O ICMS que a nota deveria ter, pela regra legal: base × alíquota esperada. |
 | **CFOP** | Código Fiscal de Operações e Prestações: diz **que tipo de operação** é (venda, devolução, remessa...). Começa com 5 para operações dentro do estado e com 6 para operações entre estados; nas entradas, 1 e 2. |
 | **CST** | Código de Situação Tributária: diz **como** o imposto incide (tributado, isento, com substituição...). |
+| **Tabela consolidada** | Uma tabela só com os registros SPED escolhidos de todos os arquivos (C170, C190, D190, G110...). A coluna Base diz de onde veio cada linha; os valores são somados por documento, CFOP, CST e alíquota, sem contar nada duas vezes. |
 | **NCM** | Nomenclatura Comum do Mercosul: o código de 8 dígitos que classifica o produto. |
 | **UF** | Unidade Federativa, ou seja, o estado (SP, RJ, MG...). |
 | **ICMS-ST** | Substituição Tributária: quando uma empresa da cadeia recolhe o ICMS das etapas seguintes. |
