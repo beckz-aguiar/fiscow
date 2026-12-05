@@ -24,7 +24,6 @@ interface SpedTreeProps {
   children: Map<number | null, ChildrenState>;
   expanded: Set<number>;
   selected: number | null;
-  showCodes: boolean;
   onToggle: (node: SpedTreeNode) => void;
   onSelect: (node: SpedTreeNode) => void;
   onLoadMore: (parent: number | null) => void;
@@ -54,7 +53,6 @@ export const SpedTree: React.FC<SpedTreeProps> = ({
   children: childrenMap,
   expanded,
   selected,
-  showCodes,
   onToggle,
   onSelect,
   onLoadMore,
@@ -182,9 +180,7 @@ export const SpedTree: React.FC<SpedTreeProps> = ({
             </code>
             <span className="min-w-0 truncate text-brand-text">
               {node.rotulo}
-              {showCodes && (
-                <span className="ml-1.5 font-mono text-[10px] text-brand-muted">linha {node.linha}</span>
-              )}
+              <span className="ml-1.5 font-mono text-[10px] text-brand-muted">linha {node.linha}</span>
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1">
               {node.filhos > 0 && (

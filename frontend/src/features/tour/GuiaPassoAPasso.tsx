@@ -86,16 +86,6 @@ export const PASSOS_GUIA: PassoGuia[] = [
     texto: <>O relatório final, com as evidências, as regras aplicadas e a base legal. Dá para salvar em PDF.</>,
   },
   {
-    alvo: '[data-tour="modo"]',
-    titulo: 'Essencial ou Especialista',
-    texto: (
-      <>
-        Muda só a forma de apresentar: nomes simples e explicações (Essencial) ou os códigos originais e o SQL (Especialista). Os números são os
-        mesmos.
-      </>
-    ),
-  },
-  {
     alvo: '[data-tour="menu"]',
     titulo: 'Menu',
     texto: (

@@ -25,7 +25,6 @@ import type {
 import { NODE_TEXT } from '../../content/labels';
 import { escrituracao, subtituloSped } from '../../features/sped/caixinha';
 import { nodeNarrative } from '../../content/narratives';
-import { useMode } from '../../features/mode/ModeContext';
 import { toolDef } from '../../features/tools/catalog';
 import { isIngest } from '../../features/input/ingest';
 import { toolIssues } from '../../features/tools/completeness';
@@ -215,12 +214,11 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const nodeData = data as FiscowFlowNodeData;
   const { definition, summary, onDoubleClickNode, onRemoveNode } = nodeData;
   const remove = onRemoveNode ? () => onRemoveNode(definition.id) : null;
-  const { mode, isEssencial } = useMode();
   const updateNodeInternals = useUpdateNodeInternals();
   // A frase de resultado muda a altura da caixa: o React Flow precisa remedir as conexões
   useEffect(() => {
     updateNodeInternals(definition.id);
-  }, [definition.id, summary, mode, updateNodeInternals]);
+  }, [definition.id, summary, updateNodeInternals]);
 
   if (definition.type === 'note') {
     return (
@@ -249,7 +247,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
   const typeTitle =
     definition.type === 'ingest_sped' && escrituracao(definition.config)
       ? subtituloSped(definition.config)
-      : NODE_TEXT[definition.type][mode].titulo;
+      : NODE_TEXT[definition.type].titulo;
   const narrative = nodeNarrative(summary);
   const dqCount =
     (summary?.data_quality?.total_erros ?? 0) + (summary?.data_quality?.total_alertas ?? 0);
@@ -322,7 +320,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           )}
         </div>
 
-        {summary && isEssencial && narrative && (
+        {summary && narrative && (
           <p
             title={narrative}
             className="mt-1.5 line-clamp-4 border-t border-brand-border/80 pt-1 text-[10.5px] leading-snug text-brand-text"
@@ -331,7 +329,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
           </p>
         )}
 
-        {summary && !isEssencial && (
+        {summary && !narrative && (
           <div
             title={narrative ?? undefined}
             className="mt-1.5 flex items-center justify-between border-t border-brand-border/80 pt-1 text-[10px]"

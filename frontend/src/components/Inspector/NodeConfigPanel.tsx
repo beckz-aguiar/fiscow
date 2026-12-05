@@ -27,6 +27,7 @@ import { CsvSourcePanel, OrigemSwitch } from '../../features/input/InputSource';
 import { convertIngestNode, isIngest } from '../../features/input/ingest';
 import { ParquetSourcePanel } from '../../features/parquet/ParquetSource';
 import { ToolPanelRouter } from '../../features/tools/ToolPanelRouter';
+import { DetalheTecnico } from '../../features/tools/DetalheTecnico';
 import type {
   DirectoryInspectResponse,
   GraphDefinition,
@@ -385,6 +386,8 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       {/* Corpo com scroll */}
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
         {/* === 1. INGESTÃO XML NF-e === */}
+        {node.type !== 'note' && <DetalheTecnico type={node.type} />}
+
         {isIngest(node.type) && (
           <OrigemSwitch
             value={node.type}

@@ -5,7 +5,6 @@ import { NodePalette } from '../../components/Canvas/NodePalette';
 import { fiscowApi } from '../../services/api';
 import type { NodeDefinition } from '../../types/fiscow';
 import { connectionProblem } from '../editor/connections';
-import { ModeProvider } from '../mode/ModeContext';
 import { CsvSourcePanel, OrigemSwitch } from './InputSource';
 import { ORIGENS, convertIngestNode, ingestTemplate } from './ingest';
 
@@ -28,15 +27,13 @@ describe('barra Ferramentas', () => {
   it('Entrada de dados tem só "Input", que cria a caixa de entrada', () => {
     const onAddNode = vi.fn();
     render(
-      <ModeProvider>
-        <NodePalette
-          onAddNode={onAddNode}
-          onToggleDataDrawer={() => {}}
-          dataDrawerOpen={false}
-          onDeleteSelected={() => {}}
-          canDeleteSelected={false}
-        />
-      </ModeProvider>,
+      <NodePalette
+        onAddNode={onAddNode}
+        onToggleDataDrawer={() => {}}
+        dataDrawerOpen={false}
+        onDeleteSelected={() => {}}
+        canDeleteSelected={false}
+      />,
     );
     expect(screen.getByRole('button', { name: 'Adicionar ferramenta: Input' })).toBeTruthy();
     for (const nome of ['Notas fiscais (XML)', 'Arquivo SPED', 'Banco de dados', 'Arquivos Parquet', 'Arquivos CSV']) {
@@ -48,15 +45,13 @@ describe('barra Ferramentas', () => {
 
   it('a busca acha o Input por "csv" ou "parquet"', () => {
     render(
-      <ModeProvider>
-        <NodePalette
-          onAddNode={() => {}}
-          onToggleDataDrawer={() => {}}
-          dataDrawerOpen={false}
-          onDeleteSelected={() => {}}
-          canDeleteSelected={false}
-        />
-      </ModeProvider>,
+      <NodePalette
+        onAddNode={() => {}}
+        onToggleDataDrawer={() => {}}
+        dataDrawerOpen={false}
+        onDeleteSelected={() => {}}
+        canDeleteSelected={false}
+      />,
     );
     fireEvent.change(screen.getByPlaceholderText(/Buscar ferramenta/), {
       target: { value: 'csv' },

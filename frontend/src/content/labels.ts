@@ -1,18 +1,24 @@
 /**
- * Textos de interface por modo (Spec 0003, H1 · Constituição Art. VII).
- * Os números são idênticos nos dois modos: só muda a forma de apresentar.
+ * Textos de interface (Spec 0003 · Spec 0025 · Constituição Art. VII).
+ * Uma apresentação só: nome e dica simples, com o detalhe técnico ao lado (Spec 0025 juntou os
+ * antigos modos Essencial e Especialista).
  */
 import type { NodeType } from '../types/fiscow';
 
-export type UiMode = 'essencial' | 'especialista';
+type Camada = 'essencial' | 'especialista';
 
 export interface NodeTypeText {
   paleta: string;
   titulo: string;
   dica: string;
+  /** Nome técnico da ferramenta (ex.: "Filtro" para "Separar o que importa"). */
+  nomeTecnico?: string;
+  /** Detalhe técnico, para quem já trabalha com isso. */
+  tecnico?: string;
 }
 
-export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
+/** Textos simples (essencial) e técnicos (especialista) de cada ferramenta. */
+const TEXTOS: Record<NodeType, Record<Camada, NodeTypeText>> = {
   ingest_nfe_xml: {
     essencial: {
       paleta: 'Notas',
@@ -137,7 +143,7 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
     essencial: {
       paleta: 'Avançado',
       titulo: 'Consulta avançada',
-      dica: 'Consulta escrita em SQL por um especialista (somente leitura).',
+      dica: 'Transforma os dados com uma consulta em SQL, somente leitura: a tabela da ferramenta anterior se chama input.',
     },
     especialista: {
       paleta: 'SQL',
@@ -196,6 +202,14 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
 };
 
 /** Nome amigável das colunas (modo Essencial); no Especialista aparece o código. */
+/** Textos de cada ferramenta: nome e dica simples, com o nome e o detalhe técnicos. */
+export const NODE_TEXT = Object.fromEntries(
+  Object.entries(TEXTOS).map(([tipo, t]) => [
+    tipo,
+    { ...t.essencial, nomeTecnico: t.especialista.titulo, tecnico: t.especialista.dica },
+  ]),
+) as Record<NodeType, NodeTypeText>;
+
 export const COLUMN_TITLES: Record<string, string> = {
   arquivo: 'Arquivo',
   chave_nfe: 'Chave de acesso',
@@ -385,8 +399,8 @@ export function officialColumnName(column: string): string {
   return column.toUpperCase();
 }
 
-export function columnTitle(column: string, mode: UiMode): string {
-  if (mode === 'especialista') return officialColumnName(column);
+/** Nome simples da coluna (ex.: "Valor do ICMS"); o código oficial vem de `officialColumnName`. */
+export function columnTitle(column: string): string {
   return COLUMN_TITLES[column] ?? column;
 }
 

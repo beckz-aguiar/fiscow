@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fiscowApi } from '../../services/api';
 import type { GraphDefinition, NodeDefinition, ParquetConjunto, ParquetListagem } from '../../types/fiscow';
 import { connectionProblem } from '../editor/connections';
-import { ModeProvider } from '../mode/ModeContext';
-import { ModeToggle } from '../mode/ModeChooser';
 import { PrivacyBadge } from '../privacy/PrivacyBadge';
 import { faixasDaBarra } from '../../hooks/useLarguraJanela';
 import { CowGuide } from '../../components/CowGuide/CowGuide';
@@ -114,17 +112,6 @@ describe('Telas menores (barra superior e vaquinha)', () => {
     expect(faixasDaBarra(1366)).toEqual({ duasFaixas: true, compacto: false, estreito: false });
     expect(faixasDaBarra(1093)).toEqual({ duasFaixas: true, compacto: true, estreito: false });
     expect(faixasDaBarra(800)).toEqual({ duasFaixas: true, compacto: true, estreito: true });
-  });
-
-  it('modo com rótulo curto mantém o nome acessível', () => {
-    render(
-      <ModeProvider>
-        <ModeToggle curto />
-      </ModeProvider>,
-    );
-    const ess = screen.getByRole('radio', { name: 'Essencial' });
-    expect(ess.textContent).toBe('Ess.');
-    expect(screen.getByRole('radio', { name: 'Especialista' }).textContent).toBe('Esp.');
   });
 
   it('Dados locais só com ícone continua com nome', () => {
