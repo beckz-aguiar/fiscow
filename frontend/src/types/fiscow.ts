@@ -190,6 +190,12 @@ export interface PyWebViewDesktopApi {
   select_database_file?: () => Promise<{ cancelled: boolean; path?: string }>;
   select_sped_files?: () => Promise<{ cancelled: boolean; paths?: string[] }>;
   select_sped_folder?: () => Promise<{ cancelled: boolean; path?: string; txt_count?: number }>;
+  /** Arquivos e pasta Parquet (Spec 0024). */
+  select_parquet_files?: (multiplos?: boolean) => Promise<{ cancelled: boolean; paths?: string[] }>;
+  select_parquet_folder?: () => Promise<{ cancelled: boolean; path?: string }>;
+  /** Arquivo e pasta CSV (Spec 0024). */
+  select_csv_file?: () => Promise<{ cancelled: boolean; path?: string }>;
+  select_csv_folder?: () => Promise<{ cancelled: boolean; path?: string }>;
   select_xml_files: () => Promise<{
     cancelled: boolean;
     batch_id?: string;
@@ -230,6 +236,9 @@ export type DossierSection = Schemas['DossierSection'];
 
 /** Banco SQLite inspecionado (Spec 0008, H8). */
 export type SqliteInspectResponse = Schemas['SqliteInspectResponse'];
+export type ParquetConjunto = Schemas['ParquetConjunto'];
+export type ParquetListagem = Schemas['ParquetListagem'];
+export type CsvConjunto = Schemas['CsvConjunto'];
 
 /** Ferramentas do Estúdio (Spec 0009): coluna que chega a uma ferramenta. */
 export type ColumnKind = Schemas['ColunaInfo']['tipo'];

@@ -6,6 +6,7 @@ import {
   FilePlus2,
   FileCheck,
   FileText,
+  FolderInput,
   FolderOpen,
   FolderTree,
   Route,
@@ -42,6 +43,7 @@ import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './featur
 import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
+import { VariasEntradas } from './features/parquet/ParquetSource';
 import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
 import { GuiaPassoAPasso, guiaJaVisto } from './features/tour/GuiaPassoAPasso';
 import { PrivacyBadge } from './features/privacy/PrivacyBadge';
@@ -50,6 +52,8 @@ import type { TrailTemplate } from './content/templates';
 import { fiscowApi } from './services/api';
 import { FAMILIAS, useTheme } from './theme/ThemeProvider';
 import { useFecharAoClicarFora } from './hooks/useFecharAoClicarFora';
+import { ingestTemplate, isIngest } from './features/input/ingest';
+import { faixasDaBarra, useLarguraJanela } from './hooks/useLarguraJanela';
 import type {
   CompanyProfile,
   DossierResult,
@@ -58,6 +62,7 @@ import type {
   NodeDefinition,
   NodeExecutionSummary,
   NodeType,
+  ParquetConjunto,
   RaioXResponse,
 } from './types/fiscow';
 
@@ -80,39 +85,8 @@ function assinaturaFluxo(g: GraphDefinition): string {
 
 function createNodeTemplate(type: NodeType, index: number, x: number, y: number): NodeDefinition {
   const id = `${type}_${Date.now().toString(36)}_${index}`;
-  if (type === 'ingest_nfe_xml') {
-    return {
-      id,
-      type,
-      label: `Importar XML ${index}`,
-      descricao_simples: 'Ingestão de XMLs de NF-e com check-up automático de Data Quality.',
-      base_legal: { dispositivo_legal: 'Ajuste SINIEF nº 07/2005 (NF-e)' },
-      config: { source_dir: 'fixtures/nfe' },
-      position: { x, y },
-    };
-  }
-  if (type === 'ingest_sped') {
-    return {
-      id,
-      type,
-      label: `SPED Fiscal ${index}`,
-      descricao_simples:
-        'Lê um arquivo SPED (EFD ICMS/IPI ou EFD-Contribuições) e entrega a tabela de um registro (ex.: itens C170) com os campos nomeados.',
-      base_legal: { dispositivo_legal: 'Guia Prático da EFD ICMS/IPI (Portal SPED)' },
-      config: { source_path: 'exemplo', registro: 'C170', sped_kind: 'efd_icms_ipi', competencia: '01/2026', cnpj: '12345678000195' },
-      position: { x, y },
-    };
-  }
-  if (type === 'ingest_database') {
-    return {
-      id,
-      type,
-      label: `Banco de dados ${index}`,
-      descricao_simples: 'Lê uma tabela de um banco de dados SQLite, somente leitura.',
-      base_legal: { dispositivo_legal: '' },
-      config: { engine: 'sqlite', db_path: '', table: '' },
-      position: { x, y },
-    };
+  if (isIngest(type)) {
+    return { id, type, ...ingestTemplate(type, index), position: { x, y } };
   }
   if (type === 'audit_filter') {
     return {
@@ -268,6 +242,8 @@ export const App: React.FC = () => {
   // Arquivos soltos sobre uma caixinha no canvas: o painel dela faz a troca
   const [arquivosSoltos, setArquivosSoltos] = useState<{ nodeId: string; files: File[]; id: number } | null>(null);
   const [trailsOpen, setTrailsOpen] = useState(false);
+  /** Janela "Trazer vários de uma vez" (Spec 0024). */
+  const [variasOpen, setVariasOpen] = useState(false);
   // Guias de fluxo (Spec 0008, H7): a guia ativa usa o estado vivo abaixo; as outras guardam o seu
   const [flowTabs, setFlowTabs] = useState<FlowTab[]>([{ id: 'fluxo_1', snapshot: null }]);
   const [activeFlowId, setActiveFlowId] = useState('fluxo_1');
@@ -282,6 +258,7 @@ export const App: React.FC = () => {
   }, []);
   const flowTabSeq = useRef(1);
   const history = useGraphHistory(graph, setGraph, activeFlowId);
+  const largura = useLarguraJanela();
   const dossierSecoesRef = useRef<string[] | null>(null);
   const clipboardRef = useRef<{ clip: NodeClipboard; pastes: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'estudio' | 'guias' | 'regras' | 'cadastros'>('estudio');
@@ -546,6 +523,30 @@ export const App: React.FC = () => {
         nodes: [...prev.nodes, newNode],
       };
     });
+  }, []);
+
+  /** Uma caixa "Arquivos Parquet" por entrada, empilhadas na coluna de entradas (Spec 0024). */
+  const handleCriarCaixasParquet = useCallback((entradas: ParquetConjunto[]) => {
+    setGraph((prev) => {
+      if (!prev || entradas.length === 0) return prev;
+      const coluna = prev.nodes.filter((n) => n.position.x < 200);
+      let y = coluna.length ? Math.max(...coluna.map((n) => n.position.y)) + 130 : 80;
+      const novas = entradas.map((e, i) => {
+        const node = createNodeTemplate('ingest_parquet', prev.nodes.length + i + 1, 60, y);
+        y += 120;
+        return { ...node, label: e.nome, config: { source_path: e.caminho } };
+      });
+      setSelectedNodeId(novas[0].id);
+      return { ...prev, nodes: [...prev.nodes, ...novas] };
+    });
+    setVariasOpen(false);
+    setActiveTab('estudio');
+    setVisao('processo');
+    setStatusNotice(
+      entradas.length === 1
+        ? '1 caixinha Parquet criada. Ligue-a às ferramentas e clique em Executar fluxo.'
+        : `${entradas.length} caixinhas Parquet criadas. Ligue-as às ferramentas e clique em Executar fluxo.`,
+    );
   }, []);
 
   const handleNewEmptyFlow = useCallback(() => {
@@ -911,24 +912,100 @@ export const App: React.FC = () => {
   const firstXmlNode = graph?.nodes.find((n) => n.type === 'ingest_nfe_xml');
   const activeXmlSourceDir = String(firstXmlNode?.config.source_dir ?? 'fixtures/nfe');
 
+  // Faixas de largura da barra superior (Spec 0024): nada se sobrepõe em telas menores
+  const { duasFaixas, compacto, estreito } = faixasDaBarra(largura);
+
+  /** Nome do fluxo, Processo / Dinheiro, Desfazer / Refazer e aviso: na barra ou numa 2ª faixa. */
+  const controlesEstudio = (
+    <>
+      {graph && (
+        <input
+          type="text"
+          value={graph.name}
+          onChange={(e) =>
+            setGraph((prev) => (prev ? { ...prev, name: e.target.value } : prev))
+          }
+          aria-label="Nome do fluxo atual"
+          className="min-w-[100px] max-w-[320px] shrink truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
+        />
+      )}
+      {activeTab === 'estudio' && (
+        <div role="radiogroup" aria-label="Visão da análise" data-tour="visao" className="flex rounded-lg border border-brand-border p-0.5">
+          {(
+            [
+              ['processo', 'Processo', 'Como os dados foram tratados (as etapas do fluxo)'],
+              ['dinheiro', 'Dinheiro', 'Para onde foi cada real, com que regra e se está certo'],
+            ] as const
+          ).map(([id, rotulo, dica]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={visao === id}
+              title={dica}
+              onClick={() => setVisao(id)}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                visao === id ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+      {graph && activeTab === 'estudio' && visao === 'processo' && (
+        <div className="flex items-center" role="group" aria-label="Histórico de edição">
+          <button
+            type="button"
+            onClick={history.undo}
+            disabled={!history.canUndo}
+            title="Desfazer (Ctrl+Z)"
+            aria-label="Desfazer"
+            className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={history.redo}
+            disabled={!history.canRedo}
+            title="Refazer (Ctrl+Y)"
+            aria-label="Refazer"
+            className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {statusNotice && (
+        <span className="inline-block min-w-0 max-w-[420px] truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted">
+          {statusNotice}
+        </span>
+      )}
+    </>
+  );
+
   return (
     <div className="flex h-screen flex-col bg-brand-background text-brand-text">
       {/* Barra Superior Limpa: Marca + Menu Agrupado à esquerda | Apenas Tema, Executar e Dossiê à direita */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-brand-border bg-brand-surface px-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex items-center gap-2">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-2 sm:gap-3 sm:px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <img
               src={theme.logoCompactUrl}
               alt={theme.logoAlt}
               className="h-7 w-7 shrink-0 object-contain"
             />
-            <span className="text-[15px] font-extrabold lowercase tracking-tight text-brand-secondary">
-              {theme.appName}
-            </span>
+            {!estreito && (
+              <span className="text-[15px] font-extrabold lowercase tracking-tight text-brand-secondary">
+                {theme.appName}
+              </span>
+            )}
           </div>
 
           {/* Menu Agrupado */}
-          <div className="relative" ref={menuContainerRef} data-tour="menu">
+          <div className="relative shrink-0" ref={menuContainerRef} data-tour="menu">
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -980,6 +1057,18 @@ export const App: React.FC = () => {
                 >
                   <Route className="h-3.5 w-3.5 text-brand-primary" />
                   Trilhas prontas...
+                </button>
+                <button
+                  type="button"
+                  disabled={!graph}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setVariasOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-brand-text hover:bg-brand-background disabled:opacity-40"
+                >
+                  <FolderInput className="h-3.5 w-3.5 text-brand-primary" />
+                  Trazer vários arquivos de uma vez...
                 </button>
                 <button
                   type="button"
@@ -1130,13 +1219,20 @@ export const App: React.FC = () => {
           </div>
 
           {/* Abas principais, na ordem: Menu → Guias SPED → Estúdio (Spec 0008, H6) */}
-          <nav role="tablist" aria-label="Áreas do Fiscow" data-tour="areas" className="flex items-center gap-0.5">
+          <nav
+            role="tablist"
+            aria-label="Áreas do Fiscow"
+            data-tour="areas"
+            className={`flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+              estreito ? 'min-w-0' : 'shrink-0'
+            }`}
+          >
             {(
               [
-                { id: 'guias', label: 'Guias SPED' },
-                { id: 'regras', label: 'Regras tributárias' },
-                { id: 'cadastros', label: 'Cadastros SPED' },
-                { id: 'estudio', label: 'Estúdio' },
+                { id: 'guias', label: 'Guias SPED', curto: 'Guias' },
+                { id: 'regras', label: 'Regras tributárias', curto: 'Regras' },
+                { id: 'cadastros', label: 'Cadastros SPED', curto: 'Cadastros' },
+                { id: 'estudio', label: 'Estúdio', curto: 'Estúdio' },
               ] as const
             ).map((tab) => (
               <button
@@ -1144,23 +1240,25 @@ export const App: React.FC = () => {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.id}
+                aria-label={tab.label}
+                title={compacto ? tab.label : undefined}
                 onClick={() => {
                   setActiveTab(tab.id);
                   // Regras e alíquotas podem ter sido editadas em Regras tributárias
                   if (tab.id === 'estudio') void fiscowApi.getRulePacks().then(setRulePacks);
                 }}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition focus:outline-none sm:px-2.5 focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
                   activeTab === tab.id
                     ? 'bg-brand-primary/10 text-brand-primary'
                     : 'text-brand-muted hover:bg-brand-background hover:text-brand-secondary'
                 }`}
               >
-                {tab.label}
+                {compacto ? tab.curto : tab.label}
               </button>
             ))}
           </nav>
 
-          <span className="h-4 w-px bg-brand-border" />
+          {!duasFaixas && <span className="h-4 w-px shrink-0 bg-brand-border" />}
 
           <input
             ref={flowFileInputRef}
@@ -1174,79 +1272,16 @@ export const App: React.FC = () => {
             className="hidden"
           />
 
-          {graph && (
-            <input
-              type="text"
-              value={graph.name}
-              onChange={(e) =>
-                setGraph((prev) => (prev ? { ...prev, name: e.target.value } : prev))
-              }
-              aria-label="Nome do fluxo atual"
-              className="min-w-[140px] max-w-[320px] truncate rounded bg-transparent px-1.5 py-0.5 text-xs font-semibold text-brand-text hover:bg-brand-background focus:bg-brand-background focus:outline-none"
-            />
-          )}
-          {activeTab === 'estudio' && (
-            <div role="radiogroup" aria-label="Visão da análise" data-tour="visao" className="flex rounded-lg border border-brand-border p-0.5">
-              {(
-                [
-                  ['processo', 'Processo', 'Como os dados foram tratados (as etapas do fluxo)'],
-                  ['dinheiro', 'Dinheiro', 'Para onde foi cada real, com que regra e se está certo'],
-                ] as const
-              ).map(([id, rotulo, dica]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={visao === id}
-                  title={dica}
-                  onClick={() => setVisao(id)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    visao === id ? 'bg-brand-primary text-brand-on-primary' : 'text-brand-muted hover:text-brand-secondary'
-                  }`}
-                >
-                  {rotulo}
-                </button>
-              ))}
-            </div>
-          )}
-          {graph && activeTab === 'estudio' && visao === 'processo' && (
-            <div className="flex items-center" role="group" aria-label="Histórico de edição">
-              <button
-                type="button"
-                onClick={history.undo}
-                disabled={!history.canUndo}
-                title="Desfazer (Ctrl+Z)"
-                aria-label="Desfazer"
-                className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
-              >
-                <Undo2 className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={history.redo}
-                disabled={!history.canRedo}
-                title="Refazer (Ctrl+Y)"
-                aria-label="Refazer"
-                className="rounded-md p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-secondary disabled:opacity-30"
-              >
-                <Redo2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
-
-          {statusNotice && (
-            <span className="hidden truncate rounded-full border border-brand-border bg-brand-background px-2.5 py-0.5 text-[11px] text-brand-muted xl:inline-block">
-              {statusNotice}
-            </span>
-          )}
+          {!duasFaixas && controlesEstudio}
         </div>
 
         {/* Direita: apenas Tema Claro/Escuro, Executar Fluxo e Dossiê */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div data-tour="modo">
-            <ModeToggle />
+            <ModeToggle curto={estreito} />
           </div>
           <PrivacyBadge
+            compacto={compacto}
             revealPersonal={revealPersonal}
             onToggleReveal={setRevealPersonal}
             canDelete={Boolean(runId)}
@@ -1267,10 +1302,14 @@ export const App: React.FC = () => {
             data-tour="executar"
             onClick={() => void handleRunFlow()}
             disabled={running || !graph}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-1.5 text-xs font-bold text-brand-on-primary shadow-sm transition hover:opacity-95 disabled:opacity-45"
+            aria-label={running ? 'Executando...' : 'Executar fluxo'}
+            title={estreito ? 'Executar fluxo' : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-primary py-1.5 text-xs font-bold text-brand-on-primary shadow-sm transition hover:opacity-95 disabled:opacity-45 ${
+              estreito ? 'px-2.5' : 'px-3.5'
+            }`}
           >
             <Play className="h-3.5 w-3.5 fill-current" />
-            {running ? 'Executando...' : 'Executar fluxo'}
+            {!estreito && (running ? 'Executando...' : compacto ? 'Executar' : 'Executar fluxo')}
           </button>
 
           <button
@@ -1278,13 +1317,28 @@ export const App: React.FC = () => {
             data-tour="dossie"
             onClick={() => void handleOpenDossier()}
             disabled={!dossier}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/50 bg-brand-background px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-35"
+            aria-label="Dossiê"
+            title={compacto ? 'Dossiê: o relatório final' : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand-primary/50 bg-brand-background py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-brand-on-primary disabled:opacity-35 ${
+              compacto ? 'px-2' : 'px-3'
+            }`}
           >
             <FileText className="h-3.5 w-3.5" />
-            <span>Dossiê</span>
+            {!compacto && <span>Dossiê</span>}
           </button>
         </div>
       </header>
+
+      {/* 2ª faixa (Spec 0024): em janelas menores, os controles do Estúdio descem para cá */}
+      {duasFaixas && activeTab === 'estudio' && (
+        <div
+          role="toolbar"
+          aria-label="Fluxo e visão"
+          className="flex h-10 shrink-0 items-center gap-2 overflow-x-auto border-b border-brand-border bg-brand-surface px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {controlesEstudio}
+        </div>
+      )}
 
       {error && (
         <div className="shrink-0 border-b border-status-excluded/40 bg-status-excluded-bg px-4 py-1.5 text-xs font-medium text-status-excluded">
@@ -1335,6 +1389,7 @@ export const App: React.FC = () => {
             if (selectedNodeId) handleRemoveNode(selectedNodeId);
           }}
           selectedType={selectedNode?.type ?? null}
+          onTrazerVarios={graph ? () => setVariasOpen(true) : undefined}
         />
 
         <main className="flex min-w-0 flex-1 flex-col">
@@ -1488,6 +1543,10 @@ export const App: React.FC = () => {
         onChangeLakeDir={handleChangeLakeDir}
         onClose={() => setLakeModalOpen(false)}
       />
+
+      {variasOpen && (
+        <VariasEntradas onFechar={() => setVariasOpen(false)} onCriar={handleCriarCaixasParquet} />
+      )}
 
       <TrailsModal
         open={trailsOpen}

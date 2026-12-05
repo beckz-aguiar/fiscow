@@ -6,7 +6,36 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.3.9] - 2026-12-05
+
+Veja as [notas da release](docs/releases/v0.3.9.md).
+
+### Adicionado
+- **Arquivos Parquet como entrada de dados**: o Input com a origem **Parquet** lê um `.parquet` ou
+  uma pasta de Parquets (subpastas e partições `chave=valor` incluídas; colunas diferentes entre
+  arquivos são combinadas pelo nome). **Conferir** mostra arquivos, linhas e colunas; o manifesto
+  guarda o SHA-256 de cada arquivo e a rota de tratamento mostra a origem. Rotas
+  `POST /api/parquet/inspect` e `POST /api/parquet/listar` (Spec 0024).
+- **Input: uma entrada só na barra Ferramentas**. Em Entrada de dados fica só o **Input**; no painel,
+  **De onde vêm os dados?** escolhe XML (NF-e), SPED (.txt), Parquet, CSV ou banco de dados. Trocar a
+  origem mantém a caixa no lugar e as ligações (Spec 0024, R4).
+- **Entrada CSV**: um `.csv` ou uma pasta de CSVs, com separador (`;`, `,`, tabulação, `|`) e
+  codificação (UTF-8 ou Windows-1252) detectados por regra fixa ou escolhidos. Todas as colunas entram
+  como texto, para não perder zeros à esquerda. Manifesto com SHA-256 por arquivo, origem na rota de
+  tratamento e rota `POST /api/csv/inspect`. Verbete **CSV** no glossário.
+- **Trazer vários de uma vez**: escolha uma pasta (ou vários arquivos) e o Fiscow lista cada Parquet
+  e cada subpasta com Parquets; marque os que quer e ele cria uma caixinha por entrada, já com o nome
+  do bloco (C100, C170...), num único passo de Desfazer.
+- Verbete **Parquet** no glossário.
+
 ### Alterado
+- **Telas menores**: a barra superior se reorganiza por faixas de largura e não sobrepõe mais nada.
+  Abaixo de 1440 px os controles do Estúdio (nome do fluxo, Processo / Dinheiro, Desfazer / Refazer,
+  aviso) vão para uma segunda faixa; abaixo de 1100 px as abas ganham rótulos curtos e Dados locais e
+  Dossiê ficam só com ícone; abaixo de 860 px o logotipo perde o nome e Executar fica só com ícone.
+  Os nomes continuam acessíveis (leitor de tela e dica do mouse).
+- **Vaquinha proporcional à janela** (48 a 96 px) e painel de ajuda que nunca passa do tamanho da
+  tela; o minimapa encolhe ou some em janelas estreitas e a tabela de dados não engole o canvas.
 - **Guia do Usuário (PDF e HTML) com visual novo na paleta Grafite e lima**: capa em grafite com a
   vaquinha e o nome em lima, sumário em duas colunas, cada seção numa página nova com o número em
   destaque, tabelas com cabeçalho grafite, quadros de aviso em lima e rodapé com número da página.

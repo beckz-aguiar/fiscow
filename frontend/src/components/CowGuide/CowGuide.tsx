@@ -210,7 +210,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
     <div className={`fixed right-4 z-40 flex flex-col items-end gap-2.5 ${bottomOffsetClass}`}>
       {/* Caixinha de diálogo navegável */}
       {open && (
-        <div className="flex max-h-[470px] w-[350px] flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-2xl">
+        <div className="flex max-h-[min(470px,calc(100vh-11rem))] w-[min(350px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-2xl">
           {/* Topo da caixa */}
           <div className="flex items-center justify-between border-b border-brand-border bg-brand-background px-3.5 py-2.5">
             <div className="flex items-center gap-2">
@@ -407,7 +407,7 @@ export const CowGuide: React.FC<CowGuideProps> = ({
             aria-hidden
             className="pointer-events-none absolute bottom-[74%] right-[70%] origin-bottom-right translate-y-1 scale-95 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
           >
-            <span className="relative flex items-center gap-2.5 whitespace-nowrap rounded-2xl border border-brand-border bg-brand-surface py-2.5 pl-3 pr-4 text-left shadow-[0_10px_28px_-10px_rgba(58,34,20,0.45)]">
+            <span className="relative flex items-center gap-2 whitespace-nowrap rounded-2xl border border-brand-border bg-brand-surface py-2 pl-2.5 pr-3 text-left sm:gap-2.5 sm:py-2.5 sm:pl-3 sm:pr-4 shadow-[0_10px_28px_-10px_rgba(58,34,20,0.45)]">
               <span className="h-2 w-2 shrink-0 rounded-full bg-brand-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-primary)_18%,transparent)]" />
               <span>
                 <span className="block text-[13px] font-bold leading-tight tracking-tight text-brand-secondary">
@@ -432,7 +432,12 @@ export const CowGuide: React.FC<CowGuideProps> = ({
             aria-hidden
             data-estado={standing ? 'ajudando' : 'aguardando'}
             draggable={false}
-            className={standing ? 'h-[104px] w-auto select-none' : 'h-[96px] w-auto select-none'}
+            // Proporcional à janela (Spec 0024): entre 48 e 96 px (em pé, um pouco maior)
+            className={
+              standing
+                ? 'h-[clamp(52px,min(11vh,7.5vw),104px)] w-auto select-none'
+                : 'h-[clamp(48px,min(10vh,7vw),96px)] w-auto select-none'
+            }
           />
         </span>
       </button>

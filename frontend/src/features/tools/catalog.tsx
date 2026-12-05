@@ -12,6 +12,8 @@ import {
   Database,
   FileSpreadsheet,
   FileText,
+  FileStack,
+  FileInput,
   FileUp,
   Filter,
   FolderTree,
@@ -24,6 +26,7 @@ import {
   StickyNote,
 } from 'lucide-react';
 import type { NodeType } from '../../types/fiscow';
+import type { NodeTypeText } from '../../content/labels';
 
 export type ToolCategoryId =
   | 'entrada'
@@ -36,7 +39,7 @@ export type ToolCategoryId =
   | 'anotacoes';
 
 export const TOOL_CATEGORIES: { id: ToolCategoryId; nome: string; descricao: string }[] = [
-  { id: 'entrada', nome: 'Entrada de dados', descricao: 'De onde os dados vêm: notas, SPED ou banco de dados.' },
+  { id: 'entrada', nome: 'Entrada de dados', descricao: 'De onde os dados vêm: notas XML, SPED, Parquet, CSV ou banco de dados.' },
   { id: 'preparacao', nome: 'Preparação', descricao: 'Escolher colunas, limpar os dados e unir tabelas.' },
   { id: 'organizacao', nome: 'Organização', descricao: 'Filtrar e ordenar as linhas.' },
   { id: 'formulas', nome: 'Fórmulas', descricao: 'Criar e calcular colunas.' },
@@ -55,12 +58,34 @@ export interface ToolDef {
   /** Palavras extras para a busca (sinônimos). */
   busca?: string;
   especialistaOnly?: boolean;
+  /** false: fica fora da barra (as origens de dados aparecem dentro da caixa Input, Spec 0024). */
+  naBarra?: false;
+  /** Chave da entrada na barra quando ela não é um tipo de caixa próprio (ex.: "input"). */
+  chave?: string;
+  /** Textos da barra quando diferem dos do tipo de caixa criado. */
+  textos?: NodeTypeText;
 }
 
 export const TOOL_CATALOG: ToolDef[] = [
-  { type: 'ingest_nfe_xml', categoria: 'entrada', nome: 'Notas fiscais (XML)', icon: (c) => <FileUp className={c} />, busca: 'nfe importar arquivo' },
-  { type: 'ingest_sped', categoria: 'entrada', nome: 'Arquivo SPED', icon: (c) => <FolderTree className={c} />, busca: 'efd importar' },
-  { type: 'ingest_database', categoria: 'entrada', nome: 'Banco de dados', icon: (c) => <Server className={c} />, busca: 'sqlite conexão erp' },
+  {
+    type: 'ingest_nfe_xml',
+    chave: 'input',
+    categoria: 'entrada',
+    nome: 'Input',
+    icon: (c) => <FileInput className={c} />,
+    busca: 'entrada importar trazer arquivo pasta xml nfe notas sped txt efd parquet csv planilha banco sqlite erp',
+    textos: {
+      paleta: 'Input',
+      titulo: 'Input (entrada de dados)',
+      dica: 'Traz os dados para o fluxo. No painel da caixa, escolha a origem: notas XML, SPED (.txt), Parquet, CSV ou banco de dados.',
+    },
+  },
+  // Origens da caixa Input: fora da barra, mas com ícone e nome para o canvas e os painéis
+  { type: 'ingest_nfe_xml', categoria: 'entrada', nome: 'Notas fiscais (XML)', icon: (c) => <FileUp className={c} />, naBarra: false },
+  { type: 'ingest_sped', categoria: 'entrada', nome: 'Arquivo SPED', icon: (c) => <FolderTree className={c} />, naBarra: false },
+  { type: 'ingest_parquet', categoria: 'entrada', nome: 'Arquivos Parquet', icon: (c) => <FileStack className={c} />, naBarra: false },
+  { type: 'ingest_csv', categoria: 'entrada', nome: 'Arquivos CSV', icon: (c) => <FileSpreadsheet className={c} />, naBarra: false },
+  { type: 'ingest_database', categoria: 'entrada', nome: 'Banco de dados', icon: (c) => <Server className={c} />, naBarra: false },
   { type: 'select_columns', categoria: 'preparacao', nome: 'Selecionar colunas', icon: (c) => <Columns3 className={c} />, busca: 'select renomear tipo remover ordem colunas' },
   { type: 'data_cleaning', categoria: 'preparacao', nome: 'Limpeza de dados', icon: (c) => <Sparkles className={c} />, busca: 'cleaning espaços maiúsculas duplicadas vazios nulos' },
   { type: 'union', categoria: 'preparacao', nome: 'Unir tabelas', icon: (c) => <Combine className={c} />, busca: 'union empilhar juntar combinar append várias entradas' },
@@ -78,7 +103,7 @@ export const TOOL_CATALOG: ToolDef[] = [
 ];
 
 export function toolDef(type: NodeType): ToolDef | undefined {
-  return TOOL_CATALOG.find((t) => t.type === type);
+  return TOOL_CATALOG.find((t) => t.type === type && !t.chave);
 }
 
 /** Normaliza para busca: minúsculas e sem acento. */

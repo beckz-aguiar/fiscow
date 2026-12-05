@@ -4,10 +4,11 @@
  * Filtrar a lista nunca mexe nas ferramentas que já estão no fluxo.
  */
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, Search, Table2, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, FolderInput, PanelLeftClose, PanelLeftOpen, Search, Table2, Trash2, X } from 'lucide-react';
 import { NODE_TEXT } from '../../content/labels';
 import { useMode } from '../../features/mode/ModeContext';
 import { TOOL_CATALOG, TOOL_CATEGORIES, normalizar, type ToolDef } from '../../features/tools/catalog';
+import { isIngest } from '../../features/input/ingest';
 import type { NodeType } from '../../types/fiscow';
 
 interface NodePaletteProps {
@@ -18,6 +19,8 @@ interface NodePaletteProps {
   onDeleteSelected: () => void;
   /** Tipo da ferramenta selecionada no canvas (destaque discreto na lista). */
   selectedType?: NodeType | null;
+  /** Abre a janela "Trazer vários de uma vez" (Spec 0024). */
+  onTrazerVarios?: () => void;
 }
 
 const STORAGE = 'fiscow.ferramentas.v1';
@@ -47,6 +50,7 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   canDeleteSelected,
   onDeleteSelected,
   selectedType = null,
+  onTrazerVarios,
 }) => {
   const { mode, isEssencial } = useMode();
   const [prefs, setPrefs] = useState(loadPrefs);
@@ -57,14 +61,14 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   };
 
   const disponiveis = useMemo(
-    () => TOOL_CATALOG.filter((t) => !(t.especialistaOnly && isEssencial)),
+    () => TOOL_CATALOG.filter((t) => t.naBarra !== false && !(t.especialistaOnly && isEssencial)),
     [isEssencial],
   );
   const termo = normalizar(busca.trim());
   const encontradas = useMemo(() => {
     if (!termo) return disponiveis;
     return disponiveis.filter((t) => {
-      const text = NODE_TEXT[t.type][mode];
+      const text = t.textos ?? NODE_TEXT[t.type][mode];
       const categoria = TOOL_CATEGORIES.find((c) => c.id === t.categoria)?.nome ?? '';
       return normalizar(`${t.nome} ${text.titulo} ${text.paleta} ${text.dica} ${categoria} ${t.busca ?? ''}`).includes(termo);
     });
@@ -76,11 +80,11 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   };
 
   const itemButton = (t: ToolDef, compact: boolean) => {
-    const text = NODE_TEXT[t.type][mode];
-    const ativa = selectedType === t.type;
+    const text = t.textos ?? NODE_TEXT[t.type][mode];
+    const ativa = t.chave === 'input' ? isIngest(selectedType) : selectedType === t.type;
     return (
       <button
-        key={t.type}
+        key={t.chave ?? t.type}
         type="button"
         draggable
         onDragStart={(e) => handleDragStart(e, t.type)}
@@ -159,6 +163,18 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
             return (
               <div key={cat.id} className="flex flex-col items-center gap-1 border-b border-brand-border/60 pb-1 last:border-b-0" title={cat.nome}>
                 {tools.map((t) => itemButton(t, true))}
+                {cat.id === 'entrada' && onTrazerVarios && (
+                  <button
+                    type="button"
+                    onClick={onTrazerVarios}
+                    title="Trazer vários arquivos Parquet de uma vez: cada arquivo vira uma caixinha"
+                    aria-label="Trazer vários de uma vez"
+                    className="flex w-[48px] flex-col items-center gap-0.5 rounded-lg border border-dashed border-brand-border py-1.5 text-brand-muted hover:border-brand-primary hover:text-brand-primary"
+                  >
+                    <FolderInput className="h-4 w-4" />
+                    <span className="text-[9px] font-semibold leading-none">Vários</span>
+                  </button>
+                )}
               </div>
             );
           })}
@@ -231,7 +247,22 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
                 {cat.nome}
                 <span className="ml-auto font-mono text-[9.5px] font-normal normal-case">{tools.length}</span>
               </button>
-              {!fechada && <div className="mt-0.5 space-y-px">{tools.map((t) => itemButton(t, false))}</div>}
+              {!fechada && (
+                <div className="mt-0.5 space-y-px">
+                  {tools.map((t) => itemButton(t, false))}
+                  {cat.id === 'entrada' && onTrazerVarios && (
+                    <button
+                      type="button"
+                      onClick={onTrazerVarios}
+                      title="Escolha uma pasta: cada arquivo Parquet vira uma caixinha de entrada"
+                      className="mt-0.5 flex w-full items-center gap-2 rounded-md border border-dashed border-brand-border px-2 py-1.5 text-left text-xs font-medium text-brand-muted transition hover:border-brand-primary hover:text-brand-primary"
+                    >
+                      <FolderInput className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="truncate">Trazer vários de uma vez...</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </section>
           );
         })}

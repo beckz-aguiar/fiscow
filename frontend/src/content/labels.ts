@@ -49,6 +49,30 @@ export const NODE_TEXT: Record<NodeType, Record<UiMode, NodeTypeText>> = {
       dica: 'Conector SQLite read-only (mode=ro): tabela ou view inteira, ordem determinística (rowid).',
     },
   },
+  ingest_parquet: {
+    essencial: {
+      paleta: 'Parquet',
+      titulo: 'Trazer arquivos Parquet',
+      dica: 'Lê um arquivo Parquet ou uma pasta inteira deles (por exemplo, um bloco do SPED já baixado) como uma tabela, sem alterar nada.',
+    },
+    especialista: {
+      paleta: 'Parquet',
+      titulo: 'Parquet (arquivo ou pasta)',
+      dica: 'Leitura somente-leitura de .parquet; pasta = união dos arquivos em ordem de caminho, partições chave=valor viram colunas.',
+    },
+  },
+  ingest_csv: {
+    essencial: {
+      paleta: 'CSV',
+      titulo: 'Trazer planilha CSV',
+      dica: 'Lê um arquivo CSV (planilha em texto) ou uma pasta deles como uma tabela. As colunas entram como texto, sem perder zeros à esquerda.',
+    },
+    especialista: {
+      paleta: 'CSV',
+      titulo: 'CSV (arquivo ou pasta)',
+      dica: 'Leitura somente-leitura de .csv; separador e codificação (UTF-8 / Windows-1252) detectados por regra fixa; schema todo String.',
+    },
+  },
   formula: {
     essencial: { paleta: 'Fórmula', titulo: 'Calcular uma coluna', dica: 'Cria ou recalcula colunas com fórmulas no estilo do Excel: contas, textos e condições (SE).' },
     especialista: { paleta: 'Fórmula', titulo: 'Fórmula', dica: 'Expressões estilo Excel pt-BR ([Coluna], SE, CONCATENAR...) compiladas para Polars.' },

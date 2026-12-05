@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.8 · **Aplica-se a:** Fiscow 0.3.8 para Windows
+**Versão do guia:** 0.3.9 · **Aplica-se a:** Fiscow 0.3.9 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.8-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.8-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.3.9-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.3.9-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.8-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.3.9-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -97,7 +97,7 @@ não abre sozinho de novo; para rever, use **Menu → Guia passo a passo**.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.8-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.3.9-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -108,7 +108,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.8-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.3.9-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -146,6 +146,12 @@ por tópicos (inclusive os **atalhos de teclado**). Ao fechar a ajuda, ela volta
 ![A Vaquinha Guia com o balão "Precisa de ajuda?"](img/16-vaquinha-sentada.png)
 
 *A Vaquinha Guia. Se preferir, desligue-a em Menu.*
+
+**Telas menores (notebooks).** A barra de cima se reorganiza conforme a largura da janela, sem
+sobrepor nada: abaixo de 1440 px, o nome do fluxo, **Processo / Dinheiro** e **Desfazer / Refazer**
+passam para uma segunda faixa logo abaixo; em janelas mais estreitas, as abas ganham nomes curtos
+(Guias, Regras, Cadastros) e **Dados locais**, **Dossiê** e **Executar** ficam só com o ícone (passe
+o mouse para ver o nome). A vaquinha e a ajuda também diminuem para caber na tela.
 
 ![Mesma tela no tema escuro](img/11-modo-escuro.png)
 
@@ -240,6 +246,11 @@ relatórios** e **Anotações**. Clique no nome da categoria para recolhê-la ou
 a escolha); o botão no alto da barra a reduz a uma faixa só de ícones. Passe o mouse sobre uma
 ferramenta para ver o que ela faz.
 
+Em **Entrada de dados** há uma ferramenta só, o **Input**. Arraste-o para o canvas e, no painel da
+direita, escolha em **De onde vêm os dados?** a origem: **XML (NF-e)**, **SPED (.txt)**, **Parquet**,
+**CSV** ou **Banco de dados**. Trocar a origem mantém a caixinha no lugar e as ligações dela. Um Input
+novo começa como XML, com o lote de exemplo.
+
 ![Barra Ferramentas com categorias e busca](img/25-barra-ferramentas.png)
 
 ### Buscando uma ferramenta
@@ -253,9 +264,11 @@ Entre parênteses, o título no canvas no modo Essencial.
 
 | Ferramenta | O que faz, em palavras simples | Exemplo de uso |
 |---|---|---|
-| **Notas fiscais (XML)** (Trazer notas fiscais) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
-| **Arquivo SPED** (Trazer arquivo SPED) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
-| **Banco de dados** (Trazer de um banco de dados) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
+| **Input · XML (NF-e)** (Trazer notas fiscais) | Lê os arquivos XML das notas e faz um **check-up de integridade** automático. | Descobrir notas duplicadas, canceladas ou com numeração faltando. |
+| **Input · SPED (.txt)** (Trazer arquivo SPED) | Lê o arquivo mensal do **SPED Fiscal** (EFD ICMS/IPI) ou do **SPED Contribuições** (EFD-Contribuições), reconhecendo qual é sozinho, e entrega a tabela de **um tipo de registro**, como os itens das notas (C170) ou os resumos (C190). | Somar o valor das operações por CFOP declarado ao Fisco. |
+| **Input · Parquet** (Trazer arquivos Parquet) | Lê um arquivo `.parquet` ou uma pasta de Parquets (inclusive particionada) e entrega a tabela. | Levar ao fluxo os blocos SPED que você já tem em Parquet, como `C170.parquet`. |
+| **Input · CSV** (Trazer planilha CSV) | Lê um arquivo `.csv` ou uma pasta de CSVs e entrega a tabela, com todas as colunas como texto. | Levar ao fluxo um relatório de vendas exportado do ERP. |
+| **Input · Banco de dados** (Trazer de um banco de dados) | Lê uma tabela de um banco de dados SQLite, sem alterar nada nele. | Levar ao fluxo a tabela de notas exportada pelo sistema de gestão (ERP). |
 | **Selecionar colunas** (Escolher colunas) | Mantém ou remove colunas, muda a ordem, renomeia e troca o tipo. Tem busca para tabelas com muitas colunas. | Ficar só com nota, item, CFOP e valor, renomeando `v_prod` para `valor`. |
 | **Limpeza de dados** (Limpar os dados) | Aplica, na ordem da lista, só os tratamentos que você escolher: tirar espaços, padronizar maiúsculas, substituir valores, tratar vazios, remover linhas vazias ou duplicadas. | Transformar " sp " em "SP" antes de agrupar por estado. |
 | **Unir tabelas** | Junta as linhas de duas ou mais tabelas, uma embaixo da outra, combinando as colunas pelo nome. Uma coluna que só existe numa das tabelas fica vazia nas linhas das outras. Opcionalmente, anota em `origem_etapa` de onde cada linha veio. | Juntar as notas de duas pastas (ou de dois bancos) antes de filtrar e conferir. |
@@ -361,8 +374,7 @@ linha** aberto, **Ctrl+C** copia a linha inteira da tabela, com os títulos, pro
 
 ### Trazendo dados de um banco de dados
 
-Na mesma área de importação, escolha **Origem dos dados → Banco de dados** (ou use a ferramenta
-**Banco de dados** da barra Ferramentas):
+No painel do **Input**, escolha **De onde vêm os dados? → Banco de dados**:
 
 1. Em **Arquivo do banco**, escolha o arquivo SQLite (`.db`, `.sqlite`) ou digite o caminho.
 2. Clique em **Conectar**: aparecem as tabelas e views, com a quantidade de linhas.
@@ -374,6 +386,52 @@ Na mesma área de importação, escolha **Origem dos dados → Banco de dados** 
 
 > ℹ️ Nesta versão o Fiscow se conecta a bancos **SQLite**. Bancos de servidor (SQL Server,
 > PostgreSQL e outros) dependem de uma decisão técnica e virão numa próxima versão.
+
+### Trazendo arquivos Parquet
+
+Se você já tem os dados em **Parquet** (por exemplo, cada bloco do SPED num arquivo: `0150.parquet`,
+`C100.parquet`, `C170.parquet`), arraste um **Input** e escolha **De onde vêm os dados? → Parquet**:
+
+1. No painel da direita, clique em **Escolher arquivo** (um `.parquet`) ou **Escolher pasta** (uma
+   pasta com vários arquivos de uma mesma tabela), ou digite o caminho.
+2. Clique em **Conferir**: o Fiscow mostra quantos arquivos, linhas e colunas encontrou.
+3. Ligue a caixinha às próximas ferramentas e execute o fluxo.
+
+Numa pasta, todos os arquivos `.parquet` (inclusive em subpastas) viram **uma tabela só**. Colunas que
+faltam num arquivo ficam vazias nas linhas dele. Subpastas no formato `ano=2024` viram uma coluna
+(`ano`). O **manifesto** guarda o código de cada arquivo lido.
+
+#### Vários de uma vez
+
+Para não criar caixinha por caixinha, clique em **Trazer vários de uma vez...** (abaixo de **Entrada
+de dados**) ou em **Menu → Trazer vários arquivos de uma vez...**:
+
+1. Escolha a **pasta** onde estão os Parquets (ou escolha os arquivos) e clique em **Ler pasta**.
+2. O Fiscow lista cada entrada: cada arquivo `.parquet` solto na pasta e cada subpasta com Parquets,
+   com linhas, colunas e tamanho. Um arquivo que não é Parquet aparece com o motivo e fica desmarcado.
+3. Deixe marcadas as que quer (use **Marcar todas** / **Desmarcar todas**) e clique em **Criar N
+   caixinhas**. Cada entrada vira uma caixinha **Input** (Parquet) no canvas, já com o nome do bloco
+   (C100, C170...). **Desfazer** (Ctrl+Z) remove todas de uma vez.
+
+> ℹ️ Cada entrada pode ter até 500 arquivos e 20 milhões de linhas. Os arquivos são lidos direto do
+> seu computador e não são alterados.
+
+### Trazendo planilhas CSV
+
+Arraste um **Input** e escolha **De onde vêm os dados? → CSV**:
+
+1. Clique em **Escolher arquivo** (um `.csv`) ou **Escolher pasta** (todos os CSVs dela e das
+   subpastas viram uma tabela só), ou digite o caminho.
+2. **Separador** e **Codificação** ficam em **Automático**: o Fiscow usa o caractere que mais aparece
+   na primeira linha (ponto e vírgula, vírgula, tabulação ou barra) e reconhece arquivos salvos pelo
+   Excel em português (Latin-1). Se a tabela vier com uma coluna só, escolha o separador certo.
+3. Clique em **Conferir** para ver linhas, colunas, separador e codificação.
+
+A primeira linha do arquivo traz o nome das colunas. **Todas as colunas entram como texto**, para o
+CNPJ, o CFOP e o NCM não perderem os zeros do começo. Para fazer contas, troque o tipo em
+**Selecionar colunas** (por exemplo, `VL_ITEM` para Moeda). Campos vazios ficam vazios, nunca zero.
+
+> ℹ️ Cada caixinha CSV lê até 1 GB. Para volumes maiores, prefira Parquet.
 
 ### O que o check-up de integridade verifica
 
@@ -1103,6 +1161,10 @@ Para abrir, cole `%LOCALAPPDATA%\Fiscow` na barra de endereço do Explorador de 
 | Uma ferramenta fica com erro | Verifique se ela está **ligada** a uma ferramenta anterior e se a configuração está completa (o painel da direita indica o problema). |
 | "Esta consulta tenta acessar arquivos..." | Consultas SQL só podem ler as tabelas da análise (`input`) e do Data Lake. Use apenas `SELECT` ou `WITH`. |
 | "A consulta excedeu o tempo limite" | A consulta passou de 30 segundos. Filtre ou resuma os dados antes. |
+| "... uma linha tem mais colunas que o cabeçalho" (CSV) | O separador lido não é o do arquivo. No painel do Input, escolha o **Separador** certo e clique em **Conferir**. |
+| A tabela do CSV veio com uma coluna só | Mesmo caso: escolha o **Separador** certo (ponto e vírgula, vírgula, tabulação ou barra). |
+| Acentos estranhos no CSV (Ã§, Ã£) | Escolha a **Codificação** UTF-8; se forem pontos de interrogação, escolha Latin-1. |
+| "... não é um arquivo Parquet válido" | O arquivo tem a extensão `.parquet` mas não é Parquet (ou está incompleto). Gere-o de novo ou desmarque-o. |
 | O Explorador SPED diz "Selecione um arquivo .txt" | O SPED Fiscal é um arquivo `.txt`. Arquivos `.zip` precisam ser extraídos antes. |
 | Itens com o resultado "Dados insuficientes" | A nota não informa base, alíquota ou valor do imposto (comum em itens isentos ou com CST sem tributação). Abra **Entender esta linha** para ver o campo que faltou. |
 | Itens nos Excluídos com "Fora da vigência" | A nota foi emitida fora do período da regra (ex.: PIS/COFINS em 2027). Confira a data de emissão ou ajuste a vigência em **Regras tributárias → Alíquotas e conferências**. |
@@ -1153,6 +1215,8 @@ procura no glossário completo. Os principais:
 | **Trilha de Exclusões** | A lista de tudo o que foi separado, com o motivo. |
 | **Check-up de integridade** | Verificação automática da qualidade dos dados antes da análise. |
 | **Dossiê** | O relatório final da análise. |
+| **Input** | A ferramenta de entrada de dados: traz para o fluxo notas XML, SPED, Parquet, CSV ou uma tabela de banco de dados, conforme a origem escolhida no painel. |
+| **CSV** | Planilha em texto puro: cada linha é um registro e as colunas são separadas por um caractere, como ponto e vírgula (;) ou vírgula (,). Entra no Fiscow pelo **Input**, com a origem CSV. |
 | **Data Lake** | Uma pasta organizada para guardar tabelas de resultado e consultas. |
 | **Tabela tratada** | Uma tabela já limpa e conferida pelo fluxo, guardada no Data Lake para ser reutilizada. |
 | **Rota de tratamento** | O registro de onde vieram os dados de uma tabela tratada e do que cada ferramenta fez com eles, passo a passo. |
@@ -1166,7 +1230,7 @@ procura no glossário completo. Os principais:
 | **Unir tabelas** | Juntar as linhas de várias tabelas numa só, combinando as colunas pelo nome. |
 | **Manifesto da execução** | Registro de cada análise: arquivos lidos (com o código SHA-256), regras e versões usadas e o fluxo. |
 | **Agregação** | Resumir muitas linhas em uma por grupo, com soma, contagem, média, mínimo ou máximo. |
-| **Parquet** | Formato de arquivo de tabela, compacto e rápido, usado pelo Data Lake. |
+| **Parquet** | Formato de arquivo de tabela, compacto e rápido, usado pelo Data Lake. O Fiscow também lê arquivos e pastas Parquet como entrada de dados (**Input** com a origem Parquet). |
 | **SQL** | Linguagem para consultar tabelas de dados. |
 | **LGPD** | Lei Geral de Proteção de Dados (Lei 13.709/2018). |
 

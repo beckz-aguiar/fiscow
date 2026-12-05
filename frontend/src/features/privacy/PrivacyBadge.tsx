@@ -8,6 +8,8 @@ interface PrivacyBadgeProps {
   onToggleReveal: (next: boolean) => void;
   canDelete: boolean;
   onDeleteRunData: () => void;
+  /** Só o ícone (janelas menores, Spec 0024); o nome continua acessível. */
+  compacto?: boolean;
 }
 
 export const PrivacyBadge: React.FC<PrivacyBadgeProps> = ({
@@ -15,6 +17,7 @@ export const PrivacyBadge: React.FC<PrivacyBadgeProps> = ({
   onToggleReveal,
   canDelete,
   onDeleteRunData,
+  compacto = false,
 }) => {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -33,10 +36,11 @@ export const PrivacyBadge: React.FC<PrivacyBadgeProps> = ({
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Privacidade: seus dados ficam neste computador"
-        className="inline-flex items-center gap-1 rounded-lg border border-status-approved/40 bg-status-approved-bg px-2 py-1 text-[11px] font-semibold text-status-approved"
+        aria-label="Dados locais"
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-status-approved/40 bg-status-approved-bg px-2 py-1 text-[11px] font-semibold text-status-approved"
       >
         <Lock className="h-3.5 w-3.5" aria-hidden />
-        <span className="hidden lg:inline">Dados locais</span>
+        {!compacto && <span className="hidden lg:inline">Dados locais</span>}
       </button>
       {open && (
         <div

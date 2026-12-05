@@ -1,10 +1,12 @@
-"""Etapas de entrada: XML NF-e, arquivo SPED e banco SQLite."""
+"""Etapas de entrada: XML NF-e, arquivo SPED, banco SQLite, arquivos Parquet e arquivos CSV."""
 
 from __future__ import annotations
 
 import hashlib
 import time
 from pathlib import Path
+
+import polars as pl
 
 from app.config import resolve_data_directory, resolve_sped_source
 from app.domain.models import (
@@ -16,7 +18,9 @@ from app.engine.dag import GraphValidationError
 from app.engine.nodes.base import RunContext, register
 from app.engine.sped_explorer import SpedExplorer, open_sped_file
 from app.engine.store import DuckDBAuditStore
+from app.parsers.csv_source import ler_csv
 from app.parsers.nfe_xml import parse_nfe_directory
+from app.parsers.parquet_source import ler_parquet
 from app.parsers.sqlite_source import read_sqlite_table
 
 
@@ -128,6 +132,100 @@ def _execute_ingest_database(
     )
 
 
+def _execute_ingest_parquet(
+    node: NodeDefinition,
+    store: DuckDBAuditStore,
+    sink: list[ManifestInput] | None = None,
+) -> NodeExecutionSummary:
+    """Caixa "Arquivos Parquet" (Spec 0024): um arquivo ou uma pasta, somente leitura."""
+    start = time.perf_counter()
+    caminho = str(node.config.get("source_path", "")).strip()
+    if not caminho:
+        raise GraphValidationError(
+            f"Na ferramenta '{node.label}', escolha o arquivo ou a pasta com os Parquets."
+        )
+    try:
+        df, leitura = ler_parquet(Path(caminho))
+    except (FileNotFoundError, ValueError) as exc:
+        raise GraphValidationError(f"Ferramenta '{node.label}': {exc}") from exc
+    except (OSError, pl.exceptions.PolarsError) as exc:
+        raise GraphValidationError(
+            f"Ferramenta '{node.label}': não foi possível ler o Parquet ({type(exc).__name__})."
+        ) from exc
+    store.save_node_tables(node.id, df, df.head(0))
+    if sink is not None:
+        for rel, sha in leitura.arquivos:
+            sink.append(ManifestInput(node_id=node.id, arquivo=rel, sha256=sha))
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=df.height,
+        approved_count=df.height,
+        excluded_count=0,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics={
+            "caminho": leitura.caminho,
+            "arquivos_lidos": len(leitura.arquivos),
+            "lote_sha256": leitura.lote_sha256,
+            "linhas": leitura.linhas,
+            "colunas": leitura.colunas,
+        },
+    )
+
+
+def _execute_ingest_csv(
+    node: NodeDefinition,
+    store: DuckDBAuditStore,
+    sink: list[ManifestInput] | None = None,
+) -> NodeExecutionSummary:
+    """Entrada CSV (Spec 0024): um arquivo ou uma pasta, todas as colunas como texto."""
+    start = time.perf_counter()
+    caminho = str(node.config.get("source_path", "")).strip()
+    if not caminho:
+        raise GraphValidationError(
+            f"Na ferramenta '{node.label}', escolha o arquivo ou a pasta com os CSVs."
+        )
+    try:
+        df, leitura = ler_csv(
+            Path(caminho),
+            separador=str(node.config.get("separador", "auto")),
+            codificacao=str(node.config.get("codificacao", "auto")),
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise GraphValidationError(f"Ferramenta '{node.label}': {exc}") from exc
+    except (OSError, pl.exceptions.PolarsError) as exc:
+        raise GraphValidationError(
+            f"Ferramenta '{node.label}': não foi possível ler o CSV ({type(exc).__name__})."
+        ) from exc
+    store.save_node_tables(node.id, df, df.head(0))
+    if sink is not None:
+        for rel, sha in leitura.arquivos:
+            sink.append(ManifestInput(node_id=node.id, arquivo=rel, sha256=sha))
+    return NodeExecutionSummary(
+        node_id=node.id,
+        node_type=node.type,
+        label=node.label,
+        descricao_simples=node.descricao_simples,
+        base_legal=node.base_legal,
+        input_count=df.height,
+        approved_count=df.height,
+        excluded_count=0,
+        duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        metrics={
+            "caminho": leitura.caminho,
+            "arquivos_lidos": len(leitura.arquivos),
+            "lote_sha256": leitura.lote_sha256,
+            "linhas": leitura.linhas,
+            "colunas": leitura.colunas,
+            "separador": leitura.separador,
+            "codificacao": leitura.codificacao,
+        },
+    )
+
+
 def _lote_sha256(
     arquivos: tuple[tuple[str, str], ...],
     node_id: str = "",
@@ -180,3 +278,17 @@ def _run_ingest_database(
         ManifestInput(node_id=node.id, arquivo=db_name, sha256=str(summary.metrics["sha256"]))
     )
     return summary
+
+
+@register("ingest_parquet", entradas="nenhuma")
+def _run_ingest_parquet(
+    node: NodeDefinition, parent_ids: list[str], ctx: RunContext
+) -> NodeExecutionSummary:
+    return _execute_ingest_parquet(node, ctx.store, ctx.entradas)
+
+
+@register("ingest_csv", entradas="nenhuma")
+def _run_ingest_csv(
+    node: NodeDefinition, parent_ids: list[str], ctx: RunContext
+) -> NodeExecutionSummary:
+    return _execute_ingest_csv(node, ctx.store, ctx.entradas)

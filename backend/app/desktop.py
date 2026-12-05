@@ -98,6 +98,7 @@ FILE_FILTERS: dict[str, tuple[str, ...]] = {
     "json": ("Fluxo Fiscow (*.fiscow.json;*.json)",),
     "sqlite": ("Banco SQLite (*.db;*.sqlite;*.sqlite3)",),
     "sped": ("Arquivos SPED (*.txt)",),
+    "parquet": ("Arquivos Parquet (*.parquet)",),
     "query": ("Consulta Data Lake (*.query.json;*.json)",),
     "todos": ("Todos os arquivos (*.*)",),
 }
@@ -222,6 +223,51 @@ class DesktopApi:
         folder = Path(str(result[0]))
         total = sum(1 for p in folder.rglob("*.txt") if p.is_file())
         return {"cancelled": False, "path": str(folder), "txt_count": total}
+
+    def select_parquet_files(self, multiplos: bool = True) -> dict[str, Any]:
+        """Escolhe um ou vários arquivos Parquet (Spec 0024). Lidos no lugar, sem cópia."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=bool(multiplos),
+            file_types=(*FILE_FILTERS["parquet"], *FILE_FILTERS["todos"]),
+        )
+        if not result:
+            return {"cancelled": True}
+        return {"cancelled": False, "paths": [str(p) for p in result]}
+
+    def select_parquet_folder(self) -> dict[str, Any]:
+        """Escolhe uma pasta com arquivos Parquet (Spec 0024)."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(webview.FileDialog.FOLDER)
+        if not result:
+            return {"cancelled": True}
+        return {"cancelled": False, "path": str(result[0])}
+
+    def select_csv_file(self) -> dict[str, Any]:
+        """Escolhe um arquivo CSV de entrada (Spec 0024). Lido no lugar, sem cópia."""
+        if self._window is None:
+            return {"cancelled": True}
+        import webview
+
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN,
+            allow_multiple=False,
+            file_types=(*FILE_FILTERS["csv"], *FILE_FILTERS["todos"]),
+        )
+        if not result:
+            return {"cancelled": True}
+        return {"cancelled": False, "path": str(result[0])}
+
+    def select_csv_folder(self) -> dict[str, Any]:
+        """Escolhe uma pasta com arquivos CSV (Spec 0024)."""
+        return self.select_parquet_folder()
 
     def select_database_file(self) -> dict[str, Any]:
         """Escolhe um arquivo de banco SQLite com o diálogo nativo (Spec 0008, H8)."""

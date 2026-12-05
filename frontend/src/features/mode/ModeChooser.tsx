@@ -86,7 +86,8 @@ export const ModeChooserDialog: React.FC = () => {
   );
 };
 
-export const ModeToggle: React.FC = () => {
+/** `curto`: rótulos abreviados para janelas estreitas (Spec 0024), com o nome completo acessível. */
+export const ModeToggle: React.FC<{ curto?: boolean }> = ({ curto = false }) => {
   const { mode, setMode } = useMode();
   return (
     <div
@@ -102,15 +103,16 @@ export const ModeToggle: React.FC = () => {
             type="button"
             role="radio"
             aria-checked={active}
+            aria-label={opt.title}
             onClick={() => setMode(opt.mode)}
             title={`${opt.title}: ${opt.subtitle}`}
-            className={`rounded-md px-2 py-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
+            className={`whitespace-nowrap rounded-md px-2 py-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${
               active
                 ? 'bg-brand-primary text-brand-on-primary'
                 : 'text-brand-muted hover:text-brand-secondary'
             }`}
           >
-            {opt.title}
+            {curto ? `${opt.title.slice(0, 3)}.` : opt.title}
           </button>
         );
       })}

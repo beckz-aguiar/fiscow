@@ -35,6 +35,8 @@ NODE_PURPOSE = {
         "Leu o arquivo SPED e entregou a tabela de um registro, com as validações do Guia."
     ),
     "ingest_database": "Leu uma tabela de um banco de dados SQLite, somente leitura.",
+    "ingest_parquet": "Leu arquivos Parquet (um arquivo ou uma pasta), somente leitura.",
+    "ingest_csv": "Leu arquivos CSV (um arquivo ou uma pasta) como texto, somente leitura.",
     "formula": "Criou ou recalculou colunas com fórmulas.",
     "select_columns": "Escolheu, ordenou, renomeou ou converteu colunas.",
     "sort_rows": "Ordenou as linhas.",
@@ -108,6 +110,18 @@ def _describe_config(node_type: str, config: dict[str, Any], metrics: dict[str, 
         return [
             f"Banco: {metrics.get('banco', config.get('db_path', ''))}",
             f"Tabela: {config.get('table', '')}",
+        ]
+    if node_type == "ingest_parquet":
+        return [
+            f"Arquivo ou pasta: {metrics.get('caminho', config.get('source_path', ''))}",
+            f"Arquivos lidos: {metrics.get('arquivos_lidos', 0)}",
+        ]
+    if node_type == "ingest_csv":
+        return [
+            f"Arquivo ou pasta: {metrics.get('caminho', config.get('source_path', ''))}",
+            f"Arquivos lidos: {metrics.get('arquivos_lidos', 0)}",
+            f"Separador: {metrics.get('separador', '')} · codificação: "
+            f"{metrics.get('codificacao', '')}",
         ]
     if node_type == "ingest_sped":
         return [
@@ -208,6 +222,30 @@ def build_route(
                     sha256=str(metrics.get("sha256", "")),
                     detalhes=(
                         f"Tabela {metrics.get('tabela', '')} · {metrics.get('linhas', 0)} linha(s)"
+                    ),
+                )
+            )
+        elif node.type == "ingest_parquet":
+            origens.append(
+                RotaOrigem(
+                    tipo="Arquivos Parquet",
+                    referencia=str(metrics.get("caminho", node.config.get("source_path", ""))),
+                    sha256=str(metrics.get("lote_sha256", "")),
+                    detalhes=(
+                        f"{metrics.get('arquivos_lidos', 0)} arquivo(s) · "
+                        f"{metrics.get('linhas', 0)} linha(s)"
+                    ),
+                )
+            )
+        elif node.type == "ingest_csv":
+            origens.append(
+                RotaOrigem(
+                    tipo="Arquivos CSV",
+                    referencia=str(metrics.get("caminho", node.config.get("source_path", ""))),
+                    sha256=str(metrics.get("lote_sha256", "")),
+                    detalhes=(
+                        f"{metrics.get('arquivos_lidos', 0)} arquivo(s) · "
+                        f"{metrics.get('linhas', 0)} linha(s)"
                     ),
                 )
             )

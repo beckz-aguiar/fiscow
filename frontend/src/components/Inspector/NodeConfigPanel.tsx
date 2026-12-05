@@ -22,7 +22,10 @@ import {
   subtituloSped,
 } from '../../features/sped/caixinha';
 import { DossierSectionsPicker } from '../../features/dossier/DossierSectionsPicker';
-import { DatabaseSourcePanel, SourceSwitch, convertIngestNode } from '../../features/database/DatabaseSource';
+import { DatabaseSourcePanel } from '../../features/database/DatabaseSource';
+import { CsvSourcePanel, OrigemSwitch } from '../../features/input/InputSource';
+import { convertIngestNode, isIngest } from '../../features/input/ingest';
+import { ParquetSourcePanel } from '../../features/parquet/ParquetSource';
 import { ToolPanelRouter } from '../../features/tools/ToolPanelRouter';
 import type {
   DirectoryInspectResponse,
@@ -382,10 +385,28 @@ export const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({
       {/* Corpo com scroll */}
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
         {/* === 1. INGESTÃO XML NF-e === */}
-        {(node.type === 'ingest_nfe_xml' || node.type === 'ingest_database') && (
-          <SourceSwitch
-            value={node.type === 'ingest_database' ? 'banco' : 'arquivos'}
-            onChange={(origin) => onUpdateNode(node.id, (prev) => convertIngestNode(prev, origin))}
+        {isIngest(node.type) && (
+          <OrigemSwitch
+            value={node.type}
+            onChange={(tipo) => onUpdateNode(node.id, (prev) => convertIngestNode(prev, tipo))}
+          />
+        )}
+
+        {node.type === 'ingest_csv' && (
+          <CsvSourcePanel
+            node={node}
+            onChangeConfig={(patch) =>
+              onUpdateNode(node.id, (prev) => ({ ...prev, config: { ...prev.config, ...patch } }))
+            }
+          />
+        )}
+
+        {node.type === 'ingest_parquet' && (
+          <ParquetSourcePanel
+            node={node}
+            onChangeConfig={(patch) =>
+              onUpdateNode(node.id, (prev) => ({ ...prev, config: { ...prev.config, ...patch } }))
+            }
           />
         )}
 

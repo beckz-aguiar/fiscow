@@ -40,6 +40,14 @@ export function nodeNarrative(summary: NodeExecutionSummary | undefined): string
     }
     case 'ingest_database':
       return `Li ${plural(entrada, 'linha', 'linhas')} da tabela ${String(m.tabela ?? '')} do banco ${String(m.banco ?? '')}.`;
+    case 'ingest_parquet': {
+      const arqs = Number(m.arquivos_lidos ?? 0);
+      return `Li ${plural(entrada, 'linha', 'linhas')} de ${plural(arqs, 'arquivo Parquet', 'arquivos Parquet')}.`;
+    }
+    case 'ingest_csv': {
+      const arqs = Number(m.arquivos_lidos ?? 0);
+      return `Li ${plural(entrada, 'linha', 'linhas')} de ${plural(arqs, 'arquivo CSV', 'arquivos CSV')}, todas as colunas como texto.`;
+    }
     case 'audit_filter':
       if (entrada === 0) return 'Nada chegou até aqui.';
       if (fora === 0) return `Todos os ${int(entrada)} registros atenderam às condições.`;

@@ -1,68 +1,17 @@
 /**
  * Entrada de dados por banco de dados (Spec 0008, H8), na mesma área de importação dos arquivos.
  *
- * - `SourceSwitch`: escolhe a origem da caixa de entrada — arquivos XML ou banco de dados.
+ * A origem da caixa (XML, SPED, Parquet, CSV ou banco) é escolhida no seletor da caixa Input
+ * (`features/input`).
  * - `DatabaseSourcePanel`: conecta (somente leitura) a um banco SQLite e escolhe a tabela.
  *
  * Nesta versão o conector é SQLite (biblioteca padrão do Python, sem dependência nova). Outros
  * bancos dependem de decisão técnica sobre driver e autenticação e aparecem como pendentes.
  */
 import React, { useState } from 'react';
-import { Database, FileUp, FolderOpen, Loader2, PlugZap, Table2 } from 'lucide-react';
+import { FolderOpen, Loader2, PlugZap, Table2 } from 'lucide-react';
 import { fiscowApi } from '../../services/api';
 import type { NodeDefinition, SqliteInspectResponse } from '../../types/fiscow';
-
-export type DataOrigin = 'arquivos' | 'banco';
-
-export const SourceSwitch: React.FC<{ value: DataOrigin; onChange: (next: DataOrigin) => void }> = ({
-  value,
-  onChange,
-}) => (
-  <div role="radiogroup" aria-label="Origem dos dados" className="grid grid-cols-2 gap-1 rounded-lg border border-brand-border bg-brand-background p-0.5">
-    {(
-      [
-        { id: 'arquivos', label: 'Arquivos XML', icon: <FileUp className="h-3.5 w-3.5" aria-hidden /> },
-        { id: 'banco', label: 'Banco de dados', icon: <Database className="h-3.5 w-3.5" aria-hidden /> },
-      ] as const
-    ).map((o) => (
-      <button
-        key={o.id}
-        type="button"
-        role="radio"
-        aria-checked={value === o.id}
-        onClick={() => value !== o.id && onChange(o.id)}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-semibold transition ${
-          value === o.id ? 'bg-brand-surface text-brand-primary shadow-sm' : 'text-brand-muted hover:text-brand-secondary'
-        }`}
-      >
-        {o.icon}
-        {o.label}
-      </button>
-    ))}
-  </div>
-);
-
-/** Converte a caixa de entrada entre "Notas (XML)" e "Banco de dados", mantendo id, posição e ligações. */
-export function convertIngestNode(node: NodeDefinition, origin: DataOrigin): NodeDefinition {
-  if (origin === 'banco') {
-    return {
-      ...node,
-      type: 'ingest_database',
-      label: 'Banco de dados',
-      descricao_simples: 'Lê uma tabela de um banco de dados SQLite, somente leitura.',
-      base_legal: { dispositivo_legal: '' },
-      config: { engine: 'sqlite', db_path: '', table: '' },
-    };
-  }
-  return {
-    ...node,
-    type: 'ingest_nfe_xml',
-    label: 'Importar XML',
-    descricao_simples: 'Ingestão de XMLs de NF-e com check-up automático de Data Quality.',
-    base_legal: { dispositivo_legal: 'Ajuste SINIEF nº 07/2005 (NF-e)' },
-    config: { source_dir: 'fixtures/nfe' },
-  };
-}
 
 interface DatabaseSourcePanelProps {
   node: NodeDefinition;
