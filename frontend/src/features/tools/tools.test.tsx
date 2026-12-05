@@ -5,7 +5,6 @@ import { NodePalette } from '../../components/Canvas/NodePalette';
 import { NODE_TEXT } from '../../content/labels';
 import { fiscowApi } from '../../services/api';
 import type { ColumnInfo, NodeDefinition, NodeType } from '../../types/fiscow';
-import { ModeProvider } from '../mode/ModeContext';
 import { TOOL_CATALOG, TOOL_CATEGORIES } from './catalog';
 import { toolIssues } from './completeness';
 import { FilterPanel, RankPanel, SelectPanel, descreverLimpeza, familiaDe, mergeSelect, parseLista } from './ToolPanels';
@@ -42,9 +41,7 @@ const cols = (colunas: ColumnInfo[] | null = COLUNAS): InputColumnsState => ({
 
 const renderPalette = (onAddNode = vi.fn()) => {
   render(
-    <ModeProvider initialMode="especialista">
-      <NodePalette onAddNode={onAddNode} onToggleDataDrawer={vi.fn()} dataDrawerOpen={false} canDeleteSelected={false} onDeleteSelected={vi.fn()} />
-    </ModeProvider>,
+    <NodePalette onAddNode={onAddNode} onToggleDataDrawer={vi.fn()} dataDrawerOpen={false} canDeleteSelected={false} onDeleteSelected={vi.fn()} />,
   );
   return onAddNode;
 };
@@ -121,13 +118,11 @@ describe('barra Ferramentas', () => {
     expect(window.localStorage.getItem('fiscow.ferramentas.v1')).toContain('analise');
   });
 
-  it('no modo Essencial a Consulta SQL não aparece', () => {
-    render(
-      <ModeProvider initialMode="essencial">
-        <NodePalette onAddNode={vi.fn()} onToggleDataDrawer={vi.fn()} dataDrawerOpen={false} canDeleteSelected={false} onDeleteSelected={vi.fn()} />
-      </ModeProvider>,
-    );
-    expect(screen.queryByRole('button', { name: 'Adicionar ferramenta: Consulta SQL' })).toBeNull();
+  it('a Consulta SQL aparece para todos e a busca acha pelo nome técnico (Spec 0025)', () => {
+    render(<NodePalette onAddNode={vi.fn()} onToggleDataDrawer={vi.fn()} dataDrawerOpen={false} canDeleteSelected={false} onDeleteSelected={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Adicionar ferramenta: Consulta SQL' })).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(/Buscar ferramenta/), { target: { value: 'Separar o que importa' } });
+    expect(screen.getByRole('button', { name: 'Adicionar ferramenta: Filtro' })).toBeTruthy();
   });
 });
 
@@ -169,7 +164,7 @@ describe('auxiliares', () => {
 });
 
 describe('padrão de configuração (Aplicar / Cancelar)', () => {
-  const withMode = (ui: React.ReactElement) => render(<ModeProvider initialMode="especialista">{ui}</ModeProvider>);
+  const withMode = (ui: React.ReactElement) => render(ui);
 
   it('nada muda até Aplicar; Cancelar volta ao salvo', async () => {
     const validate = vi.spyOn(fiscowApi, 'validateTool').mockResolvedValue({ erros: [] });

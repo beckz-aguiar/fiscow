@@ -14,7 +14,6 @@ import type {
   SpedSearchHit,
   SpedTreeNode,
 } from '../../types/fiscow';
-import { useMode } from '../mode/ModeContext';
 import { SpedMap } from './SpedMap';
 import { SpedRecordSheet } from './SpedRecordSheet';
 import { SpedTree, type ChildrenState } from './SpedTree';
@@ -37,8 +36,6 @@ export const SpedExplorerModal: React.FC<SpedExplorerModalProps> = ({
   onClose,
   onSourceChange,
 }) => {
-  const { isEssencial } = useMode();
-  const showCodes = !isEssencial;
   const [summary, setSummary] = useState<SpedFileSummary | null>(null);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -237,7 +234,7 @@ export const SpedExplorerModal: React.FC<SpedExplorerModalProps> = ({
             </h2>
             <p className="truncate text-[11px] text-brand-muted">
               {summary
-                ? `${summary.empresa || summary.arquivo} · ${summary.periodo_inicio} a ${summary.periodo_fim} · ${summary.total_linhas.toLocaleString('pt-BR')} linhas · ${summary.layout_nome}${showCodes ? ` (leiaute ${summary.cod_ver})` : ''}`
+                ? `${summary.empresa || summary.arquivo} · ${summary.periodo_inicio} a ${summary.periodo_fim} · ${summary.total_linhas.toLocaleString('pt-BR')} linhas · ${summary.layout_nome} (leiaute ${summary.cod_ver})`
                 : 'Somente leitura: o arquivo original nunca é alterado.'}
             </p>
           </div>
@@ -352,7 +349,6 @@ export const SpedExplorerModal: React.FC<SpedExplorerModalProps> = ({
                   children={childrenMap}
                   expanded={expanded}
                   selected={selected}
-                  showCodes={showCodes}
                   onToggle={toggle}
                   onSelect={(node) => setSelected(node.linha)}
                   onLoadMore={(parent) => void loadChildren(summary.sped_id, parent, true)}
@@ -362,7 +358,6 @@ export const SpedExplorerModal: React.FC<SpedExplorerModalProps> = ({
                 <SpedRecordSheet
                   record={record}
                   loading={recordLoading}
-                  showCodes={showCodes}
                   onNavigate={(linha) => void revealLine(linha)}
                 />
               </div>

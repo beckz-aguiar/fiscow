@@ -17,18 +17,17 @@ TOP_BAND = 40
 MARKERS: list[tuple[int, int, int, int | None]] = [
     (1, 145, -20, 10),    # Menu
     (2, 330, -20, 10),    # Guias SPED / Regras / Cadastros / Estúdio
-    (3, 815, -20, 10),    # Desfazer / Refazer
-    (4, 987, -20, 10),    # Essencial / Especialista
-    (5, 1112, -20, 10),   # Dados locais (privacidade)
-    (6, 1186, -20, 10),   # Tema claro/escuro
-    (7, 1273, -20, 10),   # Executar fluxo
-    (8, 1387, -20, 10),   # Dossiê
-    (9, 150, 815, None),  # Barra Ferramentas
-    (10, 700, 260, None),  # Canvas
-    (11, 1395, 149, None),  # Painel de configuração
-    (12, 650, 617, None),  # Tabela de dados
-    (13, 490, 67, None),  # Guias de fluxo (+ novo fluxo)
-    (14, 708, -20, 10),   # Processo / Dinheiro
+    (3, 924, -20, 10),    # Desfazer / Refazer
+    (4, 1114, -20, 10),   # Dados locais (privacidade)
+    (5, 1187, -20, 10),   # Tema claro/escuro
+    (6, 1274, -20, 10),   # Executar fluxo
+    (7, 1387, -20, 10),   # Dossiê
+    (8, 150, 815, None),  # Barra Ferramentas
+    (9, 700, 260, None),  # Canvas
+    (10, 1395, 149, None),  # Painel de configuração
+    (11, 650, 617, None),  # Tabela de dados
+    (12, 490, 67, None),  # Guias de fluxo (+ novo fluxo)
+    (13, 822, -20, 10),   # Processo / Dinheiro
 ]
 
 # Paleta Grafite e lima: marcador lima com número e borda grafite

@@ -10,7 +10,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { NODE_TEXT } from '../../content/labels';
-import { useMode } from '../mode/ModeContext';
 import { fiscowApi } from '../../services/api';
 import type { ColumnInfo, ColumnKind, NodeDefinition } from '../../types/fiscow';
 import { toolDef } from './catalog';
@@ -40,7 +39,6 @@ interface ShellProps {
 }
 
 export const ToolConfigShell: React.FC<ShellProps> = ({ node, columns, localIssues, onApply, children }) => {
-  const { mode } = useMode();
   const [draft, setDraftState] = useState<Draft>(node.config);
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -66,7 +64,7 @@ export const ToolConfigShell: React.FC<ShellProps> = ({ node, columns, localIssu
   };
   const issues = useMemo(() => localIssues(draft), [draft, localIssues]);
   const def = toolDef(node.type);
-  const text = NODE_TEXT[node.type][mode];
+  const text = NODE_TEXT[node.type];
   const colunas = columns.colunas ?? [];
 
   const apply = async () => {

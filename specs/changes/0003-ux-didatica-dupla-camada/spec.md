@@ -8,6 +8,9 @@
 ## Histórias de usuário
 
 ### H1: Modo Essencial × Especialista (P1)
+> **Substituída pela [Spec 0025](../0025-uma-experiencia-so/spec.md)** (2026-12-05): os modos foram
+> removidos e a apresentação juntou o didático e o técnico.
+
 **Cenários**
 1. **Dado** o primeiro uso, **Então** o app pergunta "Como você prefere usar o Fiscow?" e oferece
    *Essencial (estou aprendendo)* ou *Especialista (já trabalho com isso)*. A escolha pode ser

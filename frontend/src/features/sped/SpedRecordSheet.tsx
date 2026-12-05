@@ -8,14 +8,12 @@ import type { SpedRecordDetail } from '../../types/fiscow';
 interface SpedRecordSheetProps {
   record: SpedRecordDetail | null;
   loading: boolean;
-  showCodes: boolean;
   onNavigate: (linha: number) => void;
 }
 
 export const SpedRecordSheet: React.FC<SpedRecordSheetProps> = ({
   record,
   loading,
-  showCodes,
   onNavigate,
 }) => {
   if (loading && !record) {
@@ -109,12 +107,10 @@ export const SpedRecordSheet: React.FC<SpedRecordSheetProps> = ({
                   <span className="block font-semibold text-brand-secondary">
                     {hasGlossary ? <Term column={campo.nome}>{campo.titulo}</Term> : campo.titulo}
                   </span>
-                  {showCodes && (
-                    <code className="font-mono text-[10px] text-brand-muted">
-                      {campo.posicao}. {campo.nome}
-                    </code>
-                  )}
-                  {campo.explicacao && !showCodes && (
+                  <code className="font-mono text-[10px] text-brand-muted">
+                    {campo.posicao}. {campo.nome}
+                  </code>
+                  {campo.explicacao && (
                     <span className="mt-0.5 block text-[10.5px] leading-snug text-brand-muted">
                       {campo.explicacao}
                     </span>
@@ -125,7 +121,7 @@ export const SpedRecordSheet: React.FC<SpedRecordSheetProps> = ({
                     {campo.pessoal && <Lock className="h-3 w-3 text-brand-muted" aria-label="Dado pessoal" />}
                     {campo.valor_formatado || '—'}
                   </span>
-                  {showCodes && campo.significado && campo.valor_bruto !== campo.valor_formatado && (
+                  {campo.significado && campo.valor_bruto !== campo.valor_formatado && (
                     <span className="block font-mono text-[10px] text-brand-muted">
                       código {campo.valor_bruto}
                     </span>
@@ -142,16 +138,17 @@ export const SpedRecordSheet: React.FC<SpedRecordSheetProps> = ({
         </p>
       )}
 
-      {showCodes && (
-        <div>
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted">
-            Linha original
-          </div>
-          <pre className="overflow-x-auto whitespace-pre rounded-lg border border-brand-border bg-brand-background p-2 font-mono text-[10.5px] text-brand-text">
-            {record.linha_bruta}
-          </pre>
-        </div>
-      )}
+      <details>
+        <summary className="mb-1 cursor-pointer text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+          Linha original do arquivo
+        </summary>
+        <p className="mb-1 text-[10.5px] text-brand-muted">
+          Assim o registro está escrito no SPED: os campos separados por barras (|), na ordem da tabela acima.
+        </p>
+        <pre className="overflow-x-auto whitespace-pre rounded-lg border border-brand-border bg-brand-background p-2 font-mono text-[10.5px] text-brand-text">
+          {record.linha_bruta}
+        </pre>
+      </details>
     </article>
   );
 };

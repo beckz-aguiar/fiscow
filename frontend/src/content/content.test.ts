@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeExecutionSummary } from '../types/fiscow';
 import { GLOSSARY, glossaryForColumn, searchGlossary } from './glossary';
-import { columnTitle, NODE_TEXT } from './labels';
+import { columnTitle, NODE_TEXT, officialColumnName } from './labels';
 import { nodeNarrative } from './narratives';
 import { TRAIL_TEMPLATES } from './templates';
 
@@ -112,24 +112,27 @@ describe('glossário central (Constituição Art. VII §2)', () => {
   });
 });
 
-describe('textos por modo (Spec 0003, H1)', () => {
-  it('todo tipo de caixa tem texto nos dois modos', () => {
+describe('textos das ferramentas e colunas (Spec 0025: uma apresentação só)', () => {
+  it('toda ferramenta tem nome e dica simples e o detalhe técnico', () => {
     for (const texts of Object.values(NODE_TEXT)) {
-      expect(texts.essencial.titulo).toBeTruthy();
-      expect(texts.especialista.titulo).toBeTruthy();
+      expect(texts.titulo).toBeTruthy();
+      expect(texts.dica).toBeTruthy();
+      expect(texts.nomeTecnico).toBeTruthy();
+      expect(texts.tecnico).toBeTruthy();
     }
+    expect(NODE_TEXT.audit_filter.titulo).toBe('Separar o que importa');
   });
 
-  it('colunas: nome amigável no Essencial, nome oficial do documento no Especialista', () => {
-    expect(columnTitle('v_bc_icms', 'essencial')).toBe('Base de cálculo');
+  it('colunas: nome simples, com o nome oficial do documento à parte', () => {
+    expect(columnTitle('v_bc_icms')).toBe('Base de cálculo');
     // NF-e: tag do XML conforme o Manual de Orientação do Contribuinte
-    expect(columnTitle('v_bc_icms', 'especialista')).toBe('ICMS.vBC');
-    expect(columnTitle('chave_nfe', 'especialista')).toBe('chNFe');
+    expect(officialColumnName('v_bc_icms')).toBe('ICMS.vBC');
+    expect(officialColumnName('chave_nfe')).toBe('chNFe');
     // SPED: nome do campo no Guia Prático; campo do registro pai com o código do registro
-    expect(columnTitle('VL_DOC', 'especialista')).toBe('VL_DOC');
-    expect(columnTitle('c100_NUM_DOC', 'especialista')).toBe('C100.NUM_DOC');
+    expect(officialColumnName('VL_DOC')).toBe('VL_DOC');
+    expect(officialColumnName('c100_NUM_DOC')).toBe('C100.NUM_DOC');
     // Coluna calculada pelo Fiscow: mesmo padrão em maiúsculas
-    expect(columnTitle('valor_esperado', 'especialista')).toBe('VALOR_ESPERADO');
+    expect(officialColumnName('valor_esperado')).toBe('VALOR_ESPERADO');
   });
 });
 

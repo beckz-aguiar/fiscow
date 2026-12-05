@@ -2,7 +2,7 @@
 
 # Guia do Usuário: Fiscow
 
-**Versão do guia:** 0.3.9 · **Aplica-se a:** Fiscow 0.3.9 para Windows
+**Versão do guia:** 0.4.0 · **Aplica-se a:** Fiscow 0.4.0 para Windows
 
 > O Fiscow ajuda a **revisar notas fiscais eletrônicas (NF-e)** e os arquivos do **SPED** de forma
 > visual, explicando cada passo. Ele também **ensina** como as seis escriturações do SPED se organizam
@@ -20,7 +20,7 @@
 1. [Para quem é este guia](#1-para-quem-é-este-guia)
 2. [Instalação](#2-instalação)
 3. [Conhecendo a tela](#3-conhecendo-a-tela)
-4. [Modo Essencial ou Especialista?](#4-modo-essencial-ou-especialista)
+4. [Nomes simples e códigos oficiais](#4-nomes-simples-e-códigos-oficiais)
 5. [Sua primeira análise em 1 minuto](#5-sua-primeira-análise-em-1-minuto)
 6. [Conceitos essenciais](#6-conceitos-essenciais)
 7. [As ferramentas](#7-as-ferramentas)
@@ -44,7 +44,7 @@
 
 | Se você é... | Comece por |
 |---|---|
-| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-modo-essencial-ou-especialista), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-e-regras-tributárias) e [12](#12-trilhas-prontas) |
+| **Empresário ou gestor** que quer entender os impostos da empresa | Seções [4](#4-nomes-simples-e-códigos-oficiais), [5](#5-sua-primeira-análise-em-1-minuto), [9](#9-entendendo-os-resultados), [11](#11-guias-sped-e-regras-tributárias) e [12](#12-trilhas-prontas) |
 | **Estudante** de contabilidade ou direito tributário | Seções [5](#5-sua-primeira-análise-em-1-minuto) a [7](#7-as-ferramentas), [10](#10-explorador-sped-o-arquivo-do-fisco-em-árvore), [11](#11-guias-sped-e-regras-tributárias) e o [Glossário](#19-glossário) |
 | **Auditor, contador ou analista fiscal** | Seções [7](#7-as-ferramentas) a [11](#11-guias-sped-e-regras-tributárias) e [15](#15-data-lake-guardar-e-compartilhar-resultados) |
 
@@ -70,12 +70,12 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 
 | Arquivo | Quando usar |
 |---|---|
-| `Fiscow-0.3.9-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
-| `Fiscow-0.3.9-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
+| `Fiscow-0.4.0-setup.exe` (**Instalador**, recomendado) | Uso no dia a dia. Cria atalhos no Menu Iniciar (inclusive para este guia) e pode ser desinstalado pelo Windows. |
+| `Fiscow-0.4.0-portable.zip` (**Portátil**) | Para testar sem instalar ou usar a partir de um pendrive ou pasta de rede. |
 
 ### Instalando (Instalador)
 
-1. Dê duplo clique em `Fiscow-0.3.9-setup.exe`.
+1. Dê duplo clique em `Fiscow-0.4.0-setup.exe`.
 2. Se o Windows mostrar **"O Windows protegeu o computador"** (SmartScreen), clique em
    **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem
    assinatura digital de código, e não indica vírus. Se quiser, confira a integridade do arquivo
@@ -89,15 +89,15 @@ Na página de **Releases** do projeto há dois formatos. Escolha um:
 Uma pequena tela com o logo e a versão aparece enquanto o programa carrega e some sozinha quando
 a janela principal fica pronta.
 
-Na primeira vez, depois de escolher entre o modo Essencial e o Especialista, começa o **guia passo a
-passo**: um passeio pela tela em dez passos, destacando cada parte (as áreas, as ferramentas, o
-canvas, Executar fluxo, Processo e Dinheiro, Dossiê, o modo e o Menu). Use **Próximo** e
+Na primeira vez começa o **guia passo a passo**: um passeio pela tela em nove passos, destacando
+cada parte (as áreas, as ferramentas, o canvas, Executar fluxo, Processo e Dinheiro, Dossiê e o
+Menu). Use **Próximo** e
 **Anterior** (ou as setas do teclado) e feche quando quiser em **Fechar guia** ou com **Esc**. Ele
 não abre sozinho de novo; para rever, use **Menu → Guia passo a passo**.
 
 ### Usando a versão Portátil
 
-1. Clique com o botão direito em `Fiscow-0.3.9-portable.zip` → **Extrair tudo...**
+1. Clique com o botão direito em `Fiscow-0.4.0-portable.zip` → **Extrair tudo...**
 2. Abra a pasta extraída `Fiscow` e dê duplo clique em **`Fiscow.exe`**.
 
 > ⚠️ Não execute o `Fiscow.exe` de dentro do `.zip` sem extrair, porque o programa não vai funcionar.
@@ -108,7 +108,7 @@ Cada release traz o arquivo `SHA256SUMS.txt`. Para conferir, abra o PowerShell n
 e rode:
 
 ```powershell
-Get-FileHash .\Fiscow-0.3.9-setup.exe -Algorithm SHA256
+Get-FileHash .\Fiscow-0.4.0-setup.exe -Algorithm SHA256
 ```
 
 O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
@@ -119,24 +119,23 @@ O código exibido deve ser **idêntico** ao que está no `SHA256SUMS.txt`.
 
 ![Tela principal do Fiscow com os elementos numerados](img/01-tela-anotada.png)
 
-*Tela principal depois de executar o fluxo de exemplo (modo Essencial, tema claro).*
+*Tela principal depois de executar o fluxo de exemplo (tema claro).*
 
 | Nº | Elemento | Para que serve |
 |---|---|---|
 | 1 | **Menu** | Criar, abrir e salvar fluxos, carregar o exemplo, abrir as **Trilhas prontas**, o **Perfil da empresa**, o **Data Lake**, o **Explorador SPED** e ligar ou desligar a Vaquinha Guia. |
 | 2 | **Guias SPED / Regras tributárias / Cadastros SPED / Estúdio** | Alterna entre os **Guias SPED** (como preencher o arquivo do SPED), as **Regras tributárias** (alíquotas e conferências, com a base legal; veja a [seção 11](#11-guias-sped-e-regras-tributárias)), os **Cadastros SPED** (vários arquivos SPED numa base só; veja a [seção 10](#cadastros-sped-vários-arquivos-numa-base-só)) e o **Estúdio** (onde você monta e executa as análises). |
 | 3 | **Desfazer / Refazer** | Desfaz ou refaz a última mudança no fluxo (também com Ctrl+Z e Ctrl+Y). Veja os [atalhos de teclado](#atalhos-de-teclado). |
-| 4 | **Essencial / Especialista** | Escolhe como as informações aparecem (veja a [seção 4](#4-modo-essencial-ou-especialista)). Os números são sempre os mesmos. |
-| 5 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
-| 6 | **Tema** | Alterna entre o tema claro e o escuro. A paleta (**Grafite e lima**, a padrão, ou **Clássica**) fica em **Menu → Aparência**. |
-| 7 | **Executar fluxo** | Roda a análise inteira, ferramenta por ferramenta. |
-| 8 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a ferramenta de relatório). |
-| 9 | **Ferramentas** | Lista por categorias, com busca ("Buscar ferramenta..."). Clique ou arraste uma ferramenta para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a ferramenta selecionada. |
-| 10 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada ferramenta mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
-| 11 | **Painel de configuração** | Aparece ao clicar numa ferramenta: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
-| 12 | **Tabela de dados** | Mostra o resultado da ferramenta selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
-| 13 | **Guias de fluxo** | Cada fluxo aberto fica numa guia; o **+** abre um fluxo novo (veja [vários fluxos ao mesmo tempo](#vários-fluxos-ao-mesmo-tempo)). |
-| 14 | **Processo / Dinheiro** | Troca a visão: **Processo** mostra o passo a passo da análise no canvas; **Dinheiro** mostra o caminho do dinheiro das notas (veja [o caminho do dinheiro](#o-caminho-do-dinheiro-visão-dinheiro)). |
+| 4 | **Dados locais** | Selo de privacidade: explica onde ficam seus dados, mostra ou mascara CPF e apaga os dados de uma análise. |
+| 5 | **Tema** | Alterna entre o tema claro e o escuro. A paleta (**Grafite e lima**, a padrão, ou **Clássica**) fica em **Menu → Aparência**. |
+| 6 | **Executar fluxo** | Roda a análise inteira, ferramenta por ferramenta. |
+| 7 | **Dossiê** | Abre o relatório final (habilitado depois de executar um fluxo que tenha a ferramenta de relatório). |
+| 8 | **Ferramentas** | Lista por categorias, com busca ("Buscar ferramenta..."). Clique ou arraste uma ferramenta para o canvas. **Dados** abre ou fecha a tabela; **Excluir** remove a ferramenta selecionada. |
+| 9 | **Canvas** | Onde fica o passo a passo da análise. Depois de executar, cada ferramenta mostra uma **frase explicando o resultado**. Use a roda do mouse para zoom e arraste o fundo para mover a visão. |
+| 10 | **Painel de configuração** | Aparece ao clicar numa ferramenta: mostra o que ela faz, as opções e a base legal. Arraste a borda esquerda para alargar. |
+| 11 | **Tabela de dados** | Mostra o resultado da ferramenta selecionada, com abas, busca, filtros e as ferramentas de explicação (veja a [seção 9](#9-entendendo-os-resultados)). |
+| 12 | **Guias de fluxo** | Cada fluxo aberto fica numa guia; o **+** abre um fluxo novo (veja [vários fluxos ao mesmo tempo](#vários-fluxos-ao-mesmo-tempo)). |
+| 13 | **Processo / Dinheiro** | Troca a visão: **Processo** mostra o passo a passo da análise no canvas; **Dinheiro** mostra o caminho do dinheiro das notas (veja [o caminho do dinheiro](#o-caminho-do-dinheiro-visão-dinheiro)). |
 
 No canto inferior direito fica a **Vaquinha Guia 🐄**, sentadinha esperando. Passe o mouse e ela
 pergunta, num balão, se você precisa de ajuda; clique nela: ela acena e abre uma ajuda rápida
@@ -159,25 +158,24 @@ o mouse para ver o nome). A vaquinha e a ajuda também diminuem para caber na te
 
 ---
 
-## 4. Modo Essencial ou Especialista?
+## 4. Nomes simples e códigos oficiais
 
-Na primeira vez que você abre o Fiscow, ele pergunta como você prefere trabalhar:
+O Fiscow tem uma tela só para todo mundo: ele usa nomes simples e explica cada resultado, mas
+sempre mostra, ao lado, o código que o Fisco usa. Assim quem está aprendendo entende, e quem já
+trabalha com isso encontra o que procura.
 
-![Escolha do modo no primeiro uso](img/02-escolha-do-modo.png)
+| Onde | O que aparece |
+|---|---|
+| Ferramentas | O nome simples ("Separar o que importa") e uma dica. No painel de cada ferramenta, **Detalhe técnico** mostra o nome técnico (Filtro Auditável, Regra YAML) e como ela funciona por dentro. |
+| Resultado na ferramenta | Uma frase: *"4 de 6 seguiram. 2 foram separados..."* |
+| Colunas da tabela | O nome simples ("Base de cálculo") e, embaixo, o nome oficial do documento: a tag do XML da NF-e (`ICMS.vBC`, `nNF`) ou o campo do Guia do SPED (`VL_DOC`, `C100.NUM_DOC`). |
+| Situação da conferência | "Imposto a mais", "Conforme"...; o código (`DIVERGENTE_A_MAIOR`) aparece ao passar o mouse. |
+| Explorador SPED | Cada campo com a explicação, a posição e o código do campo, o código por trás do valor e a **linha original do arquivo**. |
+| Consulta avançada (SQL) | Disponível para todos, na categoria Fórmulas. |
 
-*A escolha pode ser trocada a qualquer momento no seletor do topo.*
+![Tabela com o nome simples e o código oficial de cada coluna](img/03-nomes-e-codigos.png)
 
-| | **Essencial** (estou aprendendo) | **Especialista** (já trabalho com isso) |
-|---|---|---|
-| Nome das ferramentas | "Trazer notas fiscais", "Separar o que importa", "Conferir impostos" | "XML NF-e", "Filtro Auditável", "Regra YAML" |
-| Resultado na ferramenta | Uma frase: *"4 de 6 seguiram. 2 foram separados..."* | Contadores compactos: `✓ 4 · ✕ 2` |
-| Colunas da tabela | "Base de cálculo", "Alíquota esperada" | O nome oficial do documento: a tag do XML da NF-e (`ICMS.vBC`, `nNF`) ou o campo do Guia do SPED (`VL_DOC`, `C100.NUM_DOC`); colunas calculadas pelo Fiscow em maiúsculas (`ALIQUOTA_ESPERADA`) |
-| Ferramenta SQL | Oculta (fluxos salvos com SQL continuam funcionando) | Disponível na barra Ferramentas |
-| SPED | Campos explicados | Também a linha original, o número da linha e os códigos |
-
-![Modo Especialista](img/03-modo-especialista.png)
-
-*No modo Especialista, as ferramentas mostram os códigos e a barra Ferramentas inclui a Consulta SQL.*
+*Cada coluna mostra o nome simples e, embaixo, o código oficial.*
 
 ---
 
@@ -260,7 +258,7 @@ dados**. Só aparecem as categorias com resultado. **Esc** ou o **x** limpam a b
 inteira; com um único resultado, **Enter** já adiciona a ferramenta. Buscar não mexe no fluxo.
 
 ### O que cada ferramenta faz
-Entre parênteses, o título no canvas no modo Essencial.
+Entre parênteses, o título da ferramenta no canvas.
 
 | Ferramenta | O que faz, em palavras simples | Exemplo de uso |
 |---|---|---|
@@ -275,7 +273,7 @@ Entre parênteses, o título no canvas no modo Essencial.
 | **Filtro** (Separar o que importa) | Deixa passar só o que atende às condições, combinadas com **E** (todas) ou **OU** (pelo menos uma). O resto vai para os Excluídos com o motivo. | Seguir apenas com notas **autorizadas** pela SEFAZ. |
 | **Ordenar** (Ordenar linhas) | Ordena por uma ou mais colunas, cada uma crescente ou decrescente; a primeira manda e as seguintes desempatam. | Por UF e, dentro dela, do maior para o menor valor. |
 | **Fórmula** (Calcular uma coluna) | Cria ou recalcula colunas com fórmulas no estilo das planilhas: contas, textos e condições. | `SE([v_prod] > 1000; "Alto"; "Normal")` |
-| **Consulta SQL** (Consulta avançada) | Só no modo Especialista: transforma os dados da ferramenta anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
+| **Consulta SQL** (Consulta avançada) | Transforma os dados da ferramenta anterior com uma consulta somente de leitura (a tabela se chama `input`). | `SELECT ncm, SUM(v_prod) FROM input GROUP BY ncm` |
 | **Agregação** (Resumir e somar) | Resume as linhas por grupo. Use os **totais padrão das notas** ou escolha os cálculos: soma, contagem, média, mínimo e máximo. | Total de ICMS e quantidade de notas por **CFOP**. |
 | **Ranking** (Fazer um ranking) | Dá a posição de cada linha (1º, 2º...) pelo valor de uma coluna, geral ou por grupo. | Os produtos de maior valor em cada UF. |
 | **Conferir impostos** (Conferir impostos) | Confere se o imposto (ICMS, PIS ou COFINS) bate com a alíquota prevista em lei. As regras e alíquotas ficam na aba **Regras tributárias**, onde podem ser editadas. | Verificar se as vendas internas em SP usaram ICMS de 18%, ou se o PIS do Lucro Real usou 1,65%. |
@@ -413,6 +411,10 @@ de dados**) ou em **Menu → Trazer vários arquivos de uma vez...**:
    caixinhas**. Cada entrada vira uma caixinha **Input** (Parquet) no canvas, já com o nome do bloco
    (C100, C170...). **Desfazer** (Ctrl+Z) remove todas de uma vez.
 
+![Janela Trazer vários de uma vez com os blocos do SPED em Parquet](img/38-varios-de-uma-vez.png)
+
+*Cada Parquet da pasta vira uma caixinha; os que você desmarcar ficam de fora.*
+
 > ℹ️ Cada entrada pode ter até 500 arquivos e 20 milhões de linhas. Os arquivos são lidos direto do
 > seu computador e não são alterados.
 
@@ -430,6 +432,10 @@ Arraste um **Input** e escolha **De onde vêm os dados? → CSV**:
 A primeira linha do arquivo traz o nome das colunas. **Todas as colunas entram como texto**, para o
 CNPJ, o CFOP e o NCM não perderem os zeros do começo. Para fazer contas, troque o tipo em
 **Selecionar colunas** (por exemplo, `VL_ITEM` para Moeda). Campos vazios ficam vazios, nunca zero.
+
+![Input com a origem CSV: separador e codificação reconhecidos](img/37-input-csv.png)
+
+*O Input com a origem CSV depois de Conferir: linhas, colunas, separador e codificação.*
 
 > ℹ️ Cada caixinha CSV lê até 1 GB. Para volumes maiores, prefira Parquet.
 
@@ -455,7 +461,7 @@ Os achados aparecem no selo ⚠ da ferramenta, na aba **Integridade** da tabela 
 ### O caminho do dinheiro (visão Dinheiro)
 
 No topo do Estúdio há duas visões da mesma análise: **Processo** (o canvas, com as etapas do
-fluxo) e **Dinheiro** (o Raio-X do imposto). No modo Essencial, o Estúdio abre em Dinheiro.
+fluxo) e **Dinheiro** (o Raio-X do imposto). O Estúdio abre em Dinheiro.
 
 1. **Arraste os arquivos**: as notas fiscais (XML), os arquivos do SPED (TXT, EFD ICMS/IPI ou
    EFD-Contribuições) ou os dois. Também dá para escolher a pasta ou usar o **exemplo** (notas + SPED).

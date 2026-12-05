@@ -20,12 +20,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Term } from '../Glossary/Term';
-import { columnTitle, SITUACAO_TEXT } from '../../content/labels';
+import { columnTitle, officialColumnName, SITUACAO_TEXT } from '../../content/labels';
 import { glossaryForColumn } from '../../content/glossary';
 import { ApprovalFunnel } from '../../features/funnel/ApprovalFunnel';
 import { isTextInput } from '../../features/editor/useGraphHistory';
 import { RowInsightPanel, rowIsExplainable } from '../../features/insight/RowInsightPanel';
-import { useMode } from '../../features/mode/ModeContext';
 import { fiscowApi } from '../../services/api';
 import type {
   AuditInspectionPage,
@@ -89,6 +88,12 @@ const PRIORITY_COLUMNS = [
 
 /** Linhas trazidas por vez (máximo aceito pela API). Busca, filtros e ordenação são locais. */
 const ROWS_PER_LOAD = 500;
+
+/** O código oficial só aparece embaixo do nome quando diz algo a mais (Spec 0025). */
+function codigoDiferente(col: string): boolean {
+  const normaliza = (t: string) => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  return normaliza(columnTitle(col)) !== normaliza(officialColumnName(col));
+}
 
 function defaultColumnWidth(col: string): number {
   if (col === 'motivo_exclusao') return 290;
@@ -163,7 +168,6 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
   onPublishToLake,
   revealPersonal,
 }) => {
-  const { mode, isEssencial } = useMode();
   const [insightOpen, setInsightOpen] = useState(false);
   const [hintSeen, setHintSeen] = useState<boolean>(() => {
     try {
@@ -379,7 +383,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
       if (isTextInput(e.target) || window.getSelection()?.toString()) return;
       e.preventDefault();
       e.stopPropagation();
-      const header = orderedCols.map((c) => columnTitle(c, mode)).join('\t');
+      const header = orderedCols.map((c) => columnTitle(c)).join('\t');
       const values = orderedCols.map((c) => String(selectedRow[c] ?? '')).join('\t');
       void navigator.clipboard
         ?.writeText(`${header}\n${values}`)
@@ -391,7 +395,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, insightOpen, selectedRow, orderedCols, mode]);
+  }, [open, insightOpen, selectedRow, orderedCols]);
 
   const handleHeaderClick = (col: string) => {
     if (sortCol !== col) {
@@ -718,7 +722,7 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                       key={col}
                       style={{ width: `${width}px`, minWidth: `${width}px` }}
                       scope="col"
-                      className={`group relative border-r border-brand-border/60 px-2 py-1.5 font-semibold tracking-wide text-brand-muted last:border-r-0 ${isEssencial ? 'normal-case' : 'uppercase'}`}
+                      className={`group relative border-r border-brand-border/60 px-2 py-1.5 font-semibold tracking-wide text-brand-muted last:border-r-0 normal-case`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <button
@@ -727,9 +731,16 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                           className={`flex min-w-0 flex-1 items-center gap-1 text-[10.5px] transition hover:text-brand-secondary ${
                             numeric ? 'justify-end' : 'justify-start'
                           }`}
-                          title={`Ordenar por "${columnTitle(col, mode)}"`}
+                          title={`Ordenar por "${columnTitle(col)}" (${officialColumnName(col)})`}
                         >
-                          <span className="truncate">{columnTitle(col, mode)}</span>
+                          <span className="min-w-0 truncate">
+                            {columnTitle(col)}
+                            {codigoDiferente(col) && (
+                              <span className="block truncate font-mono text-[9.5px] font-normal text-brand-muted/80">
+                                {officialColumnName(col)}
+                              </span>
+                            )}
+                          </span>
                           {isSorted ? (
                             sortDir === 'asc' ? (
                               <ArrowUp className="h-3 w-3 shrink-0 text-brand-primary" />
@@ -815,10 +826,11 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
                         if (col === 'situacao_fiscal') {
                           const ok = formatted === 'CONFORME';
                           const semDados = formatted === 'DADOS_INSUFICIENTES';
-                          const shown = isEssencial ? (SITUACAO_TEXT[formatted] ?? formatted) : formatted;
+                          const shown = SITUACAO_TEXT[formatted] ?? formatted;
                           return (
                             <td
                               key={col}
+                              title={`${formatted} (duplo clique para copiar)`}
                               onDoubleClick={() => void handleCopyCell(formatted)}
                               className="truncate border-r border-brand-border/40 px-2.5 py-1.5 last:border-r-0"
                             >

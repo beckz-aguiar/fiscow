@@ -37,14 +37,12 @@ import { CadastrosPage } from './features/cadastros/CadastrosPage';
 import { ConfirmarFechamento } from './features/fechamento/ConfirmarFechamento';
 import { RegrasTributariasPage, type RegraFocus } from './features/regras/RegrasTributariasPage';
 import { DinheiroView } from './features/dinheiro/DinheiroView';
-import { useMode } from './features/mode/ModeContext';
 import { FlowTabsBar, type FlowSnapshot, type FlowTab } from './features/flows/FlowTabsBar';
 import { copyNodes, pasteNodes, removeNodes, type NodeClipboard } from './features/editor/clipboard';
 import { connectionProblem, GRAPH_SCHEMA_VERSION, withSchemaVersion } from './features/editor/connections';
 import { isTextInput, useGraphHistory } from './features/editor/useGraphHistory';
 import { TrailCards, TrailsModal } from './features/onboarding/TrailsModal';
 import { VariasEntradas } from './features/parquet/ParquetSource';
-import { ModeChooserDialog, ModeToggle } from './features/mode/ModeChooser';
 import { GuiaPassoAPasso, guiaJaVisto } from './features/tour/GuiaPassoAPasso';
 import { PrivacyBadge } from './features/privacy/PrivacyBadge';
 import { SpedExplorerModal } from './features/sped/SpedExplorerModal';
@@ -265,10 +263,9 @@ export const App: React.FC = () => {
   // Endereços regras/... e guias/... (Spec 0017): cada abertura cria um foco novo
   const [regraFocus, setRegraFocus] = useState<RegraFocus | null>(null);
   const [guiaFocus, setGuiaFocus] = useState<GuiaFocus | null>(null);
-  // Duas visões da mesma análise (Spec 0017, H3): Essencial abre em Dinheiro; Especialista em Processo
-  const { mode, needsChoice } = useMode();
-  const [visao, setVisao] = useState<'processo' | 'dinheiro'>(mode === 'essencial' ? 'dinheiro' : 'processo');
-  // Guia passo a passo (0.3.8): abre sozinho na primeira vez, depois da escolha do modo
+  // Duas visões da mesma análise (Spec 0017, H3): o Estúdio abre em Dinheiro (Spec 0025)
+  const [visao, setVisao] = useState<'processo' | 'dinheiro'>('dinheiro');
+  // Guia passo a passo (0.3.8): abre sozinho na primeira vez
   const [guiaAberto, setGuiaAberto] = useState(false);
   const abrirGuia = useCallback(() => {
     // O passeio percorre o Estúdio (ferramentas, canvas, Executar): começa por ele
@@ -277,8 +274,8 @@ export const App: React.FC = () => {
     setGuiaAberto(true);
   }, []);
   useEffect(() => {
-    if (!needsChoice && !guiaJaVisto()) abrirGuia();
-  }, [needsChoice, abrirGuia]);
+    if (!guiaJaVisto()) abrirGuia();
+  }, [abrirGuia]);
   const abrirEndereco = useCallback((e: Endereco) => {
     if (e.area === 'regras') {
       setRegraFocus({ packId: e.packId, ruleId: e.ruleId });
@@ -1277,9 +1274,6 @@ export const App: React.FC = () => {
 
         {/* Direita: apenas Tema Claro/Escuro, Executar Fluxo e Dossiê */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div data-tour="modo">
-            <ModeToggle curto={estreito} />
-          </div>
           <PrivacyBadge
             compacto={compacto}
             revealPersonal={revealPersonal}
@@ -1570,8 +1564,7 @@ export const App: React.FC = () => {
         }}
       />
 
-      <ModeChooserDialog />
-      <GuiaPassoAPasso aberto={guiaAberto && !needsChoice} onFechar={() => setGuiaAberto(false)} />
+      <GuiaPassoAPasso aberto={guiaAberto} onFechar={() => setGuiaAberto(false)} />
 
       <DossierModal
         open={dossierModalOpen}

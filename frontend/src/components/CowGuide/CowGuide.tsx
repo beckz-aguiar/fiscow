@@ -36,13 +36,13 @@ const GUIDE_TOPICS: GuideTopic[] = [
     tip: 'O exemplo tem 3 problemas plantados de propósito. Tente achar todos!',
   },
   {
-    id: 'modos',
-    title: 'Modo Essencial × Especialista',
-    summary: 'Escolha como as informações aparecem. Os números são sempre os mesmos.',
+    id: 'nomes-e-codigos',
+    title: 'Nomes simples e códigos oficiais',
+    summary: 'O Fiscow mostra o nome simples e, ao lado, o código que o Fisco usa.',
     steps: [
-      'Essencial: nomes simples, frases explicando cada ferramenta e termos técnicos com explicação ao passar o mouse.',
-      'Especialista: códigos originais (cfop, v_bc_icms, C170), consulta SQL e linha bruta do SPED.',
-      'Troque a qualquer momento no seletor do topo da tela.',
+      'Na tabela de dados, cada coluna tem o nome simples ("Valor do ICMS") e, embaixo, o código oficial (V_ICMS).',
+      'No painel de cada ferramenta, "Detalhe técnico" mostra o nome técnico e como ela funciona por dentro.',
+      'No Explorador SPED, cada campo traz a explicação e o código; "Linha original do arquivo" mostra o registro como está escrito no SPED.',
     ],
   },
   {
@@ -88,7 +88,7 @@ const GUIDE_TOPICS: GuideTopic[] = [
       'Separar: aplica condições visuais e grava todos os descartados na Trilha de Exclusões com o motivo exato.',
       'Conferir: aplica as regras de alíquota (ICMS, PIS, COFINS) com o dispositivo legal; edite-as na aba Regras tributárias.',
       'Resumir: totaliza valores por CFOP, UF, NCM, CST ou situação fiscal sem precisar de código.',
-      'SQL (modo Especialista): consulta somente-leitura em DuckDB sobre a tabela "input" da ferramenta conectada.',
+      'Consulta avançada (SQL): consulta somente-leitura em DuckDB sobre a tabela "input" da ferramenta conectada.',
       'Lake: salva o resultado como tabela tratada no Data Lake, com a rota de tratamento ao lado.',
       'Planilha: gera planilha compatível com Excel em Português (separador ; ou ,).',
       'Relatório: monta o Dossiê com a rota de tratamento, as conferências, a memória de cálculo e um glossário.',

@@ -55,7 +55,7 @@ export const ExplorarLivre: React.FC<{ onComecar: (tipo: EntradaExploracao) => v
           <span className="font-semibold">{t}</span>
         </React.Fragment>
       ))}
-      . As ferramentas ficam na barra à esquerda; a Consulta SQL aparece no modo Especialista.
+      . As ferramentas ficam na barra à esquerda.
     </p>
   </section>
 );

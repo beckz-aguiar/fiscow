@@ -199,7 +199,7 @@ def render_html(version: str) -> str:
   <div class="meta">
     <span class="chip">Versão <b>{version}</b></span>
     <span class="chip">Windows 10 e 11</span>
-    <span class="chip">Modo Essencial e Especialista</span>
+    <span class="chip">Nomes simples e códigos oficiais</span>
   </div>
 </header>
 {body}

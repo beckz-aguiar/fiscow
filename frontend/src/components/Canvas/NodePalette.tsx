@@ -6,7 +6,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, FolderInput, PanelLeftClose, PanelLeftOpen, Search, Table2, Trash2, X } from 'lucide-react';
 import { NODE_TEXT } from '../../content/labels';
-import { useMode } from '../../features/mode/ModeContext';
 import { TOOL_CATALOG, TOOL_CATEGORIES, normalizar, type ToolDef } from '../../features/tools/catalog';
 import { isIngest } from '../../features/input/ingest';
 import type { NodeType } from '../../types/fiscow';
@@ -52,7 +51,6 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   selectedType = null,
   onTrazerVarios,
 }) => {
-  const { mode, isEssencial } = useMode();
   const [prefs, setPrefs] = useState(loadPrefs);
   const [busca, setBusca] = useState('');
   const update = (next: typeof prefs) => {
@@ -60,19 +58,18 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
     savePrefs(next);
   };
 
-  const disponiveis = useMemo(
-    () => TOOL_CATALOG.filter((t) => t.naBarra !== false && !(t.especialistaOnly && isEssencial)),
-    [isEssencial],
-  );
+  const disponiveis = useMemo(() => TOOL_CATALOG.filter((t) => t.naBarra !== false), []);
   const termo = normalizar(busca.trim());
   const encontradas = useMemo(() => {
     if (!termo) return disponiveis;
     return disponiveis.filter((t) => {
-      const text = t.textos ?? NODE_TEXT[t.type][mode];
+      const text = t.textos ?? NODE_TEXT[t.type];
       const categoria = TOOL_CATEGORIES.find((c) => c.id === t.categoria)?.nome ?? '';
-      return normalizar(`${t.nome} ${text.titulo} ${text.paleta} ${text.dica} ${categoria} ${t.busca ?? ''}`).includes(termo);
+      return normalizar(
+        `${t.nome} ${text.titulo} ${text.paleta} ${text.dica} ${text.nomeTecnico ?? ''} ${categoria} ${t.busca ?? ''}`,
+      ).includes(termo);
     });
-  }, [termo, disponiveis, mode]);
+  }, [termo, disponiveis]);
 
   const handleDragStart = (event: React.DragEvent<HTMLButtonElement>, type: NodeType) => {
     event.dataTransfer.setData('application/fiscow-node-type', type);
@@ -80,7 +77,7 @@ export const NodePalette: React.FC<NodePaletteProps> = ({
   };
 
   const itemButton = (t: ToolDef, compact: boolean) => {
-    const text = t.textos ?? NODE_TEXT[t.type][mode];
+    const text = t.textos ?? NODE_TEXT[t.type];
     const ativa = t.chave === 'input' ? isIngest(selectedType) : selectedType === t.type;
     return (
       <button

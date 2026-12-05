@@ -6,7 +6,7 @@ Pré-requisitos (ferramenta de documentação, fora do app):
     cd backend && python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
 
 Uso:
-    python packaging/capture_guide_screenshots.py docs/img [all|tela|modo|sped|...]
+    python packaging/capture_guide_screenshots.py docs/img [all|tela|codigos|input|sped|...]
     python packaging/annotate_screenshot.py docs/img/01-tela-principal.png docs/img/01-tela-anotada.png
 """
 
@@ -28,26 +28,65 @@ TEMA_CLARO = "grafite-lima-claro"
 TEMA_ESCURO = "grafite-lima-escuro"
 
 
-def new_page(browser, mode: str | None = "essencial", dark: bool = False, processo: bool = True) -> Page:
+def new_page(browser, dark: bool = False, processo: bool = True) -> Page:
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
     # Guia passo a passo já visto, para não cobrir as capturas
     script = "try{localStorage.setItem('fiscow.cow_guide.v1','false');localStorage.setItem('fiscow.tour.v1','visto');"
-    if mode:
-        script += f"localStorage.setItem('fiscow.ui_mode.v1','{mode}');"
     script += f"localStorage.setItem('fiscow.color_mode.v1','{TEMA_ESCURO if dark else TEMA_CLARO}');" + "}catch(e){}"
     ctx.add_init_script(script)
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
     page.goto(BASE)
-    if mode:
-        page.wait_for_selector("text=Executar fluxo")
-        # O Fiscow abre na visão Dinheiro; as capturas do canvas usam a visão Processo
-        if processo:
-            page.get_by_role("radio", name="Processo").click()
-            page.wait_for_selector(".react-flow__node")
-            page.wait_for_timeout(400)
+    page.wait_for_selector("text=Executar fluxo")
+    # O Fiscow abre na visão Dinheiro; as capturas do canvas usam a visão Processo
+    if processo:
+        page.get_by_role("radio", name="Processo").click()
+        page.wait_for_selector(".react-flow__node")
+        page.wait_for_timeout(400)
     return page
+
+
+#: Pasta neutra para os dados fictícios das capturas: o caminho aparece na tela, então não pode
+#: mostrar a pasta do usuário (C:\Users\<nome>\...). Apagada no fim do script.
+PASTA_EXEMPLO = Path(Path(__file__).resolve().anchor) / "exemplo_fiscow"
+
+
+def pasta_exemplo(nome: str) -> Path:
+    pasta = PASTA_EXEMPLO / nome
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
+
+
+def dados_ficticios() -> tuple[Path, Path]:
+    """CSV e pasta de Parquets fictícios para as capturas do Input (nunca dados reais)."""
+    import subprocess
+
+    raiz = pasta_exemplo("input")
+    csv = raiz / "vendas_erp.csv"
+    csv.write_text(
+        """CNPJ;NUM_DOC;CFOP;VL_ITEM;UF
+01234567000189;1001;5102;1.500,00;SP
+01234567000189;1002;6102;820,50;RJ
+01234567000189;1003;5949;90,00;SP
+""",
+        encoding="cp1252",
+    )
+    pasta = raiz / "sped_parquet"
+    pasta.mkdir(exist_ok=True)
+    # Os Parquets são gravados com o Python do backend (Polars), o mesmo que o Fiscow usa para ler
+    python_backend = Path(__file__).resolve().parents[1] / "backend" / ".venv" / "Scripts" / "python.exe"
+    codigo = """
+import sys
+import polars as pl
+p = sys.argv[1]
+pl.DataFrame({"COD_PART": ["P001", "P002"], "NOME": ["CLIENTE EXEMPLO A", "FORNECEDOR EXEMPLO B"]}).write_parquet(p + "/0150.parquet")
+pl.DataFrame({"NUM_DOC": ["1001", "1002"], "VL_DOC": [1500.0, 820.5]}).write_parquet(p + "/C100.parquet")
+pl.DataFrame({"NUM_DOC": ["1001", "1002", "1002"], "CFOP": ["5102", "6102", "6102"], "VL_ITEM": [1500.0, 500.0, 320.5]}).write_parquet(p + "/C170.parquet")
+pl.DataFrame({"CST_ICMS": ["000", "000"], "CFOP": ["5102", "6102"], "VL_OPR": [1500.0, 820.5]}).write_parquet(p + "/C190.parquet")
+"""
+    subprocess.run([str(python_backend), "-c", codigo, str(pasta)], check=True)
+    return csv, pasta
 
 
 def run_flow(page: Page) -> None:
@@ -73,19 +112,34 @@ with sync_playwright() as p:
         shot(page, "01-tela-principal")
         page.context.close()
 
-    if MODE in {"all", "modo"}:
-        page = new_page(browser, mode=None)
-        page.wait_for_selector("text=Como você prefere usar o Fiscow?")
-        page.wait_for_timeout(300)
-        shot(page, "02-escolha-do-modo")
-        page.context.close()
-
-    if MODE in {"all", "especialista"}:
-        page = new_page(browser, mode="especialista")
+    if MODE in {"all", "codigos"}:
+        # Uma experiência só (Spec 0025): nome simples e código oficial em cada coluna
+        page = new_page(browser)
         run_flow(page)
         page.get_by_text("Conferência ICMS (YAML)").first.click()
         page.wait_for_timeout(800)
-        shot(page, "03-modo-especialista")
+        page.get_by_text("Detalhe técnico").first.click()
+        page.wait_for_timeout(300)
+        shot(page, "03-nomes-e-codigos")
+        page.context.close()
+
+    if MODE in {"all", "input"}:
+        csv, pasta = dados_ficticios()
+        page = new_page(browser)
+        page.get_by_role("button", name="Adicionar ferramenta: Input").click()
+        page.wait_for_timeout(600)
+        page.get_by_role("radio", name="CSV").click()
+        page.get_by_label("Caminho do arquivo ou da pasta CSV").fill(str(csv))
+        page.get_by_role("button", name="Conferir", exact=True).click()
+        page.wait_for_selector("section[aria-label='Conteúdo do CSV']", timeout=20000)
+        page.wait_for_timeout(400)
+        shot(page, "37-input-csv")
+        page.get_by_role("button", name="Trazer vários de uma vez...").click()
+        page.get_by_label("Caminho da pasta com os Parquets").fill(str(pasta))
+        page.get_by_role("button", name="Ler pasta").click()
+        page.wait_for_selector("text=entrada(s) em", timeout=20000)
+        page.wait_for_timeout(400)
+        shot(page, "38-varios-de-uma-vez")
         page.context.close()
 
     if MODE in {"all", "tabela"}:
@@ -166,7 +220,6 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
         ctx.add_init_script(
             "try{localStorage.setItem('fiscow.cow_guide.v1','true');localStorage.setItem('fiscow.tour.v1','visto');"
-            "localStorage.setItem('fiscow.ui_mode.v1','essencial');"
             f"localStorage.setItem('fiscow.color_mode.v1','{TEMA_CLARO}');}}catch(e){{}}"
         )
         page = ctx.new_page()
@@ -232,9 +285,9 @@ with sync_playwright() as p:
 
     if MODE in {"all", "banco"}:
         import sqlite3
-        import tempfile
 
-        db_path = Path(tempfile.mkdtemp(prefix="fiscow_guia_")) / "erp_exemplo.db"
+        db_path = pasta_exemplo("banco") / "erp_exemplo.db"
+        db_path.unlink(missing_ok=True)
         with sqlite3.connect(db_path) as conn:  # dados fictícios, só para a captura
             conn.execute("CREATE TABLE notas_emitidas (numero INTEGER, cfop TEXT, valor REAL)")
             conn.executemany(
@@ -382,7 +435,7 @@ with sync_playwright() as p:
 
     if MODE in {"all", "cadastros"}:
         # ATENÇÃO: esvazia a base local de Cadastros SPED para usar o exemplo fictício
-        page = new_page(browser, mode="especialista", processo=False)
+        page = new_page(browser, processo=False)
         page.on("dialog", lambda d: d.accept())
         page.get_by_role("tab", name="Cadastros SPED").click()
         page.wait_for_timeout(800)
@@ -411,5 +464,9 @@ with sync_playwright() as p:
         page.context.close()
 
     browser.close()
+
+import shutil  # noqa: E402
+
+shutil.rmtree(PASTA_EXEMPLO, ignore_errors=True)
 
 print("ERROS:", *errors, sep="\n  ") if errors else print("sem erros de console")

@@ -1,49 +1,14 @@
-import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { Term } from '../components/Glossary/Term';
 import type { SpedTreeNode } from '../types/fiscow';
-import { ModeChooserDialog, ModeToggle } from './mode/ModeChooser';
-import { ModeProvider, useMode } from './mode/ModeContext';
 import { SpedTree, type ChildrenState } from './sped/SpedTree';
 
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
   vi.restoreAllMocks();
-});
-
-const ShowMode: React.FC = () => <span data-testid="mode">{useMode().mode}</span>;
-
-describe('Modo Essencial × Especialista', () => {
-  it('pergunta no primeiro uso e lembra a escolha', () => {
-    render(
-      <ModeProvider>
-        <ModeChooserDialog />
-        <ShowMode />
-      </ModeProvider>,
-    );
-    expect(screen.getByRole('dialog', { name: /como você prefere/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /especialista/i }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByTestId('mode').textContent).toBe('especialista');
-    expect(window.localStorage.getItem('fiscow.ui_mode.v1')).toBe('especialista');
-  });
-
-  it('funciona mesmo sem localStorage (modo privado)', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('bloqueado');
-    });
-    render(
-      <ModeProvider initialMode="essencial">
-        <ModeToggle />
-        <ShowMode />
-      </ModeProvider>,
-    );
-    fireEvent.click(screen.getByRole('radio', { name: /especialista/i }));
-    expect(screen.getByTestId('mode').textContent).toBe('especialista');
-  });
 });
 
 describe('<Term> do glossário', () => {
@@ -87,7 +52,6 @@ describe('Árvore SPED (padrão ARIA treeview)', () => {
         children={map}
         expanded={new Set([1])}
         selected={2}
-        showCodes={false}
         onToggle={onToggle}
         onSelect={onSelect}
         onLoadMore={vi.fn()}
@@ -111,7 +75,6 @@ describe('Árvore SPED (padrão ARIA treeview)', () => {
         children={map}
         expanded={new Set([1])}
         selected={null}
-        showCodes={false}
         onToggle={vi.fn()}
         onSelect={vi.fn()}
         onLoadMore={onLoadMore}

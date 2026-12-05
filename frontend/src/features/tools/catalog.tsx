@@ -57,7 +57,6 @@ export interface ToolDef {
   icon: (cls: string) => React.ReactNode;
   /** Palavras extras para a busca (sinônimos). */
   busca?: string;
-  especialistaOnly?: boolean;
   /** false: fica fora da barra (as origens de dados aparecem dentro da caixa Input, Spec 0024). */
   naBarra?: false;
   /** Chave da entrada na barra quando ela não é um tipo de caixa próprio (ex.: "input"). */
@@ -92,7 +91,7 @@ export const TOOL_CATALOG: ToolDef[] = [
   { type: 'audit_filter', categoria: 'organizacao', nome: 'Filtro', icon: (c) => <Filter className={c} />, busca: 'separar condição e ou where' },
   { type: 'sort_rows', categoria: 'organizacao', nome: 'Ordenar', icon: (c) => <ArrowDownWideNarrow className={c} />, busca: 'ordenação sort crescente decrescente' },
   { type: 'formula', categoria: 'formulas', nome: 'Fórmula', icon: (c) => <Sigma className={c} />, busca: 'calcular nova coluna expressão se concatenar' },
-  { type: 'sql_transform', categoria: 'formulas', nome: 'Consulta SQL', icon: (c) => <Code2 className={c} />, busca: 'sql query', especialistaOnly: true },
+  { type: 'sql_transform', categoria: 'formulas', nome: 'Consulta SQL', icon: (c) => <Code2 className={c} />, busca: 'sql query consulta avançada duckdb' },
   { type: 'group_aggregate', categoria: 'analise', nome: 'Agregação', icon: (c) => <Layers className={c} />, busca: 'resumir agrupar soma média contagem total' },
   { type: 'rank_rows', categoria: 'analise', nome: 'Ranking', icon: (c) => <ListOrdered className={c} />, busca: 'posição classificação top' },
   { type: 'legal_rule_apply', categoria: 'fiscal', nome: 'Conferir impostos', icon: (c) => <Scale className={c} />, busca: 'regra alíquota icms pis cofins' },

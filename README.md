@@ -41,7 +41,7 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
   - **Entrada de dados:** *Notas fiscais (XML)* com **check-up de integridade** automático (duplicidades, canceladas/denegadas, divergência entre cabeçalho e itens, lacunas de numeração); *Arquivo SPED* (EFD ICMS/IPI e EFD-Contribuições, reconhecidos sozinhos), que entrega a tabela de um registro; *Banco de dados* (**SQLite**, somente leitura).
   - **Preparação:** *Unir tabelas* (junta duas ou mais tabelas pelo nome das colunas), *Selecionar colunas* (manter, remover, reordenar, renomear e trocar tipo sem perder valores) e *Limpeza de dados* (espaços, maiúsculas, substituições, vazios, linhas vazias e duplicadas; o que sai vai para os Excluídos com o motivo).
   - **Organização:** *Filtro* auditável, com condições **E/OU** e operadores conforme o tipo da coluna; *Ordenar* por vários critérios.
-  - **Fórmulas:** *Fórmula* no estilo de planilha em português (`SE([v_prod] > 1000; "Alto"; "Normal")`), com analisador próprio, sem `eval`; *Consulta SQL* DuckDB somente leitura (modo Especialista, em sandbox).
+  - **Fórmulas:** *Fórmula* no estilo de planilha em português (`SE([v_prod] > 1000; "Alto"; "Normal")`), com analisador próprio, sem `eval`; *Consulta SQL* DuckDB somente leitura (em sandbox).
   - **Análise:** *Agregação* com agrupamento livre e cálculos configuráveis (soma, contagem, média, mínimo, máximo) ou os totais padrão das notas; *Ranking* geral ou por grupo, com o tratamento de empates à escolha.
   - **Conferência fiscal:** *Conferir impostos* com pacotes declarativos e editáveis ([`rules_packs/`](rules_packs/)) de ICMS (interestadual e interno dos 27 estados), IPI, ICMS-ST, FCP, PIS, COFINS e ISS, cada regra com dispositivo legal, vigência e fonte; a tela **O que o Fiscow confere** mostra o nível de cada conferência. A vigência é aplicada pela data do documento, e dado ausente não vira zero: o item sai como **Dados insuficientes**, fora dos totais.
   - **Saída e relatórios:** *Tabela tratada* no Data Lake (com a rota de tratamento), *Planilha CSV* pronta para o Excel em português e *Dossiê*.
@@ -59,7 +59,7 @@ O **Fiscow** é um aplicativo desktop visual para construir, executar, compartil
 - **Data Lake local ou compartilhado (Parquet + consultas SQL):** publique qualquer resultado em `tables/*.parquet` com a rota de tratamento ao lado, salve consultas em `queries/*.query.json` e aponte a **Pasta do Lake** para uma pasta da equipe (rede, OneDrive ou SharePoint).
 - **Perfil fiscal da empresa:** pré-preenchido a partir dos XMLs (razão social, CNPJ, UF, operações interestaduais, exportação, ICMS-ST, sugestão de ramo) e complementado pelo auditor; cruzado com o catálogo [`rules_packs/oportunidades_fiscais_setoriais.yaml`](rules_packs/oportunidades_fiscais_setoriais.yaml) para sugerir oportunidades no Dossiê.
 - **Visual Grafite e lima** (claro e escuro), com a paleta Clássica disponível em Menu → Aparência; o verde fica reservado para "conforme".
-- **Interface em duas camadas:** modo **Essencial** (linguagem simples, frase explicando o resultado de cada etapa) e modo **Especialista** (códigos, nomes oficiais dos campos e Consulta SQL), glossário integrado com fontes, trilhas prontas e a **Vaquinha Guia** com ajuda navegável e busca (sem IA).
+- **Interface didática e técnica ao mesmo tempo:** nomes simples e uma frase explicando o resultado de cada etapa, sempre com o código oficial ao lado (nome do campo na NF-e e no SPED, linha original do arquivo, detalhe técnico de cada ferramenta), glossário integrado com fontes, trilhas prontas e a **Vaquinha Guia** com ajuda navegável e busca (sem IA).
 - **Privacidade e segurança:** roda **só no seu computador**; CPF mascarado nas saídas (LGPD), "Apagar dados desta análise", retenção automática de 30 dias, API local com token de sessão, XML via `defusedxml` e SQL do usuário em sandbox do DuckDB.
 - **Aplicativo desktop nativo para Windows (portátil e instalável):** janela via `pywebview` (Edge WebView2, sem navegador nem console), tela de inicialização, temas **Claro** e **Escuro** (também no Dossiê) e diálogos nativos do Windows.
 
@@ -184,7 +184,7 @@ fiscow/
         │   ├── flows/ · editor/                # Guias de fluxo; desfazer/refazer e área de transferência
         │   ├── insight/ · funnel/ · lake/      # "Entender esta linha", funil e rota de tratamento
         │   ├── database/ · dossier/            # Origem banco SQLite; escolha das seções do Dossiê
-        │   └── mode/ · onboarding/ · privacy/  # Essencial/Especialista, trilhas prontas, selo de privacidade
+        │   └── input/ · onboarding/ · privacy/  # caixa Input, trilhas prontas, selo de privacidade
         ├── content/                            # Textos didáticos: rótulos, narrativas, glossário, trilhas e reforma.ts
         ├── services/                           # Cliente tipado da API FastAPI
         └── types/                              # Contratos espelhados do backend

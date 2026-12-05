@@ -6,6 +6,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não lançado]
 
+## [0.4.0] - 2026-12-05
+
+Veja as [notas da release](docs/releases/v0.4.0.md).
+
+### Alterado
+- **Uma experiência só: saem os modos Essencial e Especialista** (Spec 0025). Eles só trocavam
+  nomes; agora a tela junta o didático e o técnico: nomes simples com o **código oficial** embaixo de
+  cada coluna, **Detalhe técnico** no painel de cada ferramenta, situação com o código na dica do
+  mouse e, no Explorador SPED, a explicação de cada campo junto com o código e a **linha original do
+  arquivo**. A Consulta avançada (SQL) fica disponível para todos. Some a pergunta do primeiro uso,
+  o seletor da barra superior (sobra espaço em telas menores) e o passo do modo no guia passo a passo.
+- **Guia do Usuário**: seção 4 reescrita ("Nomes simples e códigos oficiais") e capturas refeitas
+  com o Input, a origem CSV e a janela "Trazer vários de uma vez".
+
 ## [0.3.9] - 2026-12-05
 
 Veja as [notas da release](docs/releases/v0.3.9.md).
