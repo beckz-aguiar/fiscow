@@ -6,6 +6,7 @@ import {
   Database,
   FileSpreadsheet,
   FileText,
+  FileStack,
   FileUp,
   Filter,
   FolderTree,
@@ -26,6 +27,7 @@ import { escrituracao, subtituloSped } from '../../features/sped/caixinha';
 import { nodeNarrative } from '../../content/narratives';
 import { useMode } from '../../features/mode/ModeContext';
 import { toolDef } from '../../features/tools/catalog';
+import { isIngest } from '../../features/input/ingest';
 import { toolIssues } from '../../features/tools/completeness';
 
 function toolIcon(type: NodeType): React.ReactNode {
@@ -74,6 +76,16 @@ const NODE_STYLE: Record<
   ingest_database: {
     subtitle: 'Banco de dados',
     icon: <Server className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-primary',
+  },
+  ingest_parquet: {
+    subtitle: 'Arquivos Parquet',
+    icon: <FileStack className="h-3.5 w-3.5" />,
+    accentClass: 'border-l-brand-primary',
+  },
+  ingest_csv: {
+    subtitle: 'Arquivos CSV',
+    icon: <FileSpreadsheet className="h-3.5 w-3.5" />,
     accentClass: 'border-l-brand-primary',
   },
   formula: { subtitle: 'Fórmula', icon: toolIcon('formula'), accentClass: 'border-l-brand-accent' },
@@ -141,6 +153,16 @@ function getCompactSubtitle(definition: NodeDefinition): string {
     const db = String(definition.config.db_path ?? '').replace(/\\/g, '/').split('/').pop();
     const table = String(definition.config.table ?? '');
     return db ? `SQLite · ${db}${table ? ` · ${table}` : ''}` : 'SQLite · escolha o banco';
+  }
+  if (definition.type === 'ingest_parquet') {
+    const src = String(definition.config.source_path ?? '').replace(/\\/g, '/');
+    const nome = src.split('/').filter(Boolean).pop();
+    return nome ? `Parquet · ${nome}` : 'Parquet · escolha o arquivo ou a pasta';
+  }
+  if (definition.type === 'ingest_csv') {
+    const src = String(definition.config.source_path ?? '').replace(/\\/g, '/');
+    const nome = src.split('/').filter(Boolean).pop();
+    return nome ? `CSV · ${nome}` : 'CSV · escolha o arquivo ou a pasta';
   }
   if (definition.type === 'formula') {
     const fs = (definition.config.formulas as { coluna?: string }[] | undefined) ?? [];
@@ -257,9 +279,7 @@ export const FiscowNode: React.FC<NodeProps> = ({ data, selected }) => {
         }`}
       >
         {remove && <RemoveButton label={definition.label} onRemove={remove} />}
-        {definition.type !== 'ingest_nfe_xml' &&
-          definition.type !== 'ingest_sped' &&
-          definition.type !== 'ingest_database' && (
+        {!isIngest(definition.type) && (
           <Handle
             type="target"
             position={Position.Left}

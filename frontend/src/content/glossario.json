@@ -1087,6 +1087,36 @@
       "colunas": []
     },
     {
+      "id": "parquet",
+      "termo": "Parquet (arquivo)",
+      "simples": "Formato de arquivo para tabelas grandes: guarda os dados por coluna, comprimidos, com o nome e o tipo de cada coluna. Abre rápido e ocupa pouco espaço.",
+      "exemplo": "Os blocos do SPED baixados em arquivos separados (C100.parquet, C170.parquet...) entram no Fiscow pela caixa Input, com a origem Parquet. Uma pasta com vários Parquets do mesmo layout vira uma tabela só.",
+      "fonte": {
+        "titulo": "Apache Parquet: documentação do formato",
+        "url": "https://parquet.apache.org/docs/"
+      },
+      "colunas": []
+    },
+    {
+      "id": "input",
+      "termo": "Input (entrada de dados)",
+      "simples": "A caixinha que traz os dados para o fluxo. No painel dela você escolhe de onde eles vêm: notas XML, arquivo SPED, Parquet, CSV ou banco de dados. Os arquivos são só lidos, nunca alterados.",
+      "exemplo": "Arraste um Input para o canvas, escolha CSV e aponte para vendas.csv; depois ligue o Input a um Filtro.",
+      "fonte": null,
+      "colunas": []
+    },
+    {
+      "id": "csv",
+      "termo": "CSV (arquivo)",
+      "simples": "Planilha em texto puro: cada linha é um registro e as colunas são separadas por um caractere, como ponto e vírgula (;) ou vírgula (,). A primeira linha traz o nome das colunas. Abre no Excel e no bloco de notas.",
+      "exemplo": "Um relatório exportado do ERP como vendas.csv entra no Fiscow pela caixa Input, com a origem CSV. Todas as colunas chegam como texto, para o CNPJ 01234567000189 não perder o zero do começo.",
+      "fonte": {
+        "titulo": "RFC 4180: formato comum de arquivos CSV",
+        "url": "https://www.rfc-editor.org/rfc/rfc4180"
+      },
+      "colunas": []
+    },
+    {
       "id": "divergencia_escrituracoes",
       "termo": "Divergência entre escriturações",
       "simples": "Quando o mesmo cadastro aparece diferente na EFD ICMS/IPI e na EFD-Contribuições da mesma competência. O Fisco cruza as duas, então a diferença costuma precisar de explicação.",

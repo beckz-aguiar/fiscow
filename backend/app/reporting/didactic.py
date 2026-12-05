@@ -20,6 +20,8 @@ _BASE_TERMS = ("trilha", "regra", "tabela_tratada")
 _TERMS_BY_NODE = {
     "ingest_nfe_xml": ("nfe", "chave", "cfop", "cst", "data_quality"),
     "ingest_sped": ("sped", "registro", "bloco", "nivel"),
+    "ingest_parquet": ("parquet",),
+    "ingest_csv": ("csv",),
     "legal_rule_apply": (
         "base_calculo",
         "aliquota",

@@ -291,6 +291,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/csv/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Csv
+         * @description Arquivos, linhas, colunas, separador e codificação de um CSV ou pasta de CSVs (Spec 0024).
+         */
+        post: operations["inspect_csv_api_csv_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/database/sqlite/inspect": {
         parameters: {
             query?: never;
@@ -697,6 +717,46 @@ export interface paths {
         get: operations["get_table_route_api_lake_tables__table_name__rota_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parquet/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Parquet
+         * @description Arquivos, linhas e colunas de um arquivo ou pasta Parquet, só pelos metadados (Spec 0024).
+         */
+        post: operations["inspect_parquet_api_parquet_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parquet/listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Listar Parquet
+         * @description Entradas Parquet de uma pasta ou de arquivos escolhidos (várias caixas de uma vez).
+         */
+        post: operations["listar_parquet_api_parquet_listar_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1952,6 +2012,63 @@ export interface components {
             xmls: number;
         };
         /**
+         * CsvConjunto
+         * @description Um arquivo CSV ou uma pasta de CSVs (uma tabela só), como a caixa vai ler.
+         */
+        CsvConjunto: {
+            /**
+             * Arquivos
+             * @default 0
+             */
+            arquivos: number;
+            /**
+             * Bytes
+             * @default 0
+             */
+            bytes: number;
+            /** Caminho */
+            caminho: string;
+            /**
+             * Codificacao
+             * @default
+             */
+            codificacao: string;
+            /**
+             * Colunas
+             * @default []
+             */
+            colunas: string[];
+            /**
+             * Linhas
+             * @default 0
+             */
+            linhas: number;
+            /** Nome */
+            nome: string;
+            /**
+             * Separador
+             * @default
+             */
+            separador: string;
+            /** Tipo */
+            tipo: string;
+        };
+        /** CsvInspectRequest */
+        CsvInspectRequest: {
+            /**
+             * Codificacao
+             * @default auto
+             */
+            codificacao: string;
+            /** Path */
+            path: string;
+            /**
+             * Separador
+             * @default auto
+             */
+            separador: string;
+        };
+        /**
          * DataQualityIssue
          * @description Achado individual do check-up automático de Data Quality Fiscal.
          */
@@ -2868,7 +2985,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "ingest_nfe_xml" | "ingest_sped" | "ingest_database" | "audit_filter" | "legal_rule_apply" | "group_aggregate" | "formula" | "select_columns" | "sort_rows" | "rank_rows" | "data_cleaning" | "sql_transform" | "export_csv" | "dossier_export" | "lake_publish" | "union" | "note";
+            type: "ingest_nfe_xml" | "ingest_sped" | "ingest_database" | "ingest_parquet" | "ingest_csv" | "audit_filter" | "legal_rule_apply" | "group_aggregate" | "formula" | "select_columns" | "sort_rows" | "rank_rows" | "data_cleaning" | "sql_transform" | "export_csv" | "dossier_export" | "lake_publish" | "union" | "note";
         };
         /**
          * NodeExecutionSummary
@@ -2901,7 +3018,7 @@ export interface components {
              * Node Type
              * @enum {string}
              */
-            node_type: "ingest_nfe_xml" | "ingest_sped" | "ingest_database" | "audit_filter" | "legal_rule_apply" | "group_aggregate" | "formula" | "select_columns" | "sort_rows" | "rank_rows" | "data_cleaning" | "sql_transform" | "export_csv" | "dossier_export" | "lake_publish" | "union" | "note";
+            node_type: "ingest_nfe_xml" | "ingest_sped" | "ingest_database" | "ingest_parquet" | "ingest_csv" | "audit_filter" | "legal_rule_apply" | "group_aggregate" | "formula" | "select_columns" | "sort_rows" | "rank_rows" | "data_cleaning" | "sql_transform" | "export_csv" | "dossier_export" | "lake_publish" | "union" | "note";
         };
         /**
          * NodePosition
@@ -2968,6 +3085,76 @@ export interface components {
             texto: string;
             /** Titulo */
             titulo: string;
+        };
+        /** ParquetColuna */
+        ParquetColuna: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+        };
+        /**
+         * ParquetConjunto
+         * @description Uma entrada: um arquivo ``.parquet`` ou uma pasta de Parquets (uma tabela só).
+         */
+        ParquetConjunto: {
+            /**
+             * Arquivos
+             * @default 0
+             */
+            arquivos: number;
+            /**
+             * Bytes
+             * @default 0
+             */
+            bytes: number;
+            /** Caminho */
+            caminho: string;
+            /**
+             * Colunas
+             * @default []
+             */
+            colunas: components["schemas"]["ParquetColuna"][];
+            /** Erro */
+            erro?: string | null;
+            /**
+             * Linhas
+             * @default 0
+             */
+            linhas: number;
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo: string;
+        };
+        /** ParquetInspectRequest */
+        ParquetInspectRequest: {
+            /** Path */
+            path: string;
+        };
+        /** ParquetListagem */
+        ParquetListagem: {
+            /** Entradas */
+            entradas: components["schemas"]["ParquetConjunto"][];
+            /**
+             * Limitado
+             * @default false
+             */
+            limitado: boolean;
+            /** Pasta */
+            pasta: string;
+            /** Total Encontradas */
+            total_encontradas: number;
+        };
+        /**
+         * ParquetListarRequest
+         * @description Uma pasta (``pasta``) ou arquivos escolhidos um a um (``arquivos``).
+         */
+        ParquetListarRequest: {
+            /** Arquivos */
+            arquivos: string[];
+            /** Pasta */
+            pasta?: string | null;
         };
         /**
          * PublishLakeTableRequest
@@ -4350,6 +4537,39 @@ export interface operations {
             };
         };
     };
+    inspect_csv_api_csv_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsvInspectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     inspect_sqlite_database_api_database_sqlite_inspect_post: {
         parameters: {
             query?: never;
@@ -5103,6 +5323,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RotaTratamento"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_parquet_api_parquet_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParquetInspectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParquetConjunto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_parquet_api_parquet_listar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParquetListarRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParquetListagem"];
                 };
             };
             /** @description Validation Error */

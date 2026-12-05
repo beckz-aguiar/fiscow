@@ -478,7 +478,8 @@ export const DataPreviewDrawer: React.FC<DataPreviewDrawerProps> = ({
 
   return (
     <section
-      style={{ height: `${drawerHeight}px` }}
+      // Em janelas baixas a tabela não toma o canvas inteiro (Spec 0024)
+      style={{ height: `max(190px, min(${drawerHeight}px, calc(100vh - 330px)))` }}
       className="relative flex shrink-0 flex-col border-t border-brand-border bg-brand-surface select-none"
     >
       {/* Alça superior para redimensionar altura */}

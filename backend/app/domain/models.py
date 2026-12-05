@@ -42,6 +42,8 @@ NodeType = Literal[
     "ingest_nfe_xml",
     "ingest_sped",
     "ingest_database",
+    "ingest_parquet",
+    "ingest_csv",
     "audit_filter",
     "legal_rule_apply",
     "group_aggregate",

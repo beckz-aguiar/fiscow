@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Literal
 
+import polars as pl
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
@@ -76,6 +77,14 @@ from app.engine.tools.schema import (
     describe,
     preview_input_schema,
     schema_from_run,
+)
+from app.parsers.csv_source import CsvConjunto, descrever_csv
+from app.parsers.parquet_source import (
+    ParquetConjunto,
+    ParquetListagem,
+    descrever_conjunto,
+    listar_arquivos,
+    listar_pasta,
 )
 from app.parsers.sped_efd import MAX_SPED_FILE_BYTES
 from app.parsers.sqlite_source import SqliteInspectResponse, inspect_sqlite
@@ -535,6 +544,60 @@ def inspect_sqlite_database(payload: SqliteInspectRequest) -> SqliteInspectRespo
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (ValueError, sqlite3.DatabaseError) as exc:
         detail = f"Não foi possível abrir o banco: {exc}"
+        raise HTTPException(status_code=400, detail=detail) from exc
+
+
+class ParquetInspectRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=1024)
+
+
+class ParquetListarRequest(BaseModel):
+    """Uma pasta (``pasta``) ou arquivos escolhidos um a um (``arquivos``)."""
+
+    pasta: str | None = Field(default=None, max_length=1024)
+    arquivos: list[str] = Field(default_factory=list, max_length=2000)
+
+
+@router.post("/parquet/inspect", response_model=ParquetConjunto)
+def inspect_parquet(payload: ParquetInspectRequest) -> ParquetConjunto:
+    """Arquivos, linhas e colunas de um arquivo ou pasta Parquet, só pelos metadados (Spec 0024)."""
+    try:
+        return descrever_conjunto(Path(payload.path))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (ValueError, OSError, pl.exceptions.PolarsError) as exc:
+        detail = str(exc) if isinstance(exc, ValueError) else "Não foi possível ler o Parquet."
+        raise HTTPException(status_code=400, detail=detail) from exc
+
+
+@router.post("/parquet/listar", response_model=ParquetListagem)
+def listar_parquet(payload: ParquetListarRequest) -> ParquetListagem:
+    """Entradas Parquet de uma pasta ou de arquivos escolhidos (várias caixas de uma vez)."""
+    try:
+        if payload.pasta:
+            return listar_pasta(Path(payload.pasta))
+        if payload.arquivos:
+            return listar_arquivos([Path(a) for a in payload.arquivos])
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    raise HTTPException(status_code=400, detail="Escolha uma pasta ou arquivos Parquet.")
+
+
+class CsvInspectRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=1024)
+    separador: str = Field(default="auto", max_length=8)
+    codificacao: str = Field(default="auto", max_length=20)
+
+
+@router.post("/csv/inspect", response_model=CsvConjunto)
+def inspect_csv(payload: CsvInspectRequest) -> CsvConjunto:
+    """Arquivos, linhas, colunas, separador e codificação de um CSV ou pasta de CSVs (Spec 0024)."""
+    try:
+        return descrever_csv(Path(payload.path), payload.separador, payload.codificacao)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (ValueError, OSError, pl.exceptions.PolarsError) as exc:
+        detail = str(exc) if isinstance(exc, ValueError) else "Não foi possível ler o CSV."
         raise HTTPException(status_code=400, detail=detail) from exc
 
 

@@ -12,6 +12,8 @@ const SEM_ENTRADA: ReadonlySet<NodeType> = new Set<NodeType>([
   'ingest_nfe_xml',
   'ingest_sped',
   'ingest_database',
+  'ingest_parquet',
+  'ingest_csv',
   'note',
 ]);
 const VARIAS_ENTRADAS: ReadonlySet<NodeType> = new Set<NodeType>(['union', 'dossier_export']);

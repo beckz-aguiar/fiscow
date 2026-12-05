@@ -1340,6 +1340,90 @@
         "title": "ConteudoLote",
         "type": "object"
       },
+      "CsvConjunto": {
+        "description": "Um arquivo CSV ou uma pasta de CSVs (uma tabela só), como a caixa vai ler.",
+        "properties": {
+          "arquivos": {
+            "default": 0,
+            "title": "Arquivos",
+            "type": "integer"
+          },
+          "bytes": {
+            "default": 0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "caminho": {
+            "title": "Caminho",
+            "type": "string"
+          },
+          "codificacao": {
+            "default": "",
+            "title": "Codificacao",
+            "type": "string"
+          },
+          "colunas": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "linhas": {
+            "default": 0,
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "separador": {
+            "default": "",
+            "title": "Separador",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caminho",
+          "nome",
+          "tipo"
+        ],
+        "title": "CsvConjunto",
+        "type": "object"
+      },
+      "CsvInspectRequest": {
+        "properties": {
+          "codificacao": {
+            "default": "auto",
+            "maxLength": 20,
+            "title": "Codificacao",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "separador": {
+            "default": "auto",
+            "maxLength": 8,
+            "title": "Separador",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "CsvInspectRequest",
+        "type": "object"
+      },
       "DataQualityIssue": {
         "description": "Achado individual do check-up automático de Data Quality Fiscal.",
         "properties": {
@@ -3579,6 +3663,8 @@
               "ingest_nfe_xml",
               "ingest_sped",
               "ingest_database",
+              "ingest_parquet",
+              "ingest_csv",
               "audit_filter",
               "legal_rule_apply",
               "group_aggregate",
@@ -3670,6 +3756,8 @@
               "ingest_nfe_xml",
               "ingest_sped",
               "ingest_database",
+              "ingest_parquet",
+              "ingest_csv",
               "audit_filter",
               "legal_rule_apply",
               "group_aggregate",
@@ -3899,6 +3987,158 @@
           "titulo"
         ],
         "title": "Orientacao",
+        "type": "object"
+      },
+      "ParquetColuna": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "ParquetColuna",
+        "type": "object"
+      },
+      "ParquetConjunto": {
+        "description": "Uma entrada: um arquivo ``.parquet`` ou uma pasta de Parquets (uma tabela só).",
+        "properties": {
+          "arquivos": {
+            "default": 0,
+            "title": "Arquivos",
+            "type": "integer"
+          },
+          "bytes": {
+            "default": 0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "caminho": {
+            "title": "Caminho",
+            "type": "string"
+          },
+          "colunas": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ParquetColuna"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "linhas": {
+            "default": 0,
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caminho",
+          "nome",
+          "tipo"
+        ],
+        "title": "ParquetConjunto",
+        "type": "object"
+      },
+      "ParquetInspectRequest": {
+        "properties": {
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "ParquetInspectRequest",
+        "type": "object"
+      },
+      "ParquetListagem": {
+        "properties": {
+          "entradas": {
+            "items": {
+              "$ref": "#/components/schemas/ParquetConjunto"
+            },
+            "title": "Entradas",
+            "type": "array"
+          },
+          "limitado": {
+            "default": false,
+            "title": "Limitado",
+            "type": "boolean"
+          },
+          "pasta": {
+            "title": "Pasta",
+            "type": "string"
+          },
+          "total_encontradas": {
+            "title": "Total Encontradas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entradas",
+          "pasta",
+          "total_encontradas"
+        ],
+        "title": "ParquetListagem",
+        "type": "object"
+      },
+      "ParquetListarRequest": {
+        "description": "Uma pasta (``pasta``) ou arquivos escolhidos um a um (``arquivos``).",
+        "properties": {
+          "arquivos": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Arquivos",
+            "type": "array"
+          },
+          "pasta": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pasta"
+          }
+        },
+        "required": [
+          "arquivos"
+        ],
+        "title": "ParquetListarRequest",
         "type": "object"
       },
       "PublishLakeTableRequest": {
@@ -6974,6 +7214,48 @@
         ]
       }
     },
+    "/api/csv/inspect": {
+      "post": {
+        "description": "Arquivos, linhas, colunas, separador e codificação de um CSV ou pasta de CSVs (Spec 0024).",
+        "operationId": "inspect_csv_api_csv_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvConjunto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Csv",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
     "/api/database/sqlite/inspect": {
       "post": {
         "description": "Conecta (somente leitura) a um banco SQLite e lista tabelas, colunas e linhas.",
@@ -8099,6 +8381,90 @@
           }
         },
         "summary": "Get Table Route",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/parquet/inspect": {
+      "post": {
+        "description": "Arquivos, linhas e colunas de um arquivo ou pasta Parquet, só pelos metadados (Spec 0024).",
+        "operationId": "inspect_parquet_api_parquet_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParquetInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParquetConjunto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Parquet",
+        "tags": [
+          "fiscow"
+        ]
+      }
+    },
+    "/api/parquet/listar": {
+      "post": {
+        "description": "Entradas Parquet de uma pasta ou de arquivos escolhidos (várias caixas de uma vez).",
+        "operationId": "listar_parquet_api_parquet_listar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParquetListarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParquetListagem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar Parquet",
         "tags": [
           "fiscow"
         ]

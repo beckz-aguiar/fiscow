@@ -11,6 +11,9 @@ import type {
   FormulaFunction,
   InputSchema,
   SqliteInspectResponse,
+  CsvConjunto,
+  ParquetConjunto,
+  ParquetListagem,
   ExclusionReason,
   GraphDefinition,
   GuiaAtualizacao,
@@ -463,6 +466,27 @@ export const fiscowApi = {
     requestJson<SqliteInspectResponse>('/api/database/sqlite/inspect', {
       method: 'POST',
       body: JSON.stringify({ path }),
+    }),
+
+  /** Arquivo ou pasta Parquet: arquivos, linhas e colunas, só pelos metadados (Spec 0024). */
+  inspectParquet: (path: string) =>
+    requestJson<ParquetConjunto>('/api/parquet/inspect', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
+    }),
+
+  /** Arquivo ou pasta CSV: arquivos, linhas, colunas, separador e codificação (Spec 0024). */
+  inspectCsv: (path: string, separador = 'auto', codificacao = 'auto') =>
+    requestJson<CsvConjunto>('/api/csv/inspect', {
+      method: 'POST',
+      body: JSON.stringify({ path, separador, codificacao }),
+    }),
+
+  /** Entradas Parquet de uma pasta ou de arquivos escolhidos (várias caixas de uma vez). */
+  listarParquet: (origem: { pasta?: string; arquivos?: string[] }) =>
+    requestJson<ParquetListagem>('/api/parquet/listar', {
+      method: 'POST',
+      body: JSON.stringify(origem),
     }),
 
   /** Dossiê em PDF, impresso no próprio computador (Edge, sem rede). */

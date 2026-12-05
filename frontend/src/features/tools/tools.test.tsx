@@ -57,7 +57,7 @@ describe('catálogo de ferramentas', () => {
       expect(NODE_TEXT[t.type]).toBeDefined();
       expect(t.nome.length).toBeLessThanOrEqual(24);
     }
-    expect(new Set(TOOL_CATALOG.map((t) => t.type)).size).toBe(TOOL_CATALOG.length);
+    expect(new Set(TOOL_CATALOG.map((t) => t.chave ?? t.type)).size).toBe(TOOL_CATALOG.length);
   });
 
   it('nenhuma categoria fica vazia', () => {

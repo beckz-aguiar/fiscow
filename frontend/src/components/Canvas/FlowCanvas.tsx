@@ -16,6 +16,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useTheme } from '../../theme/ThemeProvider';
+import { FAIXAS, useLarguraJanela } from '../../hooks/useLarguraJanela';
 import type { GraphDefinition, NodeExecutionSummary, NodeType } from '../../types/fiscow';
 import { FiscowNode, type FiscowFlowNodeData } from './FiscowNode';
 
@@ -54,6 +55,8 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
   onDropFilesOnNode,
 }) => {
   const { theme } = useTheme();
+  // Em janelas menores o minimapa encolhe e, nas estreitas, sai (Spec 0024): não cobre as caixas
+  const largura = useLarguraJanela();
   const rfInstanceRef = useRef<ReactFlowInstance<Node<FiscowFlowNodeData>, Edge> | null>(null);
   const [measuredDims, setMeasuredDims] = useState<
     Record<string, { width: number; height: number }>
@@ -211,19 +214,22 @@ export const FlowCanvas: React.FC<FlowCanvasProps> = ({
           color="var(--brand-border)"
         />
         <Controls position="bottom-left" showInteractive={false} />
-        <MiniMap
-          position="top-right"
-          pannable
-          zoomable
-          nodeColor={(node) =>
-            node.selected ? theme.brand.primary : theme.brand.accent
-          }
-          nodeStrokeColor={() => theme.brand.secondary}
-          nodeStrokeWidth={2}
-          nodeBorderRadius={4}
-          bgColor={theme.brand.surface}
-          maskColor="color-mix(in srgb, var(--brand-background) 68%, transparent)"
-        />
+        {largura >= FAIXAS.estreito && (
+          <MiniMap
+            position="top-right"
+            style={largura < FAIXAS.compacto ? { width: 120, height: 80 } : undefined}
+            pannable
+            zoomable
+            nodeColor={(node) =>
+              node.selected ? theme.brand.primary : theme.brand.accent
+            }
+            nodeStrokeColor={() => theme.brand.secondary}
+            nodeStrokeWidth={2}
+            nodeBorderRadius={4}
+            bgColor={theme.brand.surface}
+            maskColor="color-mix(in srgb, var(--brand-background) 68%, transparent)"
+          />
+        )}
       </ReactFlow>
     </div>
   );
